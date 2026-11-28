@@ -64,6 +64,13 @@ Non-Goals:
     「清单只列了读文件和以只读方式打开库的查询」 holds as a description of the two entries, and the same sentence sends
     what read-only protects to the next paragraph, which shows `copy … to` writing a file; 调用了什么 stays beside the
     structure section's 代码字面上写明的关系, which states the graph's limit.
+14. A third free cold read (`sample-2039b35/coldread/cold-reader-8439385.md`) found no error in `6fdef43..8439385`.
+    Of its notes, taken: 这条查询 for code-review-graph, whose `build` prints plain text; 即使 before 对照两版报告; appendix
+    D's 委托中第二步的末尾 and the second row in the form of the table's other rows (同一个练习，同一份委托，会话……). Not
+    taken: 网关按时刻表启动它, which reads more exactly but pushes the run chapter to a ninth page; the question 什么触发它
+    and the chapter's earlier 由网关启动任务 fix the object. The book's four interactive runs are the 0.2.3 run's and the
+    three reruns of 11-21 (`reader-run-0.2.3/rerun-20261121/README.md`); a fifth session that carries the brief is not
+    one of them.
 
 ## Risks / Trade-offs
 
