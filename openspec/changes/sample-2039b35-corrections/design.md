@@ -57,6 +57,13 @@ Non-Goals:
     the 0.2.3 reader-run sessions both carry 看到之后把它改回去), so appendix D's second row says 同一份委托. Its notes
     taken: 按时刻表 for 按表, which could be read as the five-item table; the memory chapter's opening without 按仓库划分
     twice; 对照两版报告 in the verify example.
+13. The sampler's readers of `11dc544` and `6fdef43` (recorded, not judged) raised points weighed before the head is
+    called final. Taken: 标记 for 写上, as the orchestrate chapter calls the worker's step; 这样的运行 for 迟到过久的运行, so
+    the stopped run is the one past the day's planned time by the set limit; the two `claude -p` runs 用的是当时的委托 and
+    the four interactive runs drop 是……的; code-review-graph named where `jq` follows. Declined: the run chapter's
+    「清单只列了读文件和以只读方式打开库的查询」 holds as a description of the two entries, and the same sentence sends
+    what read-only protects to the next paragraph, which shows `copy … to` writing a file; 调用了什么 stays beside the
+    structure section's 代码字面上写明的关系, which states the graph's limit.
 
 ## Risks / Trade-offs
 
