@@ -50,6 +50,13 @@ Non-Goals:
     text says the four interactive runs followed 当时书中的步骤. Rerunning the `claude -p` trials with the new words would
     be a paid run, which needs the owner's word. The figure's box keeps 记错时: the section heading and the caption say
     记错了, and the text adds 已过时.
+12. A second free cold read (`sample-2039b35/coldread/cold-reader-6fdef43.md` in the evidence) found two errors in the
+    follow-ups, now corrected: the ast-grep sentence had narrowed the pattern to reads (it also matches assignment and
+    `del`), so it returns to 变量名为 `row`、下标为 `"return_bps"`; the brief's old words are in its second step, not its
+    last sentence. Both recorded groups used the same brief (the `claude -p` prompts in the agent-practice evidence and
+    the 0.2.3 reader-run sessions both carry 看到之后把它改回去), so appendix D's second row says 同一份委托. Its notes
+    taken: 按时刻表 for 按表, which could be read as the five-item table; the memory chapter's opening without 按仓库划分
+    twice; 对照两版报告 in the verify example.
 
 ## Risks / Trade-offs
 

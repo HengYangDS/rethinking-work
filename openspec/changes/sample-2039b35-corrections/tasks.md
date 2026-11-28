@@ -13,6 +13,7 @@ owner chose. New scope enters as a task here before it is worked.
       six wordings); done when each point is taken or answered in the design.
 - [ ] 1.4 The sampler's notes on the re-read of `3f6802e` are taken or answered; done when design decision 11 covers
       each.
+- [ ] 1.5 The second cold read's errors and notes are taken or answered; done when design decision 12 covers each.
 
 ## 2. Verification
 
