@@ -16,6 +16,7 @@ owner chose. New scope enters as a task here before it is worked.
 - [ ] 1.5 The second cold read's errors and notes are taken or answered; done when design decision 12 covers each.
 - [ ] 1.6 The sampler's readers' points on `11dc544` and `6fdef43` are taken or answered; done when design decision 13
       covers each.
+- [ ] 1.7 The third cold read's notes are taken or answered; done when design decision 14 covers each.
 
 ## 2. Verification
 
