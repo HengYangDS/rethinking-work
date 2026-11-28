@@ -1,0 +1,19 @@
+# Tasks
+
+Scope: correct the fifteen places the error-rate sample of `2039b35` counted, and their kinds across the book, as the
+owner chose. New scope enters as a task here before it is worked.
+
+## 1. Corrections
+
+- [ ] 1.1 The fifteen counted places are rewritten; done when none of their counted wording remains in `book/` or
+      `diagrams/`.
+- [ ] 1.2 The places of the same kind found across the book (`context.typ`, three; the back matter's tool map, two;
+      `memory.typ`, two) are corrected; done when the sampler's kinds lists have no uncorrected hit.
+
+## 2. Verification
+
+- [ ] 2.1 The edition builds within its ceiling and its layout rules; done when it has at most 200 pages and
+      `tests/test_layout.py` passes in a host ticket.
+- [ ] 2.2 The commands review and the re-read of the changed passages are recorded in
+      `publication/acceptance/reviews.toml`; done when `tests/test_acceptance.py` passes.
+- [ ] 2.3 The changelog records the corrections under Unreleased; done when the light checks pass.
