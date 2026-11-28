@@ -122,7 +122,7 @@ code-review-graph build --repo .
 
 它向标准错误输出若干行日志，向标准输出则只打印一行 `Full build: 16 files, 111 nodes, 165 edges (postprocess=full)`：解析了 16 个文件，图中有 111 个节点、165 条边。图存放在当前目录里新建的 `.code-review-graph/` 中。
 
-问哪里调用了 `export_rows`。它输出的是 JSON，下面用 `jq` 取出其中几项，结果有删节，只保留第一行和末两行：
+问哪里调用了 `export_rows`。工具输出的是 JSON，下面用 `jq` 取出其中几项，结果有删节，只保留第一行和末两行：
 
 ```sh
 code-review-graph query callers_of export_rows --repo . |
