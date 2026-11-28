@@ -74,7 +74,7 @@ export HINDSIGHT_API_URL=http://127.0.0.1:9077
 hindsight health
 ```
 
-输出中出现 `Status: healthy`，说明服务在运行；`health` 不需要密钥，密钥有无问题，要到用它时才知道（#chapref(<diagnose>)记有一例）。然后按上文把密钥读入 `HINDSIGHT_API_KEY`。再建一个临时库，建之前先确认它的标识未被占用：`hindsight bank list -o json` 列出已有的库，其中的 `bank_id` 就是标识；下面命令中 `-n` 给的是另一个便于辨认的名称。最后存入#chapref(<first>, link: false)那次修复的决定和理由，用 `-t` 写明发生的日期（本例为 11 月 10 日）。命令中的“…”换成要存入的那句话：
+输出中出现 `Status: healthy`，说明服务在运行；`health` 不需要密钥，密钥有无问题，要到用它时才知道（#chapref(<diagnose>)记有一例）。然后按上文把密钥读入 `HINDSIGHT_API_KEY`。再建一个临时库，建之前先确认它的标识未被占用：`hindsight bank list -o json` 列出已有的库，其中的 `bank_id` 就是标识；下面命令中 `-n` 给的是便于辨认的名称，不是标识。最后存入#chapref(<first>, link: false)那次修复的决定和理由，用 `-t` 写明发生的日期（本例为 11 月 10 日）。命令中的“…”换成要存入的那句话：
 
 ```sh
 BANK=rw-book-scratch-20261118

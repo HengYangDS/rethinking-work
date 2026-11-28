@@ -165,7 +165,7 @@ Runs (1):
   #1   completed    @default  27s  2026-11-18 15:17
 ```
 
-核对三处。摘要里的数值与#chapref(<walkthrough>)按入库时间得到的 S02 的值是否一致，给出的理由是否也依据入库时间。事件中是否依次有认领（`claimed`）、启动工作进程（`spawned`）和完成（`completed`）。状态 `done` 是谁写上的，可对照最后一条事件 `worker_result` 的全文。最后把这块板归档（`rm` 只把板移进归档目录，并不删除，输出中写明了恢复的办法）：
+核对三处。摘要里的数值与#chapref(<walkthrough>)按入库时间得到的 S02 的值是否一致，给出的理由是否也依据入库时间。事件中是否依次有认领（`claimed`）、启动工作进程（`spawned`）和完成（`completed`）。状态 `done` 是哪个进程写上的，可对照最后一条事件 `worker_result` 的全文。最后把这块板归档（`rm` 只把板移进归档目录，并不删除，输出中写明了恢复的办法）：
 
 ```sh
 hermes kanban boards rm book-exp

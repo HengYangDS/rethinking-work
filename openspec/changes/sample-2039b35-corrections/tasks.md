@@ -9,6 +9,8 @@ owner chose. New scope enters as a task here before it is worked.
       `diagrams/`.
 - [ ] 1.2 The places of the same kind found across the book (`context.typ`, three; the back matter's tool map, two;
       `memory.typ`, two) are corrected; done when the sampler's kinds lists have no uncorrected hit.
+- [ ] 1.3 The free cold read's points on `3f6802e` are answered (`context.typ` 调用了谁, `orchestrate.typ` 是谁写上的,
+      six wordings); done when each point is taken or answered in the design.
 
 ## 2. Verification
 
