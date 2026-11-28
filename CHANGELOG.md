@@ -37,7 +37,7 @@ itself claim editorial acceptance.
 - The fifteen places that the error-rate sample of the next edition counted, and their kind elsewhere in the book,
   are corrected: the memory chapter calls the bank's identifier by its name in the tool; the ast-grep exercise says
   what the pattern matches; the tools and verify chapters say what a wording shows and what it does not; 谁 no longer
-  asks about a trigger or a caller; the run chapter uses 即时通信 and says which safeguard stops which late run; and
+  asks about a trigger, a caller or a process; the run chapter uses 即时通信 and says which safeguard stops which late run; and
   the memory figure draws the correction as conditional.
 
 ## [0.2.9] - 2026-11-28
