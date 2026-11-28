@@ -43,12 +43,21 @@ Non-Goals:
     error, one missed place of decision 7's kind (`context.typ` 调用了谁) and notes; the follow-up takes the missed
     place, `orchestrate.typ` 是谁写上的, and six wordings: the ast-grep subject, the trigger's agent (网关按表启动), the
     catch-up clause without 当天 three times, `-n` as not the identifier, 从字面, and 无法连通 for the colloquial 连不通.
+11. The sampler's re-read of `3f6802e` (`reread-3f6802e/RESULT.md`) counted nothing; of its notes, the follow-up takes:
+    工具 for the 它 that now follows `export_rows`; the memory chapter's bank as the plugin's library for each
+    repository, apart from the scratch bank; 两版报告 in the verify example. The runs that `tools.typ` and appendix D
+    report used the brief's earlier last sentence (看到之后把它改回去, 0.2.3): appendix D's 钩子 row now says so and the
+    text says the four interactive runs followed 当时书中的步骤. Rerunning the `claude -p` trials with the new words would
+    be a paid run, which needs the owner's word. The figure's box keeps 记错时: the section heading and the caption say
+    记错了, and the text adds 已过时.
 
 ## Risks / Trade-offs
 
 - **Layout.** The run chapter's last page was full; the first draft pushed it to a ninth page (199 in all). Shorter
   wording of the five-items sentence and of the catch-up paragraph brought it back: 198 pages, the three layout rules
   that failed on `3448aab` pass on a scratch build. The cold read's follow-up first made it 199 again (the trigger sentence); 网关按表启动 keeps
-  the chapter at eight pages, and every chapter's span and last-page line count equal `3f6802e`'s.
+  the chapter at eight pages, and every chapter's span and last-page line count equal `3f6802e`'s. A note on the brief
+  in the tools chapter split the skill block 11 | 2 on p. 73; it went to appendix D's row instead, and the spans stay
+  equal.
 - **Recorded runs.** The brief's wording in `tools.typ` now differs by a few words (你, 反馈, 再) from the one the
   recorded runs used; the task it sets is the same.
