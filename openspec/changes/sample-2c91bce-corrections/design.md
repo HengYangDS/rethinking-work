@@ -100,6 +100,15 @@ Non-Goals:
    决定无法撤回的事 in the root and closing chapters, as appendix D does (appendix D's 动手之前 left one character alone
    on its last line). Not taken: 它的手 opens the 工具 cell and the list that follows names what the layer covers, which
    the reader found reads with the header.
+6. **The paid re-read of `391163c`** (the sampler's `reread-391163c/RESULT.md`) counted three places, all corrected:
+   删掉 does not take the clause 由谁负责, so the writing chapter reads 不写条件、限度和由谁负责 (写 takes both); the card
+   in the collaboration exercises asks for five items only in a decision left to a successor, as the choice chapter
+   says (留给接手者的决定); and Git, a product's name, is written as the first-session chapter writes it, in all seven
+   cells of appendix A's tool table. Its kinds: no other verb in the book governs a 由谁 clause it cannot take (the
+   definition of 信 lists 由谁做、由谁负责 as topics of 不走样; roles.typ's 无法确定……由谁负责 takes a clause); every other
+   mention of the five items concerns a record left to a successor or names the delegation's five items; lowercase
+   git stays where it names the command (`git worktree`, as in the orchestration chapter's heading and appendix C),
+   and the other tools are written in their own form (jq, npm, curl).
 
 ## Risks / Trade-offs
 
