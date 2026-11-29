@@ -71,6 +71,15 @@ Non-Goals:
     and the chapter's earlier 由网关启动任务 fix the object. The book's four interactive runs are the 0.2.3 run's and the
     three reruns of 11-21 (`reader-run-0.2.3/rerun-20261121/README.md`); a fifth session that carries the brief is not
     one of them.
+15. The sampler's re-read of `fd934cd` (`reread-fd934cd/RESULT.md`) counted two places. The trigger sentence's 启动
+    had no object and could read as the gateway starting itself, as it does in the chapter's 网关作为后台服务启动; it
+    reads 网关到时启动它, one character shorter. Appendix D's 条件与结果 column wrote counts of runs in Chinese numerals
+    except 有 11 次…其中 5 次 (GB/T 15835—2011, one form for one category in one context). Decided for the kind: in that
+    column, counts of runs, of lines (of a log or of a data file) and of items are one category and take Chinese
+    numerals, so 十一次, 五次, 十一行 (twice), 五千行 and 前二百行; numbers read or compared as measurements stay Arabic: the
+    two values the model invented (418, 1284), the coverage 71.66%, and the token experiment's 100 characters against
+    101 tokens and 31,389 against 2,838 tokens. The 次数 column keeps its digits. The chapters write no count of runs in
+    Arabic numerals (searched).
 
 ## Risks / Trade-offs
 
