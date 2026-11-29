@@ -1,50 +1,63 @@
 ## Context
 
-See the [proposal](proposal.md). The department's guidelines (`docs/grow.md` of the department's work guidelines) are
-the one definition of grades, tiers and promotion; chapter 29 says them in its own words and names the guidelines as
-authoritative. The requirement "Growth toward stated goals" asks for what each grade asks, what each tier means and the
-next step it points to, and the principles of assessment, and leaves detailed conditions, evidence counts and
-procedure to the guidelines. A free cold reader (a Claude subagent) read the first rewrite against the owner's
-decisions, the guidelines and the chapters that point here; its points and how each was taken are in the local
-evidence `sample-01dc80a-corrections/coldread/cold-reader-talent1.md`.
+See the [proposal](proposal.md). The department's guidelines (`docs/grow.md` and `docs/evolve.md` of the department's
+work guidelines) are the one definition of grades, tiers, promotion and outstanding work; the chapter says their
+essence in its own words and names them as authoritative for every condition. The owner approved the chapter's line
+of reasoning in the conversation that produced this Change, corrected the step on entrusting next-grade work, and
+approved the resulting draft before it was committed. Two free cold readers (Claude subagents) read the drafts
+against the guidelines and the chapters the reasoning cites; their points and how each was taken are in the local
+evidence `sample-01dc80a-corrections/coldread/cold-reader-talent9.md` and its predecessors.
 
 ## Goals / Non-Goals
 
-Goals: the assessment section states purpose and principles, says each tier in one sentence with the next step it
-points to, and keeps what the guidelines make essential to a tier's meaning; nothing it says contradicts the
-guidelines.
+Goals: the chapter states the essence of how a member grows and how a period is seen, reasoned from the book's own
+premises, with the grades and the five tiers explained qualitatively so that goals are clear; nothing it says
+contradicts the guidelines.
 
 Non-Goals:
 
-- Any change to the guidelines' rules, or to the other sections of the chapter.
-- The two crossings (entering senior, entering expert), whose evidence stays in the guidelines with the rest of the
-  conditions.
+- Any rule, condition, count or step of the guidelines.
+- The other chapters, beyond the one pointer in the leading chapter whose target the rewrite removes.
 
 ## Decisions
 
-1. **What the section keeps.** Purpose (to see where one stands and where to go next; a fair basis for recognition);
-   who settles the tier (the decision owner) and what it informs; the principles (the standard stated beforehand, no
-   comparison with others, no demand for completeness, the bottom lines); the five tiers, each in one sentence, read
-   against the member's own grade; the next step each points to; what a promotion confirms; the opening member's case;
-   the result told to the member alone.
-2. **What goes to the guidelines.** The support after C and D in steps (a named coach, a mid-period talk, a written
-   improvement plan and what it names), the counts behind A and S, the definition of a full cycle, promotion's
-   consecutive periods, the evidence of the two crossings, and the order of D's conditions. The section points to
-   the guidelines once, at its start.
-3. **What stays because a tier means it.** A and S each need the users' record of what the result changed (without it
-   neither holds), A an ability shown in more than one piece of work, S a responsibility carried for a full round; C
-   is the period in which some requirement has no result whose key judgement is the member's own; a second crossing of
-   the same bottom line in a period puts it below the passing line. These are said in words, without counts.
-4. **The pointers hold.** `leading.typ:23` (the standard stated beforehand), `leading.typ:54` (goals and a term written
-   for someone who needs more support: 为没有做到的几项要求写明目标和期限，安排带教), `leading.typ:56` (what promotion looks
-   at: 晋升确认的是……), `improve.typ:14` (where one stands and the next step), `growth.typ:65` (成色, unchanged) and
-   `invariants.typ:57` (the chapter by name) each find their answer in the chapter.
-5. **The person stays the subject.** The case says the period is assessed (这一期评为 A, 这一期还评不到 S), never that the
-   member is a grade.
+1. **One question.** 成色's three points (understanding, answering for results, others understanding) reduce to one
+   question: because of him, whose work became reliable. It is the chapter's spine, and the department's three
+   emphases follow from it.
+2. **Why delivery, system building and team building.** Chapter 3 derives where people's work gathers once agents do
+   the making: deciding what is right, reading results and answering for them, writing understanding into reasons and
+   checks, cultivating people who can do these. The three emphases fall there, and they are one thing at three reaches:
+   reliability in one's own hands, reliability that holds without its author, others able to make reliable results.
+   The same question excludes the two failures each emphasis risks alone. Agents raise the weight of system building
+   (a rule enters every later session, a check guards every result) and make it easy to inflate; its contribution is
+   read from use in others' delivery.
+3. **Growth is reach, and reach is not power.** The grades name the widening reach of reliance; leading a team is a
+   responsibility beside the grade, not a grade above it, since reliance does not follow headcount.
+4. **Leaving one's post able to run without oneself.** Chapter 3 says that writing things down removes the weight
+   of "only he knows". If assessment prized being irreplaceable, people would keep their understanding to themselves
+   and neither system nor team would be built. A person's weight stays in his own understanding and answerability
+   (chapter 31) and in the work that became reliable because of him.
+5. **The standard's two sides.** Without a standard there is no clear goal and no fairness; a standard made of items
+   to collect is gamed. Each grade therefore states how wide a reach it asks for, and a period is seen as how far it
+   went in that direction.
+6. **The tiers qualitatively.** B: the post's work done, its key judgements his own; C: done, with key points still
+   supplied by others; D: some of it not yet done. A: the next grade's ability already shows in his own work; S: the
+   next grade's responsibility entrusted to him and carried; promotion confirms what was carried. This follows the
+   guidelines' definitions without their counts.
+7. **Entrusting follows what has shown.** A grade states what a person can reliably carry, and a responsibility its
+   holder cannot carry hangs in the air for everyone relying on it; so next-grade responsibility follows will and
+   ability already shown, both needed. Showing needs no grant: system and team building can start in any post. A
+   leader's part is to see it (成色 and records, not who speaks most) and to let a person try where the attempt can be
+   undone, which is not yet entrusting the responsibility.
+8. **What leaves the chapter.** Conditions, counts, steps, comparison between people, privacy of results, the bottom
+   lines, the records list and the support steps after C and D; the guidelines hold them. The leading chapter's
+   sentence keeps its point (clear standards and coaching for those who need more support) without pointing here.
+9. **The counted place in the evaluate chapter.** 每项算一道题 beside 10 到 20 道 was counted as one category in two
+   forms; the clause now names the tasks as questions without a count.
 
 ## Risks / Trade-offs
 
-- **Fewer conditions in the book.** A reader who needs a tier's exact test reads the guidelines; the section says so at
-  its start. The book's sentences are fewer and say nothing the guidelines contradict.
-- **The case still walks the tiers.** It is the chapter's one scene of how a tier reads; shortened further, it would
-  lose the facts that separate A from S.
+- **Fewer conditions in the book.** A reader who needs a tier's exact test reads the guidelines, which the chapter
+  names; the book's sentences say nothing the guidelines contradict.
+- **The closing line is kept.** A cold reader suggested dropping the classical line at the end; it is the ending the
+  owner settled on the day before, and the scene leads into it.
