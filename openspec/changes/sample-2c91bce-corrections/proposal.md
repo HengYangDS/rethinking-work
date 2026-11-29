@@ -18,6 +18,9 @@ release; which sample or read-through follows is the owner's decision.
   list; two constructions blended; 等 after a complete list; a probability whose assumption does not support it; a
   table header that does not read with a cell under it) reported 94 places, five of them among the counted ones; 62
   edits correct 65 of the rest, and the design answers the other 24.
+- The read-through of the 77 unsampled body pages at `391163c` counted 25 items at 19 places; they are corrected
+  with their kinds (design decision 7): figure captions without a final full stop, direct questions with a question
+  mark, figure 2's first filter naming the research range, and wording, punctuation or type at the other places.
 - No requirement of the book changes.
 
 ## Capabilities
@@ -33,5 +36,5 @@ requirement's text changes, so `skip_specs: true` applies.
 
 ## Impact
 
-Twenty-six files under `book/`. Wording and table headers change; the edition stays at 198 pages, every chapter on its
-pages.
+Files under `book/` (32), with figure 2's source and a test's note. Wording, table headers and captions change; the
+edition stays at 198 pages, every chapter on its pages.

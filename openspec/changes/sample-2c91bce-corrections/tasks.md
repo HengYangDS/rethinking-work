@@ -11,6 +11,8 @@ before any release. New scope enters as a task here before it is worked.
 - [x] 1.3 The free cold read's points on the corrections are taken or answered; done when the design covers each.
 - [x] 1.4 The places the paid re-read of `391163c` counted, and their kinds, are corrected; done when design decision
       6 covers each.
+- [x] 1.5 The places the read-through of the unsampled pages at `391163c` counted, and their kinds, are
+      corrected; done when design decision 7 covers each.
 
 ## 2. Verification
 
