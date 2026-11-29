@@ -38,7 +38,8 @@ itself claim editorial acceptance.
   are corrected: the memory chapter calls the bank's identifier by its name in the tool; the ast-grep exercise says
   what the pattern matches; the tools and verify chapters say what a wording shows and what it does not; 谁 no longer
   asks about a trigger, a caller or a process; the run chapter uses 即时通信 and says which safeguard stops which late run; and
-  the memory figure draws the correction as conditional.
+  the memory figure draws the correction as conditional. The re-reads of the corrections led to plainer wording in
+  the same passages, and appendix D's case table now writes its counts in Arabic numerals, as its count column does.
 
 ## [0.2.9] - 2026-11-28
 
