@@ -76,14 +76,16 @@ Non-Goals:
     reads 网关到时启动它, one character shorter. Appendix D's 条件与结果 column wrote counts in two forms; the first fix
     (Chinese numerals, `5ad4c63`, `96db469`) was counted the other way by the re-read of `96db469`
     (`reread-96db469/RESULT.md`), because the same table's 次数 column writes the same counts in Arabic numerals and a
-    table is its own context (GB/T 15835—2011 4.3; the acceptance document's readings). The rule now, for that column:
-    every count of two or more, and every count of one set against other counts (另 1 次, 各运行 1 次, 触发 1 次, 只改
-    1 行), is in Arabic numerals, as the 次数 column writes them and as 4.1.1 prefers where numbers are counted; 一 as
-    the indefinite article or in 同一, 另一种, 每一, 任何一, 哪一, 一对, 一半 and 各一个 stays Chinese, as do ordinals
-    (第一轮, 第二次) and quoted words (“应该得到五只”). Three places were reworded so that no demonstrative or figurative
-    一 stands among counts: 用 `claude -p` 启动时, 只有测试失败（退出码为 1）时, 按书中步骤的那次运行; and 一行 left
-    two cells (只是大量工作中的一小部分; 把 `checked` 追加进了). The chapters write no count of runs in Arabic numerals
-    (searched); the rule is the table's, not the book's.
+    table is its own context (GB/T 15835—2011 4.3; the acceptance document's readings). The rule now, for the whole
+    table (its 试验, 次数 and 条件与结果 columns): every count is in Arabic numerals, as the 次数 column writes them,
+    including a count of one, which is the 一 that cannot be dropped without changing the sense (另 1 次, 各运行 1 次,
+    只让它运行 1 条指定的命令, 派出 1 个通用类型的帮手); 一 that can be dropped is the indefinite article and stays (写出一
+    条命令), as do 同一, 另一种, 每一, 任何一, 哪一, 一对, 一半, 各一个 and 各一批, ordinals (第一轮, 第二次), 几 and the 一个
+    paired with it (一个汉字约合几个 token), and quoted words (“应该得到五只”). Trial names that carried a count were
+    renamed (修复筛选条件, 帮手的类型), and the `plan` row cites the first by name. A cold read of the whole table at
+    `0f424e0` (`sample-2039b35/coldread/cold-reader-0f424e0.md`) found the places the first statement of this rule had
+    left (the trial names, 共两批, two counts of one) and an ambiguity in the `plan` row (只改 1 行的修复委托), all taken. The
+    chapters write no count of runs in Arabic numerals (searched); the rule is the table's, not the book's.
 
 ## Risks / Trade-offs
 
