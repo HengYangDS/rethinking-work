@@ -12,7 +12,6 @@ just = "1.59.0"
 duckdb = "2.0.1"
 ast-grep = "0.51.3"
 "github:oasdiff/oasdiff" = "1.41.0"
-cue = "0.18.0"
 # The book's prose rules (the book style in .config/checks/vale) run with this Vale.
 vale = "3.29.0"
 # The test environment is synchronized and run by the locked uv, never by one found on PATH.
