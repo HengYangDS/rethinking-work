@@ -54,6 +54,14 @@ Non-Goals:
    sentence keeps its point (clear standards and coaching for those who need more support) without pointing here.
 9. **The counted place in the evaluate chapter.** 每项算一道题 beside 10 到 20 道 was counted as one category in two
    forms; the clause now names the tasks as questions without a count.
+10. **The places the paid re-read of `cc1c28d` counted.** Four collocations in chapter 29 (row 1-11): the third of
+    成色's questions paired two subjects with two predicates, and now keeps its shared 离开他 and splits, the three
+    questions separated by semicolons; 写成 took 可靠 as its object, and now takes the understanding, the aim
+    following; 落空 had people as its subject and 依靠 took the responsibility, and now the responsibility hangs and
+    those relying on its holder have nothing to rely on; 授予 had no object and read as taking 显现, and now the
+    sentence says will and ability need not wait for the responsibility to be handed over before they show. Two notes
+    the judges did not count need no change: the case's 上半年 and 期末 make 一期 the half-year, and the leading
+    chapter's 事先讲明的标准 is the standard each grade states here (每一级写明).
 
 ## Risks / Trade-offs
 

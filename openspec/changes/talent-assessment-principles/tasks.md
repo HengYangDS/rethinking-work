@@ -12,6 +12,8 @@ as a task here before it is worked.
       it.
 - [x] 1.3 The changelog records the change under Unreleased; done when the light checks pass.
 - [x] 1.4 The place the paid re-read of `a49b574` counted is corrected; done when design decision 9 covers it.
+- [x] 1.5 The four places the paid re-read of `cc1c28d` counted are corrected; done when design decision 10 covers
+      them.
 
 ## 2. Verification
 
