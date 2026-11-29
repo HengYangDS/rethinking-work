@@ -8,7 +8,8 @@ before any release. New scope enters as a task here before it is worked.
 - [x] 1.1 The eleven counted places are rewritten; done when none of their counted wording remains in `book/`.
 - [x] 1.2 The places of the same kinds found across the book are corrected; done when every place the whole-book
       search reported is corrected or answered in the design.
-- [x] 1.3 The free cold read's points on the corrections are taken or answered; done when the design covers each.
+- [x] 1.3 The free cold reads' points on the corrections are taken or answered; done when design decisions 4, 5
+      and 8 cover each.
 - [x] 1.4 The places the paid re-read of `391163c` counted, and their kinds, are corrected; done when design decision
       6 covers each.
 - [x] 1.5 The places the read-through of the unsampled pages at `391163c` counted, and their kinds, are

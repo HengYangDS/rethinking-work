@@ -4,21 +4,27 @@ See the [proposal](proposal.md). The counted places, their judges, reasons and p
 `run-2c91bce/errors.tsv` and `RESULT.md`; Neon's reasons in full are in its `neon/NS*-neon.md`. The search of the
 whole book for their kinds was six free cold reads by Claude subagents, one per group of files, each given the
 counted places with the judges' reasons and told to calibrate on them rather than on its own threshold; their reports
-are in the evidence under `sample-2c91bce/sweep/`.
+are in the evidence under `sample-2c91bce/sweep/`. The corrections were then read again: free cold reads of each
+correction round, two paid re-reads by the sampler (of `391163c` and `21832e1`), and the sampler's read-through of the
+77 body pages the sample did not draw; what they counted was corrected here too (decisions 4 to 9).
 
 ## Goals / Non-Goals
 
 Goals: every counted place corrected, with every place of the same kinds in the book, in the book's voice and in the
-fewest words, keeping each passage's facts.
+fewest words, keeping each passage's facts; and the places that the read-through and the re-reads of the corrections
+counted, with their kinds.
 
 Non-Goals:
 
-- Places of other kinds, and places the search did not report.
+- Places of other kinds that no reading in this Change counted.
 - The next sample or read-through, which is the owner's decision.
 
 ## Decisions
 
-1. **The eleven counted places.** 只读 now modifies a task (一项只读任务，答案唯一), in the orchestrate chapter's two
+Quotations give the wording at the head; where a later decision changed an earlier wording, the later decision
+records the change.
+
+1. **The eleven counted places.** 只读 no longer modifies 问题: the work is 答案唯一的只读问答, in the orchestrate chapter's two
    places and appendix D's account of the same trials. The evaluate chapter's standard deviation assumes the forty
    answers of the two methods independent, which both the formula and the 30-point bound need (the counted reading
    left the two groups' independence unstated); the product of probabilities there and in the run chapter assumes the
@@ -28,7 +34,7 @@ Non-Goals:
    rules, instruction files and memory banks: a check carries a requirement and a permission a limit, which 存放之处
    did not cover. 规则见本章下文，其余在…… replaces the blended 除……外. Appendix C lists Magpie alone beside TeamAI, so
    等 goes. Each machine holds the clone and the copied files, so 都有副本, not 各有一份. 转化为 takes 工具 as well as
-   标准; the expert's line now reads 确定架构路线，定义方法论和难题的判断标准，对路线和标准负责，并有决定性的否决权, which
+   标准; the expert's line reads 确定架构路线，定义方法论，定下难题的判断标准，对路线和标准负责，并有决定性的否决权, which
    also removes 定义……架构路线, the same kind.
 2. **The kinds across the book: taken.** Sixty-two edits outside the counted places:
    - K1: 写在 for 放在 (检查、边界 are written, not placed); 从头摸索 for 重新发现 (解决过的 is not rediscovered); 的管理
@@ -40,7 +46,7 @@ Non-Goals:
    - K3: three questions where three criteria follow (knowing); the states pass in order and 受阻 may come at any
      point (bounds); a run's log is not a part of an Inspect task; 问题 for 缺失 where two of three are not a lack; one
      原件 sent to every machine, not 只存一份 (shared, standing); 写成记录 for 写下理由 before a five-item record, and
-     决定按五项写成记录 in the card; the classification exercise offers the standing chapter's levels and allows two,
+     a five-item record of the decision in the card; the classification exercise offers the standing chapter's levels and allows two,
      as its third answer uses both; 亲手做 for 亲手计算; the five questions ask about 它的几个方面, as the growth
      chapter says; a task's content is 默认 a prompt, since `--no-agent` makes the script the content; 清理包含删除,
      since closing a terminal is not deletion; each parameter's 名称、类型、是否必填 and a default where one exists;
@@ -48,10 +54,10 @@ Non-Goals:
      five kinds of run are described in turn, not 各不相同 (the fifth shares the fourth's); 基本条件 where the
      paragraph later names the Codex runs and the reruns.
    - K4: 团队的工作安排; 初级独立运用方法，完成……任务; 那一问问偏了，直接的原因是 for the 之所以……原因是 blend; first.typ
-     states the rule (做过的事先当作没有做，给出的结论先当作未经核实) and then the example; the conclusions table's item
+     states the rule (做过的事先当作没有做，给出的结果先当作未经核实) and then the example; the conclusions table's item
      在动手前决定无法撤回的事 takes the form of its neighbours.
-   - K7: 它让工具做什么 (practice-agent); the 已核验 cell states its basis; 做什么 for 要解决的问题 (orchestrate, whose
-     third column holds the problem); 这一层是什么 (agent); 人离开以后，怎样接替 and 为结果负责 (run); 完整运行过一遍
+   - K7: 它让工具做什么 (practice-agent); the 已核验 cell states its basis; 怎样运作 for 要解决的问题 (orchestrate, whose
+     third column holds the problem); 这一层涉及什么 (agent); 人离开以后，靠什么接替 and 为结果负责 (run); 完整运行过一遍
      (tools); 像样说明什么 (change); 先查什么 (diagnose); 照旧写十二份简报 and nouns in the stage table's 要留下什么
      column (improve); the review comment's 在哪里 names the subquery and the outer query (practice-collaborating);
      要用到的工具, as the sentence before the table says; the quick reference's 怎样做 column and its rows as things to
@@ -125,7 +131,7 @@ Non-Goals:
      script parameter their own reasons (a query changes nothing; a parameter can be undone). The knowing chapter
      says the field does not always hold the disclosure time (some of its records were checked), writes the range as
      逐条比对过的三千多条, and heads its section 入库时间的限度: the recorded ingest time is true, and it does not show
-     what could be had at the time. The choice chapter's 这些影响 replaces 划定的影响 (what is 划定 is the range).
+     what could be had at the time. The choice chapter's 其影响 replaces 划定的影响 (what is 划定 is the range).
    - The first-session chapter sets the trust option in code type without quotation marks, as it sets the other
      options (prompt texts stay quoted, as across the book), and closes the colon's scope with a full stop.
    - token 数 is compared with 字数. The exercise pack's third section, and its cell in the table, point to where the

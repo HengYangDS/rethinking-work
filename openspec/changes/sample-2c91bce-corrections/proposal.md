@@ -21,6 +21,9 @@ release; which sample or read-through follows is the owner's decision.
 - The read-through of the 77 unsampled body pages at `391163c` counted 25 items at 19 places; they are corrected
   with their kinds (design decision 7): figure captions without a final full stop, direct questions with a question
   mark, figure 2's first filter naming the research range, and wording, punctuation or type at the other places.
+- The corrections were read again (free cold reads, and the sampler's paid re-reads of `391163c` and `21832e1`);
+  what they counted is corrected with its kind, among others Git's form in appendix A's tool table, the writing
+  chapter's 不写条件、限度和由谁负责, and the collaboration card's five-item record (design decisions 4 to 9).
 - No requirement of the book changes.
 
 ## Capabilities
