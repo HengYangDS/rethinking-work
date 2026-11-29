@@ -74,12 +74,14 @@ Non-Goals:
 15. The sampler's re-read of `fd934cd` (`reread-fd934cd/RESULT.md`) counted two places. The trigger sentence's 启动
     had no object and could read as the gateway starting itself, as it does in the chapter's 网关作为后台服务启动; it
     reads 网关到时启动它, one character shorter. Appendix D's 条件与结果 column wrote counts of runs in Chinese numerals
-    except 有 11 次…其中 5 次 (GB/T 15835—2011, one form for one category in one context). Decided for the kind: in that
-    column, counts of runs, of lines (of a log or of a data file) and of items are one category and take Chinese
-    numerals, so 十一次, 五次, 十一行 (twice), 五千行 and 前二百行; numbers read or compared as measurements stay Arabic: the
-    two values the model invented (418, 1284), the coverage 71.66%, and the token experiment's 100 characters against
+    except 有 11 次…其中 5 次 (GB/T 15835—2011, one form for one category in one context). Decided for the kind, by a
+    number's role in its sentence rather than by what it counts: in that column, counts that stand alone take Chinese
+    numerals, so 十一次, 五次, 十一行 (the delegation row), 五千行 and 前二百行, as the chapters write them; a number set
+    against other numbers as a measurement stays Arabic with them: the file's 11 行 against the two values the model
+    invented (418, 1284), as `agent.typ` writes it; the coverage 71.66%; the token experiment's 100 characters against
     101 tokens and 31,389 against 2,838 tokens. The 次数 column keeps its digits. The chapters write no count of runs in
-    Arabic numerals (searched).
+    Arabic numerals (searched). A cold read of the first version (`sample-2039b35/coldread/cold-reader-5ad4c63.md`)
+    found that it had made 11 行 Chinese beside 418 and 1284; it is Arabic again.
 
 ## Risks / Trade-offs
 
