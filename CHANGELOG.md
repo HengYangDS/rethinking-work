@@ -17,6 +17,9 @@ itself claim editorial acceptance.
 ### Changed
 
 - The repository runs ETHOS 0.2.0-beta.12, from the release's own declaration.
+- The pinned tools move to their latest stable releases: DuckDB 2.0.1, oasdiff 1.41.0, CUE 0.18.0, Vale 3.29.0 and
+  uv 0.13.10, with coverage 7.17.5 and packaging 26.4 in the Python lock. Python stays on 3.12 until ETHOS's
+  repository paradigm allows 3.14.
 - Chapter 29, now 「目标与认可」, presents the four stages and eight grades as goals, the five tiers by what each
   means and the next step it points to, and the principles of assessment, recognition and guidance; the detailed
   conditions, evidence counts and procedure are left to the department's guidelines.
