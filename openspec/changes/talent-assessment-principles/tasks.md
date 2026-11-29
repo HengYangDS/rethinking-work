@@ -1,15 +1,17 @@
 # Tasks
 
-Scope: state chapter 29's assessment by its principles, and run the lane's final reviews and proof. New scope enters
+Scope: rebuild chapter 29 on its essence, correct the place the paid re-read of `a49b574` counted, and run the
+lane's final reviews and proof. New scope enters
 as a task here before it is worked.
 
 ## 1. Chapter
 
-- [x] 1.1 The section 「评定」 states its principles and each tier's meaning, without conditions, counts or procedure;
-      done when the free cold read's points are taken or answered in the design.
+- [x] 1.1 Chapter 29 states its essence, the grades and the five tiers qualitatively, without conditions, counts or
+      procedure; done when the owner has approved the draft and the cold reads' points are taken or answered.
 - [x] 1.2 The chapters that point to chapter 29 still hold; done when the design names each pointer and what answers
       it.
 - [x] 1.3 The changelog records the change under Unreleased; done when the light checks pass.
+- [x] 1.4 The place the paid re-read of `a49b574` counted is corrected; done when design decision 9 covers it.
 
 ## 2. Verification
 

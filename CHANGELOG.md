@@ -21,9 +21,10 @@ itself claim editorial acceptance.
   2026-11-29: DuckDB 2.0.1, oasdiff 1.41.0 (named so in the tool map), Vale 3.29.0 and uv 0.13.10, with coverage
   7.17.5 and packaging 26.4 in the Python lock. The unused CUE pin is removed; ETHOS compiles the CI source with its
   own. Python stays on 3.12 until ETHOS's repository paradigm allows 3.14.
-- Chapter 29's assessment section states its purpose and principles and says each tier in one sentence, with the
-  next step it points to and what a promotion confirms; the tiers' conditions, the support steps and promotion's
-  counts are left to the department's guidelines.
+- Chapter 29 is rebuilt on one question, whom a person's work makes reliable: delivery, system building and team
+  building as that reliability at three reaches, growth as its widening, the five tiers said qualitatively, and
+  next-grade responsibility following will and ability already shown. Conditions, counts and procedure are left to
+  the department's guidelines; the chapter takes two pages.
 - Chapter 29, now 「目标与认可」, presents the four stages and eight grades as goals, the five tiers by what each
   means and the next step it points to, and the principles of assessment, recognition and guidance; the detailed
   conditions, evidence counts and procedure are left to the department's guidelines.
