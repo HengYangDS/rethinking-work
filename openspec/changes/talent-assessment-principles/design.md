@@ -62,6 +62,10 @@ Non-Goals:
     sentence says will and ability need not wait for the responsibility to be handed over before they show. Two notes
     the judges did not count need no change: the case's 上半年 and 期末 make 一期 the half-year, and the leading
     chapter's 事先讲明的标准 is the standard each grade states here (每一级写明).
+11. **The places the paid re-read of `8bbecca` counted.** Two collocations in the same passages (row 1-11, one
+    outside judge each): 推高 fitted 数量 but not 篇幅 or 速度, and each quantity now takes its own predicate; 成立 took
+    这份可靠 as its subject, and the results are now what stays reliable without their author. 可靠就止于他本人 two
+    paragraphs on was read by every judge at `cc1c28d` and not counted; it stays.
 
 ## Risks / Trade-offs
 

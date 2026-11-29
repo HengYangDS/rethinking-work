@@ -14,6 +14,8 @@ as a task here before it is worked.
 - [x] 1.4 The place the paid re-read of `a49b574` counted is corrected; done when design decision 9 covers it.
 - [x] 1.5 The four places the paid re-read of `cc1c28d` counted are corrected; done when design decision 10 covers
       them.
+- [x] 1.6 The two places the paid re-read of `8bbecca` counted are corrected; done when design decision 11 covers
+      them.
 
 ## 2. Verification
 
