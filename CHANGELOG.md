@@ -63,6 +63,14 @@ itself claim editorial acceptance.
   beside a formula take the formula's form; one subject carries both predicates of the report's attribution; the
   rule, not the case, holds for most records; the third check after compaction takes the form of the first two; and
   two lists of alternatives no longer read as choice questions.
+- The places that the fourth error-rate sample of the next edition counted, and their kinds across the book, are
+  corrected: other classification data shares the revision of its standard, not the data; what was done along the way
+  is 事, not 功夫 completed; 担得起 takes the responsibility for a result; ingestion time tells what the system held when
+  each value is kept with it and corrections do not overwrite it; the choice chapter counts the fee, compute and
+  storage, the people's time its activities spend and the cost of a later exit without overlap, and its first way is
+  a small trial; the
+  reconciliation queries are described by what they return; and the pointers before the agent chapter's run table and
+  to the boundaries chapter end with a full stop and say what that chapter gives.
 
 ## [0.2.9] - 2026-11-28
 
