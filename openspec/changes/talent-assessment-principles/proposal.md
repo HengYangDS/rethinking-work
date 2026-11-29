@@ -22,7 +22,8 @@ will and ability show.
 - Conditions, counts, procedure, comparison, privacy, the bottom lines and the records list leave the chapter; the
   department's guidelines stay authoritative for them. The leading chapter's pointer to the removed support steps goes.
 - The paid re-read of `a49b574` counted the evaluate chapter's 一道 beside 10 到 20 道; the count leaves that clause.
-  The paid re-read of `cc1c28d` counted four collocations in chapter 29; each is reworded.
+  The paid re-reads of `cc1c28d` and `8bbecca` counted four and then two collocations in chapter 29; each is
+  reworded.
 - The lane's final head is reviewed (the commands review and the paid re-read of every passage changed since the last
   re-read) and proved once, for this Change and the two archived before it in the lane.
 
