@@ -55,9 +55,11 @@ Non-Goals:
 
 ## Risks / Trade-offs
 
-- **Layout.** The corrections change line counts only on two chapters' last pages (the knowing chapter 9 → 11 lines,
-  the choice chapter 19 → 18) on a scratch build; the edition stays at 196 pages, every chapter on its pages, and the
-  three layout rules checked early pass. `tests/test_layout.py` decides in a host ticket.
+- **Layout.** The condition added in the knowing chapter took a second line on p. 22 and split the sample box at the
+  page's foot, two lines on the next page; the layout ticket of `5e18479` refused it. The paragraph above gives the
+  line back (「使用数据的人」 becomes the chapter's own 「使用者」, 「全部核对过」 becomes 「都核对过」). Every chapter keeps
+  its pages and every last page its lines, but the choice chapter's, one line shorter; the edition stays at 196
+  pages. `tests/test_layout.py` decides in a host ticket.
 - **Counts the earlier sample did not make.** Six of the eleven counted places sit on text unchanged since `01dc80a`,
   where the third sample's judges read them and counted none. They are corrected all the same: the acceptance rule
   counts any judge's yes, and none of the corrections loses meaning.
