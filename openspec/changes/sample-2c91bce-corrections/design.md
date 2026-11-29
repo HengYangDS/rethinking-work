@@ -145,6 +145,13 @@ Non-Goals:
    Four are answered: the text states the range in its own sentence (第 11 行的 S99 不在研究范围内，不计入), so the
    figure's first box may name it; the caption's 当时可用的版本 and the box 4 只有值 are unchanged and read in the
    figure's sequence; and short questions joined by commas under one question mark are the table's question form.
+9. **The paid re-read of `21832e1`** (the sampler's `reread-21832e1/RESULT.md`) counted one place, corrected; the
+   commands review of `21832e1` found nothing. Decision 6's card wording 留给接手者的决定 reads first as decisions left
+   for the successor to make, the opposite of the card's meaning. The card now reads 已作的决定要留给接手的人，就按五项
+   写成记录, with the choice chapter's 留给接手的人, and its three items take semicolons. Its kind: every other 留给 in
+   the book names something handed over (理由, 检查, 判断 left to the reader) or something left for the other side to
+   do on purpose (留给人的就是一件事, 留给对方的只有两件事); none has a noun the receiver could be read as making
+   against the meaning. The card's item now takes two lines on p. 178, the chapter's last page, which has room.
 
 ## Risks / Trade-offs
 
