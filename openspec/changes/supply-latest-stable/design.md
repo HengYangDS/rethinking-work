@@ -44,3 +44,6 @@ Non-Goals:
 - **DuckDB 2.0.1, oasdiff 1.41.0 and uv 0.13.10** are run only by the full proof's tests: the exercises' queries are
   compared with their expected files, oasdiff's breaking-change check with its exact finding and exit codes, and the
   test environment is synchronized by the locked uv. The readiness gates at the commit do not run them.
+- **One proof for the lane.** The full proof runs once, on the lane's final head after the next Change
+  (`sample-01dc80a-corrections`), whose tasks carry it; a failure there from these moves is corrected in that lane
+  before it lands.
