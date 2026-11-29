@@ -40,6 +40,11 @@ itself claim editorial acceptance.
   asks about a trigger, a caller or a process; the run chapter uses 即时通信 and says which safeguard stops which late run; and
   the memory figure draws the correction as conditional. The re-reads of the corrections led to plainer wording in
   the same passages, and appendix D's case table now writes its counts in Arabic numerals, as its count column does.
+- The eleven errors that the second error-rate sample of the next edition counted, and places of their kinds across
+  the book, are corrected: a read-only task, not a read-only question; independence, not absence of correlation, under
+  the probability statements; table headers that read with every cell under them (the roles, agent layers, run,
+  orchestration, diagnosis, adoption-stage and quick-reference tables among them); verbs and modifiers that fit each
+  of their objects; counts and definitions that agree with what follows them; and blended constructions split.
 
 ## [0.2.9] - 2026-11-28
 
