@@ -53,6 +53,12 @@ itself claim editorial acceptance.
   full stop, the questions to ask carry question marks, the snapshot figure names the research range in its first
   step, asking a colleague is said to vouch for what explicitness must achieve (that the content reaches the other
   person) rather than for explicitness itself, and fifteen other places are corrected in wording, punctuation or type.
+- The places that the whole-body error-rate sample of the next edition counted, and their kinds across the book, are
+  corrected: 撤回 takes an action, not the deleted data, the cost or a loss; the three criteria correspond to the conditions
+  rather than derive from them; the question chapter's case writes its coverage figures as percentages, and counts
+  beside a formula take the formula's form; one subject carries both predicates of the report's attribution; the
+  rule, not the case, holds for most records; the third check after compaction takes the form of the first two; and
+  two lists of alternatives no longer read as choice questions.
 
 ## [0.2.9] - 2026-11-28
 
