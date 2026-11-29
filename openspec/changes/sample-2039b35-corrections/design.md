@@ -89,7 +89,10 @@ Non-Goals:
     second, at `c83478c` (`coldread/cold-reader-c83478c.md`), found one more count of one (只有 1 句规则) and four notes on
     names and wording, taken; an errors-only read at `9476694` (`coldread/cold-reader-9476694.md`) showed that a
     distributive 各 with 一 is a count too (各 1 批 beside 共 2 批, 各 1 个 beside 3 种), so 各 1 份, 各 1 个 and 各 1 批 are
-    Arabic throughout the table. The
+    Arabic throughout the table. The re-read of `9c76a79` (`reread-9c76a79/RESULT.md`) split on whether 一份 before
+    a file is a count or an article and counted two places on one judge each; the numeral is dropped there and in its
+    kind (放只有 1 句规则的 `AGENTS.md`, 只有写着标记词的 `AGENTS.md`, 每次都用新目录, 供应商说明中夹带着), which settles
+    them without a ruling on 一. The
     chapters write no count of runs in Arabic numerals (searched); the rule is the table's, not the book's.
 
 ## Risks / Trade-offs
