@@ -94,6 +94,12 @@ Non-Goals:
    first.typ keeps 结果 as its paragraph names it; the standing chapter names what is written up (把理由连同其他几项写成
    一条记录); and the conclusion 在动手之前决定无法撤回的事 now reads alike in the root chapter, the closing chapter and
    appendix D.
+5. **The free cold read of `e75f250`** (`coldread/cold-reader-e75f250.md`) found no error. Of its three notes, two
+   are taken: the figure assumes independent answers, while per-question comparison helps where questions differ in
+   difficulty, so the sentence says so (题目难易不一时，还可逐题对照); the conclusion on irreversible steps reads 在动手前
+   决定无法撤回的事 in the root and closing chapters, as appendix D does (appendix D's 动手之前 left one character alone
+   on its last line). Not taken: 它的手 opens the 工具 cell and the list that follows names what the layer covers, which
+   the reader found reads with the header.
 
 ## Risks / Trade-offs
 
@@ -101,6 +107,6 @@ Non-Goals:
   line count as `2c91bce`'s, and the three early layout rules pass. The first draft's wording for the orchestrate
   chapter (只读不写就能答出的问题) pushed it to an eighth page, 199 in all; 只读任务 keeps it at seven. The first wording of
   the 已核验 cell left one character alone on p. 29. The evaluate chapter's last page is full: the cold read's
-  sentence on per-question comparison fits by shorter wording in the same paragraph (同一种做法再做一遍, 两者之差).
+  sentence on per-question comparison fits by shorter wording in the same paragraph (同一种做法再做一遍, 两者之差, 也限制).
 - **Answered places.** Twenty-four of the places the search reported are answered, not changed; a judge may read one of
   them otherwise.
