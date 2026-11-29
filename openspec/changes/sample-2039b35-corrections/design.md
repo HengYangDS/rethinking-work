@@ -92,7 +92,8 @@ Non-Goals:
     Arabic throughout the table. The re-read of `9c76a79` (`reread-9c76a79/RESULT.md`) split on whether 一份 before
     a file is a count or an article and counted two places on one judge each; the numeral is dropped there and in its
     kind (放只有 1 句规则的 `AGENTS.md`, 只有写着标记词的 `AGENTS.md`, 每次都用新目录, 供应商说明中夹带着), which settles
-    them without a ruling on 一. The
+    them without a ruling on 一. An errors-only read of `83de4e8` (`coldread/cold-reader-83de4e8.md`) found no error and
+    named the two numerals left in cells with Arabic counts (为写入列的一条, 写着一个标记词); both are dropped the same way. The
     chapters write no count of runs in Arabic numerals (searched); the rule is the table's, not the book's.
 
 ## Risks / Trade-offs
