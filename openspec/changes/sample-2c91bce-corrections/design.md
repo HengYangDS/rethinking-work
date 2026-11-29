@@ -83,12 +83,24 @@ Non-Goals:
    - back-matter.typ:29: distributive; Hindsight, AIGW and Bitwarden use a model or an account.
    - back-matter.typ:91: 等 holds; three `Edit` forms admitted the write (the agent-practice evidence's `FINDINGS.md`,
      row E10w: `Edit(out/**)`, `Edit(/out/**)`, `Edit(./out/**)`).
+4. **The free cold read of `7f62a2d`** (`sample-2c91bce/coldread/cold-reader-7f62a2d.md` in the evidence) found one
+   error and one place of the same kind left, both taken: the layer table's header is 这一层涉及什么, which reads with
+   the 编排 and 评测 cells as well; the Inspect sentence glosses its parts without 即. Its notes, all taken: under the
+   stated independence a per-question comparison does not narrow the spread, so the sentence says what it removes
+   (难易的影响); 每个决定 in the card; 定义方法论，定下难题的判断标准; 标出 for 排出 in the review comment; 那条消息
+   for the doubled 那一问问; the three trials are 答案唯一的只读问答, the term the chapter's own card body uses
+   (只读问答), so no task has an answer; 靠什么接替, which reads with the means and the person in the run table and
+   agrees with the prose (由什么接替); 怎样运作 for the orchestration table, whose cells describe how each kind works;
+   first.typ keeps 结果 as its paragraph names it; the standing chapter names what is written up (把理由连同其他几项写成
+   一条记录); and the conclusion 在动手之前决定无法撤回的事 now reads alike in the root chapter, the closing chapter and
+   appendix D.
 
 ## Risks / Trade-offs
 
 - **Layout.** A scratch build of the corrections has 198 pages, every chapter on its pages with the same last-page
   line count as `2c91bce`'s, and the three early layout rules pass. The first draft's wording for the orchestrate
   chapter (只读不写就能答出的问题) pushed it to an eighth page, 199 in all; 只读任务 keeps it at seven. The first wording of
-  the 已核验 cell left one character alone on p. 29.
+  the 已核验 cell left one character alone on p. 29. The evaluate chapter's last page is full: the cold read's
+  sentence on per-question comparison fits by shorter wording in the same paragraph (同一种做法再做一遍, 两者之差).
 - **Answered places.** Twenty-four of the places the search reported are answered, not changed; a judge may read one of
   them otherwise.
