@@ -1,0 +1,94 @@
+## Context
+
+See the [proposal](proposal.md). The counted places, their judges, reasons and proposed fixes are in the sampler's
+`run-2c91bce/errors.tsv` and `RESULT.md`; Neon's reasons in full are in its `neon/NS*-neon.md`. The search of the
+whole book for their kinds was six free cold reads by Claude subagents, one per group of files, each given the
+counted places with the judges' reasons and told to calibrate on them rather than on its own threshold; their reports
+are in the evidence under `sample-2c91bce/sweep/`.
+
+## Goals / Non-Goals
+
+Goals: every counted place corrected, with every place of the same kinds in the book, in the book's voice and in the
+fewest words, keeping each passage's facts.
+
+Non-Goals:
+
+- Places of other kinds, and places the search did not report.
+- The next sample or read-through, which is the owner's decision.
+
+## Decisions
+
+1. **The eleven counted places.** 只读 now modifies a task (一项只读任务，答案唯一), in the orchestrate chapter's two
+   places and appendix D's account of the same trials. The evaluate chapter's standard deviation assumes the forty
+   answers of the two methods independent, which both the formula and the 30-point bound need (the counted reading
+   left the two groups' independence unstated); the product of probabilities there and in the run chapter assumes the
+   runs or steps independent, not uncorrelated. The roles table's third column is 必须做到什么, which reads with every
+   cell, and the two cells that did not read with it as phrases (对结果从头到尾负责, 把决定记在自己名下) say what the role
+   does. 核实事实 is separate from 统一定义. The working environment is 这些内容的载体, as the same chapter calls skills,
+   rules, instruction files and memory banks: a check carries a requirement and a permission a limit, which 存放之处
+   did not cover. 规则见本章下文，其余在…… replaces the blended 除……外. Appendix C lists Magpie alone beside TeamAI, so
+   等 goes. Each machine holds the clone and the copied files, so 都有副本, not 各有一份. 转化为 takes 工具 as well as
+   标准; the expert's line now reads 确定架构路线，定义方法论和难题的判断标准，对路线和标准负责，并有决定性的否决权, which
+   also removes 定义……架构路线, the same kind.
+2. **The kinds across the book: taken.** Sixty-two edits outside the counted places:
+   - K1: 写在 for 放在 (检查、边界 are written, not placed); 从头摸索 for 重新发现 (解决过的 is not rediscovered); 的管理
+     before 构建成 (节奏、风险 are not built into a system, their management is); 落到 for 落实到 (判断、证据); 用对工具，
+     守住规范 and 使用工具、执行流程; 查询去算、测试核验 (agent chapter, twice); 来定 for 建立 (a responsible person is
+     named, not built); 日常维护的投入 as an item of an account; 版本 变过, not 改动过; 由谁负责, not 删掉……负责人;
+     通读一遍 for 会……读过.
+   - K2: 学习和维护它的负担; the output of `git log --oneline -20`, not the command, is compact.
+   - K3: three questions where three criteria follow (knowing); the states pass in order and 受阻 may come at any
+     point (bounds); a run's log is not a part of an Inspect task; 问题 for 缺失 where two of three are not a lack; one
+     原件 sent to every machine, not 只存一份 (shared, standing); 写成记录 for 写下理由 before a five-item record, and
+     决定按五项写成记录 in the card; the classification exercise offers the standing chapter's levels and allows two,
+     as its third answer uses both; 亲手做 for 亲手计算; the five questions ask about 它的几个方面, as the growth
+     chapter says; a task's content is 默认 a prompt, since `--no-agent` makes the script the content; 清理包含删除,
+     since closing a terminal is not deletion; each parameter's 名称、类型、是否必填 and a default where one exists;
+     appendix A lists 先读.txt among the folder's contents; the steps in `~/first-session` are named as steps; the
+     five kinds of run are described in turn, not 各不相同 (the fifth shares the fourth's); 基本条件 where the
+     paragraph later names the Codex runs and the reruns.
+   - K4: 团队的工作安排; 初级独立运用方法，完成……任务; 那一问问偏了，直接的原因是 for the 之所以……原因是 blend; first.typ
+     states the rule (做过的事先当作没有做，给出的结论先当作未经核实) and then the example; the conclusions table's item
+     在动手前决定无法撤回的事 takes the form of its neighbours.
+   - K7: 它让工具做什么 (practice-agent); the 已核验 cell states its basis; 做什么 for 要解决的问题 (orchestrate, whose
+     third column holds the problem); 这一层是什么 (agent); 人离开以后，怎样接替 and 为结果负责 (run); 完整运行过一遍
+     (tools); 像样说明什么 (change); 先查什么 (diagnose); 照旧写十二份简报 and nouns in the stage table's 要留下什么
+     column (improve); the review comment's 在哪里 names the subquery and the outer query (practice-collaborating);
+     要用到的工具, as the sentence before the table says; the quick reference's 怎样做 column and its rows as things to
+     do.
+3. **The kinds across the book: answered, not changed.**
+   - front-matter.typ:20, 22: the book's 做出来 takes 一件事, and 数据处理 is a piece of work; the one thing the book
+     says is a thesis whose clauses are its consequences (因此, 也).
+   - work.typ:25, 27: a table's boundary includes what it classifies by; other classification data are revised with
+     their standards.
+   - team.typ:5, 9: 提及 is exact. The two platforms share one data dependency; their documents, code and
+     configuration never mention each other. 涉及, the proposed word, would contradict the dependency.
+   - leading.typ:3 (建立……能力) and leading.typ:23 (不只为……还要): standard usage.
+   - practice-agent.typ:60: a unit is part of a value's format (bps or %).
+   - evaluate.typ:36: 记录 heads the whole list (请求、工具调用、失败和耗时记录).
+   - standing.typ:21 and memory.typ:8: 理由 in the broad sense the section opens with (why, what was excluded, on what
+     it rests); the four carriers are named by what each keeps, line by line.
+   - orchestrate.typ:10: 交代 and 等待 are intransitive here; 结果 is the object of 核验并合并.
+   - orchestrate.typ:47 (本书所用的工具 over 宿主里的子智能体) and appendix C's 工具 and 职能 columns: tool in the broad
+     sense appendix C's opening sets, the ways of extending an agent that the tools chapter lists; the columns are
+     labels, not phrases.
+   - agent.typ:87 (它的手 with 钩子): 它 is the agent, and hooks are one of the four ways the tools chapter gives it a
+     capability.
+   - run.typ:85, 93: original records are facts as they stand now; the row's reader is the person the next row's
+     通知 reaches. The run chapter's last page is full.
+   - boundaries.typ:15, 23: the note's 边界 covers the delegation's limits and controls, as its title 划边界 does; a
+     cell may carry a note on its mode.
+   - tools.typ:101: the hook events are named by when they fire, as the host's own names are (`PreToolUse`,
+     `PostToolUse`, `PostCompact`).
+   - back-matter.typ:29: distributive; Hindsight, AIGW and Bitwarden use a model or an account.
+   - back-matter.typ:91: 等 holds; three `Edit` forms admitted the write (the agent-practice evidence's `FINDINGS.md`,
+     row E10w: `Edit(out/**)`, `Edit(/out/**)`, `Edit(./out/**)`).
+
+## Risks / Trade-offs
+
+- **Layout.** A scratch build of the corrections has 198 pages, every chapter on its pages with the same last-page
+  line count as `2c91bce`'s, and the three early layout rules pass. The first draft's wording for the orchestrate
+  chapter (只读不写就能答出的问题) pushed it to an eighth page, 199 in all; 只读任务 keeps it at seven. The first wording of
+  the 已核验 cell left one character alone on p. 29.
+- **Answered places.** Twenty-four of the places the search reported are answered, not changed; a judge may read one of
+  them otherwise.
