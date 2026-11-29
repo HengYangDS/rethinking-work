@@ -67,3 +67,7 @@ Non-Goals:
   is the collocation of 对结果负责, which the paragraph opens with. 上一章 three times in the change chapter's two
   paragraphs, and 「信任的目录默认是 `workspace-write` 沙箱」 in the first-task chapter: read by every judge so far and
   not counted, outside this Change's places.
+- **The run chapter's paraphrase.** The re-read of `1ced6a4` counted nothing; one note (not counted) observed that
+  `run.typ` says 「动手本身以外的许多事」 where the work and change chapters say 「不少事」. It stays: the run chapter
+  restates the point (「讲过」), it does not quote it, and 许多 keeps the sentence's next clause, 「同样顺带做了不少事」,
+  from repeating 不少事.
