@@ -45,6 +45,9 @@ itself claim editorial acceptance.
   the probability statements; table headers that read with every cell under them (the roles, agent layers, run,
   orchestration, diagnosis, adoption-stage and quick-reference tables among them); verbs and modifiers that fit each
   of their objects; counts and definitions that agree with what follows them; and blended constructions split.
+- The places that a read-through of the remaining body pages counted are corrected: figure captions end without a
+  full stop, the questions to ask carry question marks, the snapshot figure names the research range in its first
+  step, asking is said to stand in for explicitness rather than vouch for it, and fifteen other places are corrected in wording, punctuation or type.
 
 ## [0.2.9] - 2026-11-28
 

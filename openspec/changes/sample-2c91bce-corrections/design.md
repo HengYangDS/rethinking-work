@@ -109,6 +109,33 @@ Non-Goals:
    mention of the five items concerns a record left to a successor or names the delegation's five items; lowercase
    git stays where it names the command (`git worktree`, as in the orchestration chapter's heading and appendix C),
    and the other tools are written in their own form (jq, npm, curl).
+7. **The read-through of the 77 unsampled body pages at `391163c`** (the sampler's
+   `readthrough-391163c/errors-detail.md`) counted 25 items at 19 places, all corrected with their kinds:
+   - Figure captions end without a full stop (GB/T 15834—2011 A.1) in all six figures, not only figure 1; the
+     centring test's note no longer says that a caption ends with a mark.
+   - The six direct questions in the question chapter's column 听到时可以问 take a question mark. The book's other
+     question-shaped cells name a matter to settle or a thing to check (要定的事项, 先查什么, 它改的是什么) and stay.
+   - Figure 2's first filter names the research range (范围内，公布、入库都不晚于冻结时刻), so S99 leaves where the text
+     says it does; the caption no longer counts six securities, and the description names the range.
+   - Asking stood in for writing down, so the invariants chapter says asking 代替了显性, and the frame says the
+     practices vouch for a condition 或者代替它. This reverses the point left in `both-halves-of-the-stance` (作保 for
+     显性): a judge counted it, and that Change's own reason, asking stood in for writing down, is 代替. The frame's
+     word 作保 stays.
+   - The invariants chapter writes checks for the errors (针对可能出现的错误事先写好检查) and gives the query and the
+     script parameter their own reasons (a query changes nothing; a parameter can be undone). The knowing chapter
+     says the field does not always hold the disclosure time (some of its records were checked), writes the range as
+     逐条比对过的三千多条, and heads its section 入库时间的限度: the recorded ingest time is true, and it does not show
+     what could be had at the time. The choice chapter's 这些影响 replaces 划定的影响 (what is 划定 is the range).
+   - The first-session chapter sets the trust option in code type without quotation marks, as it sets the other
+     options (prompt texts stay quoted, as across the book), and closes the colon's scope with a full stop.
+   - token 数 is compared with 字数. The exercise pack's third section, and its cell in the table, point to where the
+     command is: the pack's note names the reader note, and only the source repository gets a `just` command. MCP is
+     glossed 模型上下文协议 at its first use (p. 59); the other letter words in prose (API, JSON, CSV, SQL, UTC, URL,
+     PDF) are in common use in a data department, and RTK and AIGW are names. 做事的方法 is passed on 在带教中;
+     every other 带教 takes a person or stands alone. 这几条是否都已具备 replaces 每个人是否具备这几条, since the first
+     three are conditions of the task. The collaboration card says 停下受影响的那一部分，并向上报告, as the roles
+     chapter does; no other place restates the five situations. The exercise calls the one line a 请求; the document
+     it asks for is the 请示.
 
 ## Risks / Trade-offs
 
@@ -117,5 +144,7 @@ Non-Goals:
   chapter (只读不写就能答出的问题) pushed it to an eighth page, 199 in all; 只读任务 keeps it at seven. The first wording of
   the 已核验 cell left one character alone on p. 29. The evaluate chapter's last page is full: the cold read's
   sentence on per-question comparison fits by shorter wording in the same paragraph (同一种做法再做一遍, 两者之差, 也限制).
+  With the read-through's corrections the scratch build keeps 198 pages and every chapter's last-page line count;
+  figure 2's nodes are 60 mm wide, not 46, because the range label wrapped across the arrow in the narrower box.
 - **Answered places.** Twenty-four of the places the search reported are answered, not changed; a judge may read one of
   them otherwise.
