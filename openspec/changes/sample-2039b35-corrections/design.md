@@ -82,9 +82,12 @@ Non-Goals:
     只让它运行 1 条指定的命令, 派出 1 个通用类型的帮手); 一 that can be dropped is the indefinite article and stays (写出一
     条命令), as do 同一, 另一种, 每一, 任何一, 哪一, 一对, 一半, 各一个 and 各一批, ordinals (第一轮, 第二次), 几 and the 一个
     paired with it (一个汉字约合几个 token), and quoted words (“应该得到五只”). Trial names that carried a count were
-    renamed (修复筛选条件, 帮手的类型), and the `plan` row cites the first by name. A cold read of the whole table at
+    renamed after what the row asks (零收益行的修复, 各类帮手读到什么), and the `plan` row cites the first as 本表第一行
+    那份委托. A cold read of the whole table at
     `0f424e0` (`sample-2039b35/coldread/cold-reader-0f424e0.md`) found the places the first statement of this rule had
-    left (the trial names, 共两批, two counts of one) and an ambiguity in the `plan` row (只改 1 行的修复委托), all taken. The
+    left (the trial names, 共两批, two counts of one) and an ambiguity in the `plan` row (只改 1 行的修复委托), all taken; a
+    second, at `c83478c` (`coldread/cold-reader-c83478c.md`), found one more count of one (只有 1 句规则) and four notes on
+    names and wording, taken. The
     chapters write no count of runs in Arabic numerals (searched); the rule is the table's, not the book's.
 
 ## Risks / Trade-offs
