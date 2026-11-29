@@ -117,10 +117,10 @@ Non-Goals:
      question-shaped cells name a matter to settle or a thing to check (要定的事项, 先查什么, 它改的是什么) and stay.
    - Figure 2's first filter names the research range (范围内，公布、入库都不晚于冻结时刻), so S99 leaves where the text
      says it does; the caption no longer counts six securities, and the description names the range.
-   - Asking stood in for writing down, so the invariants chapter says asking 代替了显性, and the frame says the
-     practices vouch for a condition 或者代替它. This reverses the point left in `both-halves-of-the-stance` (作保 for
-     显性): a judge counted it, and that Change's own reason, asking stood in for writing down, is 代替. The frame's
-     word 作保 stays.
+   - Asking vouches for what explicitness is for, not for writing down: the invariants chapter says asking
+     替显性要做到的“传到对方手里”作保, the phrase of the 别人 paragraph. This answers the point left in
+     `both-halves-of-the-stance` (作保 for 显性), which a judge has now counted; the frame's word 作保 stays, and so
+     does the section's reasoning built on it (decision 8).
    - The invariants chapter writes checks for the errors (针对可能出现的错误事先写好检查) and gives the query and the
      script parameter their own reasons (a query changes nothing; a parameter can be undone). The knowing chapter
      says the field does not always hold the disclosure time (some of its records were checked), writes the range as
@@ -136,6 +136,15 @@ Non-Goals:
      three are conditions of the task. The collaboration card says 停下受影响的那一部分，并向上报告, as the roles
      chapter does; no other place restates the five situations. The exercise calls the one line a 请求; the document
      it asks for is the 请示.
+8. **The free cold read of `7ae414f`** (`coldread/cold-reader-7ae414f.md`) found one error, taken: the first wording
+   said asking 代替了显性 and split the frame into practices that vouch for a condition 或者代替它, while the section's
+   next paragraphs (作保却失效了, the three questions, the cost of replacing) speak of 作保 only. The wording now in
+   decision 7 keeps one relation throughout. Of its nine notes, five are taken: 其影响 for 这些影响 (its antecedent
+   is the defect); the exercise pack's command 在何处给出, in the sentence and in the cell, which now joins two
+   clauses; token 数与字数并不相等; 把 semble 接入, since the gloss put 协议 nearest to 它; 不作改动 for 不改动什么.
+   Four are answered: the text states the range in its own sentence (第 11 行的 S99 不在研究范围内，不计入), so the
+   figure's first box may name it; the caption's 当时可用的版本 and the box 4 只有值 are unchanged and read in the
+   figure's sequence; and short questions joined by commas under one question mark are the table's question form.
 
 ## Risks / Trade-offs
 

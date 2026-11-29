@@ -191,9 +191,9 @@ class EditionLayout(edition.Edition):
     def test_figures_are_centred_in_the_column(self):
         # A figure stands centred in the text column with its caption centred under it, so the
         # caption's first line, found as above, is centred between the body's margins. The right
-        # margin is where most lines end, since a justified line runs to it. A caption line that ends
-        # with a full-width mark, whose right half is blank, measures a quarter em (about 2pt) off
-        # its centre; a figure set flush left is off by tens of points.
+        # margin is where most lines end, since a justified line runs to it. A caption line that
+        # ends with a full-width mark, whose right half is blank, measures a quarter em (about
+        # 2pt) off its centre; a figure set flush left is off by tens of points.
         lines = [
             (number, "".join(word.text or "" for word in line.findall("pdf:word", NS)))
             + (float(line.get("xMin")), float(line.get("xMax")))
