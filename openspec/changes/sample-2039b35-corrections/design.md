@@ -73,15 +73,17 @@ Non-Goals:
     one of them.
 15. The sampler's re-read of `fd934cd` (`reread-fd934cd/RESULT.md`) counted two places. The trigger sentence's 启动
     had no object and could read as the gateway starting itself, as it does in the chapter's 网关作为后台服务启动; it
-    reads 网关到时启动它, one character shorter. Appendix D's 条件与结果 column wrote counts of runs in Chinese numerals
-    except 有 11 次…其中 5 次 (GB/T 15835—2011, one form for one category in one context). Decided for the kind, by a
-    number's role in its sentence rather than by what it counts: in that column, counts that stand alone take Chinese
-    numerals, so 十一次, 五次, 十一行 (the delegation row), 五千行 and 前二百行, as the chapters write them; a number set
-    against other numbers as a measurement stays Arabic with them: the file's 11 行 against the two values the model
-    invented (418, 1284), as `agent.typ` writes it; the coverage 71.66%; the token experiment's 100 characters against
-    101 tokens and 31,389 against 2,838 tokens. The 次数 column keeps its digits. The chapters write no count of runs in
-    Arabic numerals (searched). A cold read of the first version (`sample-2039b35/coldread/cold-reader-5ad4c63.md`)
-    found that it had made 11 行 Chinese beside 418 and 1284; it is Arabic again.
+    reads 网关到时启动它, one character shorter. Appendix D's 条件与结果 column wrote counts in two forms; the first fix
+    (Chinese numerals, `5ad4c63`, `96db469`) was counted the other way by the re-read of `96db469`
+    (`reread-96db469/RESULT.md`), because the same table's 次数 column writes the same counts in Arabic numerals and a
+    table is its own context (GB/T 15835—2011 4.3; the acceptance document's readings). The rule now, for that column:
+    every count of two or more, and every count of one set against other counts (另 1 次, 各运行 1 次, 触发 1 次, 只改
+    1 行), is in Arabic numerals, as the 次数 column writes them and as 4.1.1 prefers where numbers are counted; 一 as
+    the indefinite article or in 同一, 另一种, 每一, 任何一, 哪一, 一对, 一半 and 各一个 stays Chinese, as do ordinals
+    (第一轮, 第二次) and quoted words (“应该得到五只”). Three places were reworded so that no demonstrative or figurative
+    一 stands among counts: 用 `claude -p` 启动时, 只有测试失败（退出码为 1）时, 按书中步骤的那次运行; and 一行 left
+    two cells (只是大量工作中的一小部分; 把 `checked` 追加进了). The chapters write no count of runs in Arabic numerals
+    (searched); the rule is the table's, not the book's.
 
 ## Risks / Trade-offs
 

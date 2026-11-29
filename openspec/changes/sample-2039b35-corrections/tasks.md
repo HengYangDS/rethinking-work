@@ -17,8 +17,8 @@ owner chose. New scope enters as a task here before it is worked.
 - [ ] 1.6 The sampler's readers' points on `11dc544` and `6fdef43` are taken or answered; done when design decision 13
       covers each.
 - [ ] 1.7 The third cold read's notes are taken or answered; done when design decision 14 covers each.
-- [ ] 1.8 The two places the re-read of `fd934cd` counted, and their kind in appendix D, are corrected; done when
-      design decision 15's forms hold in the table.
+- [ ] 1.8 The places the re-reads of `fd934cd` and `96db469` counted, and their kind in appendix D, are corrected;
+      done when design decision 15's rule holds in the table's 条件与结果 column.
 
 ## 2. Verification
 
