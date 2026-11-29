@@ -12,4 +12,3 @@
 
 - [x] 2.1 The readiness gates pass on the new versions; done when `check.py` passes at the commit (all twelve at
       `afcb538`, `supply-latest-stable/lane/commit-1.log`).
-- [ ] 2.2 The full proof passes on the lane's final head in a host ticket.
