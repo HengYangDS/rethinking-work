@@ -13,6 +13,8 @@ before any release. New scope enters as a task here before it is worked.
       6 covers each.
 - [x] 1.5 The places the read-through of the unsampled pages at `391163c` counted, and their kinds, are
       corrected; done when design decision 7 covers each.
+- [x] 1.6 The place the paid re-read of `21832e1` counted, and its kind, is corrected; done when design decision 9
+      covers it.
 
 ## 2. Verification
 
