@@ -41,13 +41,14 @@ itself claim editorial acceptance.
   the memory figure draws the correction as conditional. The re-reads of the corrections led to plainer wording in
   the same passages, and appendix D's case table now writes its counts in Arabic numerals, as its count column does.
 - The eleven errors that the second error-rate sample of the next edition counted, and places of their kinds across
-  the book, are corrected: a read-only task, not a read-only question; independence, not absence of correlation, under
+  the book, are corrected: a read-only exchange with one answer, not a read-only question; independence, not absence of correlation, under
   the probability statements; table headers that read with every cell under them (the roles, agent layers, run,
   orchestration, diagnosis, adoption-stage and quick-reference tables among them); verbs and modifiers that fit each
   of their objects; counts and definitions that agree with what follows them; and blended constructions split.
 - The places that a read-through of the remaining body pages counted are corrected: figure captions end without a
   full stop, the questions to ask carry question marks, the snapshot figure names the research range in its first
-  step, asking is said to stand in for explicitness rather than vouch for it, and fifteen other places are corrected in wording, punctuation or type.
+  step, asking a colleague is said to vouch for what explicitness must achieve (that the content reaches the other
+  person) rather than for explicitness itself, and fifteen other places are corrected in wording, punctuation or type.
 
 ## [0.2.9] - 2026-11-28
 
