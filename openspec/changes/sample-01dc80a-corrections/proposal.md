@@ -32,5 +32,5 @@ requirement's text changes, so `skip_specs: true` applies.
 
 ## Impact
 
-Eleven files under `book/`. The edition stays at 198 pages, every page with the same number of lines. The full proof
-of the lane's final head, carried over from `supply-latest-stable`, also runs that Change's tool moves.
+Eleven files under `book/`. The edition stays at 198 pages, every page with the same number of lines. The reviews
+and the full proof run on the lane's final head, with the next Change.
