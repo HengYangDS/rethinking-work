@@ -96,6 +96,16 @@ Decisions are the editor's, taken under the author's delegation of 2026-11-30; t
     run, where that server did not connect; no run called an MCP tool. Chapter 20 therefore no longer says that
     `Read` was the agent's only tool, and no longer gives the tools as the reason the ticket's state stayed.
     Appendix D's conditions name the two further runs that connected a server.
+13. **The review of the fourth head (`0aa2efc`) accepted those answers and returned 18 findings on that round's
+    wording; each is answered in the text.** Fourteen differed from a wording of an earlier round or extended
+    one; the readers of both rounds agreed one wording for each, and the text takes it. The cell of chapter 18's
+    table reads 「范围以外的一律拒绝」: the book uses 越界 for what needs a person's consent, so the cell had
+    named one class twice, and 一律 returns. Chapter 26 gives the first condition for fixing a practice in a
+    system as what follows from the sentence before it, then the other two. Four findings were on chapter 20's
+    Paperclip paragraph. The clause on the session's tools leaves it: the paragraph on the command already says
+    that the tools of Paperclip's MCP server were not removed, no run called one of them, and what they can do
+    was not tested, so the paragraph names the tools neither as a reason nor beside the reason. The cause of the
+    repair is named as appendix D names it.
 
 ## Risks / Trade-offs
 

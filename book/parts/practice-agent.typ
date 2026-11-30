@@ -117,7 +117,7 @@ ast-grep run --lang python --pattern 'row["return_bps"]' export_bug.py
 + 只让它查看，提出一个方案：`plan`，或者 Codex 的 `read-only`。项目里的文件保持原样；允许它查看哪些数据，仍按#chapref(<boundaries>, link: false)的边界来确定。
 + 在自己的工作副本中修改代码：`acceptEdits`，或者 Codex 的 `workspace-write` 加 `on-request`；在 `acceptEdits` 下，修改文件无须询问，在工作目录内运行常见的文件命令（包括不带选项的 `rm`）也不询问（见#chapref(<boundaries>, link: false)的试验）。所以开始之前先提交：被 `rm` 删掉的文件中尚未暂存的改动，以及未跟踪的文件，Git 都找不回来。
 + 涉及共享的仓库和数据：`default`，或者 Codex 的 `read-only`，需要写入的那一步由人来做。核对要运行查询、比对结果；在 `default` 下，修改文件、运行只读命令以外的命令，都要先逐条询问，改动原件的每一步都经过人。核对和修改是两件事，修改需要另外获得批准，所以不同意它“顺手修掉”的提议，只让它把有问题的行列出来，不动原件。
-+ 无人值守的定时任务：固定的查询和写文件由脚本做，智能体用 `dontAsk` 档，只给它读文件这一种工具，并停用 MCP 工具（#chapref(<run>)的示例）。按开头放行查询命令，管不住这条命令的其他用法（#chapref(<boundaries>, link: false)）；确需它写文件时，把写文件的工具也列进 `--tools`（新建用 `Write`，修改已有的文件用 `Edit`），再在清单上用 `Edit(路径)` 限定位置；若另给了命令工具，宿主视为只读的命令即使不在清单上也照常运行。再加上步数和花费上限（`--max-turns`、`--max-budget-usd`，只在 `-p` 下有效，见#chapref(<quickref>)）。或者用 Codex 的 `never` 加 `workspace-write`：可写的是启动时的工作目录和 `/tmp`（#chapref(<boundaries>, link: false)），所以在这项任务专用的目录里启动；这两项管的是可写的范围、能否联网和是否询问，不管花费。
++ 无人值守的定时任务：固定的查询和写文件由脚本做，智能体用 `dontAsk` 档，自带的工具只给读文件这一种，并停用 MCP 工具（#chapref(<run>)的示例）。按开头放行查询命令，管不住这条命令的其他用法（#chapref(<boundaries>, link: false)）；确需它写文件时，把写文件的工具也列进 `--tools`（新建用 `Write`，修改已有的文件用 `Edit`），再在清单上用 `Edit(路径)` 限定位置；若另给了命令工具，宿主视为只读的命令即使不在清单上也照常运行。再加上步数和花费上限（`--max-turns`、`--max-budget-usd`，只在 `-p` 下有效，见#chapref(<quickref>)）。或者用 Codex 的 `never` 加 `workspace-write`：可写的是启动时的工作目录和 `/tmp`（#chapref(<boundaries>, link: false)），所以在这项任务专用的目录里启动；这两项管的是可写的范围、能否联网和是否询问，不管花费。
 
 #card[做法卡：选档位][
 - 只查看、只出方案的事，用 `plan` 或 `read-only`。
