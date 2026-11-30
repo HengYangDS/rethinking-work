@@ -4,7 +4,8 @@
 
 The layout SHALL declare once, and the checks SHALL hold: horizontal alignment by kind of element, the text block's
 width as a declared number of characters a line, curly quotation marks set in full character cells, and a lead-in that
-ends with a colon kept on the page of the block it introduces and spaced as a paragraph, whatever the lead-in holds.
+ends with a colon kept on the page of the block it introduces and spaced as a paragraph, whether or not it holds a
+link.
 
 #### Scenario: A table is set
 
@@ -21,7 +22,7 @@ ends with a colon kept on the page of the block it introduces and spaced as a pa
 - **WHEN** a paragraph ending with a colon would end a page
 - **THEN** it moves with the block it introduces, and stands a paragraph step from the text before it.
 
-#### Scenario: A lead-in under a heading links to another page
+#### Scenario: A lead-in under a heading links to the block it introduces
 
-- **WHEN** a paragraph ending with a colon stands directly under a heading and holds a link whose target moves with the block it introduces
-- **THEN** it takes the heading's space above it, as a lead-in without a link does, and the compile settles without a warning.
+- **WHEN** a paragraph ending with a colon stands directly under a heading and holds a link to the block it introduces
+- **THEN** the block stands on the page where it stands under the same lead-in without the link, and the compile gives no warning.
