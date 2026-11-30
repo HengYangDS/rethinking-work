@@ -79,6 +79,11 @@ itself claim editorial acceptance.
   the unattended allowlist lists commands and a write permission; a difference is acceptable when its reason is found
   and is one of three kinds, as the improve chapter now restates it; and the walkthrough's instruction files are
   plural.
+- The places that the sixth error-rate sample of the next edition counted, and their kind across the book, are
+  corrected: two colons' explanations in the walkthrough end with a full stop; the checklist is ticked with 打钩 and
+  the failure row reads 认证失败或权限不足; the diagnose chapter's first error says what it shows and what it cannot
+  support; and eleven clauses that followed a colon's explanation without answering its lead begin sentences of their
+  own.
 
 ## [0.2.9] - 2026-11-28
 
