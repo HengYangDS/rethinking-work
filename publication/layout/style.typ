@@ -43,14 +43,17 @@
 #let page-ceiling = 200
 // The text a piece of content shows, as far as it can be read without layout: enough to see how a
 // paragraph ends.
-#let plain-text(c) = {
-  if type(c) == str { c }
-  else if c.has("text") { c.text }
-  else if c.has("children") { c.children.map(plain-text).join("") + "" }
-  else if c.has("body") { plain-text(c.body) }
-  else if c.has("child") { plain-text(c.child) }
-  else { "" }
+// The pieces of some content that carry its text, in order: strings and elements with a `text` field.
+#let text-pieces(c) = {
+  if type(c) == str { (c,) }
+  else if c.has("text") { (c,) }
+  else if c.has("children") { c.children.map(text-pieces).flatten() }
+  else if c.has("body") { text-pieces(c.body) }
+  else if c.has("child") { text-pieces(c.child) }
+  else { () }
 }
+#let joined(pieces) = pieces.map(piece => if type(piece) == str { piece } else { piece.text }).join("") + ""
+#let plain-text(c) = joined(text-pieces(c))
 // The face of commands and outputs; a paragraph set in it is a line of code.
 // The faces the edition uses, each declared once: the body's Chinese and Latin faces, the sans face of headings,
 // tables and figures, and the code faces. The PDF embeds no other (tests/test_publication.py).
@@ -159,27 +162,24 @@
     it
     last-set.update("paragraph")
   }
+  let introduces(words) = words.trim().ends-with("：")
+  // The step above a paragraph, from what was set before it. The context that reads that state holds the
+  // paragraph's text pieces and not the paragraph: a paragraph with a link is other content in a layout pass that
+  // sees the link's target on another page, and the state would then be read as it stands where the book ends.
+  let step-above(pieces) = context {
+    let before = last-set.get()
+    if introduces(joined(pieces)) { if before != "block" { v(par.spacing, weak: true) } }
+    else if before == "lead-in" { v(par.spacing) }
+  }
   // A paragraph that ends with a colon introduces what follows it: a command, a box, a table or a
   // list. It stays with that block, so that it never ends a page whose next page holds what it
   // introduces. Set after a paragraph, it takes the paragraph step above it; after any other block it
   // takes none, so that block's own step below applies, as it does for any paragraph; below it, the
   // next block's own step applies. Its mark lets layout checks bound the room it leaves when it moves.
   // Codly sets each line of code as a paragraph of its own; such a paragraph is left as it is.
-  let introduces(words) = words.trim().ends-with("：")
-  // The step a paragraph takes above itself from what was set before it: a lead-in takes the paragraph step, except
-  // after a block; any other paragraph takes it after a lead-in, as it does after a paragraph. The context that reads
-  // the state holds the paragraph's words, which tell it from the other paragraphs, and not the paragraph. A paragraph
-  // with a link is different content in every layout pass that moves the link's target to another page; a context
-  // that held it would then be one the pass before had not set, and for such a context Typst reads the state as it
-  // stands at the end of the book. Under a heading that reading moves the lead-in, the pages after it and with them
-  // the target, and the layout does not settle.
-  let step-above(words) = context {
-    let before = last-set.get()
-    if introduces(words) { if before != "block" { v(par.spacing, weak: true) } }
-    else if before == "lead-in" { v(par.spacing) }
-  }
   show par: it => context {
-    let words = plain-text(it.body)
+    let pieces = text-pieces(it.body)
+    let words = joined(pieces)
     let first = if it.body.has("children") { it.body.children.at(0, default: none) } else { it.body }
     if text.font.first() == lower(code-face.first()) {
       it
@@ -189,11 +189,11 @@
       // boundary keeps the weak half cell before the mark from going at the start, so the paragraph takes it back.
       par(h(-0.5em) + it.body)
     } else if introduces(words) {
-      step-above(words)
+      step-above(pieces)
       block(sticky: true, above: 0pt, below: 0pt, [#metadata(none)<lead-in>#it])
       last-set.update("lead-in")
     } else {
-      step-above(words)
+      step-above(pieces)
       it
       last-set.update("paragraph")
     }

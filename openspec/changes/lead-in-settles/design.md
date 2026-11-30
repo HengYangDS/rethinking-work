@@ -10,29 +10,23 @@ What is established, and how:
 - Typst lays a document out in passes; an introspection (a state, a counter, a position) first gets a placeholder and
   is resolved in a later pass, and the compiler stops after five attempts with the warning quoted in the proposal
   (Typst's own page on convergence, which the warning points to).
-- In the failing build the compiler names a link's target ("value of the page counter did not converge", at the
-  `link` of a chapter reference) and the state itself ("value of `state("last-set")` did not converge", at the
-  rule's `last-set.get()`).
-- A minimal document outside the book reproduces it with the same rule: a heading, a lead-in that links to a label
-  in the block under it, and a block that fits the page only with the heading's space above the lead-in. The link's
-  target is seen on pages 1, 2, 3, 3, 2, 3 in the six passes and the state as block, paragraph, block, paragraph,
-  paragraph. Without the link, or with a document that ends on a block, it settles.
-- A probe in that document shows what the lead-in's context saw in the last pass: the state "paragraph" and its own
-  place as page 1 at the origin, the answer for a context the pass before had not set.
+- The specimen of `tests/test_layout.py` reproduces the fault with the rule as it was: a heading, a lead-in that
+  links to a label in the block under it, and a block that fits the page only with the heading's space above the
+  lead-in. The compiler names the link's page counter and the state `last-set` as the values that did not
+  converge. The same specimen settles without the link, and it settles when the document ends on a heading.
 
-What is inferred from these: the context of the rule holds the paragraph; a paragraph with a link to a label is other
+What is inferred from these: the context of the rule held the paragraph; a paragraph with a link to a label is other
 content in a pass that sees the target on another page; the context is then one the pass before did not know, and the
 state is answered with its last value in the document. Under a heading the right value is "block" and the last value
-is usually "paragraph", so the lead-in takes the paragraph step instead of the heading's smaller space, the heading,
-the lead-in and the block no longer fit and move to the next page, the target moves with them, and two passes later
-everything moves back. The compiler's source was not read; the inference rests on the three observations above,
-which were made independently of each other.
+is usually "paragraph", so the lead-in takes the paragraph step instead of the heading's smaller space, the block no
+longer fits and moves to the next page, the target moves with it, and later passes move it back. The compiler's
+source was not read.
 
 ## Goals / Non-Goals
 
 **Goals:**
 
-- The edition settles whatever a lead-in holds, with no line of the present edition moved.
+- The edition settles whether or not a lead-in holds a link, with no text line of the present edition moved.
 - One specimen holds the case, so that a later change of the rule that brings the cause back fails a test, not a
   release build.
 
@@ -40,39 +34,42 @@ which were made independently of each other.
 
 - A layout without the state. A lead-in under a heading or after a sample box takes that element's smaller space,
   and Typst takes the larger of two adjacent spaces, so the rule has to know what came before.
-- The contexts that read the same state before a list, a code block and a table. They hold no content, so their
-  identity does not change between passes.
+- The contexts that read the same state before a list, a code block and a table. Those before a code block and a
+  table hold no content. Those before a list and an enumeration hold the list; a specimen with a link in the item of
+  a list under a lead-in, swept through the same heights, settled, so they are left as they are.
+- A lead-in whose visible text changes with the layout, such as a printed page number: its text pieces differ
+  between passes, and the cause returns. The book prints chapter numbers, not page numbers, in its text, and
+  `tests/test_publication.py` refuses any compiler warning.
 
 ## Decisions
 
-1. **The state is read by a context that holds the paragraph's words, not the paragraph.** A function of the
-   paragraph's plain text returns the space above: for a lead-in the paragraph step unless a block came before, for
-   any other paragraph the paragraph step after a lead-in. The words are the same in every pass, so the context is
-   the one the pass before set. The lead-in's block keeps its mark and its stickiness and takes no space of its own;
-   the space stands before it as weak spacing, which a page start drops as it dropped the block's own.
-2. **The words, not a flag.** A context that holds only whether the paragraph is a lead-in would be simpler. Inside
-   content that the layout measures (a sample box, a card or a table, measured before it is set whole or split),
-   contexts with the same content all read the first one's value: with such a rule a lead-in and three paragraphs
-   measured 149.5 pt against 106.5 pt set, since the second and third paragraphs read what the first had read. With
-   the words the two are equal.
-3. **The rule's words about itself stay in the file.** The comment above the function says why the context holds
-   only words, since nothing else in the file shows it.
-4. **The specimen sweeps the block's height.** A single height would have to sit inside a window of one paragraph
-   step less the heading's space (13.5 pt) whose place depends on the heading's size. The specimen sets its cases
-   four points apart around the height at which the block stops fitting under its heading, and requires that both
-   outcomes occur (the block on the heading's page, and on the next), so that it fails if a change of sizes takes
-   the window out of its range. With the rule as it was, the specimen gives the convergence warning.
+1. **The state is read by a context that holds the paragraph's text pieces, not the paragraph.** A function of the
+   pieces returns the space above: for a lead-in the paragraph step unless a block came before, for any other
+   paragraph the paragraph step after a lead-in. The pieces (the strings and the elements that carry text, without
+   the links around them) are the same in every pass, so the context is the one the pass before set. `plain-text`
+   is derived from the same traversal, so the two cannot disagree about what a paragraph's text is.
+2. **The space above a lead-in is weak spacing before its block, not the block's own.** The block that holds the
+   paragraph cannot take a value from the context that reads the state without holding the paragraph again. A page
+   start drops the weak spacing as it dropped the block's. The two are not the same in every surrounding: after an
+   explicit weak spacing, and after a block that declares a space below larger than the paragraph step without
+   recording itself in the state, a lead-in now stands at another distance than an ordinary paragraph would. Neither
+   the book nor the layout holds such a construct; one that introduces it has to set the lead-in's place itself.
+3. **The pieces, not the joined string and not a flag.** Inside content that the layout measures before it sets it
+   whole or lets it continue (a sample box, a card, a table), contexts with equal content share the first one's
+   reading. With the joined string, two paragraphs with the same words in one such block were measured a paragraph
+   step off, and a sample box near the bound of six lines moved whole where it should have continued; with a flag
+   every paragraph of a kind shared one reading. The pieces of two paragraphs written in two places differ, and the
+   measure equals what is set.
+4. **The specimen compares the linked lead-in with the unlinked one.** It sets the same cases twice, with and
+   without the link, four points apart around the height at which the block stops fitting under its heading, and
+   requires that each block stands on the same page in both and that both outcomes occur. The window in which a
+   wrong reading shows is the paragraph step less the heading's space, wider than the four points between two
+   cases; requiring both outcomes makes the test fail if a change of sizes takes the window out of the range. The
+   specimen ends on a paragraph, since the wrong reading is the state as the document ends.
 
 ## Risks / Trade-offs
 
-- **A lead-in whose visible words change with the layout** (a printed page number) would bring the cause back,
-  since its words would differ between passes. The book prints chapter numbers, not page numbers, in its text;
-  `tests/test_publication.py` refuses any compiler warning, so such a case fails the proof.
-- **Paragraphs with the same words in one measured block** still share one reading there, as they did when the
-  context held the paragraph. Two such paragraphs of which only one follows a lead-in would be measured wrongly; the
-  block is then set whole or split on a height off by one paragraph step, and its text is set rightly either way.
-- **Equivalence is measured, not proved.** The present edition and the first corrections' head were each built
-  with both rules, and every text line of every page stands at the same place; a text that neither build holds
-  could differ where the old rule read a wrong value and happened to settle.
+- **Equivalence is measured on the present text, not proved for every text.** The two surroundings in which the
+  rules differ are named in decision 2.
 - **The cause inside the compiler is inferred.** If a later Typst keeps a context's identity across such a change,
   the rule stays correct and the specimen stays green.

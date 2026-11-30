@@ -404,7 +404,7 @@ def specimen_pages(parts):
     """
     workspace = ROOT / "build/runtime/work"
     workspace.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(prefix="lead-in-specimen-", dir=workspace) as scratch:
+    with tempfile.TemporaryDirectory(prefix="specimen-", dir=workspace) as scratch:
         source, pdf = Path(scratch) / "specimen.typ", Path(scratch) / "specimen.pdf"
         source.write_text(SPECIMEN_PREAMBLE + "\n\n".join(parts) + "\n")
         command = ["typst", "compile", "--root", str(ROOT), str(source), str(pdf)]
@@ -459,31 +459,37 @@ class LeadInSpacing(unittest.TestCase):
             [],
         )
 
-    def test_a_lead_in_that_links_to_its_block_settles(self):
-        # Under a heading, a lead-in that links to the block it introduces, where the block fits the
-        # page only with the heading's space above the lead-in: a rule that reads another space
-        # there moves the three to the next page and the link's target with them, and the layout
-        # does not settle (the specimen's compile then warns). That window is as wide as the
-        # paragraph step less the heading's space, and its place depends on the heading's size, so
-        # the specimen sets blocks four points apart around the page's height.
-        parts = []
-        for number, short in enumerate(range(20, 81, 4)):
-            target = f"block-{number}"
-            parts += [
-                f"== 标题{number}",
-                f"引出段落，见#link(<{target}>)[后文]：",
-                f'#block(breakable: false, height: 100% - {short}pt)[块内文字#label("{target}")]',
-                "块后段落。",
-                "#pagebreak()",
+    def test_a_lead_in_that_links_to_its_block_is_set_as_one_without_a_link(self):
+        # Under a heading, a lead-in and a block that fits the page only with the heading's space
+        # above the lead-in. A rule that reads another space there when the lead-in links to the
+        # block moves the block to the next page and the link's target with it, and the layout does
+        # not settle: the specimen's compile then warns. That window is as wide as the paragraph
+        # step less the heading's space (more than the four points between two cases), and its
+        # place depends on the heading's size, so the cases run through the heights around it. The
+        # specimen ends on a paragraph: the wrong reading is the state as the document ends, and it
+        # differs from the right one only while that is not a block.
+        def fits(lead_in):
+            parts = []
+            for number, short in enumerate(range(20, 81, 4)):
+                block = f'[块内文字#label("block-{number}")]'
+                parts += [
+                    f"== 标题{number}",
+                    lead_in.format(target=f"block-{number}"),
+                    f"#block(breakable: false, height: 100% - {short}pt){block}",
+                    "块后段落。",
+                    "#pagebreak()",
+                ]
+            pages = [
+                "".join(word.text or "" for word in page.findall(".//pdf:word", NS))
+                for page in specimen_pages(parts)
             ]
-        pages = [
-            "".join(word.text or "" for word in page.findall(".//pdf:word", NS))
-            for page in specimen_pages(parts)
-        ]
-        # Both outcomes occur, so the heights straddle the window: some blocks stand on their
-        # heading's page and some on the next.
-        fits = {"块内文字" in page for page in pages if "标题" in page}
-        self.assertEqual(fits, {True, False})
+            return ["块内文字" in page for page in pages if "标题" in page]
+
+        linked, plain = fits("引出段落，见#link(<{target}>)[后文]："), fits("引出段落，见后文：")
+        # Each block stands where it stands under a lead-in without a link, and both outcomes
+        # occur, so the heights straddle the window.
+        self.assertEqual(linked, plain)
+        self.assertEqual(set(plain), {True, False})
 
 
 # Lines of Han characters and runs of marks around a curly quotation mark, with each line's width in
@@ -493,22 +499,12 @@ QUOTE_LINES = (("甲“乙”丙", 5), ("甲：“乙”，丙", 6), ("甲“乙
 
 class QuotationMarkCells(unittest.TestCase):
     def test_quotation_marks_take_full_cells(self):
-        workspace = ROOT / "build/runtime/work"
-        workspace.mkdir(parents=True, exist_ok=True)
-        lines = "\n\n".join(text for text, _ in QUOTE_LINES)
-        with tempfile.TemporaryDirectory(prefix="quote-specimen-", dir=workspace) as scratch:
-            source, pdf = Path(scratch) / "specimen.typ", Path(scratch) / "specimen.pdf"
-            source.write_text(SPECIMEN_PREAMBLE + lines + "\n")
-            command = ["typst", "compile", "--root", str(ROOT), str(source), str(pdf)]
-            compiled = subprocess.run(command, cwd=ROOT, **QUIET, check=False)
-            if compiled.returncode or compiled.stderr:
-                raise AssertionError(f"typst compile of the specimen:\n{compiled.stderr}")
-            layout = edition.read_pdf("pdftotext", "-bbox-layout", str(pdf), "-").stdout
         set_lines = {
             "".join(w.text or "" for w in line.findall("pdf:word", NS)): (
                 float(line.get("xMax")) - float(line.get("xMin"))
             )
-            for line in ET.fromstring(layout).findall(".//pdf:line", NS)
+            for page in specimen_pages([text for text, _ in QUOTE_LINES])
+            for line in page.findall(".//pdf:line", NS)
         }
         size = edition.declared()["body size"]
         found = [
