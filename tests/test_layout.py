@@ -396,16 +396,12 @@ SPECIMEN_PREAMBLE = """#import "/publication/layout/packages.typ": neat-book
 """
 
 
-def specimen_steps(end):
-    """Compile a specimen whose paragraphs end with `end` and return the step to each line from the
-    line above it, page by page, with the start of the lower line.
+def specimen_pages(parts):
+    """Compile the parts of a specimen in the edition's layout and return the pages of its PDF.
 
-    Each kind of block follows such a paragraph, and such a paragraph follows each kind of block; a
-    heading comes first.
+    Any message of the compiler fails the specimen: a warning says that the layout did not settle or
+    that the PDF hides something.
     """
-    parts = ["== 标题", f"首段{end}"]
-    for block in SPECIMEN_BLOCKS:
-        parts += ["前文段落。", f"引出段落{end}", block, f"块后段落{end}", block, "#pagebreak()"]
     workspace = ROOT / "build/runtime/work"
     workspace.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="lead-in-specimen-", dir=workspace) as scratch:
@@ -416,8 +412,21 @@ def specimen_steps(end):
         if compiled.returncode or compiled.stderr:
             raise AssertionError(f"typst compile of the specimen:\n{compiled.stderr}")
         layout = edition.read_pdf("pdftotext", "-bbox-layout", str(pdf), "-").stdout
+    return ET.fromstring(layout).findall(".//pdf:page", NS)
+
+
+def specimen_steps(end):
+    """Compile a specimen whose paragraphs end with `end` and return the step to each line from the
+    line above it, page by page, with the start of the lower line.
+
+    Each kind of block follows such a paragraph, and such a paragraph follows each kind of block; a
+    heading comes first.
+    """
+    parts = ["== 标题", f"首段{end}"]
+    for block in SPECIMEN_BLOCKS:
+        parts += ["前文段落。", f"引出段落{end}", block, f"块后段落{end}", block, "#pagebreak()"]
     steps = []
-    for number, page in enumerate(ET.fromstring(layout).findall(".//pdf:page", NS), 1):
+    for number, page in enumerate(specimen_pages(parts), 1):
         lines = sorted(
             (float(words[0].get("yMin")), "".join(w.text or "" for w in words))
             for line in page.findall(".//pdf:line", NS)
@@ -449,6 +458,31 @@ class LeadInSpacing(unittest.TestCase):
             ],
             [],
         )
+
+    def test_a_lead_in_that_links_to_its_block_settles(self):
+        # Under a heading, a lead-in that links to the block it introduces, where the block fits the
+        # page only with the heading's space above the lead-in: a rule that reads another space
+        # there moves the three to the next page and the link's target with them, and the layout
+        # does not settle (the specimen's compile then warns). That window is as wide as the
+        # paragraph step less the heading's space, and its place depends on the heading's size, so
+        # the specimen sets blocks four points apart around the page's height.
+        parts = []
+        for number, short in enumerate(range(20, 81, 4)):
+            parts += [
+                f"== 标题{number}",
+                f"引出段落，见#link(<block-{number}>)[后文]：",
+                f'#block(breakable: false, height: 100% - {short}pt)[块内文字#label("block-{number}")]',
+                "块后段落。",
+                "#pagebreak()",
+            ]
+        pages = [
+            "".join(word.text or "" for word in page.findall(".//pdf:word", NS))
+            for page in specimen_pages(parts)
+        ]
+        # Both outcomes occur, so the heights straddle the window: some blocks stand on their
+        # heading's page and some on the next.
+        fits = {"块内文字" in page for page in pages if "标题" in page}
+        self.assertEqual(fits, {True, False})
 
 
 # Lines of Han characters and runs of marks around a curly quotation mark, with each line's width in
