@@ -113,6 +113,14 @@ Decisions are the editor's, taken under the author's delegation of 2026-11-30; t
     read as the delegation's. Appendix D names the two runs that connected a server by what they tested. Two
     findings are on sentences older than this Change (chapter 11: what the two hosts read alike is the
     repository's file; the first exercise's card names the moment 冻结时刻) and take the reader's suggestion.
+15. **The review of the sixth head (`b6391bb`) accepted those answers and returned 6 findings in four passages;
+    each takes the wording that the new reader and every earlier reader of the passage agreed.** The cell of
+    chapter 18's table names the mode beside the list and the sandbox, since refusing everything outside the
+    allowed range is what the `dontAsk` mode does (chapter 13), and leaves 上限 unqualified, since the limits are
+    on steps, time and cost. Chapter 11's condition is that the repository holds one instruction file,
+    `AGENTS.md`: after chapter 27's `teamai pull` Claude Code also reads `.claude/rules/*.md` and Codex does not,
+    so one `AGENTS.md` alone no longer means that both hosts read the same. Chapter 20's Paperclip paragraph and
+    appendix D's conditions lose a near repetition and a misleading comma.
 
 ## Risks / Trade-offs
 
