@@ -13,9 +13,9 @@ before the release. New scope enters as a task here before it is worked.
 
 ## 2. Verification
 
-- [ ] 2.1 The edition builds within its ceiling and its layout rules; done when it has at most 200 pages and
+- [x] 2.1 The edition builds within its ceiling and its layout rules; done when it has at most 200 pages and
       `tests/test_layout.py` passes in a host ticket.
-- [ ] 2.2 The commands review and the re-read of the changed passages are recorded in
+- [x] 2.2 The commands review and the re-read of the changed passages are recorded in
       `publication/acceptance/reviews.toml`; done when `tests/test_acceptance.py` passes.
 
 The full proof runs once, on the archive head, as the landing procedure orders.
