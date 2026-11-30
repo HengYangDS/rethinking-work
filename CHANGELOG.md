@@ -22,6 +22,9 @@ itself claim editorial acceptance.
   source it is generated from. The `book-delivery` Skill points to that step before a Change or changelog entry is
   committed and when release notes are drafted, cites a release's steps and conditions from the acceptance guide
   instead of restating them, and names ETHOS 0.2.0-beta.12, whose refusal codes it lists.
+- The profile names the behaviour and static-analysis providers by ETHOS's catalog IDs (`provider.python-behavior`,
+  `provider.code-static`) instead of their module paths, which ETHOS 0.2.0-beta.12 still resolves but reports as
+  legacy names in every proof.
 
 ## [0.2.10] - 2026-11-30
 

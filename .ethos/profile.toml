@@ -17,7 +17,7 @@ static-analysis = "source-static-analysis"
 id = "source-behavior"
 kind = "test"
 command = ["just", "--justfile", "publication/justfile", "test-proof", "{native_output}"]
-verification_providers = ["ethos.adapters.gates.python_quality:behavior_report"]
+verification_providers = ["provider.python-behavior"]
 # What this test run holds the tests to: tests/README.md.
 dimensions = ["behavior", "test", "coverage", "publication-inputs"]
 evidence_class = "proof"
@@ -47,7 +47,7 @@ sessions = ["publication-tests"]
 [[proof.gates]]
 id = "source-static-analysis"
 kind = "static"
-providers = ["ethos.adapters.gates.code_quality:static_report"]
+providers = ["provider.code-static"]
 dimensions = ["static-analysis"]
 evidence_class = "proof"
 trust_bearing = true
