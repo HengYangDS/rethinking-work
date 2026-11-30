@@ -92,35 +92,41 @@ Change 'add-snapshot-check' is valid
 
 #matrix(columns: (1fr, 2.45fr), [*要定的事项*], [*怎样定*], [什么触发它], [一个时刻，一个事件，还是另一个程序], [它能花多少], [步数、时间、费用，各有上限，达到即停], [它能触及什么], [只把必需的操作列进清单；清单以外需要问人的，一律拒绝（#chapref(<boundaries>)）], [结果存放在哪里，由谁来读], [存放在查得到的地方，或者发送一条通知；无人读取的结果，起不到作用], [什么算失败，告诉谁], [写明哪些情形算失败，比如应有产出而没有；失败时通知一个确定的人；同样的错误反复出现时停下])
 
-本书用 Hermes 的定时任务（cron）排定无人值守的运行。Hermes 是一个常驻的智能体（#chapref(<orchestrate>)），它的后台服务称为网关，到了预定的时刻由网关启动任务。一项定时任务由时刻表和任务内容组成。任务内容默认是交给 Hermes 自己的智能体的一段提示，可以附一个脚本，脚本每次的输出并入提示；登记时加上 `--no-agent`，脚本本身就是任务内容：Hermes 不调用自己的智能体，把脚本的标准输出原样送达，输出为空就不送。下面用这种写法：脚本以 `claude -p` 调用宿主，并判断这一次是否成功。
+本书用 Hermes 的定时任务（cron）排定无人值守的运行。Hermes 是一个常驻的智能体（#chapref(<orchestrate>)），它的后台服务称为网关，到了预定的时刻由网关启动任务。一项定时任务由时刻表和任务内容组成。任务内容默认是交给 Hermes 自己的智能体的一段提示，可以附一个脚本，脚本每次的输出并入提示；登记时加上 `--no-agent`，脚本本身就是任务内容：Hermes 不调用自己的智能体，把脚本的标准输出原样送达，输出为空就不送。下面用这种写法：脚本先运行查询，再以 `claude -p` 调用宿主，并判断这一次是否成功。
 
 脚本放在 `~/.hermes/scripts/` 下，Hermes 从这里读取，以 `.sh` 结尾的由 bash 运行。下面这一份名为 `reconcile.sh`，路径按自己的机器修改：
 
 ```sh
 #!/bin/sh
-PATH=/opt/homebrew/bin:/usr/bin:/bin; export PATH
-cd /path/to/repo || { echo "no repo $(date +%F)"; exit 1; }
+PATH=/opt/homebrew/bin:/usr/bin:/bin; export PATH; d=$(date +%F)
+cd /path/to/repo || { echo "no repo $d"; exit 1; }
+grep -qx "$d" trading-days.txt || { echo "not a trading day $d"; exit 0; }
 mkdir -p runs
+duckdb -no-agent -readonly -csv research.duckdb < reconcile.sql \
+  > runs/differences.csv 2> runs/query.err || { echo "query error $d"; exit 1; }
 /opt/homebrew/bin/claude -p "$(cat brief.txt)" \
-  --permission-mode dontAsk \
-  --allowedTools "Read Bash(duckdb -no-agent -readonly research.duckdb *)" \
-  --max-budget-usd 1 --output-format json \
+  --permission-mode dontAsk --tools Read \
+  --max-turns 8 --max-budget-usd 1 --output-format json \
   > runs/today.json 2> runs/today.err
-test -s runs/today.json || { echo "no output $(date +%F)"; exit 1; }
-jq -e '.is_error == false' runs/today.json > /dev/null \
-  || { echo "run error $(date +%F)"; exit 1; }
-echo "ok $(date +%F)"
+test -s runs/today.json || { echo "no output $d"; exit 1; }
+jq -e '.is_error == false and .permission_denials == []' runs/today.json \
+  > /dev/null || { echo "run error $d"; exit 1; }
+echo "ok $d"
 ```
 
-这项定时任务对上表五项，各取最简做法。“什么触发它”：任务的时刻表，网关到时启动它。“它能花多少”：由花费上限约束。“它能触及什么”：由一张清单限定，清单只列了读文件和以只读方式打开库的查询；清单之外还有什么能运行，只读又保护了什么，见下一段。“结果存放在哪里，由谁来读”：模型交回的结果写进 `runs/today.json`，脚本输出的那一句由 Hermes 送到 `--deliver` 指定的地方；“上手”中用的 `local` 只写进 `~/.hermes/cron/output/` 下的一个文件，要让人收到，就改成 Hermes 已接入的即时通信工具。“什么算失败”（“告诉谁”见下文）：宿主没有输出，结果标记为出错，或者无法进入工作目录，脚本都输出一句并以 1 退出，Hermes 把这一次记为失败；成功时也输出一句，否则某天没有收到消息，就分不清是一切正常，还是这项任务根本没有运行。这几项只说明这一次运行是否正常结束；对账本身是否得出了所需的结果，要靠下文所说的探针和三个数来查。
+查询每天相同，写在 `reconcile.sql` 里，经过评审，由脚本运行；库以只读方式打开，查询里不能建表或视图，中间结果用 `with` 子句。智能体只做每天不同的那一步：读查询的结果，把差异归类，指出哪几处要人去查。查询不交给它运行，是因为按命令开头放行的清单挡不住这类命令（#chapref(<boundaries>)）。对上表五项，这项任务各取最简做法：
 
-那张清单中，`Read` 放行读文件；`Bash(duckdb -no-agent -readonly research.duckdb *)` 只放行以这几个词开头的命令，所以放在 `brief.txt` 中的委托要写明：运行查询的命令一律这样开头。`-readonly` 后面必须跟一个数据库文件，即使只查询 CSV 文件，也要先建一个库文件，再在只读模式下用 `read_csv` 读取。只读保护的是这个库文件：只读模式下建表被拒绝，`copy … to 'out.csv'` 却照样写出了文件。宿主认定为只读的命令，比如 `ls`、`git status`，不在清单上也会运行（#chapref(<boundaries>)）。
+- 什么触发它：时刻表。它分不出交易日，所以脚本先查 `trading-days.txt`（每行一个日期），当天不在其中，就输出一句并正常退出；日历缺失或过期时也是这一句，要有人按时更新。
+- 它能花多少：步数、花费各有上限，时间不设限。花费按宿主的估算核对，可能略超，要留余量。
+- 它能触及什么：只有读文件一样工具（`--tools Read`），不设清单；`dontAsk` 档下，工作目录里的文件读得到，之外的被拒绝。用户设置和项目设置里已放行的规则仍然生效，登记前要看一遍。
+- 结果存放在哪里，由谁来读：差异在 `runs/differences.csv`，模型交回的结果在 `runs/today.json`，脚本输出的一句由 Hermes 送到 `--deliver` 指定之处；“上手”用的 `local` 只写进本机的文件。
+- 什么算失败（告诉谁见下文）：进不了工作目录，查询出错，宿主没有输出，结果的 `is_error` 不是 `false`（步数到了上限即如此），或者 `permission_denials` 里列有被拒绝的调用（这时 `is_error` 仍是 `false`），脚本都输出一句并以 1 退出，Hermes 把这一次记为失败。成功时也输出一句，否则某天没有收到消息，就分不清是一切正常，还是任务根本没有运行。
 
-只检查输出是否为空还不够：有输出，不等于这一次正常结束。所以最后一道检查读的是结果中的 `is_error` 字段：`claude -p` 以 JSON 输出时，结果中有这个字段，正常结束时为 `false`；`jq -e` 在表达式不成立或者没有输出时以非零值退出。
+这几项只说明这一次是否正常结束；对账的结果对不对，要靠下文的探针和三个数来查。
 
-网关作为后台服务启动，不经过你的终端，也就不会读入你在终端启动时设置的搜索路径。#chapref(<bounds>)提到的那个每晚定时运行的脚本即是一例：定时环境的搜索路径中没有它要用的那条命令，命令找不到，脚本却没有停止，照样运行到底，连续几个晚上报告“失败数为零”，实际上什么也没有做。`reconcile.sh` 里有两处正是为此而写：开头自行设置了搜索路径，以便找到 `duckdb` 和 `jq`；调用宿主的那条命令另写了完整路径。这两处都要按你的机器核对，用 `command -v claude`、`command -v duckdb` 和 `command -v jq` 可以查出各自的完整路径。
+网关作为后台服务启动，不经过你的终端，也就不会读入你在终端启动时设置的搜索路径。#chapref(<bounds>)提到的那个每晚定时运行的脚本即是一例：定时环境里找不到它要用的那条命令，脚本却没有停止，照样运行到底，连续几个晚上报告“失败数为零”，实际上什么也没有做。`reconcile.sh` 里有两处正是为此而写：开头自行设置了搜索路径，以便找到 `duckdb` 和 `jq`；调用宿主的那条命令另写了完整路径。这两处都要按你的机器核对，各自的完整路径用 `command -v` 查。
 
-登记这个脚本，命令与本章“上手”一节相同，只是名称换成 `reconcile`，脚本换成 `reconcile.sh`。时刻表 `30 7 * * 1-5` 表示周一到周五早上 07:30，写法与系统的 cron 相同；时间按 Hermes 配置的时区计算，要用别的时区，加 `--timezone` 指定。这项任务每次运行都调用模型、产生花费，单次的上限是脚本中的 `--max-budget-usd 1`；网关又可能在你不知情时就已运行（按#chapref(<orchestrate>)的做法派出看板上的卡片时，Hermes 会顺带启动它），所以只在需要它长期运行时才登记。
+登记的命令与本章“上手”一节相同，名称换成 `reconcile`，脚本换成 `reconcile.sh`。时刻表 `30 7 * * 1-5` 表示周一到周五 07:30，写法与系统的 cron 相同；时间按 Hermes 配置的时区计算，要用别的时区，加 `--timezone`。这项任务每个交易日都调用模型、产生花费；网关又可能在你不知情时就已运行（派出#chapref(<orchestrate>)的看板卡片时，Hermes 会顺带启动它），所以需要它长期运行时才登记。
 
 登记之后，还要确认到时有网关启动它：`hermes cron create` 只是把任务写进列表。网关没有运行时，`create` 的输出末尾会提示 `Scheduler is not ready`，即没有网关为它服务；`hermes cron status` 的提示更明确：`✗ No scheduler is serving profile 'default' — its cron jobs will NOT fire`。网关在运行时，同一条命令的输出中有一行 `✓ Gateway is running — cron jobs will fire automatically`。
 
@@ -139,7 +145,7 @@ echo "ok $(date +%F)"
 
 右栏的每一项，都必须由真正理解这件事的人来定。左栏哪一项在右栏还没有对应的手段，那一步就仍要留一个人看着。结果如果只供在场的那个人自己使用，离开哪一步，由他自己决定。如果别人要依靠它，按#chapref(<roles>)的说法，就必须有人验收；这种做法要进入团队的流程，还要经过几道关口，#chapref(<improve>)再讲。
 
-拿这张表对照前面的脚本。第一行只做到一半：Hermes 记下了每一次运行，模型交回的结果却写进 `runs/today.json`，下一次运行就会把它覆盖。第二、三行做到了一部分：委托写在仓库目录中的 `brief.txt` 里，有清单和花费上限，没有沙箱。第四行，`--deliver local` 只把脚本输出的那一句写进文件，要改为送到有人接收的地方，还要定下接收告警的人和接管的办法。第五行要求的探针和三个数，脚本里还没有。最后两行的尺子和负责人，不在脚本之内，要另行确定。所以这个脚本运行的结果，仍需有人查看。
+拿这张表对照前面的脚本。第一行只做到一半：Hermes 记下了每一次运行，模型交回的结果却写进 `runs/today.json`，下一次运行就会把它覆盖。第二、三行做到了一部分：委托和查询都写在仓库目录里，智能体只有读文件一样工具，步数和花费各有上限，没有沙箱。第四行，`--deliver local` 只把脚本输出的那一句写进文件，要改为送到有人接收的地方，还要定下接收告警的人和接管的办法。第五行要求的探针和三个数，脚本里还没有。最后两行的尺子和负责人，不在脚本之内，要另行确定。所以这个脚本运行的结果，仍需有人查看；别人要依靠的每日任务，放在团队的调度系统里运行。
 
 == 上手
 无人值守时最重要的一点，是应有产出而没有时，要有人知道。这一点无须调用模型也能试验：在 Hermes 中登记一项 `--no-agent` 任务，脚本只检查产出文件是否存在、是否为空。事先要装好 Hermes（所需工具见#chapref(<companion>)）；网关没有运行也能完成。如果以前做过这个练习，`~/unattended/runs/` 中留有 `today.json`，先把它删掉，第一次运行才会报告没有产出。

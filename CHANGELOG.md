@@ -26,6 +26,26 @@ itself claim editorial acceptance.
   `provider.code-static`) instead of their module paths, which ETHOS 0.2.0-beta.12 still resolves but reports as
   legacy names in every proof.
 
+### Fixed
+
+- Chapter 18's unattended task no longer hands the query to the agent. Under the allowlist the book printed, a
+  command with the allowed opening ran another program and read and wrote files outside the working directory; the
+  script now runs the reviewed query itself, checks a trading calendar first, gives the agent only the tool that
+  reads files, caps its steps and its spending, and fails on any refused call. The chapters and the exercise answer
+  that restated the old setting follow, and appendix D records the runs.
+- Chapter 13 keeps the password vault's session key out of the agent's terminal: with the key, any item of the vault
+  can be printed, so the step that needs a secret is a script a person runs in another unlocked terminal.
+- Chapter 11 and appendix C give the condition under which Claude Code reads `AGENTS.md`: only when neither the
+  starting directory nor any directory above it holds a `CLAUDE.md`, a `.claude/CLAUDE.md` or a `CLAUDE.local.md`.
+- The opening case states its conclusion as a conditional: the table fits observing present exposure and cannot give
+  each day's classification of the time; the check it leaves asks the note to say which standard the history follows
+  and whether each company's membership is the record of that time.
+- Sentence-level corrections from an expert committee's reading of 0.2.10: twenty items of ambiguous or unidiomatic
+  wording, two explanations marked as inference or given their source, the time zone of each sample's time
+  with its UTC equivalent, the empty-valued row of the reversed query in the fourth exercise, the duty to tell users
+  where a result may be used in the role table, and placeholders in four delegation samples that pointed to an
+  attachment the reader does not have.
+
 ## [0.2.10] - 2026-11-30
 
 ### Changed
