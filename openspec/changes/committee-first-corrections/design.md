@@ -68,7 +68,7 @@ Decisions are the editor's, taken under the author's delegation of 2026-11-30; t
     询问人 stays the book's word for asking a person, so the one sentence that had changed to 征得人的同意 returns to it;
     and chapter 7 gives only the difference of twelve points, so that exercise four keeps its guess. The sentence on
     the team's scheduler moves to the paragraph on missed runs, where its reason stands. The record printed in
-    chapter 10 was traced to its session file: its `CLAUDE.md` is the user-level one, which the chapter now says.
+    chapter 11 was traced to its session file: its `CLAUDE.md` is the user-level one, which the chapter now says.
     To keep every chapter on its pages, some wordings outside the findings are shorter without a change of meaning:
     sentences and three table cells of chapter 18, and single phrases of chapters 13 and 20 and of appendix D. The
     reviewer reads them with the rest.

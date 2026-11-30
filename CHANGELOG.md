@@ -38,7 +38,7 @@ itself claim editorial acceptance.
   can be printed, so the step that needs a secret is a script a person runs in another terminal that holds the key.
 - Chapter 11 and appendix C give the condition under which Claude Code reads `AGENTS.md`: only when neither the
   starting directory nor any directory above it holds a `CLAUDE.md`, a `.claude/CLAUDE.md` or a `CLAUDE.local.md`;
-  the user-level file does not count, and the session record printed in chapter 10 says which of its files is which.
+  the user-level file does not count, and the session record printed in that chapter says which of its files is which.
 - The opening case states its conclusion as a conditional: the table fits observing present exposure and cannot give
   each day's classification of the time; the check it leaves asks the note to say which standard the history follows
   and whether each company's membership is the record of that time.
