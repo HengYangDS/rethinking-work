@@ -106,6 +106,13 @@ Decisions are the editor's, taken under the author's delegation of 2026-11-30; t
     that the tools of Paperclip's MCP server were not removed, no run called one of them, and what they can do
     was not tested, so the paragraph names the tools neither as a reason nor beside the reason. The cause of the
     repair is named as appendix D names it.
+14. **The review of the fifth head (`58da01e`) accepted those answers and returned 8 findings; each is answered in
+    the text.** Six touch a wording of an earlier round; every earlier reader of that wording searched the book for
+    the changed terms before agreeing, and the text takes the one wording all of them accept. The cell of chapter
+    18's table reads 「允许范围以外的一律拒绝」, the sandbox's own words in chapter 13, since 范围 alone could be
+    read as the delegation's. Appendix D names the two runs that connected a server by what they tested. Two
+    findings are on sentences older than this Change (chapter 11: what the two hosts read alike is the
+    repository's file; the first exercise's card names the moment 冻结时刻) and take the reader's suggestion.
 
 ## Risks / Trade-offs
 
