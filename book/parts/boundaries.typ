@@ -22,7 +22,7 @@ Claude Code 的 `--permission-mode` 有六档。下表 `plan` 和 `dontAsk` 两�
 
 #matrix(columns: (0.9fr, 2.4fr), [*档*], [*这一档怎样对待动作*], [`default`], [读取文件、运行只读命令不询问；修改文件、运行其他命令，每次都先询问人。命令行里也写作 `manual`], [`acceptEdits`], [修改文件、在工作目录内运行常见的文件命令不询问，其余照常询问；哪些命令算常见，官方文档所列与实际所见不尽相同，见章末“上手”], [`plan`], [只查看、只出方案，不执行改动。项目里的文件保持原样，方案本身写进用户主目录下 `~/.claude/plans/` 中的一个文件], [`auto`], [由一个分类模型代替人判断：它认为风险较低的放行，其余拦下], [`dontAsk`], [不询问人。放行清单（见下文）上有的照常执行；宿主视为只读的命令，如 `ls`、`git status`，不在清单上也照常运行；其余一律拒绝], [`bypassPermissions`], [跳过全部权限检查])
 
-更细的一层是放行清单：`--allowedTools` 列出允许的工具；另有 `--disallowedTools`，列出禁止的工具。清单中的一项可以按命令开头限定，比如 `Bash(git *)` 只放行以 `git` 开头的命令。限定写入的位置，要用 `Edit(路径)`：清单上只有 `Edit(out/**)` 时，写 `out/a.md` 获准，写当前目录下的 `a.md` 被拒；换成 `Write(out/**)`，连 `out/a.md` 也写不进；清单上的 `Write` 若不带路径，写入的位置就不受限制。无人值守时，用 `dontAsk` 档加一张放行清单；宿主视为只读的命令不受清单约束，所以不想让它读到的，要另行设法挡住。
+更细的一层是放行清单：`--allowedTools` 列出允许的工具。另有 `--disallowedTools`，列出禁止的工具。清单中的一项可以按命令开头限定，比如 `Bash(git *)` 只放行以 `git` 开头的命令。限定写入的位置，要用 `Edit(路径)`：清单上只有 `Edit(out/**)` 时，写 `out/a.md` 获准，写当前目录下的 `a.md` 被拒；换成 `Write(out/**)`，连 `out/a.md` 也写不进；清单上的 `Write` 若不带路径，写入的位置就不受限制。无人值守时，用 `dontAsk` 档加一张放行清单；宿主视为只读的命令不受清单约束，所以不想让它读到的，要另行设法挡住。
 
 Codex 把“能触及什么”和“何时询问人”拆成两个选项。`--sandbox`（沙箱，下一节讲）决定智能体能触及什么：`read-only`、`workspace-write`、`danger-full-access`。`--ask-for-approval` 决定何时询问人：`on-request`，由模型判断何时询问；`never`，从不询问，命令失败的结果直接交回模型。两项也可以写进 `~/.codex/config.toml`，键名是 `sandbox_mode` 和 `approval_policy`。按要做的事，两个宿主的设置对照如下：
 
