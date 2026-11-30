@@ -8,7 +8,7 @@ include = [
   "SKILL.md",
 ]
 required_sections = ["When to Use", "Workflow", "Evidence", "Trust Boundary"]
-expected_digest = "sha256:ab58175b8f4751ba135c4a1f56cfba3ee374864a000c3fcefadeb01b7d19505c"
+expected_digest = "sha256:55ea395fdebf02cd508ce0a5964eb5c72a0d74c05d79150b158f05f4cdcfa951"
 
 [quality]
 placeholder_allowed = false

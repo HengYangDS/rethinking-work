@@ -48,14 +48,22 @@ into a success story.
    preserve foreign or unknown edits.
 2. Read the selected official Change, including its capability requirements and tasks. Obtain an exact passing
    `lane prewrite` admission before source edits.
-3. Make the smallest coherent change. Update links, captions and source qualifications in the same change when their
+3. Derive before drafting. Whenever you write a text that states facts (the book, a Change's proposal or design, a
+   `CHANGELOG.md` entry, release notes), first list each fact beside the place that records it: a run record, a
+   primary source, the reviews in `publication/acceptance/reviews.toml`, the changelog,
+   [edition acceptance](docs/publication-acceptance.md), a commit. Write from that list, a working note kept out of
+   tracked source; a fact with no such place is left out or stated as unknown. The book's positions may rest on
+   reasoning presented as reasoning, as the `book-argument` specification allows. Before proposing to add or change a
+   file, a setting or a tool, find the source that owns what it would change: a generated file, such as those
+   `ethos lane project` writes, changes only at the source that [Source CI](publication/README.md#source-ci) names.
+4. Make the smallest coherent change. Update links, captions and source qualifications in the same change when their
    meaning is affected.
-4. For publication inputs, run `just --justfile publication/justfile check`; it includes `prose-check`, the book's
+5. For publication inputs, run `just --justfile publication/justfile check`; it includes `prose-check`, the book's
    decided wording and punctuation. `build` compiles a candidate PDF, figures included. For guide-only edits, run
    `format-check` and the OpenSpec validation; do not rebuild unchanged inputs.
-5. For a new edition, run `render` and look at every affected page, then qualify the complete candidate before
+6. For a new edition, run `render` and look at every affected page, then qualify the complete candidate before
    delivery, as [edition acceptance](docs/publication-acceptance.md) describes.
-6. Commit and follow the native proof and landing result. A Change that changes code has one independent review of
+7. Commit and follow the native proof and landing result. A Change that changes code has one independent review of
    its whole change before its archive, by a reviewer that has not seen it, and the change goes only to a model
    service the owner has agreed to for this repository (the owner's rule since 2026-11-23). Source integration,
    artifact promotion and remote publication are separate, and a passing test grants no landing permission.

@@ -14,6 +14,15 @@ itself claim editorial acceptance.
 
 ## [Unreleased]
 
+### Changed
+
+- The contributing guide adds a step before drafting: each fact of a text that states facts (the book, a Change,
+  the changelog, release notes) is listed beside the place that records it, and a proposal to add or change a file,
+  a setting or a tool starts from the source that owns what it would change; a generated file changes only at the
+  source it is generated from. The `book-delivery` Skill points to that step before a Change or changelog entry is
+  committed and when release notes are drafted, cites a release's steps and conditions from the acceptance guide
+  instead of restating them, and names ETHOS 0.2.0-beta.12, whose refusal codes it lists.
+
 ## [0.2.10] - 2026-11-30
 
 ### Changed
