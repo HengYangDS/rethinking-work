@@ -29,14 +29,21 @@ Decisions are the editor's, taken under the author's delegation of 2026-11-30; t
    no shell tool existed. The script therefore runs the reviewed `reconcile.sql` itself and gives the agent the result
    file. It also caps the agent's steps (`--max-turns 8`) and fails when the result lists a refused call: the vendor's
    CLI reference, read the same day, says the spending cap is checked against a client-side estimate and can be
-   passed, and in the runs a refused call left `is_error` false. The script as printed was run end to end on
-   2026-12-01 in five cases (no trading day, a broken query, a normal run, a refused read, the step cap reached).
+   passed, and in the runs a refused call left `is_error` false. `--tools` covers only the host's own tools (the same
+   reference), so the script also passes `--disallowedTools "mcp__*"`: in two probes with one MCP server connected, the
+   session's tools were `Read` and the server's two without that flag, and `Read` alone with it. The script as printed
+   was run end to end on 2026-12-01 in seven cases (no calendar, an expired calendar, no trading day, a broken query, a
+   normal run, a refused read, the step cap reached). The time limit the prose names is Hermes's own default for a
+   cron script (3600 seconds), read from the installed version's source and user guide; no run reached it.
 2. **The calendar is checked first.** The timetable knows weekdays, not trading days; the script reads
-   `trading-days.txt`. A missing or stale calendar also reports `not a trading day`, which the prose says.
+   `trading-days.txt`. A missing calendar, or one with no date from today on, is a failure (exit 1): a job that should
+   have produced something and did not is the case the chapter is about. A day absent from a current calendar is a
+   normal exit.
 3. **The sample is one's own machine's task.** The prose says daily tasks that others rely on stay on the department's
    scheduling system.
 4. **The vault's key stays outside the agent.** A script fetches the one item and passes it to the one command; a
-   person runs it in another unlocked terminal, and the agent's terminal holds no session key. Not tested against a
+   person runs it in another terminal whose environment holds the session key (`BW_SESSION`), and the agent's
+   terminal does not hold it. Not tested against a
    vault: the passage rests on the vendor's description of `bw unlock` and `bw get`.
 5. **`AGENTS.md`'s condition.** Claude Code reads it only when neither the working directory nor any level above it
    holds a `CLAUDE.md`, a `.claude/CLAUDE.md` or a `CLAUDE.local.md`; the user-level file does not count. Read from
@@ -53,13 +60,25 @@ Decisions are the editor's, taken under the author's delegation of 2026-11-30; t
    line, and none is on record, so it goes with the Change that re-runs the first session.
 8. **Samples name what to fill in.** The four delegation samples that pointed to an attachment now mark in brackets
    what the writer states there; the practice pack gains no attachment.
-9. **Time zones follow the committee's agreed wording.** The practice data stay in UTC, said once where the first
-   exercise states its cutoff, with the Beijing time; the samples that give a local time keep it and add the UTC time.
+9. **Time zones follow the committee's agreed wording.** The practice data stay in UTC, said where the first
+   exercise introduces its two time columns; its cutoff carries the Asia/Shanghai time, the zone's one name in the
+   book; the samples that give a local time keep it and add the UTC time.
+10. **The review of the first head (`9b9e999`) returned 69 findings; each is answered in the text.** Four were the
+    editor's to decide: MCP tools are removed by flag (decision 1); a missing or expired calendar fails (decision 2);
+    询问人 stays the book's word for asking a person, so the one sentence that had changed to 征得人的同意 returns to it;
+    and chapter 7 gives only the difference of twelve points, so that exercise four keeps its guess. The sentence on
+    the team's scheduler moves to the paragraph on missed runs, where its reason stands. The record printed in
+    chapter 10 was traced to its session file: its `CLAUDE.md` is the user-level one, which the chapter now says.
+    To keep every chapter on its pages, some wordings outside the findings are shorter without a change of meaning:
+    sentences and three table cells of chapter 18, and single phrases of chapters 13 and 20 and of appendix D. The
+    reviewer reads them with the rest.
 
 ## Risks / Trade-offs
 
 - **Layout.** The edition keeps its 196 pages and every chapter its pages. Chapter 18 and appendix D each first grew
-  by a page; chapter 18 was shortened in wording, and appendix D's table gives more width to its results column. A
+  by a page; chapter 18 was shortened in wording, and appendix D's table gives more width to its results column.
+  The corrections after the review first added five pages (201); shorter wordings of the same corrections and a
+  further 0.18fr for the results column brought the edition back to 196. A
   scratch build, the page ledger and the early layout check decide before the commit, `tests/test_layout.py` in a
   host ticket after it.
 - **Scope of the test.** The runs show what happened in one version of one host on one machine; appendix D says so.

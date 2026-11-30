@@ -13,7 +13,7 @@ sentence-level corrections). New scope enters as a task here before it is worked
       rules out a use without naming it.
 - [x] 1.4 The sentence-level items assigned to this Change are corrected or answered; done when the design accounts
       for each item.
-- [ ] 1.5 Appendix D and the changelog record the change; done when the light checks pass.
+- [x] 1.5 Appendix D and the changelog record the change; done when the light checks pass.
 
 ## 2. Verification
 
