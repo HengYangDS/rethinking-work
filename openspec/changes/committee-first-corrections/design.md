@@ -121,6 +121,16 @@ Decisions are the editor's, taken under the author's delegation of 2026-11-30; t
     `AGENTS.md`: after chapter 27's `teamai pull` Claude Code also reads `.claude/rules/*.md` and Codex does not,
     so one `AGENTS.md` alone no longer means that both hosts read the same. Chapter 20's Paperclip paragraph and
     appendix D's conditions lose a near repetition and a misleading comma.
+16. **The review of the seventh head (`ee49900`) settled those 6 and returned 5 findings in three passages; the
+    head takes the reviewer's agreed text and nothing else in `book/`.** From this round each wording that
+    readers write is read in its paragraph, before the commit, by readers who have not seen it; the head that
+    takes that text byte for byte needs no further reading, because the acceptance record keys a reading on
+    the `book/` tree. The cell of chapter 18's table names `dontAsk` and the limits beside the list and the
+    sandbox, so that 到上限即停 has its referent and no mode that asks or skips is implied; the paragraph that
+    reads the table against the script says what the script does not have (a reviewed brief, an instruction
+    file, a sandbox) and why no list was needed. Chapter 11 states that Claude Code reads the rules under
+    `.claude/rules/` as instruction files and Codex does not, then gives the condition under which both hosts
+    read the same; three sentences of the chapter follow it. Appendix D's first reference to its table says 下表.
 
 ## Risks / Trade-offs
 
