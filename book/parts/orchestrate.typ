@@ -93,7 +93,7 @@ claude --print --output-format stream-json --verbose --model opus \
   --max-budget-usd 1 --no-session-persistence
 ```
 
-组织里定下的设置，有几项体现为这条命令的选项，每月的预算却不在其中。`--max-turns` 是步数上限，`--max-budget-usd` 是单次花费上限，达到其一，#chapref(<agent>)所说的循环就停下；`dontAsk` 档加 `--tools Read`，近于#chapref(<boundaries>)所讲的无人值守设置，只是清单上的 `Read` 不带路径，工作目录外也读得到。
+组织里定下的设置，有几项体现为这条命令的选项，每月的预算却不在其中。`--max-turns` 是步数上限，`--max-budget-usd` 是单次花费上限，达到其一，#chapref(<agent>)所说的循环就停下；`dontAsk` 档加 `--tools Read`，近于#chapref(<boundaries>)所讲的无人值守设置，只是清单上的 `Read` 不带路径，工作目录外也读得到；删节处还用 `--mcp-config` 指定了 Paperclip 自己的一个 MCP 服务，没有停用它的工具。
 
 在这个实例上建一张工单（`paperclipai issue create`），工单里是一项答案唯一的只读问答，要求把答案作为评论交回；指派给这个智能体，再手动唤醒它一次（`paperclipai heartbeat run`）。这一轮交给它的消息是空的；它什么也没有读，什么也没有做，运行却以成功结束（有删节）：
 
@@ -117,7 +117,7 @@ Status: succeeded
 == 上手
 这一节先在 Hermes 的看板上走完一张卡片的全过程，再在 Claude Code 中派出两个帮手。前半部分需要一个已安装、已配置好模型的 Hermes；后半部分用到#chapref(<first>)的 `~/first-session`、#chapref(<context>)写下的 `AGENTS.md` 和 `jq`。真正分派任务的那一步和派出帮手的那一步都会调用模型。
 
-先建一块单独的板，不动默认的那块，再建一张卡片。卡片的正文就是委托：只读，问什么，交回什么。
+先建一块单独的板，不动默认的；再建一张卡片，正文就是委托：只读，问什么，交回什么。
 
 ```sh
 hermes kanban boards create book-exp

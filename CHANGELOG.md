@@ -41,13 +41,15 @@ itself claim editorial acceptance.
   the user-level file does not count, and the session record printed in that chapter says which of its files is which.
 - The opening case states its conclusion as a conditional: the table fits observing present exposure and cannot give
   each day's classification of the time; the check it leaves asks the note to say which standard the history follows
-  and whether each company's membership is the record of that time.
+  and whether each membership is the record of that time.
 - Sentence-level corrections from an expert committee's reading of 0.2.10: twenty items of ambiguous or unidiomatic
   wording, two explanations marked as inference or given their source, the time zone of each sample's time
   with its UTC equivalent, the empty-valued row of the reversed query in the fourth exercise, the duty to tell users
   where a result may be used in the role table, and placeholders in four delegation samples that pointed to an
   attachment the reader does not have. A review of these corrections added sixty-nine more of the same kind, among
   them the option that decides which tools an agent is given (`--tools`), named in chapter 13 and the quick reference.
+  A second review added thirty-seven, among them that this option leaves the tools of connected MCP servers, which a
+  further option removes, and which built-in tool an unattended agent needs to write a file.
 
 ## [0.2.10] - 2026-11-30
 

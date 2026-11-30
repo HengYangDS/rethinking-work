@@ -50,7 +50,7 @@ Decisions are the editor's, taken under the author's delegation of 2026-11-30; t
    the vendor's memory page on 2026-11-30 and tested: a `CLAUDE.md` one level up replaced it.
 6. **The opening case is conditional.** The table fits observing present exposure; whether it fits a backtest depends
    on which standard the backtest means to use. The check it leaves is the committee's agreed wording: the note says
-   which standard the history follows and whether each company's membership is the record of that time; the user
+   which standard the history follows and whether each membership is the record of that time; the user
    chooses by use.
 7. **Sentence items.** Of the editing expert's 36 items, 20 are corrected here (1 to 5, 9 to 12, 18 to 21, 23 to 25,
    32 to 34, 36; item 23 is the five-item list of chapter 18). Fourteen sit in passages that later Changes rewrite and
@@ -72,6 +72,22 @@ Decisions are the editor's, taken under the author's delegation of 2026-11-30; t
     To keep every chapter on its pages, some wordings outside the findings are shorter without a change of meaning:
     sentences and three table cells of chapter 18, and single phrases of chapters 13 and 20 and of appendix D. The
     reviewer reads them with the rest.
+11. **The review of the second head (`f253f0b`) accepted those answers and returned 37 findings on the new text;
+    each is answered in the text.** Chapter 13 now says what the three options do: `--allowedTools` is the
+    allowlist, `--disallowedTools` forbids, and `--tools` limits the built-in tools and leaves those of connected
+    MCP servers, which the example removes. Four points needed more than wording. Which tool an unattended agent
+    needs to write a file was run twice on 2026-12-01 (Claude Code 2.1.332, `dontAsk`, allowlist
+    `Edit(out/**)`): given `Write` it created a file under `out/` and was refused in the working directory; given
+    `Edit` it changed a file under `out/`, was refused outside it and had no tool to create one; the vendor's
+    permission page says the same of `Edit` rules, and appendix D lists the two runs. The Paperclip run's log of
+    2026-11-18 shows that the abridged command also names an MCP configuration, which lists one server,
+    Paperclip's own, and has no option that removes MCP tools; chapter 20 names this second difference from the
+    unattended setting. Who keeps the trading calendar current is said where the calendar is first mentioned, in
+    the paragraph before the script. The opening case's check governs every classification data set, so its
+    object is each membership, not each stock's. The sentence on the team's scheduler moves again, to the
+    paragraph on results that others depend on, with its reason. The file `MEMORY.md` of the record printed in
+    chapter 11 is named as Claude Code's own memory index for that project, from the record's path and the
+    vendor's memory page.
 
 ## Risks / Trade-offs
 
@@ -81,4 +97,11 @@ Decisions are the editor's, taken under the author's delegation of 2026-11-30; t
   further 0.18fr for the results column brought the edition back to 196. A
   scratch build, the page ledger and the early layout check decide before the commit, `tests/test_layout.py` in a
   host ticket after it.
+- **A layout that does not settle.** The answers to the second review first gave three more pages and, in chapter
+  13, a compile that did not converge in five passes: with the allowlist paragraph one line longer, the first rows
+  of the next table stood within one paragraph step of the foot of the page, and the lead-in under the section
+  heading read the state of an earlier pass. The `dontAsk` cell of the table above now takes two lines instead of
+  three, which gives the room; the compile settles and the edition has 196 pages. The cause is the layout's:
+  a lead-in's space above depends on a state read from the previous pass. It is left for a Change of its own;
+  `tests/test_publication.py` refuses any compiler warning, so an edition in that condition cannot be proved.
 - **Scope of the test.** The runs show what happened in one version of one host on one machine; appendix D says so.
