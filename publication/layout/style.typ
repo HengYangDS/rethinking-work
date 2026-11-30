@@ -165,23 +165,35 @@
   // takes none, so that block's own step below applies, as it does for any paragraph; below it, the
   // next block's own step applies. Its mark lets layout checks bound the room it leaves when it moves.
   // Codly sets each line of code as a paragraph of its own; such a paragraph is left as it is.
-  show par: it => context {
+  let introduces(words) = words.trim().ends-with("：")
+  // The step a paragraph takes above itself from what was set before it: a lead-in takes the paragraph step, except
+  // after a block; any other paragraph takes it after a lead-in, as it does after a paragraph. The context that reads
+  // the state holds the paragraph's words, which tell it from the other paragraphs, and not the paragraph. A paragraph
+  // with a link is different content in every layout pass that moves the link's target to another page; a context
+  // that held it would then be one the pass before had not set, and for such a context Typst reads the state as it
+  // stands at the end of the book. Under a heading that reading moves the lead-in, the pages after it and with them
+  // the target, and the layout does not settle.
+  let step-above(words) = context {
     let before = last-set.get()
+    if introduces(words) { if before != "block" { v(par.spacing, weak: true) } }
+    else if before == "lead-in" { v(par.spacing) }
+  }
+  show par: it => context {
+    let words = plain-text(it.body)
     let first = if it.body.has("children") { it.body.children.at(0, default: none) } else { it.body }
     if text.font.first() == lower(code-face.first()) {
       it
     } else if (first != none and repr(first.func()) == "tag"
-      and opening-marks.contains(plain-text(it.body).clusters().at(0, default: " "))) {
+      and opening-marks.contains(words.clusters().at(0, default: " "))) {
       // A paragraph that opens inside an element (bold, emphasis, a link) with an opening mark: the element's
       // boundary keeps the weak half cell before the mark from going at the start, so the paragraph takes it back.
       par(h(-0.5em) + it.body)
-    } else if plain-text(it.body).trim().ends-with("：") {
-      block(sticky: true, above: if before == "block" { 0pt } else { par.spacing }, below: 0pt,
-        [#metadata(none)<lead-in>#it])
+    } else if introduces(words) {
+      step-above(words)
+      block(sticky: true, above: 0pt, below: 0pt, [#metadata(none)<lead-in>#it])
       last-set.update("lead-in")
     } else {
-      // A paragraph after a lead-in takes the step a paragraph takes after a paragraph.
-      if before == "lead-in" { v(par.spacing) }
+      step-above(words)
       it
       last-set.update("paragraph")
     }
