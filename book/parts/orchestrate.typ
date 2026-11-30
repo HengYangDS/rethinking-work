@@ -93,7 +93,7 @@ claude --print --output-format stream-json --verbose --model opus \
   --max-budget-usd 1 --no-session-persistence
 ```
 
-在组织里定下的设置，有几项体现为这条宿主命令的选项，每月的预算却不在其中。`--max-turns` 是步数上限，`--max-budget-usd` 是单次花费上限，达到任何一个，#chapref(<agent>)所说的循环就停下；`dontAsk` 档只给读文件一样工具，近于#chapref(<boundaries>)讲过的无人值守的设置，只是清单上多了一项 `Read`。
+组织里定下的设置，有几项体现为这条命令的选项，每月的预算却不在其中。`--max-turns` 是步数上限，`--max-budget-usd` 是单次花费上限，达到其一，#chapref(<agent>)所说的循环就停下；`dontAsk` 档加 `--tools Read`，近于#chapref(<boundaries>)所讲的无人值守设置，只是清单上的 `Read` 不带路径，工作目录外也读得到。
 
 在这个实例上建一张工单（`paperclipai issue create`），工单里是一项答案唯一的只读问答，要求把答案作为评论交回；指派给这个智能体，再手动唤醒它一次（`paperclipai heartbeat run`）。这一轮交给它的消息是空的；它什么也没有读，什么也没有做，运行却以成功结束（有删节）：
 

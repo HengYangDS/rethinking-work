@@ -105,7 +105,7 @@ SELECT security_id, revision, return_bps FROM (
 ORDER BY security_id;
 ```
 
-在副本目录中运行 `duckdb -no-agent -csv < wrong.sql`。与#chapref(<practice-thinking>)中练习二的正确结果相比，少了 S01 和 S02：它们的第二版被时间条件筛掉，第一版当时本来可用，却没有机会被选中。S05 也不在其中，但它唯一的一版当时尚未公布，本就不应出现。多出 S04（值为空）和范围之外的 S99。查询不报错。
+在副本目录中运行 `duckdb -no-agent -csv < wrong.sql`。与#chapref(<practice-thinking>)中练习二的正确结果相比，少了 S01 和 S02：第二版被时间条件筛掉，当时可用的第一版却没有被选中。S05 也不在输出中：它唯一的一版当时尚未公布，本不应出现。多出范围之外的 S99；S04 值为空，与练习二相同。查询不报错。
 
 再分析一个分歧。甲、乙两人为一份数据是否接入争执不下。
 
