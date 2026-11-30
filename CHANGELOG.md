@@ -14,6 +14,8 @@ itself claim editorial acceptance.
 
 ## [Unreleased]
 
+## [0.2.10] - 2026-11-30
+
 ### Changed
 
 - The repository runs ETHOS 0.2.0-beta.12, from the release's own declaration.
