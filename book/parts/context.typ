@@ -203,6 +203,6 @@ compact manual 829509 -> 42628
 instructions: CLAUDE.md RTK.md AGENTS.md AGENTS.md MEMORY.md
 ```
 
-其中 `compact` 那一行记的是压缩的方式和压缩前后的 token 数。紧随其后的 `instructions` 那一行，记下宿主重新附上了这次会话读入的说明文件。这一行列出哪些文件，取决于那台机器上有哪些说明文件；其中的 `RTK.md` 由#chapref(<tools>)介绍的 RTK 写入。
+其中 `compact` 那一行记的是压缩的方式和压缩前后的 token 数。紧随其后的 `instructions` 那一行，记下宿主重新附上了这次会话读入的说明文件。这一行列出哪些文件，取决于那台机器上有哪些说明文件；其中的 `RTK.md` 由压缩命令输出的工具 RTK 写入（见#chapref(<tools>)）。
 
 你的列表开头可能还有一行 `instructions`，那是会话开始时读入的。看 `compact` 之后的那一行里有没有 `AGENTS.md`：如果有，就表明这份说明文件已经重新附上，其中关于空值的那一条，压缩之后仍在它眼前。只说过一遍的那句话是否还在，要看摘要是否保留了它，像刚才那样问过才知道。

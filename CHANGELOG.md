@@ -71,6 +71,14 @@ itself claim editorial acceptance.
   a small trial; the
   reconciliation queries are described by what they return; and the pointers before the agent chapter's run table and
   to the boundaries chapter end with a full stop and say what that chapter gives.
+- The places that the fifth error-rate sample of the next edition counted, and the same fact elsewhere, are
+  corrected: RTK is named for what it does at its first mention; the structured tool's parameters and returned format
+  are strictly set, and a hook is tried when it succeeds, fails and is disabled; the allowlist, hooks and sandbox guard
+  the operations held back; the memory figure checks against the present state; the export fix kept the dropping of
+  null rows; the first exercise searches by file name, the removed path is named apart from its `GET` operation, and
+  the unattended allowlist lists commands and a write permission; a difference is acceptable when its reason is found
+  and is one of three kinds, as the improve chapter now restates it; and the walkthrough's instruction files are
+  plural.
 
 ## [0.2.9] - 2026-11-28
 
