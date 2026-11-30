@@ -10,7 +10,7 @@ metadata:
 ETHOS's current result names the next step, and its guidance says how to act on it. [Contributing](../../../CONTRIBUTING.md)
 owns the editing journey, [edition acceptance](../../../docs/publication-acceptance.md) the qualification and release
 of an edition, and the specifications what a head must hold. This Skill adds what none of them says: facts about this
-repository and about ETHOS 0.2.0-beta.11 that an agent needs before a step, and the refusals met here, each with what
+repository and about ETHOS 0.2.0-beta.12 that an agent needs before a step, and the refusals met here, each with what
 prevents it. The refusal codes are that version's.
 
 ## When to Use
@@ -29,9 +29,11 @@ prevents it. The refusal codes are that version's.
 3. Keep one active Change in a lane. With two, the commit hook refuses every commit
    (`openspec_active_change_ambiguous`), even after `ethos lane prewrite` admitted the patch; archive the finished
    Change before writing the next.
-4. Commit on the checks' own verdicts: each gate's result and a `pass` from `ethos lane prewrite`. A check piped into
-   `tail` or `grep` reports the last command's status, not the check's. When a file that a Skill's package lists
-   changes, copy the `digest` the skills gate reports into the package's `expected_digest`.
+4. Before committing a Change's proposal or design or a changelog entry, check its facts as Contributing's "Derive
+   before drafting" says. Commit on the checks' own verdicts: each gate's result and a `pass` from
+   `ethos lane prewrite`. A check piped into `tail` or `grep` reports the last command's status, not the check's.
+   When a file that a Skill's package lists changes, copy the `digest` the skills gate reports into the package's
+   `expected_digest`.
 5. Before the archive, record the reviews that "Reviewed text before landing" in
    `openspec/specs/editorial-acceptance/` requires of the head, and have a change of code reviewed as Contributing
    says. An archived Change cannot be reopened once a later commit sits on it
@@ -43,7 +45,8 @@ prevents it. The refusal codes are that version's.
    characters, which the formatter does not, and ETHOS refuses it when run alone.
 7. Closeout runs in the checkout of the accepted branch, here the canonical checkout on `dev`. Landing a proved lane
    on `dev` and publishing `dev` need no further word; publishing `main`, a tag or a release needs the owner's word
-   each time, as the acceptance guide's Release section says.
+   each time, as the acceptance guide's Release section says. Draft the release notes as step 4 says, and cite the
+   release's steps and conditions from the acceptance guide instead of restating them.
 8. A peer may drop a connection opened seconds after another, and the publication then ends `outcome_unknown` after
    its push, which may already have started a pipeline. Wait for that pipeline, then read the ref back before
    repeating anything.
