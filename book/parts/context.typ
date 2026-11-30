@@ -53,9 +53,9 @@
 == 说明文件：每次都读的那一页
 一次请求的五项内容中，项目的说明文件最值得下功夫。每次会话，宿主都会把它放进上下文，它是你与智能体之间最稳定的一份约定；写得不当，影响的也是每一次。
 
-Codex 读取 `AGENTS.md`。Claude Code 读取 `CLAUDE.md`；启动目录和它的各级上层目录里都没有 `CLAUDE.md`、`.claude/CLAUDE.md` 和 `CLAUDE.local.md` 时，它才读取 `AGENTS.md`；用户级的 `~/.claude/CLAUDE.md` 即使在上层目录（主目录）中，也不在此列。仓库里的说明文件只有一份 `AGENTS.md`，上层目录里也没有那三种文件，两个宿主从仓库里读到的就是同一份。它们还各读一份用户级的说明文件，即 `~/.claude/CLAUDE.md` 和 `~/.codex/AGENTS.md`；你在任何目录中启动会话，相应的宿主都会读入自己的那一份。
+Codex 读取 `AGENTS.md`。Claude Code 读取 `CLAUDE.md`；启动目录和它的各级上层目录里都没有 `CLAUDE.md`、`.claude/CLAUDE.md` 和 `CLAUDE.local.md` 时，它才读取 `AGENTS.md`；用户级的 `~/.claude/CLAUDE.md` 即使在上层目录（主目录）中，也不在此列。仓库里 `.claude/rules/` 下的规则，Claude Code 当作说明文件读入，Codex 不读这个目录（规则怎样交给 Codex，见#chapref(<shared>)）。如果仓库里只有一份说明文件 `AGENTS.md`，`.claude/rules/` 下没有规则，上层目录里也没有那三种文件，两个宿主从仓库里读到的就是同一份。它们还各读一份用户级的说明文件，即 `~/.claude/CLAUDE.md` 和 `~/.codex/AGENTS.md`；你在任何目录中启动会话，相应的宿主都会读入自己的那一份。
 
-各级目录中的说明文件读入哪几份，取决于在哪里启动，两个宿主的规则不同。Claude Code 从启动目录逐层向上读入，Git 仓库以外的上层目录也在内；Codex 从 Git 仓库的根目录读起，一直读到启动目录，仓库以外的上层目录不读（依据的试验见#chapref(<case-records>)，本章“上手”可以亲手重做）。所以，放在仓库以外上层目录中的约定，Codex 读不到：对所有仓库都成立的约定，应写进两个宿主各自的用户级说明文件；只属于一个仓库的，写进这个仓库根目录下的那一份，在仓库里任何一层启动，两个宿主都读得到。
+各级目录中的说明文件读入哪几份，取决于在哪里启动，也取决于是哪个宿主。Claude Code 从启动目录逐层向上读入，Git 仓库以外的上层目录也在内；Codex 从 Git 仓库的根目录读起，一直读到启动目录，仓库以外的上层目录不读（依据的试验见#chapref(<case-records>)，本章“上手”可以亲手重做）。所以，放在仓库以外上层目录中的约定，Codex 读不到：对所有仓库都成立的约定，应写进两个宿主各自的用户级说明文件；只属于一个仓库的，写进这个仓库根目录下的那一份，在仓库里任何一层启动，两个宿主都读得到。
 
 练习包里就有一份，位于 `exercises/AGENTS.md`，约三十行。下面按它的四节，说明应当写些什么。
 
@@ -174,7 +174,7 @@ Expected: a line `Ran … tests`, then `OK`.
 
 它若答出你写的那两条，这些信息可能来自启动时读入的说明文件，也可能来自它这一次临时读过的文件，比如说明文件本身，或者修复后的代码和测试。要分清是哪一种，就输入 `/exit` 退出，重新运行#chapref(<first>)中取 `f` 的那一行，再用列出工具调用的那条 `jq` 查看。如果列表中没有任何一次读文件的调用，答案就来自启动时读入的说明文件。
 
-再看说明文件按什么规则读入。建三层目录，各放一份写着标记词的 `AGENTS.md`，只把中间一层做成 Git 仓库，最后进入最里层：
+再看各级目录中的说明文件读入哪几份。建三层目录，各放一份写着标记词的 `AGENTS.md`，只把中间一层做成 Git 仓库，最后进入最里层：
 
 ```sh
 mkdir -p ~/discover/repo/sub && cd ~/discover &&
@@ -184,7 +184,7 @@ mkdir -p ~/discover/repo/sub && cd ~/discover &&
   git -C repo init -q && cd repo/sub
 ```
 
-在这里启动会话（`claude --permission-mode default`），只问：“Without reading any file or running any command, list every code word that appears in the instructions you were given at startup. If none, say NONE.”安装了 Codex 的，先用 `/exit` 退出 Claude Code，再在同一个目录里运行 `codex`，问同样的话。按上文“说明文件：每次都读的那一页”一节所说的读入规则，Claude Code 应答出三个标记词，Codex 应答出 `OTTER` 和 `LYNX` 两个。
+在这里启动会话（`claude --permission-mode default`），只问：“Without reading any file or running any command, list every code word that appears in the instructions you were given at startup. If none, say NONE.”安装了 Codex 的，先用 `/exit` 退出 Claude Code，再在同一个目录里运行 `codex`，问同样的话。按上文“说明文件：每次都读的那一页”一节所说，Claude Code 应答出三个标记词，Codex 应答出 `OTTER` 和 `LYNX` 两个。
 
 最后看压缩。回到 `~/first-session`，再启动一次 Claude Code 会话（`claude --permission-mode default`）。先说一句说明文件里没有的话，比如“这次会话里，报告都用英文写”。运行 `/context`，看上下文由哪几部分占用；运行 `/compact` 之后，再运行一次 `/context`，看留下了什么。然后问它是否还记得两件事：说明文件中关于空值处理的那一条，以及你只说过一遍的那句话。退出之后，按#chapref(<first>, link: false)的办法重新取得 `f`，看压缩时记下了什么：
 
