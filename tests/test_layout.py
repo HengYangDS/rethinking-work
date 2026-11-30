@@ -468,10 +468,11 @@ class LeadInSpacing(unittest.TestCase):
         # the specimen sets blocks four points apart around the page's height.
         parts = []
         for number, short in enumerate(range(20, 81, 4)):
+            target = f"block-{number}"
             parts += [
                 f"== 标题{number}",
-                f"引出段落，见#link(<block-{number}>)[后文]：",
-                f'#block(breakable: false, height: 100% - {short}pt)[块内文字#label("block-{number}")]',
+                f"引出段落，见#link(<{target}>)[后文]：",
+                f'#block(breakable: false, height: 100% - {short}pt)[块内文字#label("{target}")]',
                 "块后段落。",
                 "#pagebreak()",
             ]
