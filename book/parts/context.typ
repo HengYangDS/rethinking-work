@@ -53,7 +53,7 @@
 == 说明文件：每次都读的那一页
 一次请求的五项内容中，项目的说明文件最值得下功夫。每次会话，宿主都会把它放进上下文，它是你与智能体之间最稳定的一份约定；写得不当，影响的也是每一次。
 
-Codex 读取 `AGENTS.md`。Claude Code 读取 `CLAUDE.md`；启动目录和它的各级上层目录里都没有 `CLAUDE.md`、`.claude/CLAUDE.md` 和 `CLAUDE.local.md` 时，它才读取 `AGENTS.md`；用户级的 `~/.claude/CLAUDE.md` 即使在上层目录（主目录）中，也不算在内。仓库里只放一份 `AGENTS.md`，仓库和上层目录里又都没有那三种文件，两个宿主读到的就是同一份。除了仓库里的，两个宿主还各读一份用户级的说明文件，即 `~/.claude/CLAUDE.md` 和 `~/.codex/AGENTS.md`；你在任何目录中启动会话，相应的宿主都会读入自己的那一份。
+Codex 读取 `AGENTS.md`。Claude Code 读取 `CLAUDE.md`；启动目录和它的各级上层目录里都没有 `CLAUDE.md`、`.claude/CLAUDE.md` 和 `CLAUDE.local.md` 时，它才读取 `AGENTS.md`；用户级的 `~/.claude/CLAUDE.md` 即使在上层目录（主目录）中，也不算在这三种文件之内。仓库里只放一份 `AGENTS.md`，仓库和上层目录里又都没有那三种文件，两个宿主读到的就是同一份。除了仓库里的，两个宿主还各读一份用户级的说明文件，即 `~/.claude/CLAUDE.md` 和 `~/.codex/AGENTS.md`；你在任何目录中启动会话，相应的宿主都会读入自己的那一份。
 
 各级目录中的说明文件读入哪几份，取决于在哪里启动，两个宿主的规则不同。Claude Code 从启动目录逐层向上读入，Git 仓库以外的上层目录也在内；Codex 从 Git 仓库的根目录读起，一直读到启动目录，仓库以外的上层目录不读（依据的试验见#chapref(<case-records>)，本章“上手”可以亲手重做）。所以，放在仓库以外上层目录中的约定，Codex 读不到：对所有仓库都成立的约定，应写进两个宿主各自的用户级说明文件；只属于一个仓库的，写进这个仓库根目录下的那一份，在仓库里任何一层启动，两个宿主都读得到。
 
@@ -203,6 +203,6 @@ compact manual 829509 -> 42628
 instructions: CLAUDE.md RTK.md AGENTS.md AGENTS.md MEMORY.md
 ```
 
-其中 `compact` 那一行记的是压缩的方式和压缩前后的 token 数。紧随其后的 `instructions` 那一行，记下宿主重新附上了这次会话读入的说明文件。这一行列出哪些文件，取决于那台机器上有哪些说明文件、会话在哪里启动：这里的 `CLAUDE.md` 是用户级的那一份，所以两份 `AGENTS.md`（仓库的和上层目录的）照样读入；`RTK.md` 是 RTK 写入的，这个工具用来压缩命令的输出（见#chapref(<tools>)）；`MEMORY.md` 是 Claude Code 为这个项目自行写下的记忆的索引。
+其中 `compact` 那一行记的是压缩的方式和压缩前后的 token 数。紧随其后的 `instructions` 那一行，记下宿主重新附上了这次会话读入的说明文件。这一行列出哪些文件，取决于那台机器上有哪些说明文件、会话在哪里启动：这里的 `CLAUDE.md` 是用户级的那一份，所以两份 `AGENTS.md`（仓库的和上层目录的）照样读入；`RTK.md` 是 RTK 写入的，这个工具用来压缩命令的输出（见#chapref(<tools>)）；`MEMORY.md` 是 Claude Code 为那次会话所在的项目自行写下的记忆的索引。
 
 你的列表开头可能还有一行 `instructions`，那是会话开始时读入的。看 `compact` 之后的那一行里有没有 `AGENTS.md`：如果有，就表明这份说明文件已经重新附上，其中关于空值的那一条，压缩之后仍在它眼前。只说过一遍的那句话是否还在，要看摘要是否保留了它，像刚才那样问过才知道。

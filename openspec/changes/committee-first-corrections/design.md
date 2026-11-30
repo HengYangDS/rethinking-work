@@ -88,6 +88,14 @@ Decisions are the editor's, taken under the author's delegation of 2026-11-30; t
     paragraph on results that others depend on, with its reason. The file `MEMORY.md` of the record printed in
     chapter 11 is named as Claude Code's own memory index for that project, from the record's path and the
     vendor's memory page.
+12. **The review of the third head (`8bb26b9`) accepted those answers and returned 17 findings; each is answered
+    in the text.** Eight opposed a suggestion of the round before; the readers of both rounds agreed one wording for
+    each, and the text takes it (in one table cell with 均 for 一律, so that the cell keeps its one line). One point
+    needed the record: Paperclip's own logs of the four runs of 2026-11-18 show that in the three runs the server
+    started the session held `Read` and two tools of Paperclip's connections server, and `Read` alone in the manual
+    run, where that server did not connect; no run called an MCP tool. Chapter 20 therefore no longer says that
+    `Read` was the agent's only tool, and no longer gives the tools as the reason the ticket's state stayed.
+    Appendix D's conditions name the two further runs that connected a server.
 
 ## Risks / Trade-offs
 

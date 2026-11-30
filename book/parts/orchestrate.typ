@@ -93,7 +93,7 @@ claude --print --output-format stream-json --verbose --model opus \
   --max-budget-usd 1 --no-session-persistence
 ```
 
-组织里定下的设置，有几项体现为这条命令的选项，每月的预算却不在其中。`--max-turns` 是步数上限，`--max-budget-usd` 是单次花费上限，达到其一，#chapref(<agent>)所说的循环就停下；`dontAsk` 档加 `--tools Read`，近于#chapref(<boundaries>)所讲的无人值守设置，只是清单上的 `Read` 不带路径，工作目录外也读得到；删节处还用 `--mcp-config` 指定了 Paperclip 自己的一个 MCP 服务，没有停用它的工具。
+组织里定下的设置，有几项体现为这条命令的选项，每月的预算却不在其中。`--max-turns` 是步数上限，`--max-budget-usd` 是单次花费上限，达到其一，#chapref(<agent>)所说的循环就停下；`dontAsk` 档加 `--tools Read`，近于#chapref(<boundaries>)所讲的无人值守设置，只是清单上的 `Read` 不带路径，工作目录外也读得到；删节处还用 `--mcp-config` 指定了 Paperclip 自己的 MCP 服务，没有停用它的工具。
 
 在这个实例上建一张工单（`paperclipai issue create`），工单里是一项答案唯一的只读问答，要求把答案作为评论交回；指派给这个智能体，再手动唤醒它一次（`paperclipai heartbeat run`）。这一轮交给它的消息是空的；它什么也没有读，什么也没有做，运行却以成功结束（有删节）：
 
@@ -103,7 +103,7 @@ assistant: 本次运行没有收到要审查的任务，所以我没有读取任
 Status: succeeded
 ```
 
-随后，服务端按自身的分派机制把这张工单交给了它。这一次它读了文件，答出了正确答案，答案作为评论贴在工单下。但它的说明文件不允许它改动工单的状态，它能用的工具也只有 `Read`，所以这一轮结束后，工单状态没有变化。此后，Paperclip 针对这一情况启动修复，修复记录写明尝试次数上限为两次。Paperclip 又两次唤醒原来的智能体，智能体两次都说明自己无权改动状态；修复次数达到上限后，工单转为 `blocked`，交给管理者处理。这份修复记录中，最近一次运行的状态仍是 `succeeded`。
+随后，服务端按自身的分派机制把这张工单交给了它。这一次它读了文件，答对了，答案作为评论贴在工单下。但它的说明文件不允许它改动工单的状态，会话里的工具又只有 `Read` 和 Paperclip 那个服务的两个连接工具，这一轮结束后，工单状态没有变化。此后，Paperclip 启动修复（修复记录写明至多尝试两次），又两次唤醒这个智能体，智能体两次都说明自己无权改动状态；达到上限后，工单转为 `blocked`，交给管理者处理。这份修复记录中，最近一次运行的状态仍是 `succeeded`。
 
 == 状态字段不等于交付
 三次交给智能体的，都是答案唯一的只读问答；三次都交回了正确的答案，三个工具记下的状态却各不相同。Hermes 的卡片在答案交回时变为 `done`。Multica 的工单在答案贴出以后仍是 `todo`。Paperclip 的工单答案已在评论里，状态却是 `blocked`；此前那一轮什么也没有收到的运行，记的是 `succeeded`。
