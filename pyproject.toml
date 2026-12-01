@@ -13,6 +13,8 @@ package = false
 default-groups = ["test"]
 # The repository's own release age for Python packages; the lock records the span, not a date.
 exclude-newer = "24 hours"
+# The platforms the lock resolves for, as the Mise platform table names them for ETHOS: macOS and Linux.
+environments = ["sys_platform == 'darwin'", "sys_platform == 'linux'"]
 
 [dependency-groups]
 test = [
