@@ -10,6 +10,7 @@ colours in [palette.typ](../publication/layout/palette.typ).
 | Source                                 | Relationship                                                               |
 | -------------------------------------- | -------------------------------------------------------------------------- |
 | [work-chain.typ](work-chain.typ)       | The five judgments from a problem to feedback                              |
+| [derivation.typ](derivation.typ)       | From the definition of work to four conditions and three criteria          |
 | [collaboration.typ](collaboration.typ) | Switching between thinking together, doing together and bounded delegation |
 | [work-loop.typ](work-loop.typ)         | Task, action, tool result, correction and stopping                         |
 | [context.typ](context.typ)             | What one request to the model contains                                     |

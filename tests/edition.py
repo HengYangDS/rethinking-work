@@ -37,7 +37,6 @@ FACTS = {
     "openings": f"query(heading.where(level: 1)).map(it => {PLACE})",
     "blocks": f"(query(table) + query(<sample-box>) + query(<card>) + query(<lead-in>))"
     f".map(it => {PLACE})",
-    "page turns": "query(<page-turn>).map(it => it.location().page())",
     # Each table's columns, its cells as text, and the horizontal alignment given to each column.
     "tables": '{ import "/publication/layout/style.typ": plain-text;'
     " query(table).map(t => (columns: t.columns.len(),"
