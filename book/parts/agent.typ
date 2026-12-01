@@ -75,11 +75,13 @@
 
 三是它与宿主是否匹配。一个模型的接口能调用成功，不等于它在这个宿主里能够使用工具。检查是否匹配，可以用配置工具 AIGW（章末“上手”介绍）的 `aigw check`。它用 `--depth` 指定检查的深度，每一级都包含前面各级：`local` 只看本机的配置、凭据和设置文件，不发请求；`endpoint` 向服务商发一次不指定模型的请求；`model` 是默认的深度，请模型回答一次；`client` 在宿主里实际运行一次会话。后两级可能消耗额度。
 
-即使是最深的 `client`，查的也未必是你要用的那部分：输出中每个宿主有一项 `session.scope`，写明实际查了什么。在一次 `client` 检查中，两个宿主都通过了。Claude Code 那一项是 `Native text response; tools and continuation are not probed`，只查了在宿主里能否得到文字回答，工具和接续会话都没有查；Codex 那一项是 `Native file-tool execution and same-session recall`，查了自带的文件工具，以及同一会话中能否记起前面的内容。检查通过，只说明查过的那几项没有问题。一个模型是否合用，要在实际使用的宿主里，配上所需的工具，从头到尾完成一项任务才能判断。
+即使是最深的 `client`，查的也未必是你要用的那部分：输出中每个宿主有一项 `session.scope`，写明实际查了什么。在一次 `client` 检查中，两个宿主都通过了，Claude Code 那一项却是 `Native text response; tools and continuation are not probed`：只查了在宿主里能否得到文字回答，工具和接续会话都没有查。检查通过，只说明查过的那几项没有问题。一个模型是否合用，要在实际使用的宿主里，配上所需的工具，从头到尾完成一项任务才能判断。
 
 同一件事中，也可以搭配使用几个模型，比如强模型制定方案，轻量模型按方案执行；轻量模型交回的结果，验收时要像#chapref(<walkthrough>, link: false)那样逐项重算。
 
-模型也可以运行在自己的机器上，Ollama 就是做这件事的工具。要让 Codex 改用本机 Ollama 上的模型，启动时加上 `--oss --local-provider ollama`。好处是数据不出本机，但只限于在本机运行的模型：用 `ollama signin` 登录 `ollama.com` 之后，Ollama 也能使用名称以 `:cloud` 结尾的云端模型，那时数据就离开了本机。本地运行受内存限制，一个模型载入后占用多少，章末“上手”可以看到。哪些任务放在本地，既要看数据能否外传（#chapref(<boundaries>)），也要看本地的模型是否够用。
+模型也可以运行在自己的机器上，Ollama 就是做这件事的工具。要让 Codex 改用本机 Ollama 上的模型，启动时加上 `--oss --local-provider ollama`。好处是数据不出本机，但只限于在本机运行的模型：用 `ollama signin` 登录 `ollama.com` 之后，Ollama 也能使用名称以 `:cloud` 结尾的云端模型，那时数据就离开了本机。
+
+本地运行受内存限制，一个模型载入后占用多少，章末“上手”可以看到。上下文也受限：“上手”中那个模型载入后，上下文的长度上限是 32,768 个 token（token 是模型处理文字时切分出的小片段，见#chapref(<context>)），而 Ollama 的文档建议给 Codex 至少 64,000 个；在 Ollama 应用的设置里，或启动服务时用环境变量 `OLLAMA_CONTEXT_LENGTH`，可以调大，占用的内存随之增加。哪些任务放在本地，既要看数据能否外传（#chapref(<boundaries>)），也要看本地的模型是否够用。
 
 == 整套系统的层次
 模型、宿主、工具这三层之外，整套系统还有几层，下表从最底层算起。这一部讲前六层。
@@ -113,24 +115,14 @@ Clients
 aigw use claude example/claude-haiku-5-5 --dry-run
 ```
 
-输出如下，有删节：
+输出如下，有删节，只留两行：
 
 ```
-AIGW  Model selected (preview)
-────────────────────────────────────────
-  Client               Claude
-  Model                example/claude-haiku-5-5
-  · Token              Missing; aigw use asks for it in a terminal and validates it
-
-Client files
   Claude ~/.claude/settings.json  project
-
-Credential reader
-  Install ~/Library/Application Support/aigw/credential/4e2e84…/aigw
   ✓ Nothing was written: configuration, credentials and client files are unchanged
 ```
 
-预览中要核对三项。一是它要改写哪个文件：这里是 `~/.claude/settings.json`，即个人设置文件，行末的 `project` 是要对这个文件做的动作，也就是写入配置。二是凭据从哪里来：这里还没有保存，去掉 `--dry-run` 正式运行时，AIGW 会在终端里要求输入并验证。三是它是否要在本机安装一个读取凭据的程序。后两项不一定出现：有一次在已经配置好的机器上运行，输出里没有 `Token` 和 `Credential reader` 这两处，要核对的就只剩第一项。最后一行说明这一次什么也没有写入。如果改错了，可以运行 `aigw config rollback`，把配置和宿主的设置文件恢复原状。
+先核对它要改写哪个文件：这里是 `~/.claude/settings.json`，即个人设置文件，行末的 `project` 是要对这个文件做的动作，也就是写入配置。凭据还没有保存时，输出中还有 `Token` 和 `Credential reader` 两处（上面已删去），分别写明凭据从哪里来、是否要在本机安装一个读取凭据的程序，也要核对。第二行说明这一次什么也没有写入。如果改错了，可以运行 `aigw config rollback`，把配置和宿主的设置文件恢复原状。
 
 要查看 `client` 这一级检查在 Claude Code 里实际查了什么，运行 `aigw check claude --depth client`（可能消耗额度），看输出中的 `session.scope`。
 
