@@ -238,9 +238,15 @@
     [#block(breakable: not whole, ..args, [#last-set.update("block")#metadata(none)<block-start>#body#metadata(none)<block-end>])#mark]
   }),
 ) + last-set.update("block")
-// A page the manuscript ends on purpose, as when an exercise asks for an answer before the reader
-// turns the page. The mark lets layout checks tell such a page from one left short.
-#let page-turn() = [#metadata(none)<page-turn>#pagebreak(weak: true)]
+// A practice question and its answer. A question takes the next number in its chapter; its answer, set in
+// the chapter's closing section, reads the number from the question's label, and each links to the other,
+// so the two cannot disagree and an answer without a question does not compile. A second argument names
+// a variation, as in 第 3 题，换一个条件。
+#let question-number = counter("question")
+#let answer-label(tag) = label(str(tag) + "-answer")
+#let question(tag, ..variant) = [#question-number.step()#metadata("question")#tag#context link(
+  answer-label(tag), strong[第 #question-number.display() 题#variant.pos().map(v => [，#v]).join()。])]
+#let answer(tag) = [#metadata("answer")#answer-label(tag)#context link(tag, strong[第 #question-number.at(tag).first() 题。])]
 // A reference to a chapter, a practice or an appendix is derived from the number its opening
 // takes from the reading order, so a reordering changes every reference with it. `chapref` writes 第三章, 练一 or
 // 附录 D, linked unless `link: false`; several targets give 第九、第十章. `chapnum` writes the
@@ -326,6 +332,7 @@
   set heading(numbering: none)
   pagebreak(weak: true)
   heading(level: 1)[#title]
+  question-number.update(0)
   let counted = counter("book-" + kind)
   if mark == none { counted.step() }
   let head = if head == auto and mark == none { chapter-kinds.at(kind).head } else { head }

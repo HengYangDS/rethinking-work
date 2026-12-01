@@ -16,6 +16,14 @@ itself claim editorial acceptance.
 
 ### Changed
 
+- Chapter 3 names the third and fourth conditions of work 分寸 and 着落, and a figure shows how each of the four
+  conditions follows from one part of the definition and one fact, and which criterion answers to which. The
+  chapters, the quick reference and appendix D cite the conditions by these names.
+- The four exercise chapters number their questions and close with a section of answers; each question links to
+  its answer and the answer back. The layout no longer provides a declared page turn, which only the exercises
+  used.
+- Three chapters whose last page held five or six lines are written more concisely and end a page earlier:
+  第一次会话, 把事交出去 and 谁来做，谁负责. The edition has 192 pages, down from 196.
 - The contributing guide adds a step before drafting: each fact of a text that states facts (the book, a Change,
   the changelog, release notes) is listed beside the place that records it, and a proposal to add or change a file,
   a setting or a tool starts from the source that owns what it would change; a generated file changes only at the

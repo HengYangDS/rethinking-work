@@ -107,7 +107,7 @@ Edit	/…/export.py
 Bash	EXPORT_MODULE=export python3 -B -m unittest -v test_export.py
 ```
 
-工具带回了什么，记在另一类记录里。下面这条命令每行打印一项结果，只取前 90 个字符，换行替换为空格：
+工具带回的结果是另一类记录。下面的命令每行打印一项，只取前 90 个字符，换行改为空格：
 
 ```sh
 jq -r 'select(.type=="user") | .message.content | arrays | .[]
@@ -183,13 +183,15 @@ jq -r 'select(.type=="response_item") | .payload
 第二条命令应当打印 `first-session` 所在的完整路径；若不是，就在 `~/.codex/sessions/` 下按运行的日期找到对应的文件，把 `f` 换成它。同一天里可能有几次会话，还要看列出的工具调用与委托是否对得上。第三条打印的每一行是一次工具调用：工具的名称和参数的开头。名称和参数的写法随 Codex 的版本而变。第四条按先后提取它写的文字，最后一段就是报告。第五条每行打印一项工具带回的结果，只取前 90 个字符。对照报告的办法与上面相同。
 
 == 接续会话与非交互运行
-会话保存在磁盘上，之后可以接续。下面三条命令，前两条属于 Claude Code：`--continue` 接续这个目录里最近的一次会话，`--resume` 从列表中选择一次会话。接续时同样要写明档位；不写，启动时的档位仍按上文的规则确定，可能是 `auto`。第三条属于 Codex，它只在当前目录的会话中找最近的一次，加 `--all` 则不限目录：
+会话保存在磁盘上，之后可以接续：
 
 ```sh
 claude --continue --permission-mode default
 claude --resume --permission-mode default
 codex resume --last
 ```
+
+前两条属于 Claude Code：`--continue` 接续这个目录里最近的一次会话，`--resume` 从列表中选择一次会话。接续时同样要写明档位；不写，启动时的档位仍按上文的规则确定，可能是 `auto`。第三条属于 Codex，它只在当前目录的会话中找最近的一次，加 `--all` 则不限目录。
 
 接续时，因为目录里有 `.py` 文件，Claude Code 可能询问是否安装一个语言服务器插件（LSP 插件，`pyright-lsp`），默认选中的是安装；本书的练习不需要它，选第二项（`No, not now` 或 `Not now`，写法随版本而定）。拒绝之后，它可能再问。
 
@@ -200,7 +202,7 @@ claude -p "列出这个目录里每个文件的用途，一行一个" --output-f
 codex exec "列出这个目录里每个文件的用途，一行一个" --json -o /tmp/codex-last.txt
 ```
 
-第一条返回的 JSON 中，`total_cost_usd` 是宿主按标价估算的本次花费。这条命令没有写档位：按官方文档，用 `-p` 启动时，只要设置文件中没有设定档位，就以 `default` 档启动。`-p` 不会询问是否信任目录，所以只在可信的目录里使用。Codex 的 `exec` 对应 `-p`。`--json` 逐行打印事件，其中 `turn.completed` 一行记有消耗的 token 数（token 是模型处理文字时切分出的小片段，见#link(<context>)[下一章]），不记花费。`-o` 把最后一条回复另存在 `/tmp` 下，练习目录里不新增文件。Claude Code 的常用选项见下表，其余见#chapref(<quickref>)。
+第一条返回的 JSON 中，`total_cost_usd` 是宿主按标价估算的本次花费。这条命令没有写档位：按官方文档，用 `-p` 启动，设置文件中又没有设定档位时，以 `default` 档启动。`-p` 不询问是否信任目录，所以只在可信的目录里使用。Codex 的 `exec` 对应 `-p`。`--json` 逐行打印事件，`turn.completed` 一行记有消耗的 token 数（token 是模型处理文字时切分出的小片段，见#link(<context>)[下一章]），不记花费。`-o` 把最后一条回复另存在 `/tmp` 下，练习目录里不新增文件。Claude Code 常用选项见下表，其余见#chapref(<quickref>)。
 
 #matrix(columns: (1.2fr, 2fr), [*选项（Claude Code）*], [*作用*], [`-c`, `--continue` / `-r`, `--resume`], [接续会话：最近一次，或从列表中选择], [`-p`, `--print`], [以非交互方式运行，回答完毕即退出], [`--output-format text|json|stream-json`], [`text` 供人阅读；`json` 在运行结束时输出一份结果，供程序读取；`stream-json` 在运行过程中逐行输出过程记录，须同时加 `--verbose`])
 

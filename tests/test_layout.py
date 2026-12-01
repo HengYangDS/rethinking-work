@@ -340,12 +340,11 @@ class EditionLayout(edition.Edition):
         # A short table, sample box or card moves to the next page whole, and a tall one continues
         # there; a paragraph that introduces a block moves with it. So the page before one that
         # opens a page is short by no more than the bound the
-        # layout declares for a whole block; the check holds no number of its own. A page the
-        # manuscript ends on purpose is left out, and a chapter never opens with such a block.
+        # layout declares for a whole block; the check holds no number of its own. A chapter never
+        # opens with such a block.
         # A block that continues keeps at least the declared least part on each page: from its
         # start mark to the lowest line of that page, and from the top of the next to its end mark.
         allowed = edition.declared()["whole allowance"]
-        turns = set(self.fact("page turns"))
         top = min(item["y"] for item in self.fact("breaks"))
         opened = {item["page"] for item in self.fact("blocks") if item["y"] - top < 1}
         pages = self.pages()
@@ -365,7 +364,7 @@ class EditionLayout(edition.Edition):
         short = {
             page - 1: round(bottom - feet[page - 1])
             for page in opened
-            if page - 1 in feet and page - 1 not in turns and bottom - feet[page - 1] > allowed
+            if page - 1 in feet and bottom - feet[page - 1] > allowed
         }
         thin = [
             (start["page"], round(part))
@@ -374,7 +373,7 @@ class EditionLayout(edition.Edition):
             for part in (feet[start["page"]] - start["y"], end["y"] - top)
             if part < edition.declared()["split least"]
         ]
-        self.assertTrue(opened and turns)
+        self.assertTrue(opened)
         self.assertEqual(short, {}, "pages left short before a table or a sample box, in pt")
         self.assertEqual(thin, [], "split blocks with a part below the declared least, in pt")
 
