@@ -29,10 +29,13 @@ None.
 ### Modified Capabilities
 
 - `layout`: the requirement on page feet no longer provides for a page that the manuscript ends on purpose.
+- `manuscript-structure`: a practice question and its answer are numbered and linked as a pair, and the build fails
+  when one of them is missing.
 
 ## Impact
 
-Files under `book/`, `diagrams/` (one new figure and its row in `diagrams/README.md`), `publication/layout/style.typ`,
-`tests/test_layout.py` and `CHANGELOG.md`. The practice pack is unchanged. The commands review, the reading of the
+Files under `book/`, `diagrams/` (one new figure and its row in `diagrams/README.md`), `publication/layout/style.typ`
+and `figures.typ`, `tests/test_layout.py`, `tests/edition.py`, `tests/README.md`, `publication/acceptance/reviews.toml` and
+`CHANGELOG.md`. The practice pack is unchanged. The commands review, the reading of the
 changed passages by a reader who did not write them, and the full proof run on the lane's final head. No release
 follows from this Change.

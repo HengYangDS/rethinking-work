@@ -1,6 +1,8 @@
 // From the definition of work to four conditions and three criteria: each part of the definition, the fact added to
 // it (on the arrow), the condition it yields with what it asks for, and the criterion that corresponds to it.
 #import "/publication/layout/figures.typ": figure-diagram, figure-node as n, figure-edge as e, figure-label as l
+// The width of the condition column, set to its longest muted line (13 characters at the detail size and the
+// box's inset); a longer line wraps and makes the figure taller.
 #let w = 38mm
 #let part(row, name, title) = n((0, row), name, title, width: 30mm)
 #let condition(row, name, title, ..asks) = n((1, row), name, title, detail: asks.pos().join(linebreak()), width: w)

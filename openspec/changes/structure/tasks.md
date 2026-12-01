@@ -13,10 +13,12 @@ freed by concise rewriting and by moving the exercises' answers). New scope ente
 - [x] 1.4 The layout holds the question and answer helpers and no declared page turn; done when `page-turn` occurs
       nowhere in the layout, the manuscript, the tests or the layout specification.
 - [x] 1.5 The changelog records the change; done when the light checks pass.
+- [x] 1.6 The independent review of the code is answered; done when each finding is taken in the code or declined
+      with its reason in the design, and the release edition keeps its hash.
 
 ## 2. Verification
 
-- [x] 2.1 The edition builds within its ceiling and its layout rules; done when it has at most 200 pages and
+- [ ] 2.1 The edition builds within its ceiling and its layout rules; done when it has at most 200 pages and
       `tests/test_layout.py` passes in a host ticket.
 - [x] 2.2 The commands review and the reading of the changed passages are recorded in
       `publication/acceptance/reviews.toml`; done when `tests/test_acceptance.py` passes.

@@ -1,7 +1,7 @@
 // The look of every figure, declared once: figures are drawn in Typst with fletcher, in the book's compile, in
 // the book's sans face and the layout's colours. A figure's meaning (its nodes, labels and arrows) lives in
-// `diagrams/`. Five rules keep them plain: the boxes of one figure share one width; a box names its step in bold
-// and may add one muted line; arrows run straight or at right angles; a label sits beside its arrow on white;
+// `diagrams/`. Five rules keep them plain: the boxes of one column share one width; a box names its step in bold
+// and may add a muted line or two; arrows run straight or at right angles; a label sits beside its arrow on white;
 // one box per figure may be emphasised, and a box off the main path is dashed.
 #import "packages.typ": fletcher
 #import "palette.typ": ink, tint, slate, muted

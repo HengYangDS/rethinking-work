@@ -238,15 +238,24 @@
     [#block(breakable: not whole, ..args, [#last-set.update("block")#metadata(none)<block-start>#body#metadata(none)<block-end>])#mark]
   }),
 ) + last-set.update("block")
-// A practice question and its answer. A question takes the next number in its chapter; its answer, set in
-// the chapter's closing section, reads the number from the question's label, and each links to the other,
-// so the two cannot disagree and an answer without a question does not compile. A second argument names
-// a variation, as in 第 3 题，换一个条件。
+// A practice question and its answer. A question takes the next number in its chapter (every chapter opening
+// starts the count again); its answer, set in the chapter's closing section, reads the number from the question's
+// label, and each links to the other, so the two cannot disagree. The compile fails on a question without an
+// answer, an answer without a question, a second answer to one question, and an answer whose label marks
+// something that is not a question. Further arguments of a question name a variation, as in 第 3 题，换一个条件。
 #let question-number = counter("question")
 #let answer-label(tag) = label(str(tag) + "-answer")
-#let question(tag, ..variant) = [#question-number.step()#metadata("question")#tag#context link(
-  answer-label(tag), strong[第 #question-number.display() 题#variant.pos().map(v => [，#v]).join()。])]
-#let answer(tag) = [#metadata("answer")#answer-label(tag)#context link(tag, strong[第 #question-number.at(tag).first() 题。])]
+#let question-title(number, ..variation) = strong[第 #number 题#variation.pos().map(v => [，#v]).join()。]
+#let question(tag, ..variation) = [#question-number.step()#metadata("question")#tag#context link(
+  answer-label(tag), question-title(question-number.get().first(), ..variation))]
+#let answer(tag) = [#metadata("answer")#answer-label(tag)#context {
+  // A label that exists but marks no question is refused here; a label that does not exist is refused by the link.
+  let marked = query(tag)
+  if marked.len() > 0 and marked.first().at("value", default: none) != "question" {
+    panic("answer: " + repr(tag) + " does not mark a question")
+  }
+  link(tag, question-title(question-number.at(tag).first()))
+}]
 // A reference to a chapter, a practice or an appendix is derived from the number its opening
 // takes from the reading order, so a reordering changes every reference with it. `chapref` writes 第三章, 练一 or
 // 附录 D, linked unless `link: false`; several targets give 第九、第十章. `chapnum` writes the
