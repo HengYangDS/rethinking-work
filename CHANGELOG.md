@@ -48,6 +48,8 @@ itself claim editorial acceptance.
   edition, where editions are published and errors reported, the licence, and where the third-party licences are
   listed. Chapter 13's paragraph on the three conditions drops a figure of speech so that the chapter keeps its
   pages. The edition has 192 pages.
+- The Python lock resolves for macOS and Linux only: `pyproject.toml` declares the two platforms for uv, and
+  `uv.lock` no longer carries colorama or the Windows wheels. No package version moved.
 
 ### Fixed
 
