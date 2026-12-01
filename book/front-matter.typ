@@ -32,3 +32,6 @@
 #pagebreak()
 #heading(level: 1, outlined: false)[目录]<contents>
 #contents()
+
+#v(1fr)
+#small[本书版次：#book-edition。各版的全书 PDF 和练习包，可从仓库 #link("https://" + book-home + "/releases")[#book-home] 的发布页（Releases）下载，改动记在该仓库的 `CHANGELOG.md` 中。发现书中的错误，请在该仓库的问题页（Issues）中提出。书稿、插图和练习材料按 MIT 许可证发布，著作权归作者#(book-author)所有；排版所用的第三方软件包和字体各依其自身的许可证，见该仓库的 `publication/rights/`。]
