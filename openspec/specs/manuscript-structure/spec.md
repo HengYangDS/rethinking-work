@@ -53,3 +53,22 @@ The manuscript SHALL take each chapter's, practice's and appendix's number, coun
 
 - **WHEN** 上一部 or 下一部 names a part that is not adjacent in the reading order, or names none
 - **THEN** the build or a check fails and names the reference.
+
+### Requirement: Practice questions pair with their answers
+
+The manuscript SHALL number each practice question within its chapter, SHALL take an answer's number from the question it names, and SHALL link each to the other. The build SHALL fail when a question has no answer, when an answer names no question or something that is not a question, and when two answers name one question.
+
+#### Scenario: A question is added or moved
+
+- **WHEN** a practice question is inserted, removed or moved within its chapter
+- **THEN** every later question and each answer read the new numbers without an edit at an answer.
+
+#### Scenario: A partner is missing
+
+- **WHEN** a question has no answer, or an answer names a label that no question carries
+- **THEN** the build fails and names the label.
+
+#### Scenario: Two answers name one question
+
+- **WHEN** a second answer names a question that already has one
+- **THEN** the build fails and names the label.
