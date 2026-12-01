@@ -4,6 +4,8 @@
 #let book-title-en = "Rethinking Work"
 #let book-subtitle = "智能体时代的工作与团队"
 #let book-author = "衡阳"
+// The public peer's repository: where each edition is published and where errors in the book are reported.
+#let book-home = "github.com/HengYangDS/rethinking-work"
 // The repository version is the one in VERSION. Whether this build is that version's edition, and its date, come
 // from the build (`edition_inputs` in publication/justfile, read from git); a compile given no inputs is a draft.
 #let book-version = read("/VERSION").trim()

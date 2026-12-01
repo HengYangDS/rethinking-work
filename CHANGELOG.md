@@ -40,6 +40,14 @@ itself claim editorial acceptance.
   their details in appendix D; chapter 17 states what its runs show before their conditions; chapter 19's hands-on
   is a data scenario that runs with DuckDB and no model; eight chapters end with what holds when the tools change.
   The edition has 191 pages, down from 192.
+- Chapter 5 says that the research universe has a point in time; chapter 27 says that the counts kept under each
+  member's name describe the environment and do not appraise people; chapter 31 says who gives the time that
+  learning costs, shows in one scenario the three things that stay with a person, and names the senior member's
+  path. Appendix D cites three more public sources, and chapters 2, 3 and 13 point to them; appendix C lists each
+  tool's publisher and home page with how the two were read; the contents' last page carries an edition note: the
+  edition, where editions are published and errors reported, the licence, and where the third-party licences are
+  listed. Chapter 13's paragraph on the three conditions drops a figure of speech so that the chapter keeps its
+  pages. The edition has 192 pages.
 
 ### Fixed
 
