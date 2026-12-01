@@ -29,8 +29,8 @@ practice chapters to name exercise cases that exist, the hook settings and skill
 tools chapter to equal the exercise files, the printed hook script to pass on
 the fixed export and fail on the old one, and the back matter to state the
 book's sources and limits. A layout check requires that the page before a table
-or a sample box is short by no more than a whole block allows, leaving out the
-pages that the manuscript ends on purpose. A check of the printed shell blocks
+or a sample box is short by no more than a whole block allows. A specimen check
+requires that a practice question and its answer compile only as a pair. A check of the printed shell blocks
 requires what a reader's pasting needs: no word beginning with `#` outside
 quotes and here-documents, a wait after a line that starts a background
 process, and a removal command after each registered scheduled job. They

@@ -493,6 +493,26 @@ class LeadInSpacing(unittest.TestCase):
 
 # Lines of Han characters and runs of marks around a curly quotation mark, with each line's width in
 # cells (W3C clreq: each mark a full cell, two marks side by side one and a half).
+QUESTION, ANSWER = "#question(<q-a>)题目。", "#answer(<q-a>)答案。"
+
+
+class QuestionAnswerPairs(unittest.TestCase):
+    def test_a_question_and_its_answer_compile_only_as_a_pair(self):
+        """A question and its answer take one number and link to each other, so the compile refuses
+        a question without an answer, an answer without a question, a second answer to one question
+        and an answer whose label marks something that is not a question."""
+        specimen_pages([QUESTION, ANSWER])
+        unpaired = {
+            "a question without an answer": [QUESTION],
+            "an answer without a question": [ANSWER],
+            "two answers to one question": [QUESTION, ANSWER, ANSWER],
+            "an answer to a heading": ["== 标题 <q-a>", ANSWER],
+        }
+        for case, parts in unpaired.items():
+            with self.subTest(case), self.assertRaises(AssertionError):
+                specimen_pages(parts)
+
+
 QUOTE_LINES = (("甲“乙”丙", 5), ("甲：“乙”，丙", 6), ("甲“乙。”丙", 5.5), ("甲”；“乙", 4))
 
 
