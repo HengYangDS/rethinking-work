@@ -18,7 +18,7 @@ freed by concise rewriting and by moving the exercises' answers). New scope ente
 
 ## 2. Verification
 
-- [ ] 2.1 The edition builds within its ceiling and its layout rules; done when it has at most 200 pages and
+- [x] 2.1 The edition builds within its ceiling and its layout rules; done when it has at most 200 pages and
       `tests/test_layout.py` passes in a host ticket.
 - [x] 2.2 The commands review and the reading of the changed passages are recorded in
       `publication/acceptance/reviews.toml`; done when `tests/test_acceptance.py` passes.
