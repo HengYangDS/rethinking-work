@@ -33,6 +33,13 @@ itself claim editorial acceptance.
 - The profile names the behaviour and static-analysis providers by ETHOS's catalog IDs (`provider.python-behavior`,
   `provider.code-static`) instead of their module paths, which ETHOS 0.2.0-beta.12 still resolves but reports as
   legacy names in every proof.
+- Parts 3 and 4 present what the host itself provides before what the team adds (chapters 12, 18, 20 and 21), and
+  say what they did not: the host's own memory (chapter 14), deny rules (chapter 13), the structure of prices and
+  the cache's lifetime (chapters 9 and 11), and who settles whether a dataset may go to a model on someone else's
+  servers (chapter 13). Appendix C lists five more things the hosts offer. Third-party trials are told once, with
+  their details in appendix D; chapter 17 states what its runs show before their conditions; chapter 19's hands-on
+  is a data scenario that runs with DuckDB and no model; eight chapters end with what holds when the tools change.
+  The edition has 191 pages, down from 192.
 
 ### Fixed
 

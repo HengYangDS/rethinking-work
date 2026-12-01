@@ -24,7 +24,9 @@ Possible causes:
   • The server is running on a different address than http://localhost:8888
 ```
 
-若把这段输出概括为“记忆服务不可用”，接着很容易以为服务没有运行，去重启它。原文中却写着地址：命令连接的是默认的 8888 端口，而服务实际运行在 9077 端口上，也就是#chapref(<memory>, link: false)写进 `HINDSIGHT_API_URL` 的那个端口。原文列出的第二种可能，说的正是这种情况。把地址改正以后，`health` 报告 `Status: healthy`。第二步，列出记忆库的页面，这次在环境中不设密钥（输出有删节）：
+若把这段输出概括为“记忆服务不可用”，接着很容易以为服务没有运行，去重启它。原文中却写着地址：命令连接的是默认的 8888 端口，而服务实际运行在 9077 端口上，也就是#chapref(<memory>, link: false)写进 `HINDSIGHT_API_URL` 的那个端口。原文列出的第二种可能，说的正是这种情况。把地址改正以后，`health` 报告 `Status: healthy`。
+
+第二步，列出记忆库的页面，这次在环境中不设密钥（输出有删节）：
 
 ```sh
 env -u HINDSIGHT_API_KEY hindsight pages tree coding-agent::rethinking-work
@@ -94,52 +96,28 @@ Server response:
 排查结束后，在那份诊断上补写几项：错误在什么情况下出现，关键的差别在哪里，排除了哪些解释，哪个观察支持了最后的结论，修复的办法、修复后复查的结果，以及仍未查明的部分。失败时的原始记录也要保留：只有成功的记录，说明不了当时为什么失败。有了这些，下一个遇到类似情况的人，才能判断是照此处理，还是另行排查。
 
 == 上手
-“连到的是哪个进程”那一例，可以在本机用 Python 和 `curl` 重演一遍，不调用模型。8765 端口要空闲：如果第一条 `python3` 命令报出 `Address already in use`，说明这个端口已被别的程序占用，不要往下做，以免后面的 `kill` 停掉它。先让一个不作任何响应的进程占用 8765 端口，等一秒，留出它开始监听的时间，再像客户端那样请求它：
+“连到的是哪个进程”那一例的查法，用在数据上，问的是“打开的是哪一个库”。下面在本机用 DuckDB 做一遍，不调用模型，所需的准备见#chapref(<companion>)。先在一个目录里建库、建表，再换到它的子目录，用同样的写法去查：
 
 ```sh
-mkdir -p ~/port-demo && cd ~/port-demo
-code='import socket, time; s = socket.socket(); s.bind(("127.0.0.1", 8765))'
-python3 -c "$code; s.listen(); time.sleep(3600)" &
-sleep 1
-curl -sS -m 5 -o /dev/null -w '%{http_code} %{time_total}\n' http://127.0.0.1:8765/
+mkdir -p ~/db-demo/job && cd ~/db-demo
+duckdb -no-agent data.duckdb -c "create table prices as select 1 as id;"
+cd job
+duckdb -no-agent data.duckdb -c "select count(*) from prices;"
 ```
 
-```
-curl: (28) Operation timed out after 5003 milliseconds with 0 bytes received
-000 5.003578
-```
-
-连接建立了，却迟迟没有响应，五秒后超时，状态码一栏是 `000`。那个进程若还没有开始监听，`curl` 会立即报告无法连接（错误码 7），两者不会混淆。接着在同一个端口上启动真正要用的那个服务：`python3 -m http.server 8765 --bind 127.0.0.1`。它未能启动，报错的最后一行写明原因（有删节）：
-
-```
-OSError: [Errno 48] Address already in use
-```
-
-查出占用端口的进程及其启动时间和命令：
+最后一条命令报错，第一行是 `Catalog Error: Table with name prices does not exist!`。原文说的是表不存在。说得通的解释至少有两个：表被删除了；这一次打开的不是那个库。能把两者分开的一项观察，是这条命令实际打开了哪个文件：
 
 ```sh
-lsof -t -iTCP:8765 -sTCP:LISTEN
-ps -o lstart=,command= -p "$(lsof -t -iTCP:8765 -sTCP:LISTEN)"
+duckdb -no-agent -list data.duckdb -c "pragma database_list;"
+/bin/ls -l data.duckdb ../data.duckdb
 ```
 
-```
-97137
-Wed Nov 18 15:41:03 2026     …/Python -c import socket, time; s = socket.socket(); s.bind(("127.0.0.1", 8765)); s.listen(); time.sleep(3600)
-```
+第一条命令输出的 `file` 一栏以 `db-demo/job/data.duckdb` 结尾；第二条列出两个同名的文件，子目录里的这一个小得多。这种情形在#chapref(<tools>)出现过：路径上没有文件，DuckDB 打开时并不报错，而是新建一个空库。只改路径这一处，把报错的那条查询里的 `data.duckdb` 换成 `../data.duckdb` 再查一次，返回 1，第二个解释成立。
 
-第一行是进程号，第二行是它的启动时间和命令（有删节，略去了 Python 的安装路径）。确认这正是刚才启动的那个进程，只终止它，启动服务，同样等一秒，再请求一次：
+这与“连到的是哪个进程”是同一类错：报错说的是下游的现象，原因在入口。若按第一个解释去重建这张表，表会建在那个空库里：报错不再出现，查的却仍然不是原库。
 
-```sh
-kill "$(lsof -t -iTCP:8765 -sTCP:LISTEN)"
-python3 -m http.server 8765 --bind 127.0.0.1 &
-sleep 1
-curl -sS -m 5 -o /dev/null -w '%{http_code} %{time_total}\n' http://127.0.0.1:8765/
-```
+要让这类错误在入口处就报出来，先删除子目录里的空库（`rm data.duckdb`），再在报错的那条查询上加 `-readonly` 运行：只读方式下，DuckDB 不新建库，报的是 `Cannot open database … in read-only mode: database does not exist`。试完用 `cd ~ && rm -r ~/db-demo` 清理。
 
-```
-200 0.000888
-```
-
-这一次收到的状态码是 200，耗时不到一毫秒。试完以后，同样先用 `lsof` 和 `ps` 确认占用端口的正是这次启动的服务，再用 `kill "$(lsof -t -iTCP:8765 -sTCP:LISTEN)"` 停止它。
-
-第一次 `curl` 超时，相当于客户端日志里的那几行。与原例有一处不同：原例的日志里，后端自报已经就绪；这里的服务则直接报出了端口被占用。`kill` 只改了一个条件，端口空了出来，同一条命令便由启动失败变为启动成功。
+#closing[
+工具会换，查错的办法不变：保留报错的原文，而不是对它的转述；对照成功的一次与失败的一次，让两次只差一处；检查若是为这一次专门搭建的，先查检查的条件。
+]

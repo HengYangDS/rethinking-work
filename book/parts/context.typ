@@ -39,7 +39,7 @@
 
 即使上下文没有装满，多放也有代价：放进去的内容，此后每一步都要重新发送；内容越长，模型越难用好其中的每一处，夹在中间的往往最容易被忽略（见#chapref(<case-records>)）。与其把三万行日志全部贴进去再问它错在哪里，不如先由程序筛出报错前后的五十行再交给它。
 
-从缓存读取便宜，写入缓存比读取贵得多，所以开头的说明要保持稳定；中途改动开头，改动处之后的缓存就会作废，需要重新写入。
+从缓存读取便宜，写入缓存比读取贵得多。按厂商 2026 年 12 月 1 日的标价，Claude Opus 5.5、Sonnet 5.5 和 Haiku 5.5 写出的 token，单价都是送进的 5 倍，写入时限为五分钟的缓存是 1.25 倍；从缓存读取，前两个是送进的二十分之一，Haiku 5.5 是十分之一。所以开头的说明要保持稳定；中途改动开头，改动处之后的缓存就会作废，需要重新写入。缓存还有时限：按官方文档，用密钥接入时，Claude Code 的缓存默认闲置五分钟就失效，停顿更久再接着做，开头那几万个 token 要重新写入一遍。
 
 还有两个因素会改变总的花费。派出去的帮手（宿主中的子智能体，见#chapref(<orchestrate>)）各有自己的上下文，也各自按请求计费，总用量要把它们加上。压缩把长对话换成短摘要，节省了费用，代价是细节只剩下转述。
 
@@ -91,14 +91,13 @@ semble search "drop rows whose return is missing" cases \
 
 ```
 historical-snapshot/session/query.sql:100-119
-...
 export-regression/export_fixed.py:1-2
     return [row for row in rows if row["return_bps"] is not None]
 export-regression/export_bug.py:1-2
     return [row for row in rows if row["return_bps"]]
 ```
 
-排在第一的是一份时点查询，其中有“no version available”这样的字眼，与所问的事只是略有关联。修复后的那份排第二，有错的那份排第三。检索把你引到相关内容附近，哪一份才是要找的，仍须自己阅读判断。
+排在第一的是一份时点查询，其中有“no version available”这样的字眼，与所问的事只是略有关联。检索把你引到相关内容附近，哪一份才是要找的，仍须自己阅读判断。
 
 没有找到，也不等于不存在：索引可能没有收录要找的文件。semble 默认只检索代码。问“空值能不能补成零？”答案写在 `AGENTS.md` 里，默认检索却找不到它。下面这条命令检索整个副本（`.`），末尾的 `--content docs` 让它检索文档。去掉这一项，就是默认检索，排在前三的是两个 Python 文件和一份 SQL 查询，没有 `AGENTS.md`。输出有删节，只保留第一行：
 
@@ -120,22 +119,13 @@ AGENTS.md:1-19
 code-review-graph build --repo .
 ```
 
-它向标准错误输出若干行日志，向标准输出则只打印一行 `Full build: 16 files, 111 nodes, 165 edges (postprocess=full)`：解析了 16 个文件，图中有 111 个节点、165 条边。图存放在当前目录里新建的 `.code-review-graph/` 中。
-
-问哪里调用了 `export_rows`。这条查询输出的是 JSON，下面用 `jq` 取出其中几项，结果有删节，只保留第一行和末两行：
+它向标准错误输出若干行日志，向标准输出则只打印一行 `Full build: 16 files, 111 nodes, 165 edges (postprocess=full)`。图存放在当前目录里新建的 `.code-review-graph/` 中。接着问哪里调用了 `export_rows`：
 
 ```sh
-code-review-graph query callers_of export_rows --repo . |
-  jq -r '.status, .summary, (.disambiguation[].qualified_name | split("/")[-1])'
+code-review-graph query callers_of export_rows --repo .
 ```
 
-```
-ambiguous
-export_bug.py::export_rows
-export_fixed.py::export_rows
-```
-
-练习包里有两个同名的函数，有错的一份和修复后的一份。code-review-graph 不替你挑选其中一个，也不给出调用者，而是列出两个带文件名的限定名，请你指明是哪一个。换成限定名再问：
+这条查询输出的是 JSON，其中的 `status` 一项是 `ambiguous`。练习包里有两个同名的函数，有错的一份和修复后的一份。code-review-graph 不替你挑选其中一个，也不给出调用者，而是列出两个带文件名的限定名，请你指明是哪一个。换成限定名再问，用 `jq` 取出其中几项：
 
 ```sh
 code-review-graph query callers_of export_bug.py::export_rows --repo . |
@@ -151,7 +141,9 @@ test_empty_input	14	unresolved
 图列出的两个调用者都是测试，调用发生在 `test_export.py` 的第 11 行和第 14 行。第三列的 `unresolved` 值得留意：测试文件第 5 行按环境变量 `EXPORT_MODULE` 决定导入哪个模块，这要到运行时才能确定，所以这两处调用的是哪一个 `export_rows`，图无从判断。结构图回答的是代码字面上写明的关系；凡是标为 `unresolved` 的地方，都要回到源代码读那一行。
 
 == 上手
-回到 `~/first-session`，写一份说明文件，四节各写一两行即可。下面这份可以照原样使用，用文本编辑器保存为这个目录中的 `AGENTS.md`；其中第一节“这里有什么”没有单独的小标题，就是总标题下的那一句：
+回到 `~/first-session`，写一份说明文件，四节各写一两行即可。
+
+下面这份可以原样使用，用文本编辑器保存为这个目录中的 `AGENTS.md`；第一节“这里有什么”没有小标题，就是总标题下的那一句：
 
 ```md
 # Export function
@@ -186,7 +178,9 @@ mkdir -p ~/discover/repo/sub && cd ~/discover &&
 
 在这里启动会话（`claude --permission-mode default`），只问：“Without reading any file or running any command, list every code word that appears in the instructions you were given at startup. If none, say NONE.”安装了 Codex 的，先用 `/exit` 退出 Claude Code，再在同一个目录里运行 `codex`，问同样的话。按上文“说明文件：每次都读的那一页”一节所说，Claude Code 应答出三个标记词，Codex 应答出 `OTTER` 和 `LYNX` 两个。
 
-最后看压缩。回到 `~/first-session`，再启动一次 Claude Code 会话（`claude --permission-mode default`）。先说一句说明文件里没有的话，比如“这次会话里，报告都用英文写”。运行 `/context`，看上下文由哪几部分占用；运行 `/compact` 之后，再运行一次 `/context`，看留下了什么。然后问它是否还记得两件事：说明文件中关于空值处理的那一条，以及你只说过一遍的那句话。退出之后，按#chapref(<first>, link: false)的办法重新取得 `f`，看压缩时记下了什么：
+最后看压缩。回到 `~/first-session`，再启动一次 Claude Code 会话（`claude --permission-mode default`）。先说一句说明文件里没有的话，比如“这次会话里，报告都用英文写”。运行 `/context`，看上下文由哪几部分占用；运行 `/compact` 之后，再运行一次 `/context`，看留下了什么。然后问它是否还记得两件事：说明文件中关于空值处理的那一条，以及你只说过一遍的那句话。
+
+退出之后，按#chapref(<first>, link: false)的办法重新取得 `f`，看压缩时记下了什么：
 
 ```sh
 jq -r 'if .subtype == "compact_boundary"
@@ -206,3 +200,7 @@ instructions: CLAUDE.md RTK.md AGENTS.md AGENTS.md MEMORY.md
 其中 `compact` 那一行记的是压缩的方式和压缩前后的 token 数。紧随其后的 `instructions` 那一行，记下宿主重新附上了那次会话读入的说明文件。这一行列出哪些文件，取决于那台机器上有哪些说明文件、会话在哪里启动：这里的 `CLAUDE.md` 是用户级的那一份，所以两份 `AGENTS.md`（仓库的和上层目录的）照样读入；`RTK.md` 是 RTK 写入的，这个工具用来压缩命令的输出（见#chapref(<tools>)）；`MEMORY.md` 是 Claude Code 为那次会话所在项目自行写下的记忆的索引。
 
 你的列表开头可能还有一行 `instructions`，那是会话开始时读入的。看 `compact` 之后的那一行里有没有 `AGENTS.md`：如果有，就表明这份说明文件已经重新附上，其中关于空值的那一条，压缩之后仍在它眼前。只说过一遍的那句话是否还在，要看摘要是否保留了它，像刚才那样问过才知道。
+
+#closing[
+换一个宿主，下面三点不变：模型每走一步，都要把送给它的全部文字从头读一遍；上下文压缩得到的摘要是一次转述，可能漏掉只说过一遍的限制；能给原件的，就少给转述。
+]

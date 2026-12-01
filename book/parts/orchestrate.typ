@@ -68,16 +68,14 @@ git branch -d doc/contract
 
 副本中还有未提交的改动时，`git worktree remove` 会拒绝执行，报错信息中写着 `contains modified or untracked files, use --force to delete it`。
 
-几件事并行时，副本、终端和各自的进度分散在几处。Orca 是一个桌面应用，把它们集中到一处：`orca repo add` 登记一个仓库，`orca worktree create` 为每件事建一个副本，`orca terminal create` 在副本里开终端运行命令，`orca worktree ps` 汇总每个副本的情况。
+几件事并行时，副本、终端和各自的进度分散在几处。Orca 是一个桌面应用，把它们集中到一处：`orca repo add` 登记一个仓库，`orca worktree create` 为每件事建一个副本，`orca terminal create` 在副本里开终端运行命令，`orca worktree ps` 汇总每个副本的情况。它的命令行只有在应用运行时才能使用。
 
-Orca 的命令行只有在应用运行时才能使用。建副本时，仓库要写成 `id:` 加编号；写成 `path:` 加路径，命令报 `repo_not_found` 并拒绝执行。
-
-以一次实测为例：在副本里开一个终端运行测试，返回的终端状态为 `running`。这只说明终端已经启动；测试是否结束、结果如何，要用 `orca terminal read` 读取输出才知道。读到的输出为空，同样不能当作测试已经通过。那一次，Orca 的终端守护进程处于降级状态，读到的输出一直为空，测试结果始终没有读到。
+以一次实测为例：在副本里开一个终端运行测试，返回的终端状态为 `running`。这只说明终端已经启动；测试是否结束、结果如何，要用 `orca terminal read` 读取输出才知道。读到的输出为空，同样不能当作测试已经通过：那一次终端守护进程处于降级状态，输出一直为空，测试结果始终没有读到（#chapref(<case-records>)第三种运行）。
 
 == 任务看板：Hermes 的看板与 Multica
 Hermes 的看板（kanban）存放在本机的数据库中，可以分成几块板，每块板有自己的卡片和分派循环。一张卡片的全过程见本章“上手”：工作进程交回正确的答案，卡片的状态为 `done`。
 
-Multica 采用另一种方式：它是一个自行部署的服务，本机的守护进程把 Claude Code、Codex、Hermes 等登记为运行环境，工单分派给其中的智能体。在一次实测中，一张工单交给一个智能体，只问一个有确定答案的问题，要求在评论里交回。两分钟之内，评论里出现了正确的答案，运行记录也写着已完成；工单的状态却一直是 `todo`，三个半小时后才由人改为 `cancelled`。
+Multica 采用另一种方式：它是一个自行部署的服务，本机的守护进程把 Claude Code、Codex、Hermes 等登记为运行环境，工单分派给其中的智能体。一次实测的结果见“状态字段不等于交付”一节，条件见#chapref(<case-records>)第三种运行。
 
 == 常驻的智能体：Hermes
 自动派出看板上的卡片、按时启动定时任务，都要靠一个一直运行的进程。Hermes 的网关就是这样的进程：它作为后台服务常驻，每 60 秒执行一次看板的分派循环，#chapref(<run>)的定时任务也由它按时启动，结果送到登记时指定的地方。网关是否在运行，用 `hermes cron status` 查看。网关不在运行，看板上的卡片就不会自动派出，定时任务到时也不会启动。常驻的进程也会停下；停下期间错过的任务，恢复后是否补上，#chapref(<run>, link: false)已经讲过。
@@ -85,15 +83,7 @@ Multica 采用另一种方式：它是一个自行部署的服务，本机的守
 == 智能体的组织：Paperclip
 最后一类，是把几个智能体编成一个组织来管理，Paperclip 做的就是这件事：工单由服务端分派；智能体由定时的“心跳”或事件唤醒；越出权限的事，交给管理这个组织的人。
 
-试验所用的实例里，组织只有一个智能体：后端是 Claude Code，每月预算 2 美元，说明文件规定它只读、不得改动工单的状态。唤醒它时，Paperclip 实际执行的是一条宿主命令（有删节）：
-
-```
-claude --print --output-format stream-json --verbose --model opus \
-  --max-turns 8 --permission-mode dontAsk --tools Read --allowedTools Read \
-  --max-budget-usd 1 --no-session-persistence
-```
-
-组织里定下的设置，有几项体现为这条命令的选项，每月的预算却不在其中。`--max-turns` 是步数上限，`--max-budget-usd` 是单次花费上限，达到其一，#chapref(<agent>)所说的循环就停下；`dontAsk` 档加 `--tools Read`，近于#chapref(<boundaries>)所讲的无人值守设置，只是清单上的 `Read` 不带路径，工作目录外也读得到；删节处还用 `--mcp-config` 指定了 Paperclip 自己的 MCP 服务，没有停用它的工具。
+试验所用的实例里，组织只有一个智能体：后端是 Claude Code，每月预算 2 美元，说明文件规定它只读、不得改动工单的状态。唤醒它时，Paperclip 实际执行的是一条宿主命令：`claude --print`，带 `--max-turns 8`、`--max-budget-usd 1`（单次上限）、`--permission-mode dontAsk`、`--tools Read --allowedTools Read` 等选项，另用 `--mcp-config` 指定了 Paperclip 自己的 MCP 服务，没有停用它的工具。组织里定下的设置，有几项体现为这条命令的选项，每月的预算却不在其中；放行清单上的 `Read` 不带路径，工作目录外也读得到。
 
 在这个实例上建一张工单（`paperclipai issue create`），工单里是一项答案唯一的只读问答，要求把答案作为评论交回；指派给这个智能体，再手动唤醒它一次（`paperclipai heartbeat run`）。这一轮交给它的消息是空的；它什么也没有读，什么也没有做，运行却以成功结束（有删节）：
 
@@ -103,7 +93,7 @@ assistant: 本次运行没有收到要审查的任务，所以我没有读取任
 Status: succeeded
 ```
 
-随后，服务端按自身的分派机制把这张工单交给了它。这一次它读了文件，答对了，答案作为评论贴在工单下。但它的说明文件不允许它改动工单的状态。这一轮结束后，Paperclip 因工单状态未变而启动修复（修复记录写明至多尝试两次），又两次唤醒这个智能体，智能体两次都说明自己无权改动状态；达到上限后，工单转为 `blocked`，交给管理者处理。这份修复记录中，最近一次运行的状态仍是 `succeeded`。
+随后，服务端按自身的分派机制把这张工单交给了它。这一次它读了文件，答对了，答案作为评论贴在工单下。但它的说明文件不允许它改动工单的状态；Paperclip 因状态未变又唤醒它两次，次数达到上限后，工单转为 `blocked`，交给管理者处理（经过见#chapref(<case-records>)第三种运行）。
 
 == 状态字段不等于交付
 三次交给智能体的，都是答案唯一的只读问答；三次都交回了正确的答案，三个工具记下的状态却各不相同。Hermes 的卡片在答案交回时变为 `done`。Multica 的工单在答案贴出以后仍是 `todo`。Paperclip 的工单答案已在评论里，状态却是 `blocked`；此前那一轮什么也没有收到的运行，记的是 `succeeded`。
@@ -115,9 +105,28 @@ Status: succeeded
 验收要看的内容，也要留得下来。Hermes 那张卡片的工作目录是临时的，任务一完成就被删除，写在里面的文件随之消失，留下的只有摘要；要保留文件，建卡片时就要选用 `--workspace worktree`，或者用 `--workspace dir:<绝对路径>` 指定一个已有的目录。
 
 == 上手
-这一节先在 Hermes 的看板上走完一张卡片的全过程，再在 Claude Code 中派出两个帮手。前半部分需要一个已安装、已配置好模型的 Hermes；后半部分用到#chapref(<first>)的 `~/first-session`、#chapref(<context>)写下的 `AGENTS.md` 和 `jq`。真正分派任务的那一步和派出帮手的那一步都会调用模型。
+这一节先在 Claude Code 中派出两个帮手，再在 Hermes 的看板上走完一张卡片的全过程。前半部分用到#chapref(<first>)的 `~/first-session`、#chapref(<context>)写下的 `AGENTS.md` 和 `jq`；后半部分需要一个已安装、已配置好模型的 Hermes。派出帮手的那一步和真正分派任务的那一步都会调用模型。
 
-先建一块单独的板，不动默认的；再建一张卡片，正文就是委托：只读，问什么，交回什么。
+先派帮手。回到 `~/first-session`，开启一个 Claude Code 会话（`claude --permission-mode default`），输入：
+
+#note("委托", [派两个子智能体，各自只读，互相不看结果。一个找出这个目录里除 export.py 以外，所有读取 return_bps 的地方，交回文件和行号。一个读 test_export.py，列出约定里没有说到的输入，比如缺 return_bps 字段的行。两个都在报告末尾引用一句启动时收到的项目说明。])
+
+两份报告交回后，各挑一条，回到文件中去核验；报告末尾引用的那一句，对照#chapref(<context>)写下的 `AGENTS.md`；帮手如果回答没有收到项目说明，先看它是哪一种类型，办法见下。
+
+每个帮手都有自己的记录。这次会话的记录文件旁边，有一个与它同名的目录；目录中的 `subagents/` 下，每个帮手各有一个 `agent-<编号>.jsonl` 记录文件和一个同名的 `.meta.json`。先按#chapref(<first>)的方法，把这一次会话的记录文件路径存入变量 `f`；如果也在副本 `first-session-doc` 中开过会话，要确认打印出的路径不属于副本。再列出帮手的文件：
+
+```sh
+/bin/ls "${f%.jsonl}/subagents/"
+jq -r .agentType "${f%.jsonl}"/subagents/*.meta.json
+```
+
+第二条命令打印每个帮手的类型：`general-purpose` 是通用类型，读入说明文件；`Explore` 和 `Plan` 不读。
+
+再把 `f` 改为其中一个帮手的 `.jsonl` 文件的完整路径，#chapref(<first>, link: false)列出工具调用和工具返回内容的那两条 `jq` 命令照样适用。
+
+然后算一笔账：写委托花了多长时间，核验花了多长时间，自己直接做需要多长时间。这笔账，算的就是“什么时候值得分头做”。
+
+再到 Hermes 的看板上派出一张卡片。先建一块单独的板，不动默认的；再建一张卡片，正文就是委托：只读，问什么，交回什么。
 
 ```sh
 hermes kanban boards create book-exp
@@ -154,13 +163,7 @@ Task t_916ec3fd: Book experiment: one bounded answer
   …
 Latest summary:
 数值：-100。理由：截至 2026-11-02T09:00Z，只有第1版已入库（2026-10-30T18:05Z）。第2版虽然 2026-11-01T08:00Z 就已公布，但到 2026-11-03T08:05Z 才入库，所以按入库时间这个时点还用不到它。
-
-Events (9):
-  [2026-11-18 15:17] [run 1] claimed …
-  [2026-11-18 15:17] [run 1] spawned …
-  [2026-11-18 15:17] [run 1] completed …
-  [2026-11-18 15:17] [run 1] worker_result …
-
+…
 Runs (1):
   #1   completed    @default  27s  2026-11-18 15:17
 ```
@@ -171,21 +174,6 @@ Runs (1):
 hermes kanban boards rm book-exp
 ```
 
-再派一次帮手。回到 `~/first-session`，开启一个 Claude Code 会话（`claude --permission-mode default`），输入：
-
-#note("委托", [派两个子智能体，各自只读，互相不看结果。一个找出这个目录里除 export.py 以外，所有读取 return_bps 的地方，交回文件和行号。一个读 test_export.py，列出约定里没有说到的输入，比如缺 return_bps 字段的行。两个都在报告末尾引用一句启动时收到的项目说明。])
-
-两份报告交回后，各挑一条，回到文件中去核验；报告末尾引用的那一句，对照#chapref(<context>)写下的 `AGENTS.md`；帮手如果回答没有收到项目说明，先看它是哪一种类型，办法见下。
-
-每个帮手都有自己的记录。这次会话的记录文件旁边，有一个与它同名的目录；目录中的 `subagents/` 下，每个帮手各有一个 `agent-<编号>.jsonl` 记录文件和一个同名的 `.meta.json`。先按#chapref(<first>)的方法，把这一次会话的记录文件路径存入变量 `f`；如果也在副本 `first-session-doc` 中开过会话，要确认打印出的路径不属于副本。再列出帮手的文件：
-
-```sh
-/bin/ls "${f%.jsonl}/subagents/"
-jq -r .agentType "${f%.jsonl}"/subagents/*.meta.json
-```
-
-第二条命令打印每个帮手的类型：`general-purpose` 是通用类型，读入说明文件；`Explore` 和 `Plan` 不读。
-
-再把 `f` 改为其中一个帮手的 `.jsonl` 文件的完整路径，#chapref(<first>, link: false)列出工具调用和工具返回内容的那两条 `jq` 命令照样适用。
-
-然后算一笔账：写委托花了多长时间，核验花了多长时间，自己直接做需要多长时间。这笔账，算的就是“什么时候值得分头做”。
+#closing[
+编排的工具会换，下面三点不变：一个文件在同一时间只有一个写入者；无论派出多少帮手，责任都不随之分出去；验收看交回的原文和差异，不看状态那一栏。
+]
