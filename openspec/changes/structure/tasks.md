@@ -5,20 +5,20 @@ freed by concise rewriting and by moving the exercises' answers). New scope ente
 
 ## 1. Structure
 
-- [ ] 1.1 The two conditions are named and the derivation figure replaces the list in chapter 3; done when every place
+- [x] 1.1 The two conditions are named and the derivation figure replaces the list in chapter 3; done when every place
       that cites the conditions uses the names and `diagrams/README.md` lists the figure.
-- [ ] 1.2 第一次会话, 把事交出去 and 谁来做，谁负责 are folded; done when each has one page fewer than in 0.2.10.
-- [ ] 1.3 The four exercise chapters number their questions and close with their answers; done when no answer stands
+- [x] 1.2 第一次会话, 把事交出去 and 谁来做，谁负责 are folded; done when each has one page fewer than in 0.2.10.
+- [x] 1.3 The four exercise chapters number their questions and close with their answers; done when no answer stands
       under its question and each question and answer link to each other.
-- [ ] 1.4 The layout holds the question and answer helpers and no declared page turn; done when `page-turn` occurs
+- [x] 1.4 The layout holds the question and answer helpers and no declared page turn; done when `page-turn` occurs
       nowhere in the layout, the manuscript, the tests or the layout specification.
-- [ ] 1.5 The changelog records the change; done when the light checks pass.
+- [x] 1.5 The changelog records the change; done when the light checks pass.
 
 ## 2. Verification
 
-- [ ] 2.1 The edition builds within its ceiling and its layout rules; done when it has at most 200 pages and
+- [x] 2.1 The edition builds within its ceiling and its layout rules; done when it has at most 200 pages and
       `tests/test_layout.py` passes in a host ticket.
-- [ ] 2.2 The commands review and the reading of the changed passages are recorded in
+- [x] 2.2 The commands review and the reading of the changed passages are recorded in
       `publication/acceptance/reviews.toml`; done when `tests/test_acceptance.py` passes.
 
 The full proof runs once, on the archive head, as the landing procedure orders.
