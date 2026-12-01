@@ -50,6 +50,12 @@ itself claim editorial acceptance.
   pages. The edition has 192 pages.
 - The Python lock resolves for macOS and Linux only: `pyproject.toml` declares the two platforms for uv, and
   `uv.lock` no longer carries colorama or the Windows wheels. No package version moved.
+- Chapter 30 says for whom letting go is not yet right, who answers for work that goes unchecked, what a pay gap
+  rewards and that its being substantial comes from experience, and which cases of poor work need a consequence of
+  their own; chapter 29 calls the grade above 高一级. The preface gives a reading path for those who lead. Appendix B
+  gains eight checklists, a glossary of fourteen of the book's terms and an index of the practice cards; appendix A
+  names the smallest set of tools and calls chapter 19's hands-on the DuckDB exercise it is; appendix D names the two
+  conclusions of chapter 30 that come from experience. The edition has 193 pages.
 
 ### Fixed
 
