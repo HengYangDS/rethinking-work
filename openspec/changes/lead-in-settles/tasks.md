@@ -13,7 +13,7 @@ it is worked.
 
 ## 2. Verification
 
-- [ ] 2.1 The layout tests pass on the lane's head; done when `tests/test_layout.py` passes in a host ticket.
+- [x] 2.1 The layout tests pass on the lane's head; done when `tests/test_layout.py` passes in a host ticket.
 - [x] 2.2 A reviewer that has not seen the change reviews all of it; done when each finding is answered in the code
       or in the design.
 
