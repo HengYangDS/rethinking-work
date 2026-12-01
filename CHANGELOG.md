@@ -50,6 +50,12 @@ itself claim editorial acceptance.
   them the option that decides which tools an agent is given (`--tools`), named in chapter 13 and the quick reference.
   A second review added thirty-seven, among them that this option leaves the tools of connected MCP servers, which a
   further option removes, and which built-in tool an unattended agent needs to write a file.
+- The layout sets a lead-in that links to the block it introduces as it sets one without a link. The rule that spaces
+  a paragraph after a lead-in read its state in a context that held the whole paragraph, links included; under a
+  heading such a paragraph could take the paragraph step in one pass and the heading's space in the next, and the
+  compile ended with the warning that the layout did not converge and with page numbers of an earlier pass. The
+  context now holds the paragraph's text pieces and not the paragraph, and the step above a lead-in is a space of
+  its own, set before the paragraph. No line of the edition moves.
 
 ## [0.2.10] - 2026-11-30
 
