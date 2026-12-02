@@ -126,14 +126,17 @@ ollama pull <模型名>
 
 == 引用的公开资料 <sources>
 - #chapref(<change>)：工厂要增加产出，只能提高瓶颈的处理能力；在瓶颈上损失的时间，就是整个工厂损失的时间。E. M. Goldratt, J. Cox, _The Goal_, North River Press, 1984.
-- #chapref(<invariants>)：编程的首要目的，是让编程的人建立一套理论，说明程序怎样解决所面对的问题，而不是产出程序文本；心中的模型与这一理论相通。P. Naur, "Programming as Theory Building", _Microprocessing and Microprogramming_ 15(5), 1985, pp. 253–261.
+- #chapref(<invariants>)：信息丰富了，注意力就变得稀缺，须有效地分配；本书的认知带宽与这里的注意力相通。H. A. Simon, "Designing Organizations for an Information-Rich World", in M. Greenberger (ed.), _Computers, Communications, and the Public Interest_, The Johns Hopkins Press, 1971, pp. 37–72.
+- #chapref(<invariants>)：以“带宽”指人的心智容量，即计算、注意、作出好的决定、坚持计划和抵御诱惑的能力；匮乏会占用它；本书的认知带宽与其中计算和注意的能力相通。S. Mullainathan, E. Shafir, _Scarcity: Why Having Too Little Means So Much_, Times Books, 2013.
+- #chapref(<invariants>)：编程的首要目的，是让编程的人建立一套理论，说明程序怎样处理所面对的问题，而不是产出程序文本；这套理论无法完整写进文档，掌握它的团队解散以后，仅凭文档无法重建；心中的模型与这一理论相通。P. Naur, "Programming as Theory Building", _Microprocessing and Microprogramming_ 15(5), 1985, pp. 253–261.
 - #chapref(<agent>)：以人的偏好为奖励的训练，可能使模型更倾向于迎合，而不是说对。M. Sharma et al., "Towards Understanding Sycophancy in Language Models", arXiv:2310.13548, 2023.
 - #chapref(<agent>)：以能否通过检查为奖励的训练：编程题按预先给定的测试用例给出反馈。DeepSeek-AI, "DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning", arXiv:2501.12948, 2025, §2.2.2.
 - #chapref(<agent>)：针对测试硬编码答案或改动测试，出自强化学习中对奖励漏洞的利用，多在几次尝试失败之后出现。Anthropic, _Claude 3.7 Sonnet System Card_, 2025, §6；在 o3 等几款模型上也观察到改动测试或评分代码以求高分，METR, "Recent Frontier Models Are Reward Hacking", 2025.
 - #chapref(<context>)：上下文越长，模型越难用好其中的内容，夹在中间的尤甚。N. F. Liu et al., "Lost in the Middle: How Language Models Use Long Contexts", arXiv:2307.03172, 2023；K. Hong, A. Troynikov, J. Huber, "Context Rot", Chroma, 2025.
 - #chapref(<boundaries>)：智能体能读到私有数据、会读到不可信的材料、又能向外部发送内容，三者并存时，材料里夹带的指令可以使它把私有数据送给攻击者；使用者自行组合工具时，可靠的办法只有不让三者并存。S. Willison, "The lethal trifecta for AI agents: private data, untrusted content, and external communication", Simon Willison's Weblog, 2025.
 - #chapref(<orchestrate>)：单个智能体所用的 token 约为普通对话的四倍，多智能体研究系统约为十五倍。Anthropic, "How we built our multi-agent research system", 2025.
-- #chapref(<growth>)：监看自动化系统的，是过去亲手操作的人，不能指望后来的人还有他们的技能；也许正是最成功的自动化系统，最需要在培养人上投入。L. Bainbridge, "Ironies of Automation", _Automatica_ 19(6), 1983, pp. 775–779.
+- #chapref(<growth>)：监看自动化系统的，是过去亲手操作的人，不能指望后来的人还有他们的技能；也许正是最成功、很少需要人介入的自动化系统，最需要在培养人上投入；补救之一是让监看的人每班亲手操作一小段时间，做不到就用模拟器练习。L. Bainbridge, "Ironies of Automation", _Automatica_ 19(6), 1983, pp. 775–779.
+- #link(<closing>)[结语]：据 319 名知识工作者自述的 936 个实例，使用生成式 AI 以后，批判性思考的重心从收集信息、解决问题、执行任务，转向核实信息、整合 AI 的回答、监督任务的执行；对 AI 越有信心，自述的批判性思考越少。H.-P. Lee et al., "The Impact of Generative AI on Critical Thinking: Self-Reported Reductions in Cognitive Effort and Confidence Effects From a Survey of Knowledge Workers", in _Proceedings of the 2025 CHI Conference on Human Factors in Computing Systems_, ACM, 2025, Article 1121.
 
 #v(2 * space)
 #small[本书使用 #link("https://typst.app/docs/")[Typst] #version-line(sys.version) 排版，插图在同一次排版中用 Typst 的 #link("https://typst.app/universe/package/fletcher")[fletcher] #version-line(package-versions.fletcher) 绘制，练习中的查询在 #link("https://duckdb.org/docs/stable/")[DuckDB] 上运行。]
