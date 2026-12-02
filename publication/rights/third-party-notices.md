@@ -80,25 +80,15 @@ delivered PDF embeds its used font faces, which is distinct from distributing
 the original font files. Source-code licenses, including the MIT License that
 also covers the PDF, do not relicense those fonts.
 
-| Font supply           | Source and terms                                                                                                                                                                                                                                                                                                                                                                |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Noto Sans CJK SC      | The official [Noto CJK Sans release](https://github.com/notofonts/noto-cjk/releases) whose archive [noto.url](../supply/noto.url) names, under [SIL OFL 1.1](https://github.com/notofonts/noto-cjk/blob/main/Sans/LICENSE).                                                                                                                                                     |
-| DejaVu Sans Mono      | Embedded in [typst-assets](https://github.com/typst/typst-assets), the repository of the fonts built into the Typst that [config.toml](../../.config/mise/config.toml) declares; the [font notices](https://dejavu-fonts.github.io/License.html) cover Bitstream Vera, public-domain DejaVu changes and imported Arev glyphs. Typst's Apache-2.0 license does not replace them. |
-| Libertinus Serif      | Embedded in the same typst-assets; under [SIL OFL 1.1](https://github.com/alerque/libertinus/blob/master/OFL.txt). The delivered PDF uses it for one symbol in a printed output.                                                                                                                                                                                                |
-| Songti SC and Charter | Existing Apple system fonts, subject to the applicable Apple Software License Agreement and individual font restrictions.                                                                                                                                                                                                                                                       |
-| Apple Color Emoji     | Existing Apple system font; the delivered PDF uses it for the memory-attribution emoji. The same Apple and individual-font qualifications apply.                                                                                                                                                                                                                                |
+| Font supply       | Source and terms                                                                                                                                                                                                                                                                                                                                                                |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Noto Serif CJK SC | The official [Noto CJK Serif release](https://github.com/notofonts/noto-cjk/releases) whose archive [noto-serif.url](../supply/noto-serif.url) names, under [SIL OFL 1.1](https://github.com/notofonts/noto-cjk/blob/main/Serif/LICENSE).                                                                                                                                       |
+| Charis            | SIL International's [Charis release](https://software.sil.org/charis/) whose archive [charis.url](../supply/charis.url) names, under SIL OFL 1.1 (the archive's `OFL.txt`; Reserved Font Names "Charis" and "SIL").                                                                                                                                                             |
+| Noto Sans CJK SC  | The official [Noto CJK Sans release](https://github.com/notofonts/noto-cjk/releases) whose archive [noto.url](../supply/noto.url) names, under [SIL OFL 1.1](https://github.com/notofonts/noto-cjk/blob/main/Sans/LICENSE).                                                                                                                                                     |
+| DejaVu Sans Mono  | Embedded in [typst-assets](https://github.com/typst/typst-assets), the repository of the fonts built into the Typst that [config.toml](../../.config/mise/config.toml) declares; the [font notices](https://dejavu-fonts.github.io/License.html) cover Bitstream Vera, public-domain DejaVu changes and imported Arev glyphs. Typst's Apache-2.0 license does not replace them. |
+| Libertinus Serif  | Embedded in the same typst-assets; under [SIL OFL 1.1](https://github.com/alerque/libertinus/blob/master/OFL.txt). The delivered PDF uses it for one symbol in a printed output.                                                                                                                                                                                                |
 
-The inspected macOS license is available through the system's License document
-under `/Library/Documentation/License.lpdf`. Section E, Fonts, permits display
-and printing while running Apple Software and makes document embedding subject
-to the individual font's restrictions. Section J does not grant blanket
-standalone redistribution rights.
-
-The inspected Songti SC Regular and Bold faces carry editable-embedding flags;
-the inspected Charter and Apple Color Emoji faces carry preview-and-print
-embedding flags. Songti SC Black carries a restricted-embedding flag and is not
-used in the delivered PDF. These are technical observations of the selected
-font faces, not legal advice or permission to redistribute Apple font files.
-The [OpenType embedding flags reference](https://learn.microsoft.com/en-us/typography/opentype/spec/os2#fstype)
-explains the flags; it does not replace the applicable license. A different font
+SIL OFL 1.1 states that its requirement for the fonts to remain under that license does not apply to a document
+created with them, such as the delivered PDF; this repository does not redistribute the font files themselves. These
+are notes on the licenses' texts, not legal advice. No Apple system font is declared or embedded. A different font
 file, use or distribution needs its own review.

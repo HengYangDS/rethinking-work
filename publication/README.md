@@ -14,8 +14,8 @@ archive, the review records and the rights notices. It does not own manuscript c
 - [layout/packages.typ](layout/packages.typ): the Typst packages the edition imports, each at one version.
 - [justfile](justfile): the native tasks; `just --justfile publication/justfile` lists them.
 - [brewfile](brewfile): the Homebrew-owned PDF inspection supply.
-- [supply/](supply/): the checksums of the Typst packages, the Noto Sans CJK SC archive and its faces, and the
-  archive's address.
+- [supply/](supply/): the checksums of the Typst packages, and for each font archive its address, its checksum and
+  the checksums of the faces taken from it.
 - [acceptance/reviews.toml](acceptance/reviews.toml): the reviews a head that changes the book's text or exercises
   needs, read by the tests.
 - [notes/](notes/): the reader notes of the edition archive, filled from the edition's declared facts
@@ -47,16 +47,17 @@ prerequisites in [runners.toml](../.config/ci/runners.toml) and its own publicat
 `.gitlab-ci.yml` from them, and `ethos lane project --check` refuses drift; the generated files are not edited by hand.
 
 Every job takes its supply the same way: `mise install --locked` installs the tools of
-[config.toml](../.config/mise/config.toml) at their locked versions, and `mise run ci-supply` puts the faces of Noto
-Sans CJK SC that [noto-faces.sha256](supply/noto-faces.sha256) lists into a folder of the account's cache, which every
-task names to Typst as a font path, and the Typst packages into the package cache that Typst reports, each checked
-against that list, [ci-noto.sha256](supply/ci-noto.sha256) and [typst-packages.sha256](supply/typst-packages.sha256),
-synchronizes the locked test environment and checks the PDF tools of [brewfile](brewfile). Supply that matches is
-kept. The faces and the packages live outside the checkout, whose ignored files a runner may remove when a job starts,
-and the account's font folder is not written. A verification job then runs the full proof,
-`mise exec --locked -- ethos prove --host --execute --full`, and keeps its report as an artifact; a publication job runs
-`ci-artifacts` and keeps the PDF and the edition archive. Each publication job takes its supply steps, rules, time limit, variables and
-artifact lifetime from the verification job of the same peer and trust.
+[config.toml](../.config/mise/config.toml) at their locked versions, and `mise run ci-supply` puts the faces of every
+font archive the supply names (its address `<name>.url`, its checksum `ci-<name>.sha256` and its faces'
+`<name>-faces.sha256`) into a folder of the account's cache, which every task names to Typst as a font path, and the
+Typst packages into the package cache that Typst reports, each checked against those lists and
+[typst-packages.sha256](supply/typst-packages.sha256), synchronizes the locked test environment and checks the PDF tools
+of [brewfile](brewfile). Supply that matches is kept. The faces and the packages live outside the checkout, whose
+ignored files a runner may remove when a job starts, and the account's font folder is not written. A verification job
+then runs the full proof, `mise exec --locked -- ethos prove --host --execute --full`, and keeps its report as an
+artifact; a publication job runs `ci-artifacts` and keeps the PDF and the edition archive. Each publication job takes
+its supply steps, rules, time limit, variables and artifact lifetime from the verification job of the same peer and
+trust.
 
 GitHub runs the jobs on the hosted macOS runner that `verification.toml` names, for pushes to its accepted and release
 branches and to `proposal/` branches, `v*` tags, pull requests and manual dispatch; a full checkout carries the tags, so
@@ -86,18 +87,19 @@ file it does not pin, and `ci-supply` fetches each package root it lists and che
 
 The faces are declared once in [style.typ](layout/style.typ) (`declared-faces`), and a test holds the PDF to them:
 
-| Family           | Use                                      | Supply                             |
-| ---------------- | ---------------------------------------- | ---------------------------------- |
-| Songti SC        | Chinese body text                        | macOS system font                  |
-| Charter          | Latin body text                          | macOS system font                  |
-| Noto Sans CJK SC | Headings, tables, figures, Chinese code  | Homebrew font cask, or `ci-supply` |
-| DejaVu Sans Mono | Code                                     | Embedded font of the locked Typst  |
-| Libertinus Serif | Symbols in code that the code faces lack | Embedded font of the locked Typst  |
+| Family            | Use                                      | Supply                             |
+| ----------------- | ---------------------------------------- | ---------------------------------- |
+| Noto Serif CJK SC | Chinese body text                        | Homebrew font cask, or `ci-supply` |
+| Charis            | Latin body text                          | Homebrew font cask, or `ci-supply` |
+| Noto Sans CJK SC  | Headings, tables, figures, Chinese code  | Homebrew font cask, or `ci-supply` |
+| DejaVu Sans Mono  | Code                                     | Embedded font of the locked Typst  |
+| Libertinus Serif  | Symbols in code that the code faces lack | Embedded font of the locked Typst  |
 
 The [font notices](rights/third-party-notices.md#authored-publication-fonts) distinguish standalone font files from
-PDF embedding. The layout depends on macOS fonts; different font files can change wrapping and page count with
-identical source. The edition's date comes from git once (`edition_inputs`: the release tag's date, or a draft's
-commit date) and sets the document date and the PDF timestamps.
+PDF embedding. Every face is pinned: the supply's by their checksums, the code faces by the locked Typst. Another
+file of a face, such as another release installed on the host, can change wrapping and page count with identical
+source. The edition's date comes from git once (`edition_inputs`: the release tag's date, or a draft's commit date)
+and sets the document date and the PDF timestamps.
 
 ## Reader spacing rhythm
 
