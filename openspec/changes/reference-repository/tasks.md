@@ -27,7 +27,8 @@ Scope: the repository's front door for readers. New scope enters as a task here 
       repository path it links to, the licence file among them, and the declared names of the archive's note and
       practice pack, the archive's file name as `publication/justfile` builds it, and every release or issue
       address the section prints); done when the test passes on the change and fails on
-      a README with the release link removed, on one that links a release page elsewhere, on one whose first section
+      a README with the release link removed, on one that links a release page elsewhere, on one whose title line
+      differs, on one whose first section
       is the contributors', on a broken path, on a declared address or appendix title that differs, on another
       archive name and on a printed address of another home.
 - [x] 2.2 `tests/README.md` names the check; done when the file links `test_front_door.py` and says what it holds.
@@ -38,8 +39,9 @@ Scope: the repository's front door for readers. New scope enters as a task here 
       before Changed.
 - [ ] 3.2 One independent review of the whole change is answered; done when every finding has its answer in the code,
       the Change's files or the design.
-- [ ] 3.3 The Chinese section and the edition note's sentence are read by a reader who has not seen them, after the
-      last edit; done when the reader's points are settled and the review of the `book/` sentence is recorded in
-      `publication/acceptance/reviews.toml`.
+- [ ] 3.3 The Chinese section, the edition note's sentence and the folder's note are read by a reader who has not
+      seen them, after the last edit; done when the reader's points are settled, the commands review of the head's
+      `book/`, `exercises/` and `publication/notes/` trees and the reading of `book/` are recorded in
+      `publication/acceptance/reviews.toml`, and `tests/test_acceptance.py` passes.
 
 The full proof runs once, on the archive head, as the landing procedure orders.

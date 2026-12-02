@@ -22,13 +22,13 @@ team copying it meets is the front door.
   first section lacks the release or the issue page of the address declared in `book/metadata.typ` or links such a
   page elsewhere, when it lacks the declared title, subtitle, author, companion appendix title or the names of the
   archive's note and practice pack, when a repository
-  path it links to does not exist, when it does not link the licence file, when it names no archive of the name
+  path it links to is not tracked under that exact name, when it does not link the licence file, when it names no archive of the name
   `publication/justfile` builds, and when it prints a release or issue address of another home.
-- The edition note (`book/front-matter.typ`) says, in the README's words, that the PDF and the practice pack stand
+- The edition note (`book/front-matter.typ`) says, in the README's terms, that the PDF and the practice pack stand
   under the source's MIT License; until now it named the source alone. It also says where the licence's full text
   is, that the changelog is in English, and that an error report gives the edition and the page.
 - The edition archive carries the licence's text beside the PDF: `publication/justfile` copies `LICENSE` into the
-  folder, the folder's note lists it, and `tests/test_practice_pack.py` holds it. Until now the text stood only
+  folder, the folder's note lists it with the third-party limit, and `tests/test_practice_pack.py` holds both. Until now the text stood only
   inside the practice pack. The companion appendix's sentence on the archive (`book/back-matter.typ`) lists it and
   names the practice pack as the folder it is.
 - `publication/rights/third-party-notices.md` and the README state the grant as `LICENSE` makes it, for the code
@@ -52,7 +52,7 @@ None.
 `README.md`, `CHANGELOG.md`, `tests/README.md`, one new test file, `tests/test_front_door.py`,
 `tests/test_practice_pack.py`, `publication/justfile`, `publication/notes/archive-start.zh.txt`,
 `publication/rights/third-party-notices.md`, `docs/publication-acceptance.md`, one sentence of `book/front-matter.typ`,
-two phrases of `book/back-matter.typ`, and `openspec/specs/edition-delivery/spec.md` at the archive. The two `book/`
-files are measured with the layout test, reviewed and recorded in `publication/acceptance/reviews.toml` like any
-other; no file under `exercises/` changes. The proof's test run gains five tests, and the archive's test one file. The GitHub project's
+two phrases of `book/back-matter.typ`, a comment in `book/metadata.typ`, and `openspec/specs/edition-delivery/spec.md`
+at the archive. The `book/` files are measured with the layout test, and the head's `book/` and `publication/notes/`
+trees are reviewed and recorded in `publication/acceptance/reviews.toml` like any other; no file under `exercises/` changes. The proof's test run gains five tests, and the archive's test one file. The GitHub project's
 home-page field is a setting outside the repository; setting it needs the owner's word and is not part of this Change.

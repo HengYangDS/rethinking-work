@@ -153,6 +153,7 @@ class EditionArchive(unittest.TestCase):
                 )
             self.assertEqual((folder / names["pdf"]).read_bytes(), pdf.read_bytes())
             self.assertEqual((folder / "LICENSE").read_bytes(), (root / "LICENSE").read_bytes())
+            self.assertIn("LICENSE", (folder / note_name).read_text(encoding="utf-8"))
 
             listed = {}
             for line in (folder / names["sums"]).read_text(encoding="utf-8").splitlines():
