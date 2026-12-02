@@ -1,7 +1,7 @@
 # Changelog
 
 All notable repository changes are recorded here. The format follows
-[Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/), and repository
+[Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/), and repository
 versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 [VERSION](VERSION) is the sole source of the repository version. PDF editorial
 identity remains in [book/metadata.typ](book/metadata.typ).
@@ -76,6 +76,8 @@ itself claim editorial acceptance.
   gains eight checklists, a glossary of fourteen of the book's terms and an index of the practice cards; appendix A
   names the smallest set of tools and calls chapter 19's hands-on the DuckDB exercise it is; appendix D names the two
   conclusions of chapter 30 that come from experience. The edition has 193 pages.
+- The changelog follows Keep a Changelog 2.0.0, where it followed 1.1.0. 2.0.0 changes the guidance, not the
+  format, so the released entries stand as they are.
 
 ### Fixed
 
