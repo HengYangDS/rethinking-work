@@ -16,18 +16,26 @@ itself claim editorial acceptance.
 
 ### Added
 
-- README.md places a Chinese reader's section before the contributor sections: where the latest edition is downloaded,
-  how to report an error, how to cite the book, and the licence. `tests/test_front_door.py` holds its links, the
-  names it repeats to `book/metadata.typ` and the archive's name to `publication/justfile`.
-- The edition archive carries `LICENSE` beside the PDF, and the folder's note lists it; until now the licence's text
-  stood only inside the practice pack.
+- README.md places a reader's section in Chinese before the contributor sections: the book's title and author, where
+  the latest edition is downloaded, how to report an error, how to cite the book, where the exercises, the conditions
+  of the book's runs and the grounds of its main conclusions are, where a contributor starts, and the licence.
+  `tests/test_front_door.py` holds the section to its sources: the release and issue links, and the names it repeats,
+  to `book/metadata.typ`; the archive's name to `publication/justfile`; and each linked path to the files Git tracks.
+- The edition archive carries `LICENSE` beside the PDF; the folder's note lists it with what it covers and the
+  third-party limit, and appendix A lists it among the folder's contents; until now the licence's text stood only
+  inside the practice pack.
 
 ### Changed
 
-- The licence is stated as `LICENSE` grants it: the rights notice, the README and the edition note say that the
-  MIT License covers the code as well as the manuscript, diagrams and teaching materials, and the PDF and practice
-  pack built from them; until now they named the authored material alone and said nothing of the PDF. The
-  third-party packages and faces keep their own licences.
+- The rights notice (`publication/rights/third-party-notices.md`) and the README state the licence as `LICENSE` grants
+  it, for the code as well as the manuscript, diagrams and teaching materials; they and the edition note say that it
+  covers the PDF and practice pack built from the source, where until now the rights notice and the README named the
+  authored material alone. Each says that the third-party packages and fonts (including those embedded in the PDF)
+  keep their own licences.
+- The edition note asks that an error report give the edition and page and quote the words at fault, points to
+  `LICENSE` for the licence's text, and marks `CHANGELOG.md`, `LICENSE` and `publication/rights/` as English.
+- The practice pack's note calls the pack a folder and says that appendix A gives each exercise's chapters and how to
+  run them; appendix A also calls it a folder.
 - Chapter 3 names the third and fourth conditions of work 分寸 and 着落, and a figure shows how each of the four
   conditions follows from one part of the definition and one fact, and which criterion answers to which. The
   chapters, the quick reference and appendix D cite the conditions by these names.

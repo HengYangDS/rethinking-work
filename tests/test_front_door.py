@@ -1,16 +1,17 @@
 """Hold README.md's reader section to the declarations it repeats.
 
-README.md's first section is the reader's: where the latest edition is downloaded, how an error
-is reported, how the book is cited, and the licence. Markdown cannot read the edition's
-declarations, so this test holds what the section repeats from `book/metadata.typ`: the release
-and issue pages are those of the declared address and of no other; the line under the heading
-gives the declared title and subtitle as the book's name and the declared author; the folder,
-the archive's note, the practice pack and the companion appendix are named in quotation marks
-by their declared names; and the archive it names is the one `publication/justfile` builds.
-Every repository path the section links to is tracked, the licence file among them. Links are
-read in their inline form, and README.md may use no other; a forge address printed in the
-section is held like a link. The other appendix title it quotes is not a declaration; that
-title and the rest of the prose are read, not tested.
+README.md's first section is the reader's: the book's title and author, where the latest edition is
+downloaded, how an error is reported, how the book is cited, where the exercises, the conditions of
+the book's runs and the grounds of its main conclusions are, where a contributor starts, and the
+licence. Markdown cannot read the edition's declarations, so this test holds what the section
+repeats from `book/metadata.typ`: the release and issue pages are those of the declared address and
+of no other; the line under the heading gives the declared title and subtitle as the book's name
+and the declared author; the folder, the archive's note, the practice pack and the companion
+appendix are named in quotation marks by their declared names; and the archive it names is the one
+`publication/justfile` builds. Every repository path the section links to is tracked, the licence
+file among them. Links are read in their inline form, and README.md may use no other; a forge
+address printed in the section is held like a link. The other appendix title it quotes is not a
+declaration; that title and the rest of the prose are read, not tested.
 """
 
 import functools

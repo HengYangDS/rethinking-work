@@ -14,7 +14,8 @@ team copying it meets is the front door.
 
 - README.md gains a reader's section in Chinese as its first section, before the contributor sections: the book's
   title and author, where the latest edition is downloaded, how to report an error, how to cite the book, where the
-  exercises and the grounds of a conclusion are, and the licence of the authored material, of the PDF and practice
+  exercises, the conditions of the book's runs and the grounds of its main conclusions are, where a contributor starts,
+  and the licence of the authored material, of the PDF and practice
   pack built from it, and of the third-party parts. The paragraph on the repository's rules that stood above the first section moves, unchanged, under
   "Read and edit"; that section's table heading becomes "Task"; the closing licence paragraph points where the
   reader's section points.

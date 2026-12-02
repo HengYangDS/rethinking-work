@@ -98,3 +98,8 @@ assets through the GitHub API (`rethinking-work-0.2.10.tgz`, `SHA256SUMS`), `pub
   contributor sections stay in English below the reader's section, and nothing is removed.
 - A release link cannot name a version, so a reader who wants a specific one browses the releases page; that page is
   itself the answer to which version is newest.
+- From this Change's landing on `dev` until the next release, `dev`'s README describes a folder with the licence's
+  text at its top, while the latest release's folder still has it only inside 实战练习. `dev` is public on GitHub, but
+  the repository's page shows `main`, its default branch, so a reader meets this only on opening `dev`. `main` takes
+  the README at the release's third step and the release is created at its fifth; for 0.2.10 those steps were about
+  eight minutes apart. From the next release on, both folders have it at the top, and the gap closes.
