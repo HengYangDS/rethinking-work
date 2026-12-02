@@ -14,8 +14,7 @@ Change answers both.
   the Crisis (where it agrees, where it departs, why its position holds, how it guards against the two harms of
   rating) and with Edmondson's book The Fearless Organization (safety and high standards together).
 - Chapter 31 gains the section 老手的路 before its scene of the senior member; the paragraph after the scene says he
-  checks a small part by hand as a new member does and that the grades of 资深 and 专家 lie on this path. One sentence
-  of 怎样带新人 is shortened, its meaning unchanged.
+  checks a small part by hand as a new member does. One sentence of 怎样带新人 is shortened, its meaning unchanged.
 - Appendix D's public sources gain the two works.
 
 ## Capabilities
