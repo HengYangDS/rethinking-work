@@ -29,9 +29,9 @@ itself claim editorial acceptance.
   reference views (chapter 3's three questions applied to seven situations; three questions for a reader who leads), and
   a ruler that reaches a model (`templates/eval/model_ruler.py`). Chapter 21 presents the ruler with the two rounds
   measured on 2026-12-01. `tests/test_exercises.py` holds the case's difference classes and its prediction of the next
-  batch to their expected files, holds every case's inputs to its `make_inputs.py`, pairs each views file with its
-  questions by their headings, and holds the ruler to its two known queries and to a returned query reaching only the
-  loaded tables.
+  batch to their expected files, holds the inputs of any case with a `make_inputs.py` to what it writes, pairs each
+  views file with its questions by their headings, and holds the ruler to its two known queries and to a returned query
+  reaching only the loaded tables.
 
 ### Changed
 
@@ -96,9 +96,11 @@ itself claim editorial acceptance.
   Shafir, and Lee et al., and extends Naur and Bainbridge. The edition has 194 pages.
 - Chapter 21 shortens the Inspect example to its command and the number to expect; its output is no longer printed. Its
   notes on what else promptfoo needs for a real model (the data, the assertions) are shortened to one clause. Chapter
-  11's account of the pack's `AGENTS.md` adds the file's new lines and updates two counts. The exercise chapters on
-  thinking and on collaborating point, respectively, to the new case and to the two sets of questions, and appendix A
-  lists them with the tools that chapter 21's optional steps need; appendix D records the ruler's runs.
+  11's account of the pack's `AGENTS.md` adds the file's new lines, updates its line count and no longer gives the
+  number of paths. The exercise chapters on thinking and on collaborating point, respectively, to the new case and to
+  the two sets of questions, and appendix A lists them with the tools that chapter 21's optional steps need; appendix
+  A's account of the checks that must fail names a third, the query without the cutoff; appendix D records the ruler's
+  runs. The edition has 195 pages.
 
 ### Fixed
 
