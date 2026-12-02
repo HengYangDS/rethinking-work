@@ -124,7 +124,7 @@ git commit -q -a -m "Rule: results must be recomputable" && git push -q
 cd $S/ws && teamai pull
 ```
 
-这一次，`pull` 保留了你的副本，并给出提示（有删节）：
+这一次，`pull` 保留了你的副本，并给出提示（路径有删节）：
 
 ```
 ⚠ [workspace] Kept …/ws/.claude/rules/data-conventions.md: you changed it, and the version teamai would deploy there (rules/data-conventions.md) has changed since. Merge that change into your copy and share it with `teamai push`, or delete your copy and run `teamai pull --force` to take that version.

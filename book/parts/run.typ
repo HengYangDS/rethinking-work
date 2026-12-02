@@ -160,7 +160,7 @@ hermes cron create "30 7 * * 1-5" --name check-output --no-agent \
   --script check-output.sh --deliver local
 ```
 
-输出的第一行是 `Created job: 60a058afaf63`，末尾是任务的编号，下面用 `<编号>` 代替。不必等到预定的时刻，让它现在运行一次，再看送达的内容（输出有删节）：
+输出的第一行是 `Created job: 60a058afaf63`，末尾是任务的编号，下面用 `<编号>` 代替。不必等到预定的时刻，让它现在运行一次，再看送达的内容（输出有删节，第一行出自 `hermes cron run`，第二行是送达文件的正文）：
 
 ```sh
 hermes cron run <编号>
@@ -186,7 +186,7 @@ EOF
 hermes cron run <编号>
 ```
 
-这一次输出 `Ran now: failed.`，送达的文件中注明了 `**Status:** script failed`。最后放入一份产出文件，运行第三次，再列出这项任务的全部运行（输出有删节）：
+这一次输出 `Ran now: failed.`，送达的文件中注明了 `**Status:** script failed`。最后放入一份产出文件，运行第三次，再列出这项任务的全部运行（输出有删节，只列出 `hermes cron runs` 的结果，并略去失败那次附带的输出）：
 
 ```sh
 echo '{}' > ~/unattended/runs/today.json

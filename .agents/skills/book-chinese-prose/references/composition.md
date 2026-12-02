@@ -42,6 +42,21 @@ prevail. What follows is that practice for word choice and sentence making (遣�
 - **Headings.** Within a chapter, parallel in form and short; each says what its section establishes. Before renaming
   one, search the book for it quoted as 「“…”一节」 and change those references in the same edit.
 - **Prose or table.** A table when items are compared on the same dimensions; prose when reasoning joins them.
+- **A pointer to a table row.** A chapter that points to a row of a table in an appendix writes 「表中“……”一行」 after
+  the reference; a pointer to a paragraph of the same appendix does not, and that is how the reader tells the two
+  apart. Where the sentence already speaks of another table (下表), end that sentence first. The `book-prose` gate
+  holds this form.
+- **A chapter's closing.** The last paragraph says in its first clause only what changes, and nothing the chapter
+  did not say: a chapter whose points rest on one kind of tool names that kind (记忆系统、评测的工具), one that
+  spans several kinds writes 「工具」, and 「具体的工具」 where 工具 recurs in the points in another sense. The
+  second half is 「下面三点不变」, or the chapter's own name for what stays (查错的办法).
+- **Shortened output.** A block that prints only part of what the command printed says so before the block: in the
+  sentence that leads to it, or, where the output follows its command block directly, in a bracket in the command's
+  lead-in, 「（输出有删节……）」. The note opens the first sentence after the block only where nothing stands between
+  and the block marks every cut with 「…」. Where every cut is so marked, 「有删节」 suffices (「路径有删节」 where only
+  paths are cut); where whole lines are dropped without a mark, the note says in a few words what was kept or dropped,
+  or which command each line came from, as the run record shows. A quoted transcript states the cut once for the
+  chapter and marks each block 「（节选）」 and each cut 「……」.
 - **Scope of a move.** Within a chapter, paragraphs and sections may move. A move across chapters or parts is proposed
   to the owner, not made.
 - **Length.** The edition stays within its page ceiling; a file is kept the same length or shorter, and a sentence added
