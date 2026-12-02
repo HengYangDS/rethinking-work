@@ -1,0 +1,7 @@
+security_id,trade_date,difference
+T02,2026-03-18,empty_in_b
+T04,2026-03-16,only_in_a
+T04,2026-03-17,only_in_a
+T06,2026-03-16,values_differ
+T06,2026-03-17,values_differ
+T06,2026-03-18,values_differ
