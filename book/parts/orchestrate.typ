@@ -139,7 +139,7 @@ hermes kanban --board book-exp create "Book experiment: one bounded answer" \
 hermes kanban --board book-exp dispatch --dry-run
 ```
 
-输出有删节，略去了建板的说明、网关未运行的警告和为零的计数：
+输出有删节，略去了建板的说明和为零的计数：
 
 ```
 Created t_089d6919  (ready, assignee=default)
