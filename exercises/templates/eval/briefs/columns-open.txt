@@ -1,0 +1,7 @@
+用途：核验一份研究快照能不能用于回测。要复原的是 2026 年 11 月 2 日 09:00（UTC）系统里实际有的数据，再列出快照与它不一致的地方。
+
+对象：DuckDB 里已有三张表。source_observations(row_no BIGINT, security_id VARCHAR, event_date DATE, published_at TIMESTAMPTZ, ingested_at TIMESTAMPTZ, revision INTEGER, return_bps BIGINT) 是数据源的每一次公布，同一只证券同一天可以有多个版本；universe(security_id VARCHAR) 是范围内的证券；research_snapshot(security_id VARCHAR, event_date DATE, return_bps BIGINT) 是待核验的快照。
+
+口径：公布时间和入库时间都不晚于那一刻的版本才算可用；从可用的版本里取 revision 最大的；取到的值是空的，就算没有可用的值，不补；范围以 universe 为准。
+
+交回：一条 DuckDB 查询，列出快照与复原结果不一致的每一只证券。只交回这条查询，放在一个 sql 代码块里，不加解释。

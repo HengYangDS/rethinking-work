@@ -1,0 +1,4 @@
+security_id,event,first_date,last_date,ratio
+T03,suspension,2026-03-10,2026-03-11,
+T05,split,2026-03-11,,2
+T07,delisting,2026-03-06,,

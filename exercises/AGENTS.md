@@ -8,6 +8,8 @@ Synthetic teaching data for 《重新理解工作》. Nothing here is business d
   and the expected result.
 - `templates/`: cards to copy into a real task.
 - `assessment/transfer-cases.zh.md`: the same problems under changed conditions.
+- `assessment/*-cases.zh.md` that have a matching `*-views.zh.md`: questions without a single answer, and
+  reference views to read after answering.
 
 ## Conventions an Agent cannot guess
 
@@ -31,3 +33,4 @@ Expected: a line `Ran … tests` with the number of checks, then `OK`. Run DuckD
 - Edit a file whose name starts with `expected-`, or any input CSV. To try a
   changed condition, copy the case directory and work in the copy.
 - Report a check as passed without the command and its output.
+- Run `templates/eval/model_ruler.py --ask` unless asked to: it calls a model and costs money.

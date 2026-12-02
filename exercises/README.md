@@ -1,17 +1,21 @@
 # Companion exercises
 
 Synthetic worked examples and working materials for the book 《重新理解工作》. They hold no business data and need no
-credentials or model service. Readers start from the book's companion appendix, which lists each exercise with the
+credentials or model service, except `templates/eval/model_ruler.py --ask`, which calls a model through a
+signed-in host. Readers start from the book's companion appendix, which lists each exercise with the
 chapter that uses it; this file is the maintainer's reference.
 
 ## Layout
 
 - `cases/<name>/`: one runnable example each, with its inputs, its queries or code, and its `expected-*` results.
+- `cases/<name>/exercise.zh.md`: a case's question sheet, when it is too long for the book.
 - `cases/historical-snapshot/session/`: the agent sessions that the book's chapter 「从头到尾做一遍」 reports; `control/` keeps their answers as
   returned and is never edited.
-- `templates/`: the brief and checkpoint templates the book cites (`*.zh.md`) and `eval/`, a runnable evaluation
-  example.
+- `templates/`: the brief and checkpoint templates the book cites (`*.zh.md`) and `eval/`, three runnable evaluation
+  examples, one of which can call a model.
 - `assessment/transfer-cases.zh.md`: transfer cases.
+- `assessment/<name>-cases.zh.md` that have a `<name>-views.zh.md`: questions without a single answer and their
+  reference views, paired by their `###` headings.
 
 ## Check every example
 
@@ -29,5 +33,7 @@ example shows its stated outcome, the deliberate failures included.
 
 ## Add or change an example
 
-Commit an example's inputs, its query or code and its `expected-*` files together. The tests read `expected-*`; no
-prose, here or in the book, copies a result.
+Commit an example's inputs, its query or code and its `expected-*` files together. Where a case has a
+`make_inputs.py`, that file writes the case's input CSV files: change the script, not the files, and run it again
+(`python3 -I make_inputs.py <case directory>`); a check compares a fresh run with the tracked files. The tests read
+`expected-*`; no prose, here or in the book, copies a result.

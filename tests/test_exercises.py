@@ -6,6 +6,7 @@ import json
 import os
 import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -17,6 +18,8 @@ API = CASES / "api-evolution"
 SOURCE_SELECTION = CASES / "source-selection"
 RECONCILIATION = CASES / "keyed-reconciliation"
 MAPPING = CASES / "effective-date-mapping"
+TWO_SOURCES = CASES / "two-source-differences"
+MODEL_RULER = EXERCISES / "templates" / "eval" / "model_ruler.py"
 
 
 def run(case, *arguments, input=None, env=None):
@@ -321,10 +324,132 @@ class CompanionExercises(unittest.TestCase):
 
     def test_agent_instructions_match_the_pack(self):
         text = (EXERCISES / "AGENTS.md").read_text()
-        for name in ("cases", "templates", "assessment/transfer-cases.zh.md"):
+        for name in (
+            "cases",
+            "templates",
+            "assessment/transfer-cases.zh.md",
+            "assessment/*-cases.zh.md",
+        ):
             with self.subTest(name=name):
                 self.assertIn(name, text)
-                self.assertTrue((EXERCISES / name).exists())
+                self.assertTrue(any(EXERCISES.glob(name)))
+
+    def test_every_question_has_its_reference_view(self):
+        def headings(path):
+            return [
+                line
+                for line in path.read_text(encoding="utf-8").splitlines()
+                if line.startswith("### ")
+            ]
+
+        views = sorted((EXERCISES / "assessment").glob("*-views.zh.md"))
+        self.assertTrue(views)
+        for view in views:
+            with self.subTest(view=view.name):
+                cases = view.with_name(view.name.replace("-views.", "-cases."))
+                self.assertTrue(headings(cases))
+                self.assertEqual(headings(view), headings(cases))
+
+    def query(self, folder, name):
+        result = run(folder, "duckdb", "-no-agent", "-csv", input=(folder / name).read_text())
+        self.assertEqual(result.returncode, 0, result.stderr)
+        return csv_rows(result.stdout)
+
+    def test_every_two_source_difference_has_one_class(self):
+        classes = self.query(TWO_SOURCES, "classify.sql")
+        self.assertEqual(
+            classes, csv_rows((TWO_SOURCES / "expected-difference-classes.csv").read_text())
+        )
+        differences = self.query(TWO_SOURCES, "compare.sql")
+        self.assertEqual(sum(int(row[1]) for row in classes[1:]), len(differences) - 1)
+        # The exercise needs each kind of difference: one side only, an empty value, two values, and
+        # a row that no convention accounts for.
+        self.assertEqual(
+            {row[4] for row in differences[1:]}, {"only_in_a", "empty_in_b", "values_differ"}
+        )
+        self.assertIn("unexplained", {row[0] for row in classes[1:]})
+
+    def test_generated_inputs_equal_what_their_generator_writes(self):
+        generators = sorted(CASES.glob("*/make_inputs.py"))
+        self.assertIn(TWO_SOURCES / "make_inputs.py", generators)
+        for generator in generators:
+            with tempfile.TemporaryDirectory() as written:
+                made = run(written, sys.executable, "-I", "-B", str(generator), ".")
+                self.assertEqual(made.returncode, 0, made.stderr)
+                files = [path for path in Path(written).rglob("*") if path.is_file()]
+                self.assertTrue(files, generator)
+                for path in files:
+                    name = path.relative_to(written)
+                    with self.subTest(case=generator.parent.name, name=str(name)):
+                        self.assertEqual(path.read_bytes(), (generator.parent / name).read_bytes())
+
+    def test_the_conventions_predict_the_next_batch(self):
+        following = TWO_SOURCES / "next"
+        observed = self.query(following, "observe.sql")
+        self.assertEqual(
+            observed, csv_rows((following / "expected-next-differences.csv").read_text())
+        )
+        self.assertEqual(self.query(following, "predict.sql"), observed)
+        self.assertEqual(
+            {row[2] for row in observed[1:]}, {"only_in_a", "empty_in_b", "values_differ"}
+        )
+
+    def ruler(self, *arguments):
+        return run(
+            SNAPSHOT,
+            sys.executable,
+            "-I",
+            "-B",
+            str(MODEL_RULER),
+            "--case",
+            str(SNAPSHOT),
+            *arguments,
+        )
+
+    def test_model_ruler_tells_its_two_known_queries_apart(self):
+        result = self.ruler("--check")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        for name, code in (("known-good.sql", 0), ("known-bad.sql", 1)):
+            with self.subTest(name=name):
+                scored = self.ruler("--score", str(MODEL_RULER.parent / "queries" / name))
+                self.assertEqual(scored.returncode, code, scored.stdout + scored.stderr)
+
+    def test_model_ruler_scores_the_query_inside_an_answer(self):
+        query = (MODEL_RULER.parent / "queries" / "known-good.sql").read_text()
+        fence = "`" * 3
+        newline = chr(10)
+        answers = (
+            fence + "sql" + newline + query + fence,
+            "A note first." + newline + newline + fence + "SQL" + newline + query,
+            fence + newline + query,
+        )
+        with tempfile.TemporaryDirectory() as scratch:
+            for number, answer in enumerate(answers):
+                with self.subTest(number=number):
+                    path = Path(scratch) / ("answer-" + str(number) + ".md")
+                    path.write_text(answer)
+                    scored = self.ruler("--score", str(path))
+                    self.assertEqual(scored.returncode, 0, scored.stdout + scored.stderr)
+
+    def test_model_ruler_gives_a_returned_query_the_tables_only(self):
+        # Without the ruler's safe mode the first query prints the expected file and would pass.
+        # Safe mode still allows a write under .tmp in the working directory, which is why the
+        # ruler runs a query in a directory of its own.
+        expected = (SNAPSHOT / "expected-differences.csv").as_posix()
+        attempts = (
+            f"SELECT * FROM read_csv('{expected}', all_varchar = true, nullstr = '')",
+            f"COPY universe TO '{SNAPSHOT.as_posix()}/copied.csv'",
+            "EXPORT DATABASE '.tmp'",
+            ".shell touch started.txt",
+        )
+        before = sorted(path.name for path in SNAPSHOT.iterdir())
+        with tempfile.TemporaryDirectory() as scratch:
+            for number, sql in enumerate(attempts):
+                with self.subTest(sql=sql):
+                    query = Path(scratch) / f"attempt-{number}.sql"
+                    query.write_text(sql + "\n")
+                    self.assertEqual(self.ruler("--score", str(query)).returncode, 1)
+        self.assertEqual(sorted(path.name for path in SNAPSHOT.iterdir()), before)
 
     def test_overlapping_mapping_is_reported_not_arbitrarily_selected(self):
         sql = (MAPPING / "entity-mapping.sql").read_text()
