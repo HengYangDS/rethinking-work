@@ -78,13 +78,14 @@ itself claim editorial acceptance.
   conclusions of chapter 30 that come from experience. The edition has 193 pages.
 - The changelog follows Keep a Changelog 2.0.0, where it followed 1.1.0. 2.0.0 changes the guidance, not the
   format, so the released entries stand as they are.
-- The closing answers its question first, then states the four reasons the book's answer uses (the bottleneck,
-  attention, programming as building a theory, the skills of those who monitor automation), the premise they were
-  written under and why it no longer holds, with a 2025 survey of knowledge workers, the step the book takes beyond
-  them and what each needs today; its paragraph pointing to chapter 3 goes. Chapter 3 cites its sources for 带宽 and
-  limits its claim about the past to the person who does the work by hand; chapter 31 says 很少需要人介入, as
-  Bainbridge writes. Appendix D gains Simon, Mullainathan and Shafir, and Lee et al., and extends Naur and Bainbridge.
-  The edition has 194 pages.
+- After its answer and what a piece of work leaves, the closing states the four reasons the book's answer uses (the
+  bottleneck, attention, programming as building a theory, the skills of those who monitor automation); the premise
+  they were written under, that it no longer holds, and a 2025 survey of knowledge workers on how their critical
+  thinking has shifted; the step the book takes beyond them; and what each reason needs today. These replace its
+  paragraph pointing to chapter 3. Chapter 3 cites its sources for 带宽, compares 带宽 becoming the scarcest resource
+  with attention becoming scarce as information abounds, and limits its claim about the past to the person who does
+  the work by hand; chapter 31 says 很少需要人介入, as Bainbridge writes. Appendix D gains Simon, Mullainathan and
+  Shafir, and Lee et al., and extends Naur and Bainbridge. The edition has 194 pages.
 
 ### Fixed
 
