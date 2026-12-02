@@ -30,15 +30,17 @@ style, "not only here".
    whole file, so no step is added.
 2. **The closing rule keeps the subject the readers agreed: a chapter's closing.** An earlier draft narrowed it to
    「a tool chapter's closing」, which would have left seven closings of the agreed shape (`tools.typ:278`,
-   `memory.typ:137`, `evaluate.typ:110`, `orchestrate.typ:178`, `run.typ:207`, `diagnose.typ:122`,
+   `memory.typ:137`, `evaluate.typ:107`, `orchestrate.typ:178`, `run.typ:207`, `diagnose.typ:122`,
    `walkthrough.typ:133`) outside it and made the proposal's 「the landed text follows all three rules」 false (two
    chapters read in the same review, `boundaries.typ` and `context.typ`, close otherwise). The rule reaches every
    chapter; it does not say every chapter has such a closing, and the two that close otherwise are not faults of the
-   text the readers settled.
+   text the readers settled. `walkthrough.typ:133` names the two things its points rest on, 「模型和宿主会换」; the
+   readers had it before them when they agreed the rule (`review-tool-chapters/sheet-round1.md` item 6) and kept
+   it, so the rule names that form beside one kind's name.
 3. **The pointer's form is also a Vale rule.** It recurred: two forms stood side by side in chapters 12 and 13 and
    took the readers three turns to settle. Vale reads the label in a reference call as a tag and starts the text at
    the call's closing bracket, so the rule matches from that bracket: an optional 的 or 中, one or more quoted
-   names, then 一行, 两行 or 几行. With 「表中」 between the bracket and the quotation it does not match. The landed
+   names, then a count of rows from 一行 to 五行, or 几行. With 「表中」 between the bracket and the quotation it does not match. The landed
    book gives no alert. A pointer written without a reference call is not seen; the rule on derived chapter
    references already refuses a hand-written 「附录 D」. Because the pattern starts at any `)` that closes before the quotation, a sentence with any
    parenthesised call there is read as a pointer; none exists in the book, and such a sentence can be recast.
@@ -71,8 +73,12 @@ style, "not only here".
 
 ## Risks / Trade-offs
 
-- The Vale rule keys on the shape of a reference call followed by a quoted name; a sentence that quotes something
-  else directly after a reference and ends in 「一行」 would be refused. None exists in the book; such a sentence can
-  be recast.
+- The Vale rule keys on the shape of a closing bracket followed by a quoted name and a count of rows; a sentence
+  that quotes something else directly after a reference, or after a half-width parenthesis in prose, and ends in
+  「一行」 would be refused (「（……）中“X”一行代码」). None exists in the book or the practice pack's Markdown; such a
+  sentence can be recast. A reference call always ends in a half-width bracket, so a full-width 「）」 is not a
+  pointer's end.
+- What the pattern cannot see stays the editing rule: a pointer with no reference call before it, a space after
+  the call, a name over thirty characters (the longest the book points to has twenty-one), and 「这一行」.
 - The rule covers every reference call, not only those to the appendix on conditions, because Vale does not see
   the label. A row of any appendix's table is pointed to in the same form, so the wider reach is the rule's intent.

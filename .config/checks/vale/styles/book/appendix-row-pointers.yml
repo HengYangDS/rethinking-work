@@ -7,11 +7,11 @@ message: "'%s' points to a table row without 表中; write 「表中“……”
 level: error
 nonword: true
 tokens:
-  - "(?:link: false)?\\)[的中]?“[^”]{1,30}”(?:[和、]“[^”]{1,30}”)*[一两几]行"
+  - "\\)[的中]?“[^”]{1,30}”(?:[和、]“[^”]{1,30}”)*[一两三四五几]行"
 tests:
   - name: a row pointer without the table is found
-    input: "条件见#chapref(<case-records>)“一个 MCP 服务”一行，另见#chapref(<case-records>, link: false)的“歧义先问”和“被拒之后”两行。"
-    contains: ["一行'", "两行'"]
+    input: "条件见#chapref(<case-records>)“一个 MCP 服务”一行，另见#chapref(<case-records>, link: false)的“歧义先问”和“被拒之后”两行，#chapref(<case-records>)中“钩子”一行。"
+    contains: ["“一个 MCP 服务”一行'", "“被拒之后”两行'", "中“钩子”一行'"]
   - name: a row pointer that names the table passes
-    input: 条件见#chapref(<case-records>)表中“一个 MCP 服务”一行，以及#chapref(<case-records>)的第二种运行和表中“歧义先问”一行。
+    input: "条件见#chapref(<case-records>)表中“一个 MCP 服务”一行，以及#chapref(<case-records>)的第二种运行和表中“歧义先问”一行，#chapref(<case-records>, link: false)表中“钩子”一行。"
     absent: book.appendix-row-pointers
