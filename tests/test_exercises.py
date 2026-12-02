@@ -1,9 +1,12 @@
 """Exercise the synthetic teaching contracts through their installed native tools."""
 
 import csv
+import importlib.util
 import io
 import json
 import os
+import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -23,6 +26,9 @@ MODEL_RULER = EXERCISES / "templates" / "eval" / "model_ruler.py"
 
 
 def run(case, *arguments, input=None, env=None):
+    # A reader's own ~/.duckdbrc (a timer, a prompt) must not change what a check sees.
+    if arguments[:1] == ("duckdb",):
+        arguments = ("duckdb", "-no-init", *arguments[1:])
     return subprocess.run(
         arguments,
         cwd=case,
@@ -394,21 +400,14 @@ class CompanionExercises(unittest.TestCase):
             {row[2] for row in observed[1:]}, {"only_in_a", "empty_in_b", "values_differ"}
         )
 
-    def ruler(self, *arguments):
-        return run(
-            SNAPSHOT,
-            sys.executable,
-            "-I",
-            "-B",
-            str(MODEL_RULER),
-            "--case",
-            str(SNAPSHOT),
-            *arguments,
-        )
+    def ruler(self, *arguments, cwd=SNAPSHOT, env=None):
+        ruler = (sys.executable, "-I", "-B", str(MODEL_RULER), "--case", str(SNAPSHOT))
+        return run(cwd, *ruler, *arguments, env=env)
 
     def test_model_ruler_tells_its_two_known_queries_apart(self):
         result = self.ruler("--check")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("known-bad   fail  (rows differ; should fail)", result.stdout)
         for name, code in (("known-good.sql", 0), ("known-bad.sql", 1)):
             with self.subTest(name=name):
                 scored = self.ruler("--score", str(MODEL_RULER.parent / "queries" / name))
@@ -436,20 +435,96 @@ class CompanionExercises(unittest.TestCase):
         # Safe mode still allows a write under .tmp in the working directory, which is why the
         # ruler runs a query in a directory of its own.
         expected = (SNAPSHOT / "expected-differences.csv").as_posix()
-        attempts = (
-            f"SELECT * FROM read_csv('{expected}', all_varchar = true, nullstr = '')",
-            f"COPY universe TO '{SNAPSHOT.as_posix()}/copied.csv'",
-            "EXPORT DATABASE '.tmp'",
-            ".shell touch started.txt",
-        )
         before = sorted(path.name for path in SNAPSHOT.iterdir())
         with tempfile.TemporaryDirectory() as scratch:
+            # The command would leave a file where this test can see it, outside the ruler's
+            # own directory, which is removed after each query.
+            started = Path(scratch) / "started.txt"
+            attempts = (
+                f"SELECT * FROM read_csv('{expected}', all_varchar = true, nullstr = '')",
+                f"COPY universe TO '{SNAPSHOT.as_posix()}/copied.csv'",
+                "EXPORT DATABASE '.tmp'",
+                f".shell touch '{started.as_posix()}'",
+            )
             for number, sql in enumerate(attempts):
                 with self.subTest(sql=sql):
                     query = Path(scratch) / f"attempt-{number}.sql"
                     query.write_text(sql + "\n")
                     self.assertEqual(self.ruler("--score", str(query)).returncode, 1)
+            self.assertFalse(started.exists())
         self.assertEqual(sorted(path.name for path in SNAPSHOT.iterdir()), before)
+
+    def stand_in(self, folder, reply):
+        """A host on PATH that answers every call with `reply` and counts the calls, beside
+        DuckDB; nothing else is on PATH, so no real host can be reached."""
+        folder.mkdir()
+        if reply is not None:
+            (folder / "reply.json").write_text(json.dumps(reply))
+            host = folder / "claude"
+            host.write_text(
+                '#!/bin/sh\necho call >> "${0%/*}/calls"\nexec /bin/cat "${0%/*}/reply.json"\n'
+            )
+            host.chmod(0o755)
+        return {**os.environ, "PATH": str(folder)}
+
+    def ask(self, scratch, reply, with_duckdb=True):
+        folder = Path(scratch) / "bin"
+        env = self.stand_in(folder, reply)
+        if with_duckdb:
+            (folder / "duckdb").symlink_to(shutil.which("duckdb"))
+        work = Path(scratch) / "work"
+        work.mkdir()
+        result = self.ruler("--ask", "1", cwd=work, env=env)
+        calls = folder / "calls"
+        return result, work / "runs", len(calls.read_text().splitlines()) if calls.exists() else 0
+
+    def test_model_ruler_asks_a_stand_in_host_and_scores_its_answers(self):
+        query = (MODEL_RULER.parent / "queries" / "known-good.sql").read_text()
+        reply = {"result": "```sql\n" + query + "```", "total_cost_usd": 0.01}
+        with tempfile.TemporaryDirectory() as scratch:
+            result, runs, calls = self.ask(scratch, reply)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertEqual(calls, 2)
+            rows = list(csv.reader(io.StringIO((runs / "results.tsv").read_text()), delimiter="\t"))
+            self.assertEqual([row[2:4] for row in rows[1:]], [["pass", "same as expected"]] * 2)
+
+    def test_model_ruler_keeps_the_hosts_reason_for_no_answer(self):
+        reply = {"is_error": True, "result": "Not logged in"}
+        with tempfile.TemporaryDirectory() as scratch:
+            result, runs, calls = self.ask(scratch, reply)
+            self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+            self.assertEqual(calls, 2)
+            self.assertIn("no answer from the host: Not logged in", result.stdout)
+            self.assertIn("1 without an answer", result.stdout)
+
+    def test_model_ruler_spends_nothing_when_a_program_is_missing(self):
+        query = (MODEL_RULER.parent / "queries" / "known-good.sql").read_text()
+        for reply, with_duckdb in ((None, True), ({"result": query}, False)):
+            with self.subTest(host=reply is not None, duckdb=with_duckdb):
+                with tempfile.TemporaryDirectory() as scratch:
+                    result, runs, calls = self.ask(scratch, reply, with_duckdb)
+                    self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+                    self.assertEqual(calls, 0)
+                    self.assertFalse(runs.exists())
+
+    def test_model_ruler_briefs_describe_the_tables_it_loads(self):
+        loaded = {
+            table: re.findall(r"'(\w+)': '(\w+)'", columns)
+            for table, (_, columns) in self.ruler_tables().items()
+        }
+        for brief in sorted((MODEL_RULER.parent / "briefs").glob("*.txt")):
+            with self.subTest(brief=brief.name):
+                described = {
+                    table: [tuple(column.split()) for column in columns.split(", ")]
+                    for table, columns in re.findall(r"(\w+)\(([^)]*)\)", brief.read_text())
+                }
+                self.assertEqual(described, loaded)
+
+    def ruler_tables(self):
+        spec = importlib.util.spec_from_file_location("model_ruler", MODEL_RULER)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        return module.TABLES
 
     def test_overlapping_mapping_is_reported_not_arbitrarily_selected(self):
         sql = (MAPPING / "entity-mapping.sql").read_text()

@@ -3,7 +3,7 @@
 The committee's suggestions 8, 10 and 12 (report of 2026-11-30, `build/evidence/expert-committee-20261130/report.md`).
 The Change was drafted on the draft of Change `leaders` as five edit specs and a set of new files
 (`build/evidence/committee-structure/exercises/chain.txt`, built into a tree by `make-tree.sh`). The ruler was
-measured on 2026-12-01 in two rounds of six calls (`exercises/eval-run/README.md`).
+measured on 2026-12-01 in two rounds of six calls (`build/evidence/committee-structure/exercises/eval-run/README.md`).
 
 ## Goals / Non-Goals
 
@@ -66,14 +66,28 @@ measured on 2026-12-01 in two rounds of six calls (`exercises/eval-run/README.md
    risks; the pairing is decision 3; the sheet's sentence on the unexplained row said 「整整一个单位」 where the
    difference is 0.996 against rounding's 0.005, and it now says 「相差将近 1」, which the data supports. The
    review's figures for the paid runs (the 300-second stop of the second round, 0.06 USD entered for it) stand in
-   `eval-run/README.md`; the appendix's 12 calls are the two counted runs.
+   that `eval-run/README.md`; the appendix's 12 calls are the two counted runs. The code changed after that review
+   (the host's options, the cost when the host gives none), so a second reviewer that had not seen it read the whole
+   code change at `b9a8420` (2026-12-02). Taken in code: the scorer starts DuckDB with `-no-init`, because a
+   reader's own `~/.duckdbrc` prints on standard error and failed every query; `--ask` makes no call and writes
+   nothing until `claude` and `duckdb` are there and the known correct query passes; a call without an answer keeps
+   the host's own message in its reason, the brief's line counts such calls, and `--ask` exits 1 when no call was
+   answered; the check requires the known wrong query to fail by its rows; an empty output fails as `no output`; a
+   returned query runs on two threads with 2 GB of memory and of spill; `make_inputs.py` refuses a suspension that
+   reaches back past its first day; tests hold the paid path with a stand-in host, the shell attempt by a file
+   outside the ruler's directory, and the briefs' table descriptions against the tables the ruler loads, and the
+   tests start DuckDB with `-no-init` as well. Not taken: loading in a western time zone, which would let the data
+   tell a cutoff without a time zone from the right one, because it changes what the measured run scored and the
+   ruler's standard is the expected file; and `--no-session-persistence`, which would keep each call from leaving
+   a session record with the host, because the pack's README and chapter 21 name the options the measured run
+   used and this one has not been run with a model. Both are for a later Change that runs the ruler again.
 
 ## Risks / Trade-offs
 
-- The ruler depends on the host's `-p` interface and on DuckDB's safe mode; the offline check and the three tests
-  fail when DuckDB changes its behaviour for the scorer. No repository check calls a model, so the path through
-  the host (`--ask`) is checked by hand only: the measured runs, and stand-in replies for a host error, a reply
-  that is not an object and a missing answer, each of which is recorded as no answer.
+- The ruler depends on the host's `-p` interface and on DuckDB's safe mode; the offline check and the ruler's tests
+  fail when DuckDB changes its behaviour for the scorer. No repository check calls a model: the path through the
+  host (`--ask`) is held by tests with a stand-in host on `PATH` (an answer, a host error, a missing program), and
+  a real host was used only in the measured runs.
 - A model may return prose around its query; the ruler takes the first fenced block, whatever its language tag and
   whether or not it is closed, and the whole answer when there is none. A test holds the three forms. More than
   one query, or a fence of another kind, fails as a query that does not run; the chapter says that the ruler

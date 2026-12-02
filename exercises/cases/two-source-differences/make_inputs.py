@@ -77,6 +77,8 @@ def traded_close(security, day):
 
 def close_a(security, day):
     while not traded(security, day):
+        if day == DAYS[0]:
+            raise ValueError(f"{security} has no traded day on or before {day}")
         day = DAYS[DAYS.index(day) - 1]
     return traded_close(security, day).quantize(FOUR_PLACES, ROUND_HALF_UP)
 

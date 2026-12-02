@@ -26,6 +26,7 @@ import argparse
 import json
 import pathlib
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -65,9 +66,14 @@ def start(program, *arguments, cwd, timeout):
 
 
 def load(case):
-    """The statements that load the case's three CSV files as tables, by absolute path."""
+    """The statements that load the case's three CSV files as tables, by absolute path, with
+    bounds on what a returned query may take of the machine."""
     case = pathlib.Path(case).resolve()
-    return "SET TimeZone = 'UTC'; " + " ".join(
+    settings = (
+        "SET threads = 2; SET memory_limit = '2GB'; SET max_temp_directory_size = '2GB'; "
+        "SET TimeZone = 'UTC'; "
+    )
+    return settings + " ".join(
         "CREATE TABLE {} AS FROM read_csv('{}', header = true, columns = {});".format(
             table, str(case / name).replace("'", "''"), columns
         )
@@ -85,7 +91,8 @@ def score(case, sql):
     """(passed, reason) for one query against the case's expected differences."""
     if not sql.strip():
         return False, "no query"
-    options = ("-no-agent", "-csv", "-nullvalue", "NULL")
+    # -no-init: a reader's own ~/.duckdbrc would print on standard error and fail every query.
+    options = ("-no-agent", "-no-init", "-csv", "-nullvalue", "NULL")
     # Safe mode still lets a query write under .tmp in the working directory, so that directory
     # is one of the run's own.
     with tempfile.TemporaryDirectory() as scratch:
@@ -107,6 +114,8 @@ def score(case, sql):
     if run.returncode != 0 or run.stderr.strip():
         return False, "query failed: " + (run.stderr.strip().splitlines() or ["no message"])[0][:80]
     got = run.stdout.splitlines()
+    if not got:
+        return False, "no output"
     want = (pathlib.Path(case) / "expected-differences.csv").read_text().splitlines()
     if got == want:
         return True, "same as expected"
@@ -114,8 +123,8 @@ def score(case, sql):
 
 
 def ask(brief, host_arguments):
-    """(answer, cost in USD or None) of one headless host run without tools, in an empty
-    directory."""
+    """(answer, cost in USD or None, the host's message when there is no answer) of one headless
+    host run without tools, in an empty directory."""
     options = (
         "--tools",
         "",
@@ -129,40 +138,69 @@ def ask(brief, host_arguments):
     with tempfile.TemporaryDirectory() as empty:
         try:
             run = start("claude", "-p", brief, *options, cwd=empty, timeout=180)
-            reply = json.loads(run.stdout)
-        except (subprocess.TimeoutExpired, ValueError):
-            return "", None
+        except subprocess.TimeoutExpired:
+            return "", None, ""
+    try:
+        reply = json.loads(run.stdout)
+    except ValueError:
+        reply = None
     if not isinstance(reply, dict):
-        return "", None
-    # A host that reports an error (not signed in, a refused call) has given no answer.
-    answer = "" if reply.get("is_error") else str(reply.get("result") or "")
+        return "", None, first_line(run.stderr) or first_line(run.stdout)
     cost = reply.get("total_cost_usd")
-    return answer, None if cost is None else float(cost)
+    cost = None if cost is None else float(cost)
+    # A host that reports an error (not signed in, a refused call) has given no answer.
+    if reply.get("is_error"):
+        return "", cost, first_line(str(reply.get("result") or ""))
+    return str(reply.get("result") or ""), cost, ""
+
+
+def first_line(text):
+    lines = text.strip().splitlines()
+    return lines[0][:80] if lines else ""
 
 
 def check(case):
     verdicts = []
-    for name, expected in (("known-good", True), ("known-bad", False)):
+    # The known-bad query has the right columns and the wrong rows; failing for another reason
+    # (a parse error, say) would not show that the ruler tells a near miss from the answer.
+    for name, expected, because in (
+        ("known-good", True, "same as expected"),
+        ("known-bad", False, "rows differ"),
+    ):
         passed, reason = score(case, (HERE / "queries" / f"{name}.sql").read_text())
-        verdicts.append(passed == expected)
+        verdicts.append(passed == expected and reason == because)
         verdict, wanted = ("pass" if value else "fail" for value in (passed, expected))
         print(f"{name:<12}{verdict}  ({reason}; should {wanted})")
     return 0 if all(verdicts) else 1
 
 
 def measure(case, repeats, host_arguments):
+    # Nothing is written and no call is made until both programs are there and the ruler scores.
+    for program in ("claude", "duckdb"):
+        if shutil.which(program) is None:
+            raise Missing(program)
+    passed, reason = score(case, (HERE / "queries" / "known-good.sql").read_text())
+    if not passed:
+        print(f"the ruler cannot score here: known-good {reason}", file=sys.stderr)
+        return 1
+    answered = 0
     runs = pathlib.Path("runs")
     runs.mkdir(exist_ok=True)
     with (runs / "results.tsv").open("w") as results:
         print("brief\trun\tverdict\treason\tcost_usd", file=results, flush=True)
         for path in sorted((HERE / "briefs").glob("*.txt")):
-            passes, cost, unknown = 0, 0.0, 0
+            passes, cost, unknown, silent = 0, 0.0, 0, 0
             for number in range(1, repeats + 1):
-                answer, spent = ask(path.read_text(), host_arguments)
+                answer, spent, why = ask(path.read_text(), host_arguments)
                 sql = extract(answer)
                 (runs / f"{path.stem}-{number}.sql").write_text(sql + "\n")
-                passed, reason = score(case, sql) if answer else (False, "no answer from the host")
+                if answer:
+                    passed, reason = score(case, sql)
+                else:
+                    passed = False
+                    reason = "no answer from the host" + (f": {why}" if why else "")
                 passes, unknown = passes + passed, unknown + (spent is None)
+                answered, silent = answered + bool(answer), silent + (not answer)
                 cost += spent or 0
                 shown = "unknown" if spent is None else f"{spent:.4f}"
                 verdict = "pass" if passed else "fail"
@@ -175,12 +213,13 @@ def measure(case, repeats, host_arguments):
             plural = "s" if unknown > 1 else ""
             least = "at least " if unknown else ""
             note = f"; cost unknown for {unknown} call{plural}" if unknown else ""
+            note += f"; {silent} without an answer" if silent else ""
             print(
                 f"{path.stem:<16}{passes}/{repeats} passed, "
                 f"{least}{cost:.2f} USD (host's estimate){note}",
                 flush=True,
             )
-    return 0
+    return 0 if answered else 1
 
 
 def main(arguments):
