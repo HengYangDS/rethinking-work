@@ -1,6 +1,6 @@
 # Three small rulers
 
-Three small evaluations used in the chapter on measuring a changed method. The
+Three small rulers used in the chapter on measuring a changed method. The
 first two call no model; the third can.
 
 - `promptfooconfig.yaml` with `prompts/`: two briefs for the same task, the
@@ -60,7 +60,9 @@ answer from a host that reports an error counts as no answer.
 
 Measured on 2026-12-01 with Claude Code 2.1.332, Claude Sonnet 5.5 and DuckDB
 2.0.1. No instruction file was loaded; a reader's host loads the reader's own,
-which can change what comes back.
+which can change what comes back. The measured run passed `--strict-mcp-config`
+but not `--disallowedTools "mcp__*"`, and loaded no MCP server; the command as
+it now stands has not been run with a model.
 
 - `--ask 3`: `columns-open` 0 of 3 passed, every time `columns differ`;
   `columns-stated` 3 of 3 passed. Six calls, 0.12 USD by the host's estimate at

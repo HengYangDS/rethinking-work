@@ -11,8 +11,8 @@ chapter that uses it; this file is the maintainer's reference.
 - `cases/<name>/exercise.zh.md`: a case's question sheet, when it is too long for the book.
 - `cases/historical-snapshot/session/`: the agent sessions that the book's chapter 「从头到尾做一遍」 reports; `control/` keeps their answers as
   returned and is never edited.
-- `templates/`: the brief and checkpoint templates the book cites (`*.zh.md`) and `eval/`, three runnable evaluation
-  examples, one of which can call a model.
+- `templates/`: the brief and checkpoint templates the book cites (`*.zh.md`) and `eval/`, three runnable rulers, one
+  of which can call a model.
 - `assessment/transfer-cases.zh.md`: transfer cases.
 - `assessment/<name>-cases.zh.md` that have a `<name>-views.zh.md`: questions without a single answer and their
   reference views, paired by their `###` headings.
