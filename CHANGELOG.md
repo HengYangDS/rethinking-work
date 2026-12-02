@@ -24,6 +24,10 @@ itself claim editorial acceptance.
 
 ### Changed
 
+- The licence is stated as `LICENSE` grants it: the rights notice, the README and the edition note say that the
+  MIT License covers the code as well as the manuscript, diagrams and teaching materials, and the PDF and practice
+  pack built from them; until now they named the authored material alone and said nothing of the PDF. The
+  third-party packages and faces keep their own licences.
 - Chapter 3 names the third and fourth conditions of work 分寸 and 着落, and a figure shows how each of the four
   conditions follows from one part of the definition and one fact, and which criterion answers to which. The
   chapters, the quick reference and appendix D cite the conditions by these names.

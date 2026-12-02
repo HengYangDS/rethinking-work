@@ -31,11 +31,11 @@
 }
 #let book-keywords = ("智能体", "工作设计", "团队协作", "判断与责任", "证据与信任", "组织与领导", "数据工作")
 
-// The edition archive, as the book, its reader notes and the archive task (`publication/justfile`) name its parts:
-// one folder named for the book holds the PDF, the practice pack's folder, a note to read first and a SHA-256 list;
-// the pack holds a note of the same name. The book tells the reader where the pack lies once the archive is unpacked
-// in Downloads, which appendix the pack's note points to, what the pack's checks need and the command that runs them
-// on the toolchain's Python line (`.config/mise/config.toml`).
+// The edition archive, as the book, its reader notes and the archive task (`publication/justfile`) name its parts: one
+// folder named for the book holds the PDF, the practice pack's folder, a note to read first, the licence's text and a
+// SHA-256 list; the pack holds a note of the same name. The book tells the reader where the pack lies once the archive
+// is unpacked in Downloads, which appendix the pack's note points to, what the pack's checks need and the command that
+// runs them on the toolchain's Python line (`.config/mise/config.toml`).
 #let book-pdf = book-title + "-" + book-version + ".pdf"
 #let book-pack = "实战练习"
 #let book-note = "先读.txt"

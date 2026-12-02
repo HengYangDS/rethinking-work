@@ -3,24 +3,30 @@
 README.md's first section is the reader's: where the latest edition is downloaded, how an error
 is reported, how the book is cited, and the licence. Markdown cannot read the edition's
 declarations, so this test holds what the section repeats from `book/metadata.typ`: the release
-and issue pages are those of the declared address and of no other, and the title, the subtitle,
-the author, the companion appendix's title and the names of the archive's note and practice pack
-are the declared ones, and the archive it names is the one `publication/justfile` builds. Every
-repository path the section links to exists, and the licence file is among them. Links are read
-in their inline form, and the section may use no other; a forge address printed in the section
-is held like a link. The other appendix title it quotes is not a declaration; that title and the
-rest of the prose are read, not tested.
+and issue pages are those of the declared address and of no other; the line under the heading
+gives the declared title and subtitle as the book's name and the declared author; the folder,
+the archive's note, the practice pack and the companion appendix are named in quotation marks
+by their declared names; and the archive it names is the one `publication/justfile` builds.
+Every repository path the section links to is tracked, the licence file among them. Links are
+read in their inline form, and README.md may use no other; a forge address printed in the
+section is held like a link. The other appendix title it quotes is not a declaration; that
+title and the rest of the prose are read, not tested.
 """
 
 import functools
+import posixpath
 import re
+import subprocess
 import unittest
 from pathlib import PurePosixPath
 from urllib.parse import unquote, urlsplit
 
-from edition import ROOT, evaluate
+from edition import QUIET, ROOT, evaluate
 
 FORGE_PAGES = ("releases", "issues")
+# Characters an address may hold (RFC 3986), and the punctuation that ends a sentence after one.
+ADDRESS = r"https?://[A-Za-z0-9._~:/?#@!$&'*+,;=%-]+"
+TRAILING = ".,;:!?*_~'"
 
 
 @functools.cache
@@ -35,23 +41,34 @@ def identity():
     )
 
 
+def without_code(text):
+    """Markdown text without fenced code blocks and comments."""
+    return re.sub(r"^(```|~~~).*?^\1[`~]*$|<!--.*?-->", "", text, flags=re.MULTILINE | re.DOTALL)
+
+
+def readme():
+    return without_code((ROOT / "README.md").read_text(encoding="utf-8"))
+
+
 def reader_section():
     """README.md's first second-level section, without code blocks and comments."""
-    text = (ROOT / "README.md").read_text(encoding="utf-8")
-    text = re.sub(r"^```.*?^```$|<!--.*?-->", "", text, flags=re.MULTILINE | re.DOTALL)
-    sections = re.split(r"^(?=## )", text, flags=re.MULTILINE)
+    sections = re.split(r"^(?=## )", readme(), flags=re.MULTILINE)
     assert len(sections) > 1, "README.md has no second-level section"
     return sections[1]
 
 
 def link_targets():
-    """The target of every inline link in the reader section, without a title."""
-    return re.findall(r"\]\(\s*<?([^)\s>]+)>?[^)]*\)", reader_section())
+    """Every inline link target in the reader section, outside code spans, without a title."""
+    prose = re.sub(r"`[^`]*`", "", reader_section())
+    return [
+        bracketed or bare
+        for bracketed, bare in re.findall(r"\]\(\s*(?:<([^>]*)>|([^)\s]+))", prose)
+    ]
 
 
 def forge_addresses():
     """Every address of a release or issue page in the reader section, linked or printed."""
-    printed = re.findall(r"https://[^\s)`>]+", reader_section())
+    printed = [address.rstrip(TRAILING) for address in re.findall(ADDRESS, reader_section())]
     return [
         address.rstrip("/")
         for address in link_targets() + printed
@@ -60,11 +77,30 @@ def forge_addresses():
 
 
 def archive_name():
-    """The project name and the extension the edition archive takes in publication/justfile."""
-    text = (ROOT / "publication/justfile").read_text(encoding="utf-8")
-    project = re.search(r'^project := "([^"]+)"$', text, re.MULTILINE).group(1)
-    extension = re.search(r'^archive := .*"(\.[a-z.]+)"$', text, re.MULTILINE).group(1)
-    return project, extension
+    """The archive's file name as publication/justfile builds it, around the version it carries."""
+    path = subprocess.run(
+        ["just", "--justfile", "publication/justfile", "--evaluate", "archive"],
+        cwd=ROOT,
+        **QUIET,
+        check=True,
+    ).stdout.strip()
+    version = (ROOT / "VERSION").read_text(encoding="utf-8").strip()
+    name = PurePosixPath(path).name
+    assert name.count(version) == 1, name
+    return name.split(version)
+
+
+@functools.cache
+def tracked():
+    """Every file Git tracks in the repository, by its exact name."""
+    listed = subprocess.run(["git", "ls-files", "-z"], cwd=ROOT, **QUIET, check=True).stdout
+    return {name for name in listed.split("\0") if name}
+
+
+def is_tracked(relative):
+    """A tracked file, or a folder that holds one, named with its exact case."""
+    folder = relative.rstrip("/") + "/"
+    return relative in tracked() or any(name.startswith(folder) for name in tracked())
 
 
 class ReaderSection(unittest.TestCase):
@@ -76,30 +112,34 @@ class ReaderSection(unittest.TestCase):
             self.assertTrue(address.startswith(home + "/"), address)
 
     def test_the_archive_it_names_is_the_one_the_justfile_builds(self):
-        project, extension = archive_name()
-        pattern = re.escape(project) + r"-\S+" + re.escape(extension)
+        prefix, suffix = archive_name()
+        pattern = re.escape(prefix) + r"\S+" + re.escape(suffix)
         spans = re.findall(r"`([^`]+)`", reader_section())
         self.assertTrue(any(re.fullmatch(pattern, span) for span in spans), pattern)
 
     def test_the_names_are_the_declared_ones(self):
+        names = identity()
         section = reader_section()
-        for name in ("title", "subtitle", "author", "companion", "note", "pack"):
-            self.assertIn(identity()[name], section, name)
+        heading, _, rest = section.partition("\n")
+        first = rest.strip().split("\n\n", 1)[0]
+        self.assertIn(f"《{names['title']}：{names['subtitle']}》", first, "title and subtitle")
+        self.assertIn(names["author"], first, "author")
+        for name in ("title", "note", "pack", "companion"):
+            self.assertIn(f"“{names[name]}”", section, name)
 
-    def test_the_repository_paths_it_links_to_exist(self):
+    def test_the_repository_paths_it_links_to_are_tracked(self):
         paths = [
-            unquote(urlsplit(target).path)
+            posixpath.normpath(unquote(urlsplit(target).path))
             for target in link_targets()
             if not urlsplit(target).scheme and urlsplit(target).path
         ]
         self.assertIn("LICENSE", paths)
         for relative in paths:
-            path = (ROOT / relative).resolve()
-            self.assertTrue(path.is_relative_to(ROOT) and path.exists(), relative)
+            self.assertFalse(relative.startswith(("../", "/")) or relative == "..", relative)
+            self.assertTrue(is_tracked(relative), relative)
 
     def test_every_link_is_inline(self):
-        heading = reader_section().splitlines()[0]
-        self.assertNotRegex(reader_section(), r"(?m)^\[[^\]]+\]:\s", heading)
+        self.assertNotRegex(readme(), r"(?m)^ {0,3}\[[^\]]+\]:")
 
 
 if __name__ == "__main__":

@@ -38,9 +38,10 @@ require no new test environment or model service, and import only what
 [standard library only](#standard-library-only) allows.
 
 [test_front_door.py](test_front_door.py) holds README.md's first section, the reader's, to
-`book/metadata.typ`: the release and issue pages of the declared address, the declared title, subtitle,
-author and companion appendix title, the archive's name as `publication/justfile` builds it, and every
-repository path the section links to.
+`book/metadata.typ`: the release and issue pages of the declared address, linked or printed, the declared
+title, subtitle, author, companion appendix title and the names of the archive's note and practice pack,
+the archive's name as `publication/justfile` builds it, inline links only, and every repository path the
+section links to, tracked under its exact name.
 
 [test_references.py](test_references.py) holds the relative chapter references,
 上一章 and 下一章, to the manuscript's order; references by number are derived in

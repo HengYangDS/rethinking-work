@@ -29,7 +29,7 @@ assets through the GitHub API (`rethinking-work-0.2.10.tgz`, `SHA256SUMS`), `pub
    it is answered, so that a row can be corrected without prose. Chinese, because a reader of a Chinese book arrives
    reading Chinese; the repository's contributor guidance stays English.
 2. **One licence, stated for every artefact.** The PDF and the practice pack built from the source stand under the
-   source's MIT License, and both the README's section and the edition note say so in the same words. The owner left
+   source's MIT License, and the README's section, the edition note and the folder's note say so. The owner left
    the PDF's licence to the editor (2026-12-01). CC BY 4.0 for the prose was weighed and set aside: the repository
    family's licence contract, which ETHOS checks, keeps one recognized licence (MIT or Apache-2.0) in `LICENSE` with the
    same identifier in every root manifest, and has no scope by path, so a second licence for `book/` would state a
@@ -38,7 +38,10 @@ assets through the GitHub API (`rethinking-work-0.2.10.tgz`, `SHA256SUMS`), `pub
    notice go with every copy, and until now the text stood only inside the practice pack; the edition note points
    to the full text in the repository for a reader who holds the PDF alone. Neither restates the licence's
    condition: the text states it, and a paraphrase in the book could part from it. The README and the rights
-   notice state the grant as `LICENSE` makes it, for the code as well as the manuscript.
+   notice state the grant as `LICENSE` makes it, for the code as well as the manuscript; the edition note names what
+   its reader holds (书稿、插图和练习材料, the exercises' code among the materials) and does not repeat 代码. These
+   statements are read, not checked against each other. Each says that the third-party packages and faces keep their
+   own licences, the folder's note too, so that no copy states the grant without its limit.
 3. **The latest edition is a release link, not a version number.** A version number in the README would be a second
    source beside `VERSION` and the tag; the releases page always shows the latest one.
 4. **The erratum route is the repository's issue page**, which the edition note (front-matter.typ:37) already names; the
@@ -48,16 +51,21 @@ assets through the GitHub API (`rethinking-work-0.2.10.tgz`, `SHA256SUMS`), `pub
 6. **The reader's section is README's first section, and the check finds it by position, not by its words.** The test
    reads the first second-level section, code blocks and comments removed, and holds it to `book/metadata.typ`, read
    through Typst as `tests/test_practice_pack.py` reads it: every link to a release or issue page is under
-   `book-home` and both pages are linked; `book-title`, `book-subtitle`, `book-author` and `book-companion` appear.
-   It names no Chinese word of the section, so the prose can be edited freely, and a README whose first section is
+   `book-home` and both pages are linked, and an address printed in the section is read with the characters an
+   address may hold and held the same way; the paragraph under the heading gives `book-title` and `book-subtitle` as
+   《title：subtitle》 and `book-author`; `book-title` (the folder), `book-note`, `book-pack` and `book-companion`
+   appear in quotation marks; the archive's name is `just --evaluate archive` with the version cut out; every linked
+   path, normalized, is tracked by Git under its exact name. It names no Chinese word of the section, only the
+   punctuation a name stands in, so the prose can be edited freely, and a README whose first section is
    the contributors' fails. Markdown cannot read a Typst declaration, so these are written twice; the check is what
    keeps the second writing equal to the first. A generated README was weighed and not built: one address and four
    names do not pay for a generator. The other appendix title the section quotes, 「条件与依据」, is a literal in
    `book/back-matter.typ`, not a declaration; declaring it would change `book/`, so it is held by reading.
 7. **No year in the citation.** An edition's date comes from its tag; the row asks for the version and its release
    page, which carry it.
-8. **Links in the section are inline, and the check refuses a reference definition there.** A link the check cannot
-   read is a link it does not hold.
+8. **Links in the section are inline, and the check refuses a reference definition anywhere in README.md.** A
+   definition applies to the whole document, so one at the end could feed the section; a link the check cannot read
+   is a link it does not hold.
 9. **The section names the archive by what it is called and warns against the forge's source archives.** A release page
    lists two "Source code" archives beside the edition's under Assets, and their saved names carry the version too
    (`rethinking-work-0.2.10.zip` and `.tar.gz`, from GitHub's response headers, 2026-12-02); the row gives the
@@ -73,6 +81,16 @@ assets through the GitHub API (`rethinking-work-0.2.10.tgz`, `SHA256SUMS`), `pub
     been tried, and the book prints no step it has not run. 文件夹 names the unpacked archive and the pack folder
     where they are described; 目录 stays where a command runs in the folder, as the companion appendix's commands
     do.
+11. **The independent review of `b876737` (15 findings) and what it changed.** Taken: the names and the archive's
+    name as above (it had found a title line that could change unseen, and a separator the test assumed); addresses
+    ended by punctuation; paths checked against Git, not a case-insensitive disk; reference definitions anywhere;
+    `./LICENSE`, code spans and `~~~` fences read correctly; `git ls-files --error-unmatch` for every input of the
+    archive, so a missing `LICENSE` stops the task; the folder's note is tested to name `LICENSE`; the changelog's
+    entry on the licence; the comments in `publication/justfile` and `book/metadata.typ`; the acceptance step's two
+    attachments; the folder's note keeps the third-party limit; task 3.3 names every tree the records cover. Not
+    taken: the tag's form `v<版本号>` in the citation row is not checked, because the tag is made by
+    `ethos land --release`, outside this repository's declarations, and the release step reads it back; an indented
+    code block is not removed before links are read, because the section is a table and paragraphs and holds none.
 
 ## Risks / Trade-offs
 

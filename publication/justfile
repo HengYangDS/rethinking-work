@@ -86,9 +86,9 @@ exercises:
     command=$(typst eval --root . 'import "/book/metadata.typ": book-check; book-check' --format json | {{python}} -c 'import json, sys; print(json.load(sys.stdin))')
     eval "$command"
 
-# One edition archive: the PDF, the tracked teaching inputs and a checksum list, in one folder whose names and
-# reader notes are filled from the edition's declared facts (book/metadata.typ), its commit and the number of
-# exercise checks. A gzipped tar, the format of the owner's other repositories: entries sorted, dated to the
+# One edition archive: the PDF, the licence's text, the tracked teaching inputs and a checksum list, in one folder
+# whose names and reader notes are filled from the edition's declared facts (book/metadata.typ), its commit and the
+# number of exercise checks. A gzipped tar, the format of the owner's other repositories: entries sorted, dated to the
 # edition, owned by no host user, without extended attributes, and names beyond ASCII in pax headers as UTF-8, so
 # a rebuild of one commit gives the same bytes.
 [script]
@@ -108,8 +108,9 @@ edition-archive:
     trap 'rm -r "$work"' EXIT
     folder="$work/$title"
     mkdir -p "$folder/$pack"
-    git ls-files -z VERSION LICENSE exercises "$tests" | tar --null -T - -cf - | tar -xf - -C "$folder/$pack"
-    git ls-files -z LICENSE | tar --null -T - -cf - | tar -xf - -C "$folder"
+    # --error-unmatch: a declared input that Git does not track stops the task, instead of an archive without it.
+    git ls-files --error-unmatch -z VERSION LICENSE exercises "$tests" | tar --null -T - -cf - | tar -xf - -C "$folder/$pack"
+    git ls-files --error-unmatch -z LICENSE | tar --null -T - -cf - | tar -xf - -C "$folder"
     fill() {
         sed -e "s|@TITLE@|$title|g" -e "s|@AUTHOR@|$author|g" -e "s|@EDITION@|$edition|g" -e "s|@COMMIT@|$commit|g" \
             -e "s|@PDF@|$file|g" -e "s|@PACK_NAME@|$pack|g" -e "s|@NOTE@|$note|g" -e "s|@SUMS@|$sums|g" \

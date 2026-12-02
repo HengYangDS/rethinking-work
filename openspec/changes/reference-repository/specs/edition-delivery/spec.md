@@ -14,9 +14,10 @@ delivered edition.
 
 ### Requirement: The front page repeats what the edition declares
 
-The front page's first section SHALL link only the release and issue pages of the address the edition declares, name
-the declared title, subtitle, author and companion appendix title and the archive's file name as the build produces
-it, and link the licence file and existing paths. A check SHALL hold these.
+The front page's first section SHALL link the release and issue pages of the declared address and print or link no
+such page elsewhere; name the declared title, subtitle, author, companion appendix, note and pack, and the archive's
+file name as the build produces it; and link, inline only, the licence file and tracked paths. A check SHALL hold
+these.
 
 #### Scenario: The release link is removed
 
