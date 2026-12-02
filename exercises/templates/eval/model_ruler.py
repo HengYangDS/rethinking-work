@@ -170,6 +170,8 @@ def check(case):
         passed, reason = score(case, (HERE / "queries" / f"{name}.sql").read_text())
         verdicts.append(passed == expected and reason == because)
         verdict, wanted = ("pass" if value else "fail" for value in (passed, expected))
+        if not verdicts[-1]:
+            wanted += f" with {because}"
         print(f"{name:<12}{verdict}  ({reason}; should {wanted})")
     return 0 if all(verdicts) else 1
 
