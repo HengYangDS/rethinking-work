@@ -111,7 +111,7 @@ itself claim editorial acceptance.
   that stay with a person. Appendix D gains both works.
 - The `book-chinese-prose` Skill carries three rules the readers agreed on: the form of a pointer to a row of an
   appendix's table (now also held by the `book-prose` gate), a chapter's closing, and the note that declares a
-  shortened output block. Six such notes in four chapters follow the third rule.
+  shortened output block. Eight such notes in six chapters follow the third rule.
 
 ### Fixed
 

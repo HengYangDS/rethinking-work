@@ -67,9 +67,24 @@ style, "not only here".
    suffices where every cut is marked, and a block cut by whole lines without a mark says what was kept. The rule takes
    these words, and the book changes at six places, each 「what was kept」 read from that block's run record:
    `run.typ` (two notes), `diagnose.typ` (two), `context.typ` (the colon now introduces the command), `shared.typ`
-   (「路径有删节」, the only cut in the notice being its path). One point is the readers' to settle, not the editor's:
-   whether a sentence after an unmarked block that says which line to read (`evaluate.typ:70`, `:84`) is enough (M2) or
-   the note moves before the block (M1); the rule's after-the-block clause and those two places follow their answer.
+   (「路径有删节」, the only cut in the notice being its path). The point left to readers, whether a sentence after an
+   unmarked block that says which line to read is enough (M2) or the note moves before the block (M1), was settled on
+   2026-12-03 by two unseen readers who stood in for M1 and M2, whom the reviewing session could no longer reach
+   (`build/evidence/committee-structure/prose-rules/a3/readers-exchange.md`); what M1 and M2 would have said is not
+   known. Both read the block as the whole output and wanted the note before it, so the rule keeps no after-the-block
+   clause and names a third place, a sentence of its own between the command and the block. `evaluate.typ:70` now
+   reads 「输出有删节，关键的是下面这两行：」 there, and its last sentence, which read as if the printed command carried
+   `--repeat 2`, becomes an option (T1's proposal in round 3 of `exercises`). `orchestrate.typ`'s Hermes block, the
+   book's other note after its block, takes the same place, and its note names all three groups the run record
+   shows dropped (`reader-run-0.2.2/raw/22-orchestrate-L117-sh71.out`). `evaluate.typ:84`'s note had left the book
+   with Change `exercises`.
+8. **The independent review of `883b4ea` is answered in the rule, the gate and this design.** An unseen reviewer
+   read the whole change (`build/evidence/committee-structure/prose-rules/code-review/report-1-883b4ea.md`): no
+   must-fix point and six should-fix points. `run.typ:189`'s note now names the two lines it drops after the failed
+   run's exit code (`handson18/03.txt`); decision 2 cites `evaluate.typ:107` and says why the closing rule names
+   「模型和宿主」; the Vale rule counts 一 to 五 and 几 rows, drops a prefix that changed no match, and its cases cover
+   the 中 form and a `link: false` call with 表中; the risks below name what the pattern cannot see. The reviewer did
+   not build the book; the scratch build of `0279b68` has 195 pages.
 
 ## Risks / Trade-offs
 

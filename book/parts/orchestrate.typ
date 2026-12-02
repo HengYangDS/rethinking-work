@@ -126,7 +126,7 @@ jq -r .agentType "${f%.jsonl}"/subagents/*.meta.json
 
 然后算一笔账：写委托花了多长时间，核验花了多长时间，自己直接做需要多长时间。这笔账，算的就是“什么时候值得分头做”。
 
-再到 Hermes 的看板上派出一张卡片。先建一块单独的板，不动默认的；再建一张卡片，正文就是委托：只读，问什么，交回什么。
+再到 Hermes 的看板上派出一张卡片。先建一块单独的板，不动默认的；再建一张卡片，正文就是委托：只读，问什么，交回什么。命令如下：
 
 ```sh
 hermes kanban boards create book-exp
@@ -139,6 +139,8 @@ hermes kanban --board book-exp create "Book experiment: one bounded answer" \
 hermes kanban --board book-exp dispatch --dry-run
 ```
 
+输出有删节，略去了建板的说明、网关未运行的警告和为零的计数：
+
 ```
 Created t_089d6919  (ready, assignee=default)
 …
@@ -146,7 +148,7 @@ Spawned:      1
   - t_089d6919  ->  default  @ - (dry)
 ```
 
-输出有删节，略去了建板的说明和为零的计数。`--assignee default` 把卡片交给 Hermes 中名为 `default` 的配置（profile），分派时以这个配置启动工作进程；`--max-retries 1` 表示第一次失败就停下，不再重试；`--dry-run` 只列出将要派出的卡片，不启动任何进程。确认 `Spawned` 一行的值为 1，其下列出的正是这张卡片和 `default`。
+`--assignee default` 把卡片交给 Hermes 中名为 `default` 的配置（profile），分派时以这个配置启动工作进程；`--max-retries 1` 表示第一次失败就停下，不再重试；`--dry-run` 只列出将要派出的卡片，不启动任何进程。确认 `Spawned` 一行的值为 1，其下列出的正是这张卡片和 `default`。
 
 真正派出时，Hermes 会同时启动网关；网关一启动，已登记的定时任务就会按时运行，像#chapref(<run>)的 `reconcile` 这样调用模型的任务，每运行一次都有花费。所以先用 `hermes cron list` 查看登记了哪些任务，再真正派出；等工作进程结束，查看这张卡片：
 
