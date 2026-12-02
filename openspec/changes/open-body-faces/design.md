@@ -39,9 +39,10 @@ release of the Charter design, reflowed the fewest pages. The owner left the cho
    the cell 「1 + 1（轻量）」, and the sentence on the pack's tools opens a justified line before 「DuckDB」. Measured in
    the lane (`committee-structure/body-faces/lane/variants-1.out`, `variants-2.out`): moving 0.01 of the first column's
    share to the third clears the cell and changes no other line's fault; a wider third column taken from the fourth or
-   the second leaves single characters elsewhere. Three rewordings of the sentence each clear the line; its two
-   readers chose a fourth, 「机器上须先装好」 for 「机器上须已安装」, which clears it too
-   (`committee-structure/body-faces/review/readers-exchange.md`).
+   the second leaves single characters elsewhere. Three rewordings of the sentence each clear the line. Its two
+   readers first chose 「机器上须先装好」, which opened the line again, and then, from four measured wordings,
+   「须已在机器上装好」 for 「机器上须已安装」, which clears it (`lane/variants-3.out`, `variants-4.out`;
+   `committee-structure/body-faces/review/readers-exchange.md`).
 6. **The rights notice drops the Apple faces and the emoji face.** The lane's PDF embeds Charis, Noto Serif and Sans CJK
    SC, DejaVu Sans Mono and Libertinus Serif only (`pdffonts`); no emoji face is embedded, so the row that named one
    goes. The notice states what OFL 1.1 says of a document made with its fonts, as a note on the licence's text.
