@@ -10,7 +10,7 @@ without their answers, and the readers settle them again.
 
 - The repository Skill `book-chinese-prose` gains the three rules in `references/composition.md`, each in the
   readers' agreed form, and its package digest is renewed.
-- The first rule is decidable in one of its forms, so the book's Vale style gains `appendix-row-pointers`, with its source, date and cases: a reference call followed by a quoted row name and 一行, 两行 or 几行 without 「表中」 fails the `book-prose` gate; the forms the style cannot see stay the Skill's editing rule.
+- The first rule is decidable in one of its forms, so the book's Vale style gains `appendix-row-pointers`, with its source, date and cases: a reference call followed by a quoted row name and a count of rows (一行 to 五行, or 几行) without 「表中」 fails the `book-prose` gate; the forms the style cannot see stay the Skill's editing rule.
 - The first two rules find no fault in the landed text: all 10 row pointers carry 「表中」 and the gate raises no alert; the closings that have the agreed shape have it. The third, as its readers answered it, changes six notes in four chapters (`run.typ`, `diagnose.typ`, `context.typ`, `shared.typ`), and two more in `evaluate.typ` if its readers so settle.
 
 ## Capabilities

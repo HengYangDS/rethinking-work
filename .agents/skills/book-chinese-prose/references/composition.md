@@ -47,7 +47,8 @@ prevail. What follows is that practice for word choice and sentence making (遣�
   apart. Where the sentence already speaks of another table (下表), end that sentence first. The `book-prose` gate
   holds this form.
 - **A chapter's closing.** The last paragraph says in its first clause only what changes, and nothing the chapter
-  did not say: a chapter whose points rest on one kind of tool names that kind (记忆系统、评测的工具), one that
+  did not say: a chapter whose points rest on one kind of tool names that kind (记忆系统、评测的工具), or the few things
+  they rest on (模型和宿主), one that
   spans several kinds writes 「工具」, and 「具体的工具」 where 工具 recurs in the points in another sense. The
   second half is 「下面三点不变」, or the chapter's own name for what stays (查错的办法).
 - **Shortened output.** A block that prints only part of what the command printed says so before the block: in the

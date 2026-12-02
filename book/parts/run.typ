@@ -186,7 +186,7 @@ EOF
 hermes cron run <编号>
 ```
 
-这一次输出 `Ran now: failed.`，送达的文件中注明了 `**Status:** script failed`。最后放入一份产出文件，运行第三次，再列出这项任务的全部运行（输出有删节，只列出 `hermes cron runs` 的结果，并略去失败那次附带的输出）：
+这一次输出 `Ran now: failed.`，送达的文件中注明了 `**Status:** script failed`。最后放入一份产出文件，运行第三次，再列出这项任务的全部运行（输出有删节，只列出 `hermes cron runs` 的结果，并略去失败那次在退出码之后附带的两行）：
 
 ```sh
 echo '{}' > ~/unattended/runs/today.json
