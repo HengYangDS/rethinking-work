@@ -13,9 +13,9 @@ task here before it is worked.
 - [ ] 1.4 The changelog records the change; done when `just --justfile publication/justfile format-check` and
       `openspec validate prose-reader-rules --strict` pass.
 - [ ] 1.5 The book's shortened-output notes follow the rule the readers answered (`review/readers-answers-d5.md`):
-      context.typ:102, run.typ:163, :189, diagnose.typ:12, :29, shared.typ:127, and evaluate.typ:70, :84 as the
-      readers settle; evaluate.typ:70's last sentence, on `--repeat 2`, is settled with them (round 3 of `exercises`,
-      T1: the switch is not in the printed command, and doubling the runs would not give the six that the paragraph
+      context.typ:102, run.typ:163, :189, diagnose.typ:12, :29, shared.typ:127, and evaluate.typ:70 and
+      orchestrate.typ:149 as their readers settled (`a3/readers-exchange.md`); evaluate.typ:70's last sentence, on
+      `--repeat 2`, is settled with them (round 3 of `exercises`, T1: the switch is not in the printed command, and doubling the runs would not give the six that the paragraph
       counts); done when each note's 「what was kept」 is read from its block's run record, the edition builds
       without a warning, `tests/test_layout.py` passes in a ticket and the review is recorded.
 

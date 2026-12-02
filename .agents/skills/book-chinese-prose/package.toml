@@ -13,7 +13,7 @@ include = [
   "references/translated-forms.md",
 ]
 required_sections = ["When to Use", "Workflow", "Evidence", "Trust Boundary"]
-expected_digest = "sha256:dbf4039c8dacb4a748c3f2f85fcf26c55393f8299966d61d41114de982fd1163"
+expected_digest = "sha256:49cd38a1d2e1c52c83c74cf02b2c68be668ebd64dda552939c07d456abff54b0"
 
 [quality]
 placeholder_allowed = false
