@@ -99,8 +99,8 @@ itself claim editorial acceptance.
   11's account of the pack's `AGENTS.md` adds the file's new lines, updates its line count and no longer gives the
   number of paths. The exercise chapters on thinking and on collaborating point, respectively, to the new case and to
   the two sets of questions, and appendix A lists them with the tools that chapter 21's optional steps need; appendix
-  A's account of the checks that must fail names a third, the query without the cutoff; appendix D records the ruler's
-  runs. The edition has 195 pages.
+  A's account of the checks against faulty versions names a third, the query without the cutoff; appendix D records the
+  ruler's runs. The edition has 195 pages.
 
 ### Fixed
 

@@ -40,8 +40,10 @@ python3 model_ruler.py --case "$CASE" --score runs/columns-stated-1.sql  # a que
 
 `--check` calls no model. It scores `queries/known-good.sql` (the case's rule)
 and `queries/known-bad.sql` (the same query without the cutoff) and exits 0 only
-when the first passes and the second fails. `--ask 3` gives each brief to the
-host three times with
+when the first passes and the second fails with `rows differ`: a known wrong
+query that failed for another reason, such as its columns, would not show that
+the ruler tells a near miss from the right query. `--ask 3` gives each brief to
+the host three times with
 `claude -p --tools "" --strict-mcp-config --disallowedTools "mcp__*"`, so the
 model has no tool and writes from the brief; it writes each returned query and a
 `results.tsv` under `./runs`, replacing `results.tsv` and the queries of the

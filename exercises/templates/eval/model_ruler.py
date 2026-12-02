@@ -162,7 +162,7 @@ def first_line(text):
 def check(case):
     verdicts = []
     # The known-bad query has the right columns and the wrong rows; failing for another reason
-    # (a parse error, say) would not show that the ruler tells a near miss from the answer.
+    # (a parse error, say) would not show that the ruler tells a near miss from the right query.
     for name, expected, because in (
         ("known-good", True, "same as expected"),
         ("known-bad", False, "rows differ"),
