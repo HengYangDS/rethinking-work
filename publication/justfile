@@ -177,30 +177,38 @@ ci-supply:
     rm -rf "$work"
     fonts="{{supply_fonts}}"
     mkdir -p "$work" "$fonts"
-    # The faces, the archive's place and its source, each as its manifest states it.
-    faces=$(awk '{print $2}' "$manifests/noto-faces.sha256")
-    download=$(awk '{print $2}' "$manifests/ci-noto.sha256")
+    # Every font archive the supply names, each by three manifests: its address `<name>.url`, its place and checksum
+    # `ci-<name>.sha256`, and the checksums of the faces taken from it `<name>-faces.sha256`.
     faces_match() {
-        [ -n "$faces" ] || return 1
-        for face in $faces; do
-            expected=$(awk -v f="$face" '$2 == f {print $1}' "$manifests/noto-faces.sha256")
+        local list=$1 face expected actual
+        for face in $(awk '{print $2}' "$list"); do
+            expected=$(awk -v f="$face" '$2 == f {print $1}' "$list")
             actual=$(shasum --algorithm 256 "$fonts/$(basename "$face")" 2>/dev/null | cut -d ' ' -f 1 || true)
             [ "$expected" = "$actual" ] || return 1
         done
     }
-    if faces_match; then
-        echo "Noto faces: present"
-    else
+    for url in "$manifests"/*.url; do
+        name=$(basename "$url" .url)
+        list="$manifests/$name-faces.sha256"
+        [ -s "$list" ] || { echo "$name: no faces listed in $list" >&2; exit 1; }
+        if faces_match "$list"; then
+            echo "$name faces: present"
+            continue
+        fi
+        download=$(awk '{print $2}' "$manifests/ci-$name.sha256")
         mkdir -p "$(dirname "$download")"
-        {{fetch}} --max-time 600 --output "$download" "$(cat "$manifests/noto.url")"
-        shasum --algorithm 256 --check "$manifests/ci-noto.sha256"
-        unzip -q "$download" -d "$work/noto"
-        for face in $faces; do
-            cp "$work/noto/$(basename "$face")" "$fonts/"
+        {{fetch}} --max-time 600 --output "$download" "$(cat "$url")"
+        shasum --algorithm 256 --check "$manifests/ci-$name.sha256"
+        unzip -q "$download" -d "$work/$name"
+        # A face is taken by its file name wherever the archive keeps it, and only when the name occurs once.
+        for face in $(awk '{print $2}' "$list"); do
+            found=$(find "$work/$name" -type f -name "$(basename "$face")")
+            [ "$(printf '%s\n' "$found" | grep -c .)" = 1 ] || { echo "$name: $(basename "$face") is not in the archive once" >&2; exit 1; }
+            cp "$found" "$fonts/"
         done
-        faces_match
-        echo "Noto faces: installed"
-    fi
+        faces_match "$list"
+        echo "$name faces: installed"
+    done
     # Typst's package cache, as the compiler reports it; the manifest lists each file relative to it.
     cache=$(typst info --format json | {{python}} -c 'import json, sys; print(json.load(sys.stdin)["packages"]["package-cache-path"] or sys.exit("typst info reports no package cache"))')
     if (cd "$cache" 2>/dev/null && shasum --algorithm 256 --check --quiet --status "$manifests/typst-packages.sha256"); then

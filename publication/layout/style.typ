@@ -57,7 +57,7 @@
 // The face of commands and outputs; a paragraph set in it is a line of code.
 // The faces the edition uses, each declared once: the body's Chinese and Latin faces, the sans face of headings,
 // tables and figures, and the code faces. The PDF embeds no other (tests/test_publication.py).
-#let body-faces = (chinese: "Songti SC", latin: "Charter")
+#let body-faces = (chinese: "Noto Serif CJK SC", latin: "Charis")
 #let sans-face = "Noto Sans CJK SC"
 #let code-face = ("DejaVu Sans Mono", sans-face, "Libertinus Serif")
 #let declared-faces = (body-faces.chinese, body-faces.latin, sans-face, ..code-face).dedup()

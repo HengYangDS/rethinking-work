@@ -112,6 +112,10 @@ itself claim editorial acceptance.
 - The `book-chinese-prose` Skill carries three rules the readers agreed on: the form of a pointer to a row of an
   appendix's table (now also held by the `book-prose` gate), a chapter's closing, and the note that declares a
   shortened output block. Eight such notes in six chapters follow the third rule.
+- The body faces are open: Noto Serif CJK SC for Chinese and Charis for Latin replace Apple's Songti SC and
+  Charter. `ci-supply` supplies every font archive that `publication/supply/` names, each by its address, its
+  checksum and its faces' checksums, so a runner builds the edition from pinned faces only; the rights notice lists
+  only openly licensed faces and no longer names an emoji face that the PDF does not embed.
 
 ### Fixed
 
