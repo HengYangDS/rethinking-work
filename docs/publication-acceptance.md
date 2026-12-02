@@ -220,8 +220,8 @@ releases need the owner's word each time; landing a proved lane on `dev` does no
    each.
 4. Tag it with `ethos land --release`, a signed `v<VERSION>` on that head. A clean checkout of the tag builds the
    release edition (`edition_inputs`); the tag event's publication jobs build it on both peers.
-5. Build the edition archive from the tagged head, create the release on both forges with the PDF and the archive, and
-   read both back by SHA-256. The release notes state how the edition was qualified: which reviews it passed and that
+5. Build the edition archive from the tagged head, create the release on both forges with the archive, which holds
+   the PDF, and its `SHA256SUMS`, and read both back by SHA-256. The release notes state how the edition was qualified: which reviews it passed and that
    they are self-tests, not a publisher's check.
 6. Note on the previous release's pages that this edition supersedes it, deliver the archive beside the earlier
    editions, and retire the lane once both peers' jobs are green.

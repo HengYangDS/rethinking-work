@@ -37,6 +37,11 @@ process, and a removal command after each registered scheduled job. They
 require no new test environment or model service, and import only what
 [standard library only](#standard-library-only) allows.
 
+[test_front_door.py](test_front_door.py) holds README.md's first section, the reader's, to
+`book/metadata.typ`: the release and issue pages of the declared address, the declared title, subtitle,
+author and companion appendix title, the archive's name as `publication/justfile` builds it, and every
+repository path the section links to.
+
 [test_references.py](test_references.py) holds the relative chapter references,
 上一章 and 下一章, to the manuscript's order; references by number are derived in
 the layout and need no check.

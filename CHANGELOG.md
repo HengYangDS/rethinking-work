@@ -14,6 +14,14 @@ itself claim editorial acceptance.
 
 ## [Unreleased]
 
+### Added
+
+- README.md places a Chinese reader's section before the contributor sections: where the latest edition is downloaded,
+  how to report an error, how to cite the book, and the licence. `tests/test_front_door.py` holds its links, the
+  names it repeats to `book/metadata.typ` and the archive's name to `publication/justfile`.
+- The edition archive carries `LICENSE` beside the PDF, and the folder's note lists it; until now the licence's text
+  stood only inside the practice pack.
+
 ### Changed
 
 - Chapter 3 names the third and fourth conditions of work 分寸 and 着落, and a figure shows how each of the four
