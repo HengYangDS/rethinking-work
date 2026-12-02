@@ -75,8 +75,8 @@ style, "not only here".
    clause and names a third place, a sentence of its own between the command and the block. `evaluate.typ:70` now
    reads 「输出有删节，关键的是下面这两行：」 there, and its last sentence, which read as if the printed command carried
    `--repeat 2`, becomes an option (T1's proposal in round 3 of `exercises`). `orchestrate.typ`'s Hermes block, the
-   book's other note after its block, takes the same place, and its note names all three groups the run record
-   shows dropped (`reader-run-0.2.2/raw/22-orchestrate-L117-sh71.out`). `evaluate.typ:84`'s note had left the book
+   book's other note after its block, takes the same place, and its note names the two groups that the block's own
+   run shows dropped (`agent-practice/editors/D-runs/logs/kanban/03-book-exp.txt`, card t_089d6919). `evaluate.typ:84`'s note had left the book
    with Change `exercises`.
 8. **The independent review of `883b4ea` is answered in the rule, the gate and this design.** An unseen reviewer
    read the whole change (`build/evidence/committee-structure/prose-rules/code-review/report-1-883b4ea.md`): no
