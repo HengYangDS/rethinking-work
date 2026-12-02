@@ -1,7 +1,7 @@
 """Exercise the synthetic teaching contracts through their installed native tools."""
 
+import ast
 import csv
-import importlib.util
 import io
 import json
 import os
@@ -521,10 +521,12 @@ class CompanionExercises(unittest.TestCase):
                 self.assertEqual(described, loaded)
 
     def ruler_tables(self):
-        spec = importlib.util.spec_from_file_location("model_ruler", MODEL_RULER)
-        module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
-        return module.TABLES
+        # Read, not imported: an import would write bytecode under exercises/, which the
+        # publication inputs test reads as text.
+        for node in ast.parse(MODEL_RULER.read_text()).body:
+            if isinstance(node, ast.Assign) and getattr(node.targets[0], "id", "") == "TABLES":
+                return ast.literal_eval(node.value)
+        self.fail("model_ruler.py has no TABLES")
 
     def test_overlapping_mapping_is_reported_not_arbitrarily_selected(self):
         sql = (MAPPING / "entity-mapping.sql").read_text()
