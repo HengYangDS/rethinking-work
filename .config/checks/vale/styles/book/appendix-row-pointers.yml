@@ -1,0 +1,17 @@
+# A pointer to a row of a table in an appendix writes 「表中“……”一行」 after the reference, so that the reader looks
+# in the table and not in the appendix's paragraphs. Source: the readers of Change `tool-chapters`, 2026-12-01
+# (two forms stood side by side in chapters 12 and 13; every reader settled on this one). Vale reads the label
+# in a reference call as a tag, so the rule sees the text from the call's closing bracket.
+extends: existence
+message: "'%s' points to a table row without 表中; write 「表中“……”一行」."
+level: error
+nonword: true
+tokens:
+  - "(?:link: false)?\\)[的中]?“[^”]{1,30}”(?:[和、]“[^”]{1,30}”)*[一两几]行"
+tests:
+  - name: a row pointer without the table is found
+    input: "条件见#chapref(<case-records>)“一个 MCP 服务”一行，另见#chapref(<case-records>, link: false)的“歧义先问”和“被拒之后”两行。"
+    contains: ["一行'", "两行'"]
+  - name: a row pointer that names the table passes
+    input: 条件见#chapref(<case-records>)表中“一个 MCP 服务”一行，以及#chapref(<case-records>)的第二种运行和表中“歧义先问”一行。
+    absent: book.appendix-row-pointers

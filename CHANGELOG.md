@@ -109,6 +109,9 @@ itself claim editorial acceptance.
   research on psychological safety it asks for safety and high standards together. Chapter 31 gains the section
   老手的路: a senior member checks a small part by hand as a new member does and uses that feel for the three things
   that stay with a person. Appendix D gains both works.
+- The `book-chinese-prose` Skill carries three rules the readers agreed on: the form of a pointer to a row of an
+  appendix's table (now also held by the `book-prose` gate), a chapter's closing, and the note that declares a
+  shortened output block. Six such notes in four chapters follow the third rule.
 
 ### Fixed
 
