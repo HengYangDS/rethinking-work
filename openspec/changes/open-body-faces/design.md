@@ -39,8 +39,9 @@ release of the Charter design, reflowed the fewest pages. The owner left the cho
    the cell 「1 + 1（轻量）」, and the sentence on the pack's tools opens a justified line before 「DuckDB」. Measured in
    the lane (`committee-structure/body-faces/lane/variants-1.out`, `variants-2.out`): moving 0.01 of the first column's
    share to the third clears the cell and changes no other line's fault; a wider third column taken from the fourth or
-   the second leaves single characters elsewhere. Three rewordings of the sentence each clear the line; its readers
-   choose the words.
+   the second leaves single characters elsewhere. Three rewordings of the sentence each clear the line; its two
+   readers chose a fourth, 「机器上须先装好」 for 「机器上须已安装」, which clears it too
+   (`committee-structure/body-faces/review/readers-exchange.md`).
 6. **The rights notice drops the Apple faces and the emoji face.** The lane's PDF embeds Charis, Noto Serif and Sans CJK
    SC, DejaVu Sans Mono and Libertinus Serif only (`pdffonts`); no emoji face is embedded, so the row that named one
    goes. The notice states what OFL 1.1 says of a document made with its fonts, as a note on the licence's text.
@@ -50,4 +51,9 @@ release of the Charter design, reflowed the fewest pages. The owner left the cho
 - A hosted runner fetches both archives on every job (138.6 MB and 10.5 MB); the download path of `ci-supply` is first
   exercised on such a runner after the landing. On this host the present path was read (every archive's faces present)
   and each listed face was found once in its unpacked archive.
-- The faces change on every page; the pages are looked at one by one before the archive (task 2.2).
+- The faces change on every page. Every page was looked at in the head's faces (task 2.2,
+  `committee-structure/body-faces/look/findings.md`): no fault of a face. The readers' recurring item, commas and colons
+  that look narrow, is the compositor compressing full-width marks to justify a line; the base build compresses the same
+  marks in the same lines, and Noto's compressed comma reads more like a Latin one than Songti's. Limiting that
+  compression is a book-wide setting left to a later Change, with the break after the en dash of 「S04–S06」 (p. 101),
+  found the same way.
