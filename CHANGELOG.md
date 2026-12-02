@@ -101,6 +101,13 @@ itself claim editorial acceptance.
   the two sets of questions, and appendix A lists them with the tools that chapter 21's optional steps need; appendix
   A's account of the checks against faulty versions names a third, the query without the cutoff; appendix D records the
   ruler's runs. The edition has 195 pages.
+- Chapter 30 derives letting go, protecting those who speak up, and culture from chapter 3's three points of being
+  responsible, as it derives rewards and consequences, and compares the derivation with two works: it agrees with
+  Deming's on examining arrangements before the person who worked under them, departs from it on rating each person,
+  stating goals first and differing rewards by what is achieved, and says why its position holds; with Edmondson's
+  research on psychological safety it asks for safety and high standards together. Chapter 31 gains the section
+  老手的路: a senior member checks a small part by hand as a new member does and uses that feel for the three things
+  that stay with a person. Appendix D gains both works.
 
 ### Fixed
 

@@ -137,6 +137,8 @@ ollama pull <模型名>
 - #chapref(<context>)：上下文越长，模型越难用好其中的内容，夹在中间的尤甚。N. F. Liu et al., "Lost in the Middle: How Language Models Use Long Contexts", arXiv:2307.03172, 2023；K. Hong, A. Troynikov, J. Huber, "Context Rot", Chroma, 2025.
 - #chapref(<boundaries>)：智能体能读到私有数据、会读到不可信的材料、又能向外部发送内容，三者并存时，材料里夹带的指令可以使它把私有数据送给攻击者；使用者自行组合工具时，可靠的办法只有不让三者并存。S. Willison, "The lethal trifecta for AI agents: private data, untrusted content, and external communication", Simon Willison's Weblog, 2025.
 - #chapref(<orchestrate>)：单个智能体所用的 token 约为普通对话的四倍，多智能体研究系统约为十五倍。Anthropic, "How we built our multi-agent research system", 2025.
+- #chapref(<leading>)：原书主张取消每年一次的绩效评级和目标管理；问题和改进的余地，凭经验估计约百分之九十四在系统上（指工作所处的整套条件和安排），归管理者负责；绩效评级制造恐惧，破坏协作。W. E. Deming, _Out of the Crisis_, MIT Center for Advanced Engineering Study, 1986.
+- #chapref(<leading>)：心理安全指团队里的人相信，讲出问题、承认差错不会因此受罚或受辱；心理安全与标准的高低是两回事，两者都高，团队学到的最多；心理安全高而标准低，团队便安于现状。A. C. Edmondson, _The Fearless Organization: Creating Psychological Safety in the Workplace for Learning, Innovation, and Growth_, Wiley, 2018.
 - #chapref(<growth>)：监看自动化系统的，是过去亲手操作的人，不能指望后来的人还有他们的技能；也许正是最成功、很少需要人介入的自动化系统，最需要在培养人上投入；补救之一是让监看的人每班亲手操作一小段时间，做不到就用模拟器练习。L. Bainbridge, "Ironies of Automation", _Automatica_ 19(6), 1983, pp. 775–779.
 - #link(<closing>)[结语]：据 319 名知识工作者自述的 936 个实例，使用生成式 AI 以后，批判性思考的重心从收集信息、解决问题、执行任务，转向核实信息、整合 AI 的回答、监督任务的执行；对 AI 越有信心，自述的批判性思考越少。H.-P. Lee et al., "The Impact of Generative AI on Critical Thinking: Self-Reported Reductions in Cognitive Effort and Confidence Effects From a Survey of Knowledge Workers", in _Proceedings of the 2025 CHI Conference on Human Factors in Computing Systems_, ACM, 2025, Article 1121.
 
