@@ -190,7 +190,7 @@ ci-supply:
     for url in "$manifests"/*.url; do
         name=$(basename "$url" .url)
         list="$manifests/$name-faces.sha256"
-        [ -s "$list" ] || { echo "$name: no faces listed in $list" >&2; exit 1; }
+        [ -n "$(awk 'NF >= 2 {print $2}' "$list" 2>/dev/null)" ] || { echo "$name: no faces listed in $list" >&2; exit 1; }
         if faces_match "$list"; then
             echo "$name faces: present"
             continue
