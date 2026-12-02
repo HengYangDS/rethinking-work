@@ -37,9 +37,9 @@ Scope: the repository's front door for readers. New scope enters as a task here 
 
 - [x] 3.1 The changelog records the change; done when `CHANGELOG.md` has the entry under Unreleased, Added, placed
       before Changed.
-- [ ] 3.2 One independent review of the whole change is answered; done when every finding has its answer in the code,
+- [x] 3.2 One independent review of the whole change is answered; done when every finding has its answer in the code,
       the Change's files or the design.
-- [ ] 3.3 The Chinese section, the edition note's sentence and the folder's note are read by a reader who has not
+- [x] 3.3 The Chinese section, the edition note's sentence and the folder's note are read by a reader who has not
       seen them, after the last edit; done when the reader's points are settled, the commands review of the head's
       `book/`, `exercises/` and `publication/notes/` trees and the reading of `book/` are recorded in
       `publication/acceptance/reviews.toml`, and `tests/test_acceptance.py` passes.
