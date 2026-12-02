@@ -60,8 +60,9 @@ repository's MIT License does not replace. Each complete package tree, its
 
 ## Authored publication and local executors
 
-The repository's manuscript, diagrams, teaching fixtures and code, and the PDF and
-practice pack built from them, are licensed under the repository's
+The authored manuscript, diagrams, documentation, code and teaching
+fixtures, and the PDF and practice pack built from them, are licensed
+under the repository's
 [MIT License](../../LICENSE), copyright (c) 2026 衡阳. This grant does not replace
 third-party licenses. The publisher notice above describes Neat
 Book's own examples and font choices; this publication's font supply is
@@ -76,7 +77,8 @@ Their dependency audit is not a claim that every produced PDF or input is safe.
 
 No standalone font binaries are included in this repository's source. The
 delivered PDF embeds its used font faces, which is distinct from distributing
-the original font files. Source-code licenses do not relicense those fonts.
+the original font files. Source-code licenses, including the MIT License that
+also covers the PDF, do not relicense those fonts.
 
 | Font supply           | Source and terms                                                                                                                                                                                                                                                                                                                                                                |
 | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

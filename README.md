@@ -9,16 +9,16 @@ producing a result has become cheaper than understanding it.
 
 《重新理解工作：智能体时代的工作与团队》，衡阳著。
 
-| 事项             | 做法                                                                                                                                                                                                                                                                                                                              |
-| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 获取最新版       | 在[发布页（Releases）](https://github.com/HengYangDS/rethinking-work/releases)最新一版的附件（Assets）中，下载 `rethinking-work-<版本号>.tgz`；名为 Source code 的两个压缩包是仓库的源文件，不必下载。解压后得到“重新理解工作”文件夹，内有全书的 PDF、说明“先读.txt”、练习包“实战练习”文件夹、许可证全文 `LICENSE` 和一份校验清单 |
-| 报告书中的错误   | 在[问题页（Issues）](https://github.com/HengYangDS/rethinking-work/issues)点 New issue 新建一个问题（需要 GitHub 账号），写明版本号（印在封面上，PDF 的文件名中也有）和页码，并摘录有误的文字                                                                                                                                     |
-| 引用本书         | 写明作者、书名、所用的版本号，以及该版本发布页的网址（形如 `https://github.com/HengYangDS/rethinking-work/releases/tag/v<版本号>`）                                                                                                                                                                                               |
-| 做练习           | 练习包与全书的 PDF 同在上述压缩包中。解压后先读文件夹中的“先读.txt”，再读“实战练习”文件夹中的同名文件。书的附录“随书练习”列出各练习对应的章节和要用到的软件。练习数据均为小规模的合成数据，不含业务数据；读取数据、运行检查都不需要账号，启动智能体的步骤会调用模型，要用已安装并登录的 Claude Code 或 Codex                      |
-| 查某条结论的依据 | 见书的附录“条件与依据”                                                                                                                                                                                                                                                                                                            |
-| 参与编写         | 见 [CONTRIBUTING.md](CONTRIBUTING.md)。本页以下各节面向贡献者，以英文写成                                                                                                                                                                                                                                                         |
+| 事项                                 | 做法                                                                                                                                                                                                                                                                                                                                                                                            |
+| ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 获取最新版                           | 在[发布页（Releases）](https://github.com/HengYangDS/rethinking-work/releases)最新一版的附件（Assets）中，下载 `rethinking-work-<版本号>.tgz`（同页的 `SHA256SUMS` 记有它的校验值），解压后得到“重新理解工作”文件夹，内有全书的 PDF、一份说明“先读.txt”、练习包“实战练习”文件夹、MIT 许可证全文和一份校验清单。名为 Source code 的两个压缩包，内容是仓库的源文件，不必下载。                    |
+| 指出书中的错误                       | 在[问题页（Issues）](https://github.com/HengYangDS/rethinking-work/issues)点击 New issue，新建一个问题（需要 GitHub 账号），写明版本号（印在封面上，PDF 的文件名中也有）和页码，并摘录有误的文字。                                                                                                                                                                                              |
+| 引用本书                             | 写明作者、书名、所用的版本号，以及该版本的网址（形如 `https://github.com/HengYangDS/rethinking-work/releases/tag/v<版本号>`）。                                                                                                                                                                                                                                                                 |
+| 做练习                               | 练习包与全书的 PDF 同在上述压缩包中。解压后先读“重新理解工作”文件夹中的“先读.txt”，再读“实战练习”文件夹中的同名文件。本书附录“随书练习”列出各练习文件夹对应的章节和各章要用到的工具。练习数据均为小规模的合成数据，不含业务数据。读取数据、运行检查都不需要账号；但启动智能体的步骤会调用模型，要用已安装并登录的 Claude Code 或 Codex（书中以 Claude Code 为例），个别章节另有要求，见该附录。 |
+| 查书中各次运行的条件和主要结论的依据 | 见本书附录“条件与依据”。                                                                                                                                                                                                                                                                                                                                                                        |
+| 参与编写                             | 见 [CONTRIBUTING.md](CONTRIBUTING.md)。本页以下各节面向贡献者，以英文写成。                                                                                                                                                                                                                                                                                                                     |
 
-本仓库的书稿、插图、练习材料和代码，以及据此生成的 PDF 和练习包，按 [MIT 许可证](LICENSE)发布，著作权归作者衡阳所有；排版所用的第三方软件包和字体（包括嵌入 PDF 的字体）各依其自身的许可证，见 [publication/rights/](publication/rights/)。
+本仓库的书稿、插图、练习材料和代码，以及据此生成的 PDF 和练习包，按 MIT 许可证发布，著作权归作者衡阳所有，许可证全文见 [LICENSE](LICENSE)（英文）；排版所用的第三方软件包和字体（包括嵌入 PDF 的字体）各依其自身的许可证，见 [publication/rights/](publication/rights/)（英文）。
 
 ## Read and edit
 
@@ -117,6 +117,7 @@ remote build. Both peers declare their native CI surfaces; actual job records
 establish execution separately. Independent-machine PDF bootstrap remains
 unqualified.
 
-The authored source is available under the [MIT License](LICENSE), copyright
-2026 衡阳. Third-party package and font licenses remain in
-[publication/rights/](publication/rights/) and are not replaced by this license.
+The authored source, and the PDF and practice pack built from it, are available
+under the [MIT License](LICENSE), copyright 2026 衡阳. Third-party package and
+font licenses are listed in [publication/rights/](publication/rights/) and are not
+replaced by this license.
