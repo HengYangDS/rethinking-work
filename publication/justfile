@@ -109,6 +109,7 @@ edition-archive:
     folder="$work/$title"
     mkdir -p "$folder/$pack"
     git ls-files -z VERSION LICENSE exercises "$tests" | tar --null -T - -cf - | tar -xf - -C "$folder/$pack"
+    git ls-files -z LICENSE | tar --null -T - -cf - | tar -xf - -C "$folder"
     fill() {
         sed -e "s|@TITLE@|$title|g" -e "s|@AUTHOR@|$author|g" -e "s|@EDITION@|$edition|g" -e "s|@COMMIT@|$commit|g" \
             -e "s|@PDF@|$file|g" -e "s|@PACK_NAME@|$pack|g" -e "s|@NOTE@|$note|g" -e "s|@SUMS@|$sums|g" \

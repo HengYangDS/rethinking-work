@@ -144,7 +144,7 @@ class EditionArchive(unittest.TestCase):
             folder = extracted / folder_name
             files = {p.relative_to(folder).as_posix() for p in folder.rglob("*") if p.is_file()}
             expected = {f"{pack}/{name}" for name in selected}
-            expected |= {f"{pack}/{note_name}", note_name, names["pdf"], names["sums"]}
+            expected |= {f"{pack}/{note_name}", note_name, names["pdf"], names["sums"], "LICENSE"}
             self.assertEqual(files, expected)
             self.assertIn(version, names["pdf"])
             for name in selected:
@@ -152,6 +152,7 @@ class EditionArchive(unittest.TestCase):
                     (folder / pack / name).read_bytes(), (root / name).read_bytes(), name
                 )
             self.assertEqual((folder / names["pdf"]).read_bytes(), pdf.read_bytes())
+            self.assertEqual((folder / "LICENSE").read_bytes(), (root / "LICENSE").read_bytes())
 
             listed = {}
             for line in (folder / names["sums"]).read_text(encoding="utf-8").splitlines():

@@ -60,9 +60,10 @@ repository's MIT License does not replace. Each complete package tree, its
 
 ## Authored publication and local executors
 
-The authored manuscript, diagrams and teaching fixtures are licensed under the
-repository's [MIT License](../../LICENSE), copyright (c) 2026 衡阳. This grant does
-not replace third-party licenses. The publisher notice above describes Neat
+The repository's manuscript, diagrams, teaching fixtures and code, and the PDF and
+practice pack built from them, are licensed under the repository's
+[MIT License](../../LICENSE), copyright (c) 2026 衡阳. This grant does not replace
+third-party licenses. The publisher notice above describes Neat
 Book's own examples and font choices; this publication's font supply is
 described below.
 
