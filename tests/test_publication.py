@@ -271,6 +271,29 @@ class PublicationInputs(edition.Edition):
         self.assertEqual(len(targets), len(chapters) + 1)
         self.assertEqual(targets, sorted(targets))
 
+    def test_running_heads_name_each_page_s_chapter(self):
+        # From the first chapter on, a page's head holds the book's title and the label and title of
+        # the last chapter, practice, appendix or closing section that opens on or before it.
+        marks = self.fact("chapter marks")
+        title = self.fact("identity")["title"]["text"]
+        bound = edition.declared()["top margin"]
+        for number, page in enumerate(self.pages(), 1):
+            opened = [mark for mark in marks if mark["page"] <= number]
+            if not opened:
+                continue
+            head = "".join(
+                word.text or ""
+                for line in page.findall(".//pdf:line", edition.NS)
+                if float(line.get("yMax")) < bound
+                for word in line.findall("pdf:word", edition.NS)
+            )
+            rest = head
+            for part in (title, opened[-1]["chapter"], opened[-1]["title"].replace(" ", "")):
+                with self.subTest(page=number, part=part):
+                    self.assertIn(part, rest)
+                rest = rest.replace(part, "", 1)
+            self.assertEqual(rest, "", f"page {number}")
+
     def test_practice_chapters_name_their_exercise_cases(self):
         start = self.fact("practice page")
         end = self.fact("closing page")

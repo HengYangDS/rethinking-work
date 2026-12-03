@@ -35,6 +35,9 @@ itself claim editorial acceptance.
 
 ### Changed
 
+- The running head names the chapter, practice, appendix or closing section a page belongs to by the label the
+  contents give it (「17　从头到尾做一遍」); until now it named the title alone. The book sets it itself in place of Neat
+  Book's head, and `tests/test_publication.py` reads every page's head against the chapter openings.
 - The rights notice (`publication/rights/third-party-notices.md`) and the README state the licence as `LICENSE` grants
   it, for the code as well as the manuscript, diagrams and teaching materials; they and the edition note say that it
   covers the PDF and practice pack built from the source, where until now the rights notice and the README named the

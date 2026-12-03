@@ -115,8 +115,41 @@
 // The widest inline command, in display width, that is kept on one line.
 #let inline-command-width = 44
 #let display-width(text) = text.clusters().map(c => if c.match(regex("[\\p{Han}\\p{Hiragana}\\p{Katakana}\\p{Hangul}\u{3000}-\u{303F}\u{FF00}-\u{FFEF}]")) != none { 2 } else { 1 }).sum(default: 0)
+#let zh-number(n) = {
+  let digits = ("零", "一", "二", "三", "四", "五", "六", "七", "八", "九")
+  let (tens, ones) = (calc.div-euclid(n, 10), calc.rem(n, 10))
+  let unit = if ones > 0 { digits.at(ones) } else { "" }
+  if tens == 0 { digits.at(ones) } else if tens == 1 { "十" + unit } else { digits.at(tens) + "十" + unit }
+}
+// A chapter's number comes from its place in the reading order (`book/manuscript.typ`), counted within its kind: a
+// chapter is 01, 02…, a practice 练一, 练二…, an appendix A, B…. The closing and the afterword are not counted; each
+// gives its `mark` and its head. An opening's navigation mark holds its kind and mark; its number is read here.
+#let chapter-kinds = (
+  chapter: (count: n => if n < 10 { "0" + str(n) } else { str(n) }, head: auto),
+  practice: (count: n => "练" + zh-number(n), head: auto),
+  appendix: (count: n => numbering("A", n), head: "附录"),
+)
+#let chapter-label(nav) = if nav.value.mark != none { nav.value.mark } else {
+  (chapter-kinds.at(nav.value.kind).count)(counter("book-" + nav.value.kind).at(nav.location()).first())
+}
 #let publication-design(body) = {
   set text(..language, top-edge: .8em, bottom-edge: -.2em)
+  // The running head: the book's title on the left; on the right the chapter the page belongs to, with the number the
+  // contents give it (01, 练一, A, 终), and before the first chapter the last top-level heading (序, 目录). It replaces
+  // Neat Book's head (src/book.typ), which names the chapter without its number, and keeps that head's size, colour
+  // and rule.
+  set page(header: context {
+    let before(it) = it.location().page() <= here().page()
+    let marks = query(<chapter-navigation>).filter(before)
+    let headings = query(heading.where(level: 1)).filter(before)
+    let current = if marks.len() > 0 {
+      let mark = marks.last()
+      [#chapter-label(mark)#h(1em)#query(heading.where(level: 1).before(mark.location())).last().body]
+    } else if headings.len() > 0 { headings.last().body }
+    set text(size: 8pt, fill: muted)
+    set par(first-line-indent: 0pt)
+    block(width: 100%, inset: (bottom: 5pt), stroke: (bottom: .35pt + rule))[#document.title #h(1fr) #current]
+  })
   // Chinese inside commands and outputs takes the sans face, not the serif body face. A symbol that
   // neither face holds, such as ℹ, takes Typst's own Libertinus Serif, declared as a fallback here
   // rather than reached by accident.
@@ -260,23 +293,6 @@
 // takes from the reading order, so a reordering changes every reference with it. `chapref` writes 第三章, 练一 or
 // 附录 D, linked unless `link: false`; several targets give 第九、第十章. `chapnum` writes the
 // opening's number, linked, as the tables list it.
-#let zh-number(n) = {
-  let digits = ("零", "一", "二", "三", "四", "五", "六", "七", "八", "九")
-  let (tens, ones) = (calc.div-euclid(n, 10), calc.rem(n, 10))
-  let unit = if ones > 0 { digits.at(ones) } else { "" }
-  if tens == 0 { digits.at(ones) } else if tens == 1 { "十" + unit } else { digits.at(tens) + "十" + unit }
-}
-// A chapter's number comes from its place in the reading order (`book/manuscript.typ`), counted within its kind: a
-// chapter is 01, 02…, a practice 练一, 练二…, an appendix A, B…. The closing and the afterword are not counted; each
-// gives its `mark` and its head. An opening's navigation mark holds its kind and mark; its number is read here.
-#let chapter-kinds = (
-  chapter: (count: n => if n < 10 { "0" + str(n) } else { str(n) }, head: auto),
-  practice: (count: n => "练" + zh-number(n), head: auto),
-  appendix: (count: n => numbering("A", n), head: "附录"),
-)
-#let chapter-label(nav) = if nav.value.mark != none { nav.value.mark } else {
-  (chapter-kinds.at(nav.value.kind).count)(counter("book-" + nav.value.kind).at(nav.location()).first())
-}
 #let chapter-number(target) = {
   let page = locate(target).page()
   let mark = query(<chapter-navigation>).find(it => it.location().page() == page)
