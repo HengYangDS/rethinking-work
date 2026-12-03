@@ -4,7 +4,7 @@
 #let w = 60mm
 #let body = figure-diagram(spacing: (10mm, 4mm),
   n((0, 0), <a>, [原始观测 11 行], width: w),
-  n((0, 1), <b>, [范围内，公布、入库都不晚于冻结时刻], width: w),
+  n((0, 1), <b>, [范围内，公布、入库都不晚于截止时点], width: w),
   n((0, 2), <c>, [每只取最新版本], width: w),
   n((0, 3), <d>, [4 只有值], width: w),
   n((0, 4), <e>, [与快照逐只核对], width: w),

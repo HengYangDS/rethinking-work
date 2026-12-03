@@ -45,6 +45,14 @@ itself claim editorial acceptance.
 
 ### Changed
 
+- Three names the book had coined give way to standard words: the practice cards are 要点 (「要点：责任」,
+  「每个练习都附一份“要点”」), where 「卡」 named a physical card; the moment a snapshot is restored to is 截止时点, the
+  word the book already used in chapter 17's quoted runs, where 冻结 in Chinese means frozen funds or accounts; and the
+  criterion 转述有损 is 转述走样, since 有损 takes an object in Chinese and the book says 走样 elsewhere. The change
+  runs through the text, the glossary, the index and its sort keys, figures 2 and 3, and the practice pack's transfer
+  cases; 「冻结的输入」 in chapter 16 keeps its sense. The book style's decided terms
+  (`.config/checks/vale/styles/book/decided-terms.yml`) now name the three old words with their replacements, so the
+  prose check refuses them.
 - Every table is numbered through the book in reading order and carries a title, centred over its top line; a table
   that continues on the next page repeats its header there under 「表 N（续）」 (CY/T 170—2019 4.2, 7.2.1, 7.4.2.2).
   `matrix` refuses a table without a title, and the fifteen places that cited a table by its chapter cite it by its
@@ -143,6 +151,8 @@ itself claim editorial acceptance.
 
 ### Fixed
 
+- Chapter 18's command that creates the unattended task opens its own code block, so the block before it no longer
+  ends in a thin piece at the foot of p. 113.
 - `tests/test_layout.py` reads a body line's top from its first word that opens with an ideograph and stands one body
   size tall: an ideograph inside an inline command is set smaller in the code face, so a line that opened with
   「echo … >> 文件」 measured its paragraph step 2.9 pt short while it stood exactly in place. A line with no word at

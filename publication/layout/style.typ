@@ -394,7 +394,7 @@
 // The title's label lets layout checks treat it as a break, since its lone line is not reported as a
 // `par`; the card's mark lets them see where it splits.
 // An index mark: the passage it stands in explains the entry, and the index prints the page. It prints nothing. An
-// entry may stand under another (`sub`): a practice card stands under 做法卡, and `card` marks it from its title.
+// entry may stand under another (`sub`): a practice card stands under 要点, and `card` marks it from its title.
 #let idx(entry, sub: none) = [#metadata((entry: entry, sub: sub))<index-mark>]
 #let card(title, body) = flow-block(mark: <card>, above: par-space, below: par-space, most: whole-height + par-space)[
   #block(sticky: true, above: 0pt, below: par-space, strong(title)) <card-title>
