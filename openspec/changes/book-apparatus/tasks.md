@@ -29,10 +29,12 @@ B2, without its figures). New scope enters as a task here before it is worked.
 - [x] 4.2 Every page is looked at; done when each page has been read for a fault of its head, its tables' titles and
       the index, and each fault found is fixed or recorded in the design (`book-apparatus/look/findings.md`: none on
       `ce03d1f`; the pages the agreed wording changes are looked at again).
-- [ ] 4.3 The book edit is reviewed; done when its commands review and reading are recorded in `reviews.toml`.
+- [x] 4.3 The book edit is reviewed; done when its commands review and reading are recorded in `reviews.toml`
+      (both read on `b12f34f`: no finding on the commands; 24 points settled in the reading).
 
 ## 5. Verification
 
-- [ ] 5.1 One independent review of the whole change is answered in code or in the design; done before the archive.
+- [x] 5.1 One independent review of the whole change is answered in code or in the design; done before the
+      archive (`code-review/report-1-b12f34f.md`; decision 7).
 
 The full proof runs once, on the archive head, as the landing procedure orders.

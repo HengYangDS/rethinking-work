@@ -303,6 +303,7 @@ class PublicationInputs(edition.Edition):
         # From the first chapter on, a page's head holds the book's title and the label and title of
         # the last chapter, practice, appendix or closing section that opens on or before it.
         marks = self.fact("chapter marks")
+        self.assertTrue(marks)
         title = self.fact("identity")["title"]["text"]
         bound = edition.declared()["top margin"]
         for number, page in enumerate(self.pages(), 1):
@@ -333,10 +334,14 @@ class PublicationInputs(edition.Edition):
                 self.assertTrue(table["title"].strip())
                 heading = f"表{number}{table['title'].replace(' ', '')}"
                 self.assertIn(heading, pages[table["page"] - 1])
+        # A continued page of table N stands after N starts and no later than N + 1 starts.
         for page, lines in enumerate(pages, 1):
             for number in re.findall(r"表(\d+)（续）", "".join(lines)):
-                with self.subTest(page=page, table=number):
-                    self.assertLess(tables[int(number) - 1]["page"], page)
+                n = int(number)
+                with self.subTest(page=page, table=n):
+                    self.assertLess(tables[n - 1]["page"], page)
+                    if n < len(tables):
+                        self.assertLessEqual(page, tables[n]["page"])
 
     def test_index_lists_each_entry_with_the_pages_of_its_marks(self):
         # Each entry of the index, and each entry under another, stands in a column of the index

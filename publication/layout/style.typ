@@ -299,9 +299,13 @@
   if mark == none { panic("chapref: " + repr(target) + " is not on a chapter's opening page") }
   chapter-label(mark)
 }
+// Only chapters, practices and appendices are cited by name; the closing, the afterword and the index are not, and
+// a citation of one fails the compile rather than print 「附录 终」.
 #let chapter-name(number) = {
   if number.match(regex("^\d+$")) != none { "第" + zh-number(int(number)) + "章" }
-  else if number.starts-with("练") { number } else { "附录 " + number }
+  else if number.starts-with("练") { number }
+  else if number.match(regex("^[A-Z]$")) != none { "附录 " + number }
+  else { panic("no name to cite the opening " + repr(number) + " by") }
 }
 #let chapref(target, link: true) = context {
   let text = chapter-name(chapter-number(target))
