@@ -43,11 +43,15 @@ continued on the next page repeat its header under 「表××（续）」 or 「
    does not need it.
 3. **The number and title stand over the table, and its continuation under 「表 N（续）」.** The title is a block
    kept with the table's first page, centred, in the sans face, bold, at the table's size, as the sample boxes' titles
-   are; it stands two units under the text above and one and a half over the top line. The table's header begins with
+   are; it stands two units under the text above, a lead-in or not, and one and a half over the top line. The table's
+   header begins with
    a row that spans every column and has no rule above it: empty on the table's first page, it reads 「表 N（续）」 on
    every later page, because Typst evaluates a repeated header on each page it is set on
-   (`committee-structure/book-apparatus/lane/spec-header-repeat-measured.typ`). A title set as the header's first row
-   instead was measured at 205 pages: it enters the measure that decides whether a table moves whole or continues.
+   (`committee-structure/book-apparatus/lane/spec-header-repeat-measured.typ`). The column heads are therefore the
+   header's second row, and `matrix` sets them in the sans face at the head size, a rule the book's design held for the
+   first row of every table. A title set as the header's first row instead was measured at 205 pages: it enters the
+   measure that decides whether a table moves whole or continues. Cells are ragged but broken by the optimizing line
+   breaker, under which alone the book's cost of a character alone on a last line holds there.
    `matrix` takes the title as an argument and refuses a table without one; the number is a counter stepped in reading
    order. A table that the text cites from elsewhere carries a label, and the citation (`tabref`) prints 「表 N」 from
    it; a pointer to a row passes the row's name and prints 「表 N 中“名”一行」, and the compile fails when no cell of
@@ -79,8 +83,13 @@ continued on the next page repeat its header under 「表××（续）」 or 「
    (`committee-structure/book-apparatus/lane/tables-3*.pdf`). Column shares that wrap fewer lines in tables 27, 32 and
    34 bring it to 199, and clear a header that left 「具」 alone on a line. The index in two columns took two pages
    (200); in three columns at 9 pt it takes one, and appendix B, without its paragraph on the cards, one page fewer:
-   199 pages (`lane/index-4.pdf`). No chapter is shortened in this Change; three chapters that the titles pushed a few
-   lines onto a new page (07, 18 and 20) are where the next Change's pages are found first.
+   199 pages (`lane/index-4.pdf`). The layout checks on `284adc9` found three characters alone on a line, on pages
+   102 and 123, and two pages left short before a table, pages 113 and 123 (`lane/layout-284adc9b5a7d.out`). Clearing
+   them, with the parts of split blocks kept above the least, took the optimizing line breaker in table cells, column
+   shares in tables 29, 32 and 44, the paragraph of 「多个智能体」 split before 「合并回来，再清理：」, and the practice
+   「思考的练习」 opened by 「五个练习：」, as the other practices open by 「四个练习：」 and 「三个练习：」: 199 pages
+   (`lane/head-5.pdf`). No chapter is shortened in this Change; three chapters that the titles pushed a few lines onto
+   a new page (07, 18 and 20) are where the next Change's pages are found first.
 
 ## Risks / Trade-offs
 

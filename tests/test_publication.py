@@ -46,6 +46,33 @@ def bare_comment_lines(script):
     return found
 
 
+def visual_lines(page, gap=None):
+    """A page's words as the lines a reader sees, top to bottom: words whose middles are within 4 pt
+    share a line, read left to right; a gap wider than `gap` points, when given, starts another
+    piece, as between two columns."""
+    rows = []
+    for word in sorted(
+        page.findall(".//pdf:word", edition.NS),
+        key=lambda word: float(word.get("yMin")) + float(word.get("yMax")),
+    ):
+        middle = (float(word.get("yMin")) + float(word.get("yMax"))) / 2
+        if rows and abs(rows[-1][0] - middle) < 4:
+            rows[-1][1].append(word)
+        else:
+            rows.append((middle, [word]))
+    pieces = []
+    for _, row in rows:
+        row.sort(key=lambda word: float(word.get("xMin")))
+        piece = row[0].text or ""
+        for before, word in itertools.pairwise(row):
+            if gap is not None and float(word.get("xMin")) - float(before.get("xMax")) > gap:
+                pieces.append(piece)
+                piece = ""
+            piece += word.text or ""
+        pieces.append(piece)
+    return pieces
+
+
 class PublicationInputs(edition.Edition):
     def test_identity_and_native_content(self):
         metadata = self.fact("identity")
@@ -300,48 +327,26 @@ class PublicationInputs(edition.Edition):
         # page where it starts, and a later page of a table that continues stands under 表 N（续）.
         tables = self.fact("table titles")
         self.assertEqual(len(tables), self.fact("count table"))
-        pages = [
-            "".join(word.text or "" for word in page.findall(".//pdf:word", edition.NS))
-            for page in self.pages()
-        ]
+        pages = [visual_lines(page) for page in self.pages()]
         for number, table in enumerate(tables, 1):
             with self.subTest(table=number):
                 self.assertTrue(table["title"].strip())
                 heading = f"表{number}{table['title'].replace(' ', '')}"
                 self.assertIn(heading, pages[table["page"] - 1])
-        for page, text in enumerate(pages, 1):
-            for number in re.findall(r"表(\d+)（续）", text):
+        for page, lines in enumerate(pages, 1):
+            for number in re.findall(r"表(\d+)（续）", "".join(lines)):
                 with self.subTest(page=page, table=number):
                     self.assertLess(tables[int(number) - 1]["page"], page)
 
     def test_index_lists_each_entry_with_the_pages_of_its_marks(self):
         # Each entry of the index, and each entry under another, stands in a column of the index
         # followed by the printed pages of its marks; an entry whose marks all stand under it prints
-        # no page. Words share a line when their middles are within 4 pt, and a gap wider than
-        # 12 pt, more than the 1 em before the pages and less than the 16 pt gutter, ends a column.
+        # no page. A gap wider than 12 pt, more than the 1 em before the pages and less than the
+        # 16 pt gutter, ends a column.
         index = self.fact("index")
-        listed = []
-        for page in self.pages()[index["page"] - 1 :]:
-            words = sorted(
-                page.findall(".//pdf:word", edition.NS),
-                key=lambda word: float(word.get("yMin")) + float(word.get("yMax")),
-            )
-            rows = []
-            for word in words:
-                middle = (float(word.get("yMin")) + float(word.get("yMax"))) / 2
-                if rows and abs(rows[-1][0] - middle) < 4:
-                    rows[-1][1].append(word)
-                else:
-                    rows.append((middle, [word]))
-            for _, row in rows:
-                row.sort(key=lambda word: float(word.get("xMin")))
-                run = row[0].text or ""
-                for before, word in itertools.pairwise(row):
-                    if float(word.get("xMin")) - float(before.get("xMax")) > 12:
-                        listed.append(run)
-                        run = ""
-                    run += word.text or ""
-                listed.append(run)
+        listed = [
+            piece for page in self.pages()[index["page"] - 1 :] for piece in visual_lines(page, 12)
+        ]
         for name in index["keys"]:
             entry, _, sub = name.partition("/")
             marks = [m for m in index["marks"] if m["entry"] == entry and (m["sub"] or "") == sub]

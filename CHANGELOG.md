@@ -48,8 +48,11 @@ itself claim editorial acceptance.
   that continues on the next page repeats its header there under 「表 N（续）」 (CY/T 170—2019 4.2, 7.2.1, 7.4.2.2).
   `matrix` refuses a table without a title, and the fifteen places that cited a table by its chapter cite it by its
   number (`tabref`); a pointer to a row (「表 46 中“钩子”一行」) fails the compile when no cell of the table reads so.
-  Tables 27, 32 and 34 take column shares that wrap fewer lines. `tests/test_publication.py` reads each table's number
-  and title on the page where it starts and each continuation's number.
+  Tables 27, 29, 32, 34 and 44 take column shares that wrap fewer lines, and table cells are broken by the optimizing
+  line breaker, so that no cell's last line holds a character alone; the practice 「思考的练习」 opens with
+  「五个练习：」, and a paragraph of 「多个智能体」 is split before 「合并回来，再清理：」, so that the pages the titles
+  moved close cleanly. `tests/test_publication.py` reads each table's number and title on the line where it starts and
+  each continuation's number.
 - The running head names the chapter, practice, appendix or closing section a page belongs to by the label the
   contents give it (「17　从头到尾做一遍」); until now it named the title alone. The book sets it itself in place of Neat
   Book's head, and `tests/test_publication.py` reads every page's head against the chapter openings.
