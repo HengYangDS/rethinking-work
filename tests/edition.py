@@ -79,7 +79,8 @@ FACTS = {
     "internal links": "query(link).filter(it => type(it.dest) == location)"
     ".map(it => (page:it.location().page(), target:it.dest.page()))",
     # Each chapter in reading order, with its page, its title and the name of the part it is in.
-    "chapter marks": '{ import "/publication/layout/style.typ": book-part, chapter-label, plain-text;'
+    "chapter marks": '{ import "/publication/layout/style.typ":'
+    " book-part, chapter-label, plain-text;"
     " query(<chapter-navigation>).map(it => (chapter:chapter-label(it),"
     " page:it.location().page(), part:book-part.at(it.location()).name,"
     " title:plain-text(query(heading.where(level: 1).before(it.location())).last().body))) }",
