@@ -98,7 +98,12 @@ continued on the next page repeat its header under 「表××（续）」 or 「
    shares in tables 29, 32 and 44, the paragraph of 「多个智能体」 split before 「合并回来，再清理：」, and the practice
    「思考的练习」 opened by 「五个练习：」, as the other practices open by 「四个练习：」 and 「三个练习：」: 199 pages
    (`lane/head-5.pdf`). No chapter is shortened in this Change; three chapters that the titles pushed a few lines onto
-   a new page (07, 18 and 20) are where the next Change's pages are found first.
+   a new page (07, 18 and 20) are where the next Change's pages are found first. The readers' agreed wording keeps 199
+   pages (`lane/head-562297f.pdf`). On it the check of paragraph steps failed on p. 83, where a line opens with the
+   command 「echo … >> 文件」: the check read a line's top from its first word that opens with an ideograph, here
+   「文件」, set smaller in the code face, so the step measured 2.9 pt short, while the line's body characters stand
+   exactly one line under the line above. The check now reads the highest top among the line's words that hold an
+   ideograph.
 
 ## Risks / Trade-offs
 
