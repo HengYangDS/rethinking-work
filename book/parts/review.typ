@@ -104,7 +104,7 @@ git diff fix~1 fix
 +    return [row for row in rows if row["return_bps"] is not None]
 ```
 
-#tabref(<table-cli-tools>)里的 difftastic（命令 `difft`）按语法结构比较，差异较大时，用它更容易看清改了什么。在练习包 `exercises/` 目录下的 `cases/export-regression/` 中运行：
+#tabref(<table-cli-tools>)中的 difftastic（命令 `difft`）按语法结构比较，差异较大时，用它更容易看清改了什么。在练习包 `exercises/` 目录下的 `cases/export-regression/` 中运行：
 
 ```sh
 difft --display inline export_bug.py export_fixed.py

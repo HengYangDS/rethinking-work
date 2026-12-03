@@ -60,7 +60,14 @@ continued on the next page repeat its header under 「表××（续）」 or 「
    whole phrase itself; on the lane the check found 「歧义先问」 standing for the row 「歧义先问（丙组、丁组）」.
 4. **Mentions.** Each table follows the paragraph that introduces it, which the layout keeps with it; those paragraphs
    stay as they are (「下表……」, 「……如下：」). The fifteen places that cite a table at a distance, by its chapter and
-   「那张表」, 「表中“…”一行」 or 「的依据表」, cite it by its number instead, so the reader can find it.
+   「那张表」, 「表中“…”一行」 or 「的依据表」, cite it by its number instead, so the reader can find it. The book has
+   no list of tables, so a citation of a table in another chapter, practice or appendix names that place every time,
+   without 的 (「附录 D 表 46」, 「第十九章表 30」); `tabref` reads the place from the opening the table stands under
+   and writes it as `chapref` does, and a table of the same opening is cited by its number alone. Where the sentence has
+   just named the place (「附录 D 的第二种运行和表 46」), `place: false` leaves it out. Table 7 holds table 3's cells
+   without the row 合计, so it says 「（取自表 3）」 after its title (`source`), the number read from table 3's label;
+   its lead-in names table 3's chapter. These, eight titles and the index's points below were settled by two unseen
+   readers in four rounds (`committee-structure/book-apparatus/review/agreed.md`).
 5. **The index is taken from marks.** A mark (`idx`) in the text names an entry at the passage that explains it; it
    prints nothing and stands mid-sentence after the words it marks, since a tag at a paragraph's start keeps two marks
    of punctuation from closing up. A practice card is marked from its title (「做法卡：……」), under the entry 做法卡. The
@@ -73,8 +80,10 @@ continued on the next page repeat its header under 「表××（续）」 or 「
    cases to stop, the layers of the system, the six properties and 「先约化，再推演」; the tools the tool map lists (Git
    by its working copies, the one passage that explains it); and the sixteen practice cards: 88 entries with pages
    from 89 marks (73 in the text, 16 from card titles), under 90 keys. Each entry is a block, not a paragraph, so the
-   checks of body paragraphs pass the index by. It stands after the appendices with the label 「索」 under the head
-   「索引」, as the closing sections stand under 「终」 and 「记」, and the last part is named 「结语、后记、附录与索引」.
+   checks of body paragraphs pass the index by. The entry for the six properties reads 「六个性质（模型的）」, which
+   keeps it apart from table 4's 「六种性质」 of a statement. The index stands after the appendices without a label: the
+   contents leave its number column empty and its head reads 「索引」 alone, while the closing sections keep 「终」 and
+   「记」; the last part is named 「结语、后记、附录与索引」.
    Appendix B's paragraph that listed the practice cards by chapter is dropped, since the index lists them with their
    pages.
 6. **Pages.** The placeholder measure of the titles (+3 pages) set its line with no space above it, so it understated

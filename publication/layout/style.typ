@@ -123,7 +123,7 @@
 }
 // A chapter's number comes from its place in the reading order (`book/manuscript.typ`), counted within its kind: a
 // chapter is 01, 02…, a practice 练一, 练二…, an appendix A, B…. The closing and the afterword are not counted; each
-// gives its `mark` and its head. An opening's navigation mark holds its kind and mark; its number is read here.
+// gives its `mark` and its head. The index gives an empty mark: it is not counted and has no label. An opening's navigation mark holds its kind and mark; its number is read here.
 #let chapter-kinds = (
   chapter: (count: n => if n < 10 { "0" + str(n) } else { str(n) }, head: auto),
   practice: (count: n => "练" + zh-number(n), head: auto),
@@ -144,7 +144,8 @@
     let headings = query(heading.where(level: 1)).filter(before)
     let current = if marks.len() > 0 {
       let mark = marks.last()
-      [#chapter-label(mark)#h(1em)#query(heading.where(level: 1).before(mark.location())).last().body]
+      let label = chapter-label(mark)
+      [#if label != "" [#label#h(1em)]#query(heading.where(level: 1).before(mark.location())).last().body]
     } else if headings.len() > 0 { headings.last().body }
     set text(size: 8pt, fill: muted)
     set par(first-line-indent: 0pt)
@@ -298,10 +299,12 @@
   if mark == none { panic("chapref: " + repr(target) + " is not on a chapter's opening page") }
   chapter-label(mark)
 }
+#let chapter-name(number) = {
+  if number.match(regex("^\d+$")) != none { "第" + zh-number(int(number)) + "章" }
+  else if number.starts-with("练") { number } else { "附录 " + number }
+}
 #let chapref(target, link: true) = context {
-  let number = chapter-number(target)
-  let text = if number.match(regex("^\d+$")) != none { "第" + zh-number(int(number)) + "章" }
-    else if number.starts-with("练") { number } else { "附录 " + number }
+  let text = chapter-name(chapter-number(target))
   if link { std.link(target, text) } else { text }
 }
 #let chapnum(target) = context std.link(target, chapter-number(target))
@@ -366,7 +369,7 @@
     #grid(columns: (1fr, auto),
       text(font: sans-face, size: type-size.navigation, fill: muted)[#context {
         let n = if mark == none { (chapter-kinds.at(kind).count)(counted.get().first()) } else { mark }
-        if head == auto { let part = book-part.get(); [#part.number / #part.name / #n] } else [#head / #n]
+        if head == auto { let part = book-part.get(); [#part.number / #part.name / #n] } else if n == "" [#head] else [#head / #n]
       }],
       contents-return(),
     )
@@ -424,9 +427,10 @@
 // in the sans face, bold, at the table's size (7.2.1, 7.3.2), and stay on the page where the table starts. A table that
 // continues on the next page repeats its header there under 表 N（续） (7.4.2.2): the header's first row is empty on the
 // table's first page. The compile fails on a table without a title. A table that the text cites from elsewhere carries
-// a label, and `tabref` prints its number.
+// a label, and `tabref` prints its number. A table taken from another (`source`, that table's label) says so after its
+// title, 「（取自表 N）」, with the number read from the label.
 #let table-number = counter("book-table")
-#let matrix(title: none, tag: none, columns: (1.05fr, 1.4fr, 1.55fr), ..args) = {
+#let matrix(title: none, tag: none, source: none, columns: (1.05fr, 1.4fr, 1.55fr), ..args) = {
   let cells = args.pos()
   if title == none { panic("matrix: the table headed " + repr(plain-text(cells.first())) + " has no title") }
   // A table that continues on the next page repeats its header and keeps each row whole. Its title
@@ -446,23 +450,33 @@
       block(inset: (bottom: 1.5 * space), text(font: sans-face, weight: "bold")[表 #table-number.get().first()（续）])
     }
   })
+  let titled(linked) = if source == none { title } else {
+    let number = [表 #table-number.at(source).first()]
+    [#title（取自#if linked { link(source, number) } else { number }）]
+  }
   table-number.step()
   block(above: 2 * space, below: 1.5 * space, sticky: true, width: 100%, align(center, text(font: sans-face, weight: "bold",
-    [表 #context table-number.get().first()#h(1em)#title])))
-  flow-block(width: 100%, above: 0pt, [#metadata([#title])<table-start>#if tag != none [#metadata("table")#tag]#table(
+    [表 #context table-number.get().first()#h(1em)#context titled(true)])))
+  flow-block(width: 100%, above: 0pt, [#context [#metadata(titled(false))<table-start>]#if tag != none [#metadata("table")#tag]#table(
     columns: columns, align: (x, _) => aligns.at(x) + top, inset: (x: 2 * space, y: 1.5 * space),
     stroke: (x: none, y: .4pt + rule),
     table.header(heading, ..cells.slice(0, n)), ..cells.slice(n))])
   last-set.update("paragraph")
 }
+// A citation of a table in another chapter, practice or appendix names that place every time, as `chapref` writes it
+// and without 的: 附录 D 表 46, 第十九章表 30; a table of the same opening is cited by its number alone. `place: false`
+// leaves the place out where the sentence has just named it (附录 D 的第二种运行和表 46).
 // A pointer to a row names a cell of that row as the table prints it, without a bracketed gloss that follows the name
 // (“歧义先问” for 歧义先问（丙组、丁组）): 表 N 中“歧义先问”一行. The compile fails when no cell of the table reads so.
-#let tabref(tag, row: none) = context {
+#let tabref(tag, row: none, place: true) = context {
   let marked = query(tag)
   if marked.len() == 0 or marked.first().at("value", default: none) != "table" {
     panic("tabref: " + repr(tag) + " does not mark a table")
   }
-  let number = link(tag)[表 #table-number.at(tag).first()]
+  let opening(at) = query(selector(<chapter-navigation>).before(at)).last()
+  let home = opening(marked.first().location())
+  let named = if place and home.location() != opening(here()).location() { chapter-name(chapter-label(home)) }
+  let number = link(tag)[#(named)表 #table-number.at(tag).first()]
   if row == none { return number }
   let cells = query(selector(table).after(tag)).first().children
     .map(c => if c.func() == table.header { c.children } else { (c,) }).flatten()

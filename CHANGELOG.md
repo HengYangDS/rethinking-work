@@ -32,24 +32,27 @@ itself claim editorial acceptance.
   batch to their expected files, holds the inputs of any case with a `make_inputs.py` to what it writes, pairs each
   views file with its questions by their headings, and holds the ruler to its two known queries and to a returned query
   reaching only the loaded tables.
-- An index closes the book (「索　索引」, one page in three columns): the terms and named lists the book explains (those
-  of the quick reference's glossary, the four conditions and the three criteria with their names, the five roles, the
-  four kinds of things to understand beforehand, the five questions, the five cases to stop, the layers of the system,
-  the six properties, 「先约化，再推演」), the tools of the tool map and the sixteen practice cards, each with the pages of
-  the passages that explain it. The pages are taken in the compile from marks in the text (`idx`; a practice card is
-  marked from its title), and the order from sort keys declared once in `book/index.typ` (Hanyu Pinyin with tone
-  numbers; a Latin name as it is); a mark without a key, or a key without a mark, fails the compile. Appendix B drops
-  its paragraph listing the practice cards, which the index now lists, and the last part is named
-  「结语、后记、附录与索引」. `tests/test_publication.py` reads each entry and its pages in the index.
+- An index closes the book (「索引」, one page in three columns, without a label in the contents): the terms and named
+  lists the book explains (those of the quick reference's glossary, the four conditions and the three criteria with
+  their names, the five roles, the four kinds of things to understand beforehand, the five questions, the five cases to
+  stop, the layers of the system, the six properties as 「六个性质（模型的）」, 「先约化，再推演」), the tools of the
+  tool map and the sixteen practice cards, each with the pages of the passages that explain it. The pages are taken in
+  the compile from marks in the text (`idx`; a practice card is marked from its title), and the order from sort keys
+  declared once in `book/index.typ` (Hanyu Pinyin with tone numbers; a Latin name as it is); a mark without a key, or a
+  key without a mark, fails the compile. Appendix B drops its paragraph listing the practice cards, which the index now
+  lists, and the last part is named 「结语、后记、附录与索引」. `tests/test_publication.py` reads each entry and its
+  pages in the index.
 
 ### Changed
 
 - Every table is numbered through the book in reading order and carries a title, centred over its top line; a table
   that continues on the next page repeats its header there under 「表 N（续）」 (CY/T 170—2019 4.2, 7.2.1, 7.4.2.2).
   `matrix` refuses a table without a title, and the fifteen places that cited a table by its chapter cite it by its
-  number (`tabref`); a pointer to a row (「表 46 中“钩子”一行」) fails the compile when no cell of the table reads so.
-  Tables 27, 29, 32, 34 and 44 take column shares that wrap fewer lines, and table cells are broken by the optimizing
-  line breaker, so that no cell's last line holds a character alone; the practice 「思考的练习」 opens with
+  number (`tabref`), naming its place when it stands in another chapter, practice or appendix (「附录 D 表 46」,
+  「第十九章表 30」); a pointer to a row (「附录 D 表 46 中“钩子”一行」) fails the compile when no cell of the table
+  reads so. Table 7, taken from table 3, says so after its title, 「（取自表 3）」, the number read from table 3's
+  label. Tables 27, 29, 32, 34 and 44 take column shares that wrap fewer lines, and table cells are broken by the
+  optimizing line breaker, so that no cell's last line holds a character alone; the practice 「思考的练习」 opens with
   「五个练习：」, and a paragraph of 「多个智能体」 is split before 「合并回来，再清理：」, so that the pages the titles
   moved close cleanly. `tests/test_publication.py` reads each table's number and title on the line where it starts and
   each continuation's number.
