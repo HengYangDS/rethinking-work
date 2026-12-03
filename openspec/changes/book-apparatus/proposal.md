@@ -32,7 +32,7 @@ None.
 ## Impact
 
 `publication/layout/style.typ` (the running head, `matrix`, the index), the 47 tables' titles and the index marks in
-`book/`, the index and its keys in `book/back-matter.typ`, the document facts the checks read (`tests/edition.py`), new
+`book/`, the index in `book/back-matter.typ` and its keys in `book/index.typ`, the document facts the checks read (`tests/edition.py`), new
 checks in `tests/test_publication.py`, `CHANGELOG.md`, and `openspec/specs/manuscript-structure/spec.md` at the archive.
 The titles and the index add pages; the edition stays within its ceiling of 200. Every page changes its head, so every
 page is looked at; the book edit is reviewed and recorded in `publication/acceptance/reviews.toml`. The Change changes

@@ -1,5 +1,6 @@
 """Check the publication's declared inputs and identity through the native Typst reader."""
 
+import itertools
 import json
 import os
 import re
@@ -312,6 +313,41 @@ class PublicationInputs(edition.Edition):
             for number in re.findall(r"表(\d+)（续）", text):
                 with self.subTest(page=page, table=number):
                     self.assertLess(tables[int(number) - 1]["page"], page)
+
+    def test_index_lists_each_entry_with_the_pages_of_its_marks(self):
+        # Each entry of the index, and each entry under another, stands in a column of the index
+        # followed by the printed pages of its marks; an entry whose marks all stand under it prints
+        # no page. Words share a line when their middles are within 4 pt, and a gap wider than
+        # 12 pt, more than the 1 em before the pages and less than the 16 pt gutter, ends a column.
+        index = self.fact("index")
+        listed = []
+        for page in self.pages()[index["page"] - 1 :]:
+            words = sorted(
+                page.findall(".//pdf:word", edition.NS),
+                key=lambda word: float(word.get("yMin")) + float(word.get("yMax")),
+            )
+            rows = []
+            for word in words:
+                middle = (float(word.get("yMin")) + float(word.get("yMax"))) / 2
+                if rows and abs(rows[-1][0] - middle) < 4:
+                    rows[-1][1].append(word)
+                else:
+                    rows.append((middle, [word]))
+            for _, row in rows:
+                row.sort(key=lambda word: float(word.get("xMin")))
+                run = row[0].text or ""
+                for before, word in itertools.pairwise(row):
+                    if float(word.get("xMin")) - float(before.get("xMax")) > 12:
+                        listed.append(run)
+                        run = ""
+                    run += word.text or ""
+                listed.append(run)
+        for name in index["keys"]:
+            entry, _, sub = name.partition("/")
+            marks = [m for m in index["marks"] if m["entry"] == entry and (m["sub"] or "") == sub]
+            pages = "，".join(str(page) for page in sorted({m["page"] for m in marks}))
+            with self.subTest(entry=name):
+                self.assertIn((sub or entry).replace(" ", "") + pages, listed)
 
     def test_practice_chapters_name_their_exercise_cases(self):
         start = self.fact("practice page")
