@@ -25,9 +25,9 @@
 
 此后各部讲的，都是怎样弄明白。#partref("一个人")讲一个人怎样弄明白。工作交出去以后怎样仍能弄明白，分两部来讲：#partref("智能体")讲承接工作的智能体；#partref("交出去以后")讲怎样把事交出去、把结果收回来，怎样凭这一交一收把一件事从头做到尾，历时较长的事怎样做完，出了错怎样查。#chaprun(<orchestrate>, <evaluate>, link: false)还讲同时派出几个智能体时怎样做，换了委托的写法或模型以后怎样判断效果有没有变好。#partref("一群人")讲一群人怎样一起弄明白：一个人能弄明白的事有限，又有三处缺口无法自行弥补，即自己的错看不见，自己弄明白的留不下，自己的标准守不住；补上这三处，共同的前提是互相看得见。#partref("人")回到人本身，讲一个人的能力从何而来。
 
-#partspan("一个人", "一群人")各附一组练习，每组配有做法卡，把其中的做法归结为几条。#chapref(<first>)带读者在自己的机器上与智能体完成第一次会话；#partref("智能体")其余各章，以及#chapspan(<run>, <evaluate>, link: false)和#chapref(<shared>, link: false)，末尾都设有一节“上手”。练习和“上手”要用到的现成文件，收录在随书的练习包中，见#chapref(<companion>)。
+#partspan("一个人", "一群人")各附一组练习，每组配有要点，把其中的做法归结为几条。#chapref(<first>)带读者在自己的机器上与智能体完成第一次会话；#partref("智能体")其余各章，以及#chapspan(<run>, <evaluate>, link: false)和#chapref(<shared>, link: false)，末尾都设有一节“上手”。练习和“上手”要用到的现成文件，收录在随书的练习包中，见#chapref(<companion>)。
 
-刚加入团队的读者，可以先读篇幅不长的#partref("根")，接着读#partref("智能体")，亲手完成#chapref(<first>, link: false)的第一次会话，再回头读#partref("一个人")。带领团队的读者，可以先读#partref("根", "一群人", "人")。常用命令、清单、用语和做法卡索引见#chapref(<quickref>)。书中用到的工具及其职能，#chapref(<toolmap>)按#chapref(<agent>)划分的层次列出，不属于这几层的排在后面。
+刚加入团队的读者，可以先读篇幅不长的#partref("根")，接着读#partref("智能体")，亲手完成#chapref(<first>, link: false)的第一次会话，再回头读#partref("一个人")。带领团队的读者，可以先读#partref("根", "一群人", "人")。常用命令、清单、用语和要点索引见#chapref(<quickref>)。书中用到的工具及其职能，#chapref(<toolmap>)按#chapref(<agent>)划分的层次列出，不属于这几层的排在后面。
 
 #pagebreak()
 #heading(level: 1, outlined: false)[目录]<contents>

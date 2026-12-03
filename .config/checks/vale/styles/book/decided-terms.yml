@@ -2,9 +2,10 @@
 # review, 2026-11-21 (editing brief), and its standard's list of spoken register (5, 遣词造句), same day. A decision
 # that depends on sense (可 as a conjunction, 默认 for a document's order, 带宽 as a loose word, 轮 for a host's
 # turn, 弄明白 and 做出来 outside the chapters that argue with them) is left to the reader; see
-# docs/publication-acceptance.md.
+# docs/publication-acceptance.md. The last three, the book's own coined names replaced by standard words, are from
+# the readers' review of the book's self-named terms, 2026-12-03 (Change `book-terms`).
 extends: substitution
-message: "Use '%s' instead of '%s' (book-wide decision, 2026-11-21)."
+message: "Use '%s' instead of '%s' (book-wide decision; sources in the rule)."
 level: error
 nonword: true
 swap:
@@ -35,6 +36,9 @@ swap:
   往上搭: 在其上继续工作
   头一: 第一
   搞定: 完成
+  做法卡: 要点
+  冻结时刻: 截止时点
+  转述有损: 转述走样
 tests:
   - name: replaced words are named with their replacement
     input: 由他来拍板，谁定谁担；这件事要落地。
@@ -44,6 +48,14 @@ tests:
         "'谁决定，谁负责' instead of '谁定谁担'",
         "'交付' instead of '落地'",
       ]
+  - name: the coined names of 2026-12-03 are named with their replacement
+    input: 练习后附一张做法卡；查询要写明冻结时刻；转述有损。
+    contains:
+      [
+        "'要点' instead of '做法卡'",
+        "'截止时点' instead of '冻结时刻'",
+        "'转述走样' instead of '转述有损'",
+      ]
   - name: the replacements themselves pass
-    input: 由他决定，谁决定，谁负责；询问人确认无法撤回的事，交付以后由他负责。
+    input: 由他决定，谁决定，谁负责；询问人确认无法撤回的事，交付以后由他负责。练习后附有要点；查询要写明截止时点；转述走样。
     absent: book.decided-terms

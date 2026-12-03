@@ -156,6 +156,9 @@ cat > ~/.hermes/scripts/check-output.sh <<'EOF'
 f="$HOME/unattended/runs/today.json"
 test -s "$f" || echo "no output $(date +%F)"
 EOF
+```
+
+```sh
 hermes cron create "30 7 * * 1-5" --name check-output --no-agent \
   --script check-output.sh --deliver local
 ```
