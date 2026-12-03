@@ -24,7 +24,7 @@ Claude Code 的 `--permission-mode` 有六档。下表 `plan` 和 `dontAsk` 两�
 
 更细的一层是清单：放行清单 `--allowedTools` 列出不必询问的工具，`--disallowedTools` 列出禁止的工具；`--tools` 则限定给它哪些自带的工具，没给的它用不上；接入的 MCP 工具不受 `--tools` 限制，要停用，用 `--disallowedTools "mcp__*"`。清单中的一项可以按命令开头限定，如 `Bash(git *)` 只放行以 `git` 开头的命令。这样限定，管的只是开头：试验中，以 `duckdb -no-agent -readonly research.duckdb` 开头的命令，一条用 DuckDB 的内部命令 `.shell` 运行了别的程序，另两条读写了工作目录之外的文件（#chapref(<case-records>)）。自己能运行别的程序、能读写任意文件的命令，不宜按开头放行。清单上的 `Read` 若不带路径，工作目录之外也读得到。限定写入的位置，要用 `Edit(路径)`：清单上只有 `Edit(out/**)` 时，写 `out/a.md` 获准，写当前目录下的 `a.md` 被拒；换成 `Write(out/**)`，连 `out/a.md` 也写不进；清单上的 `Write` 若不带路径，写入的位置就不受限制。无人值守时用 `dontAsk` 档，工具和清单都只给必需的（#chapref(<run>)的示例是 `--tools Read`，并停用 MCP 工具，不设放行清单）；工作目录里的文件和宿主视为只读的命令不受清单约束，所以不想让它读到的，不放进工作目录；给了命令工具，还要另行设法挡住。
 
-清单也可以写进设置文件的 `permissions`，分 `allow`、`ask`、`deny` 三组；按官方文档，判定时先看 `deny`，再看 `ask`，最后看 `allow`，禁止的不会被放行清单放开。禁止读取的规则只管宿主认得出的读法：试验中，所用的工具都已放行，另在 `deny` 中写一条 `Read(./secret.txt)`，读文件工具和 `cat secret.txt` 被拒，一段 Python 和 `grep -r` 却读到了这个文件。要挡住后两种读法，靠下一节的沙箱：保留这条规则，开启沙箱，并关闭那一节所说的出口之后，这两条命令都报 `Operation not permitted`（#tabref(<table-runs>, row: [禁止读取的规则])）。
+清单也可以写进设置文件的 `permissions`，分 `allow`、`ask`、`deny` 三组；按官方文档，判定时先看 `deny`，再看 `ask`，最后看 `allow`，禁止的不会被放行清单放开。禁止读取的规则只管宿主认得出的读法：试验中，所用的工具都已放行，另在 `deny` 中写一条 `Read(./secret.txt)`，读文件工具和 `cat secret.txt` 被拒，一段 Python 和 `grep -r` 却读到了这个文件。要挡住后两种读法，靠下一节的沙箱：保留这条规则，开启沙箱，并关闭那一节所说的出口之后，这两条命令都报 `Operation not permitted`（见#tabref(<table-runs>, row: [禁止读取的规则])）。
 
 Codex 把“能触及什么”和“何时询问人”拆成两个选项。`--sandbox`（沙箱，下一节讲）决定智能体能触及什么：`read-only`、`workspace-write`、`danger-full-access`。`--ask-for-approval` 决定何时询问人：`on-request`，由模型判断何时询问；`never`，从不询问，命令失败的结果直接交回模型。两项也可以写进 `~/.codex/config.toml`，键名是 `sandbox_mode` 和 `approval_policy`。按要做的事，两个宿主的设置对照如下：
 

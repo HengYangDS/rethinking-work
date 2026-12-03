@@ -16,13 +16,14 @@ practice, appendix or closing section the page belongs to, and with its title.
 
 The edition SHALL number every table through the book in reading order and SHALL set the number and a title centred
 above the table's top line. Where a table continues on the next page, the edition SHALL repeat its header under
-「表 N（续）」, and a reference to a table SHALL print its number from the table.
+「表 N（续）」, and a reference to a table SHALL print its number from the table and, when the table stands in another
+chapter, practice or appendix, that place.
 
 #### Scenario: A table is added or moved
 
 - **WHEN** a table is inserted, removed or moved in the reading order
-- **THEN** every table's number and every reference to a table follow the new order without an edit at a table or a
-  reference, and the build fails and names the table when a table has no title.
+- **THEN** every table's number, and the number and place in every reference to a table, follow the new order without
+  an edit at a table or a reference, and the build fails and names the table when a table has no title.
 
 #### Scenario: A table continues on the next page
 

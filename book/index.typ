@@ -12,7 +12,7 @@
   "技能": "ji4 neng2",
   "决策负责人": "jue2 ce4 fu4 ze2 ren2",
   "可逆": "ke3 ni4",
-  "六个性质": "liu4 ge4 xing4 zhi4",
+  "六个性质（模型的）": "liu4 ge4 xing4 zhi4",
   "评审人": "ping2 shen3 ren2",
   "求实": "qiu2 shi2",
   "认知带宽": "ren4 zhi1 dai4 kuan1",

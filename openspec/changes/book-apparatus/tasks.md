@@ -24,10 +24,11 @@ B2, without its figures). New scope enters as a task here before it is worked.
 
 ## 4. Pages and acceptance
 
-- [x] 4.1 The edition stays within 200 pages; done when `tests/test_layout.py` and `tests/test_publication.py` pass in a
-      ticket (`layout-17b1342ddf7e`, 199 pages).
-- [x] 4.2 Every page is looked at; done when each page has been read for a fault of its head, its tables' titles and
-      the index, and each fault found is fixed or recorded in the design (`book-apparatus/look/findings.md`: none).
+- [ ] 4.1 The edition stays within 200 pages; done when `tests/test_layout.py` and `tests/test_publication.py` pass in a
+      ticket on the head that carries the readers' agreed wording.
+- [ ] 4.2 Every page is looked at; done when each page has been read for a fault of its head, its tables' titles and
+      the index, and each fault found is fixed or recorded in the design (`book-apparatus/look/findings.md`: none on
+      `ce03d1f`; the pages the agreed wording changes are looked at again).
 - [ ] 4.3 The book edit is reviewed; done when its commands review and reading are recorded in `reviews.toml`.
 
 ## 5. Verification
