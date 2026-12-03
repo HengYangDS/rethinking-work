@@ -290,6 +290,7 @@ class EditionLayout(edition.Edition):
                     words
                     and ideograph(words[0].text or "")
                     and flush(following)
+                    and top(following) is not None
                     and top(following) < bound - 4
                 ):
                     line_steps.append((page, top(following) - top(first)))
