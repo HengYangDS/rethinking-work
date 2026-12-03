@@ -145,7 +145,11 @@ itself claim editorial acceptance.
 
 - `tests/test_layout.py` reads a body line's top from its first word that opens with an ideograph and stands one body
   size tall: an ideograph inside an inline command is set smaller in the code face, so a line that opened with
-  「echo … >> 文件」 measured its paragraph step 2.9 pt short while it stood exactly in place.
+  「echo … >> 文件」 measured its paragraph step 2.9 pt short while it stood exactly in place. A line with no word at
+  the body size is left unmeasured rather than misread.
+- A citation of the closing, the afterword or the index fails the compile (`chapter-name`) instead of printing
+  「附录 终」, 「附录 记」 or 「附录 」. The continuation and running-head checks also refuse a table's repeated header
+  placed on another table's pages, and a head check that reads no chapter opening.
 - Chapter 18's unattended task no longer hands the query to the agent. Under the allowlist the book printed, a
   command with the allowed opening ran another program and read and wrote files outside the working directory; the
   script now runs the reviewed query itself, checks a trading calendar first and fails when the calendar is missing or

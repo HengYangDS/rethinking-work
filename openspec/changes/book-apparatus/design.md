@@ -104,7 +104,21 @@ continued on the next page repeat its header under 「表××（续）」 or 「
    「文件」, set smaller in the code face, so the step measured 2.9 pt short, while the line's body characters stand
    exactly one line under the line above. The check now reads the top of the line's first word that opens with an
    ideograph and stands one body size tall: a word inside a command is shorter, and a word joined to a Latin quotation
-   mark is taller (taking the highest such top instead was tried and misread 185 lines with quotation marks).
+   mark is taller (taking the highest such top instead was tried and misread 185 lines with quotation marks). p. 83's
+   line has no word at the body size, so the check does not measure it; its step was measured by hand, 16.0 pt
+   (531.65 → 547.65 → 563.65 pt).
+7. **What the independent review found is answered in code or here.** The review of `95bba2c..b12f34f` found nothing
+   that prints a wrong number, page or label. Of its five suggestions, three are taken: the continuation check now
+   bounds a continued page between its own table's start and the next table's (a repeated header carrying the wrong
+   number would have passed); the running-head check asserts that the chapter marks it reads are not empty; and
+   `chapter-name` refuses a mark that is neither a digit, a practice nor a letter, so a citation of the closing,
+   the afterword or the index fails the compile instead of printing 「附录 终」. Two are answered here. The layout
+   check's step from a line to a following line without a body-size word stays skipped, not measured from the old
+   first ideograph: that word sits lower in the code face, and measuring from it is exactly the 2.9 pt misread on
+   p. 83 this Change repairs; the review's own scan found no body paragraph line in the book that the skip hides, and a
+   paragraph set wholly in the code face is recorded as the one case it would hide. 「作保」's mark stays at
+   `invariants.typ:50`, the sentence that says what it is (a practice that stands surety for a condition, with three
+   examples); the quick reference's one-line entry is a summary of that passage, not its explanation.
 
 ## Risks / Trade-offs
 
