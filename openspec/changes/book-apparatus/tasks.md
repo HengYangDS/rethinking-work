@@ -12,7 +12,7 @@ B2, without its figures). New scope enters as a task here before it is worked.
 
 - [ ] 2.1 `matrix` numbers each table in reading order and sets its title above it, with 「表 N（续）」 on a continued
       page; done when the build refuses a table without a title and a check reads each table's number and title.
-- [ ] 2.2 Every table in `book/` has a title, and the seven citations at a distance cite their table by number; done
+- [ ] 2.2 Every table in `book/` has a title, and the fifteen citations at a distance cite their table by number; done
       when the edition builds without a warning.
 
 ## 3. Index

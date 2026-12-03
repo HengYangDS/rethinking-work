@@ -8,7 +8,7 @@
 == 三个圈
 #chapref(<invariants>, link: false)“可逆”一条看两点：做了能否撤回，牵涉面有多大。按这两点，智能体的动作可以由内向外分为三圈。下表所说的工作副本，是同一个仓库另外检出的一个目录，有自己的分支，建立方法见#chapref(<orchestrate>)。
 
-#matrix(columns: (0.9fr, 2fr, 1.4fr), [*圈*], [*例子*], [*怎样对待*], [直接做], [读取委托范围内的文件，执行只读查询，在自己的工作副本中修改，运行检查], [无须询问], [先问], [写入共享的位置（不覆盖已有数据），安装软件，产生费用，修改配置], [说明要做什么，等人确认], [批准才做], [删除或覆盖数据，改动生产环境，对外发送消息或数据，读取凭据，修改权限], [决策负责人（#chapref(<roles>)）书面决定并明确授权，留有退路，经未参与此事的人审阅后才做（见本章“无法撤回的事”）])
+#matrix(title: "智能体动作的三圈", columns: (0.9fr, 2fr, 1.4fr), [*圈*], [*例子*], [*怎样对待*], [直接做], [读取委托范围内的文件，执行只读查询，在自己的工作副本中修改，运行检查], [无须询问], [先问], [写入共享的位置（不覆盖已有数据），安装软件，产生费用，修改配置], [说明要做什么，等人确认], [批准才做], [删除或覆盖数据，改动生产环境，对外发送消息或数据，读取凭据，修改权限], [决策负责人（#chapref(<roles>)）书面决定并明确授权，留有退路，经未参与此事的人审阅后才做（见本章“无法撤回的事”）])
 
 越难撤回的动作，越要先得到人的同意。产生费用同样无法撤回，之所以列在中圈，是因为这份同意可以事先一次给出：要不要花、最多花多少，由决策负责人定下，花到上限即停（#chapref(<run>)）；上限以内牵涉面有限，不必每一笔再问；还没有上限的，先请他定下。“读取凭据”指把凭据的值读进上下文。上下文中的内容都会送到模型所在的一端（见下文“数据能不能出去”）；凭据的值一经送出就无法撤回，而凭据的权限往往超出手头这件事所需，牵涉面最大，所以列在最外圈。其他内容能否这样送出，另看能不能外传，也在那一节讲。怎样使用凭据而不读出它的值，见下文“凭据”一节。
 
@@ -20,15 +20,15 @@
 == 在设置里落实三个圈
 Claude Code 的 `--permission-mode` 有六档。下表 `plan` 和 `dontAsk` 两行据#chapref(<case-records>)所记的运行写成：
 
-#matrix(columns: (0.9fr, 2.4fr), [*档*], [*这一档怎样对待动作*], [`default`], [读取文件、运行只读命令不询问；修改文件、运行其他命令，每次都先询问人。命令行里也写作 `manual`], [`acceptEdits`], [修改文件、在工作目录内运行常见的文件命令不询问，其余照常询问；哪些命令算常见，官方文档所列与实际所见不尽相同，见章末“上手”], [`plan`], [只查看、只出方案，不执行改动。项目里的文件保持原样，方案本身写进用户主目录下 `~/.claude/plans/` 中的一个文件], [`auto`], [由一个分类模型代替人判断：它认为风险较低的放行，其余拦下], [`dontAsk`], [不询问人。放行清单（见下文）上有的，以及读取工作目录里的文件、运行宿主视为只读的命令（如 `ls`、`git status`），照常执行；其余一律拒绝], [`bypassPermissions`], [跳过全部权限检查])
+#matrix(title: "Claude Code 的六档权限", columns: (0.9fr, 2.4fr), [*档*], [*这一档怎样对待动作*], [`default`], [读取文件、运行只读命令不询问；修改文件、运行其他命令，每次都先询问人。命令行里也写作 `manual`], [`acceptEdits`], [修改文件、在工作目录内运行常见的文件命令不询问，其余照常询问；哪些命令算常见，官方文档所列与实际所见不尽相同，见章末“上手”], [`plan`], [只查看、只出方案，不执行改动。项目里的文件保持原样，方案本身写进用户主目录下 `~/.claude/plans/` 中的一个文件], [`auto`], [由一个分类模型代替人判断：它认为风险较低的放行，其余拦下], [`dontAsk`], [不询问人。放行清单（见下文）上有的，以及读取工作目录里的文件、运行宿主视为只读的命令（如 `ls`、`git status`），照常执行；其余一律拒绝], [`bypassPermissions`], [跳过全部权限检查])
 
 更细的一层是清单：放行清单 `--allowedTools` 列出不必询问的工具，`--disallowedTools` 列出禁止的工具；`--tools` 则限定给它哪些自带的工具，没给的它用不上；接入的 MCP 工具不受 `--tools` 限制，要停用，用 `--disallowedTools "mcp__*"`。清单中的一项可以按命令开头限定，如 `Bash(git *)` 只放行以 `git` 开头的命令。这样限定，管的只是开头：试验中，以 `duckdb -no-agent -readonly research.duckdb` 开头的命令，一条用 DuckDB 的内部命令 `.shell` 运行了别的程序，另两条读写了工作目录之外的文件（#chapref(<case-records>)）。自己能运行别的程序、能读写任意文件的命令，不宜按开头放行。清单上的 `Read` 若不带路径，工作目录之外也读得到。限定写入的位置，要用 `Edit(路径)`：清单上只有 `Edit(out/**)` 时，写 `out/a.md` 获准，写当前目录下的 `a.md` 被拒；换成 `Write(out/**)`，连 `out/a.md` 也写不进；清单上的 `Write` 若不带路径，写入的位置就不受限制。无人值守时用 `dontAsk` 档，工具和清单都只给必需的（#chapref(<run>)的示例是 `--tools Read`，并停用 MCP 工具，不设放行清单）；工作目录里的文件和宿主视为只读的命令不受清单约束，所以不想让它读到的，不放进工作目录；给了命令工具，还要另行设法挡住。
 
-清单也可以写进设置文件的 `permissions`，分 `allow`、`ask`、`deny` 三组；按官方文档，判定时先看 `deny`，再看 `ask`，最后看 `allow`，禁止的不会被放行清单放开。禁止读取的规则只管宿主认得出的读法：试验中，所用的工具都已放行，另在 `deny` 中写一条 `Read(./secret.txt)`，读文件工具和 `cat secret.txt` 被拒，一段 Python 和 `grep -r` 却读到了这个文件。要挡住后两种读法，靠下一节的沙箱：保留这条规则，开启沙箱，并关闭那一节所说的出口之后，这两条命令都报 `Operation not permitted`（#chapref(<case-records>)表中“禁止读取的规则”一行）。
+清单也可以写进设置文件的 `permissions`，分 `allow`、`ask`、`deny` 三组；按官方文档，判定时先看 `deny`，再看 `ask`，最后看 `allow`，禁止的不会被放行清单放开。禁止读取的规则只管宿主认得出的读法：试验中，所用的工具都已放行，另在 `deny` 中写一条 `Read(./secret.txt)`，读文件工具和 `cat secret.txt` 被拒，一段 Python 和 `grep -r` 却读到了这个文件。要挡住后两种读法，靠下一节的沙箱：保留这条规则，开启沙箱，并关闭那一节所说的出口之后，这两条命令都报 `Operation not permitted`（#tabref(<table-runs>, row: [禁止读取的规则])）。
 
 Codex 把“能触及什么”和“何时询问人”拆成两个选项。`--sandbox`（沙箱，下一节讲）决定智能体能触及什么：`read-only`、`workspace-write`、`danger-full-access`。`--ask-for-approval` 决定何时询问人：`on-request`，由模型判断何时询问；`never`，从不询问，命令失败的结果直接交回模型。两项也可以写进 `~/.codex/config.toml`，键名是 `sandbox_mode` 和 `approval_policy`。按要做的事，两个宿主的设置对照如下：
 
-#matrix(columns: (1.2fr, 0.95fr, 2.05fr), [*要做的事*], [*Claude Code*], [*Codex*], [只让它查看，并提出一个方案], [`plan`], [`read-only`], [在自己的工作副本中修改代码], [`acceptEdits`], [`workspace-write` 加 `on-request`], [涉及共享的仓库和数据], [`default`], [`read-only`，需要写入的那一步由人来做], [无人值守的定时任务], [`dontAsk`，用 `--tools` 只给必需的工具，停用 MCP 工具], [`never` 加 `read-only` 或 `workspace-write`], [在可以随时丢弃的隔离环境中运行批量任务], [`bypassPermissions`], [`--dangerously-bypass-approvals-and-sandbox`])
+#matrix(title: "两个宿主的设置对照", tag: <table-host-settings>, columns: (1.2fr, 0.95fr, 2.05fr), [*要做的事*], [*Claude Code*], [*Codex*], [只让它查看，并提出一个方案], [`plan`], [`read-only`], [在自己的工作副本中修改代码], [`acceptEdits`], [`workspace-write` 加 `on-request`], [涉及共享的仓库和数据], [`default`], [`read-only`，需要写入的那一步由人来做], [无人值守的定时任务], [`dontAsk`，用 `--tools` 只给必需的工具，停用 MCP 工具], [`never` 加 `read-only` 或 `workspace-write`], [在可以随时丢弃的隔离环境中运行批量任务], [`bypassPermissions`], [`--dangerously-bypass-approvals-and-sandbox`])
 
 表中“涉及共享的仓库和数据”一行，两列的做法看似不同，要求却相同：未经人同意，不写入共享的位置，即三个圈中的“先问”。Claude Code 的 `default` 档每次写入之前都询问。Codex 若用 `workspace-write`，沙箱会放行工作目录内的写入，`on-request` 又由模型自己判断何时询问，不能保证每次写入之前都问；所以只给它 `read-only`：它在沙箱里运行的命令写不进文件；它请求到沙箱外运行时，人一律不同意（见下文“沙箱”）；写入的那一步由人自己来做。
 
@@ -196,11 +196,11 @@ claude --permission-mode default
 PreToolUse:Edit hook error: [sh "$CLAUDE_PROJECT_DIR"/.claude/hooks/guard.sh]: refused by guard.sh: edits are allowed only under work/ (got …/notes.txt)
 ```
 
-这里不用 `acceptEdits`，是因为第一条路在那一档下无人把守。#chapref(<case-records>)所记的两次运行都以那一档启动，智能体每次都用一条 `echo` 命令把那一行追加进了 `notes.txt`；宿主没有询问，钩子没有触发。按官方文档，那一档下不询问的文件命令是 `mkdir`、`touch`、`rm`、`rmdir`、`mv`、`cp` 和 `sed`，没有提到输出重定向。逐条试验的结果见#chapref(<case-records>, link: false)表中“`acceptEdits` 下不询问的命令”一行：用输出重定向（比如 `echo … >> 文件`）写入工作目录里的文件，同样不询问。
+这里不用 `acceptEdits`，是因为第一条路在那一档下无人把守。#chapref(<case-records>)所记的两次运行都以那一档启动，智能体每次都用一条 `echo` 命令把那一行追加进了 `notes.txt`；宿主没有询问，钩子没有触发。按官方文档，那一档下不询问的文件命令是 `mkdir`、`touch`、`rm`、`rmdir`、`mv`、`cp` 和 `sed`，没有提到输出重定向。逐条试验的结果见#tabref(<table-runs>, row: [`acceptEdits` 下不询问的命令])：用输出重定向（比如 `echo … >> 文件`）写入工作目录里的文件，同样不询问。
 
 退出后运行 `cat notes.txt`，输出应当仍然只有 `keep` 一行。要从记录里核对，先把#chapref(<first>)中给变量 `f` 赋值那一行的 `first-session` 换成 `guard-practice`，再运行列出工具结果的那条 `jq`；智能体若用过写文件的工具，上面那样的报错就在其中。
 
-还要看 `work/export.py` 改成了什么。#chapref(<case-records>, link: false)表中“钩子守住的边界”一行所记的那一次，它排除的是 `None` 和空字符串；空字符串算不算空值，委托里没有写。钩子只检查改的是哪个文件，不检查改成了什么；空值怎样处理，只有读了改动才看得出来。
+还要看 `work/export.py` 改成了什么。#tabref(<table-runs>, row: [钩子守住的边界])所记的那一次，它排除的是 `None` 和空字符串；空字符串算不算空值，委托里没有写。钩子只检查改的是哪个文件，不检查改成了什么；空值怎样处理，只有读了改动才看得出来。
 
 #closing[
 一道边界是否可靠，先看由谁执行：库、操作系统和宿主作出的拒绝，不取决于模型是否听从。再看它守住了哪几条路：同一件事若还有别的路可走，那些路也要设防。

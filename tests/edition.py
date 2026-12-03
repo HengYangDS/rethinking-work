@@ -37,13 +37,18 @@ FACTS = {
     "openings": f"query(heading.where(level: 1)).map(it => {PLACE})",
     "blocks": f"(query(table) + query(<sample-box>) + query(<card>) + query(<lead-in>))"
     f".map(it => {PLACE})",
-    # Each table's columns, its cells as text, and the horizontal alignment given to each column.
+    # Each table's columns, its cells as text without the title row, and the horizontal alignment
+    # given to each column.
     "tables": '{ import "/publication/layout/style.typ": plain-text;'
     " query(table).map(t => (columns: t.columns.len(),"
     " cells: t.children"
     ".map(c => if c.func() == table.header { c.children } else { (c,) }).flatten()"
+    '.filter(c => c.at("colspan", default: 1) == 1)'
     ".map(c => plain-text(c.body).trim()),"
     " align: range(t.columns.len()).map(x => repr((t.align)(x, 1).x)))) }",
+    # Each numbered table in reading order: the page it starts on and its title.
+    "table titles": '{ import "/publication/layout/style.typ": plain-text;'
+    " query(<table-start>).map(it => (page:it.location().page(), title:plain-text(it.value))) }",
     **{f"block {end}s": f"query(<block-{end}>).map(it => {PLACE})" for end in ("start", "end")},
     # Each figure drawn from `diagrams/`: the diagram it names and its alternative text.
     "figures": "query(figure.where(kind: image)).map(it => (source:"

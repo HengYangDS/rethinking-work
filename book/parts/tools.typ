@@ -10,7 +10,7 @@
 == 常用的四种方式
 让智能体增加一种能力，或者让某件事每次必定发生，目前常见的有四种方式。表中的名称只是当前的通行说法，区分这四种方式，看的是各自承担的职能。
 
-#matrix(columns: (0.8fr, 1.6fr, 1.4fr, 1.2fr), [*方式*], [*含义*], [*适合*], [*确认可用的标准*], [命令行], [直接运行已有的命令], [查询、测试、构建、版本管理], [在实际使用的宿主中，智能体从输入到输出完整运行过一遍], [结构化工具], [按通行的协议（MCP）接入，带有名称、说明、参数格式和返回格式], [参数和返回格式须严格规定的查找和操作], [在实际使用的宿主中，智能体能找到工具、完成调用并读取结果], [技能（Skill）], [写成文字的操作步骤，可附脚本和参考材料，遇到相符的任务才读入], [反复进行、步骤稳定的事], [在一项实际任务中，智能体确实选中了这份技能，完整读过，并按其中的做法执行], [钩子（Hook）], [某件事发生时，由宿主固定执行的动作，不经过模型判断], [每一次都必须发生的事], [触发后成功、触发后失败、停用三种情形都已分别试过])
+#matrix(title: "增加能力的四种方式", columns: (0.8fr, 1.6fr, 1.4fr, 1.2fr), [*方式*], [*含义*], [*适合*], [*确认可用的标准*], [命令行], [直接运行已有的命令], [查询、测试、构建、版本管理], [在实际使用的宿主中，智能体从输入到输出完整运行过一遍], [结构化工具], [按通行的协议（MCP）接入，带有名称、说明、参数格式和返回格式], [参数和返回格式须严格规定的查找和操作], [在实际使用的宿主中，智能体能找到工具、完成调用并读取结果], [技能（Skill）], [写成文字的操作步骤，可附脚本和参考材料，遇到相符的任务才读入], [反复进行、步骤稳定的事], [在一项实际任务中，智能体确实选中了这份技能，完整读过，并按其中的做法执行], [钩子（Hook）], [某件事发生时，由宿主固定执行的动作，不经过模型判断], [每一次都必须发生的事], [触发后成功、触发后失败、停用三种情形都已分别试过])
 
 能用一条现成的命令配合一份技能解决的，先这样做。需要严格规定参数和返回格式时，再接入结构化工具。每次都必须发生的事，比如改完文件运行一遍格式检查，交给钩子，不靠模型自己记得去做。
 
@@ -23,7 +23,7 @@
 
 常用的几种命令行工具如下，每种只负责一类事：
 
-#matrix(columns: (1fr, 3fr), [*要做的事*], [*工具与命令示例*], [按字面查找文本], [ripgrep \ `rg -n 'return_bps' exercises/cases`], [按语法结构查找代码], [ast-grep \ `ast-grep run --lang python --pattern 'row["return_bps"]' .`], [按语义查找代码], [semble \ `semble search "…" <目录> --top-k 3`], [查找调用关系], [code-review-graph \ `code-review-graph query callers_of <名称> --repo .`], [比较两个文件的结构], [difftastic \ `difft --display inline a.py b.py`], [计算和比对数据], [DuckDB \ `duckdb -no-agent -csv -f query.sql`], [比较两版接口说明], [oasdiff \ `oasdiff breaking before.yaml after.yaml --format json --fail-on ERR`], [从 JSON 中选取字段], [jq \ `jq '.[0] | {id, operation, path}'`], [验证程序行为], [unittest \ `EXPORT_MODULE=export_bug python3 -B -m unittest -v test_export.py`])
+#matrix(title: "常用的命令行工具", tag: <table-cli-tools>, columns: (1fr, 3fr), [*要做的事*], [*工具与命令示例*], [按字面查找文本], [ripgrep \ `rg -n 'return_bps' exercises/cases`], [按语法结构查找代码], [ast-grep \ `ast-grep run --lang python --pattern 'row["return_bps"]' .`], [按语义查找代码], [semble \ `semble search "…" <目录> --top-k 3`], [查找调用关系], [code-review-graph \ `code-review-graph query callers_of <名称> --repo .`], [比较两个文件的结构], [difftastic \ `difft --display inline a.py b.py`], [计算和比对数据], [DuckDB \ `duckdb -no-agent -csv -f query.sql`], [比较两版接口说明], [oasdiff \ `oasdiff breaking before.yaml after.yaml --format json --fail-on ERR`], [从 JSON 中选取字段], [jq \ `jq '.[0] | {id, operation, path}'`], [验证程序行为], [unittest \ `EXPORT_MODULE=export_bug python3 -B -m unittest -v test_export.py`])
 
 DuckDB 有一种专供智能体阅读的输出模式。三个条件同时满足时，它就改用这种模式：环境中有表明调用者是智能体的变量，比如 `AI_AGENT`；输出不直接显示在终端上，比如经管道交给另一个程序；命令里也没有规定输出格式。可以在终端里模拟一次智能体的调用：
 
@@ -39,7 +39,7 @@ AI_AGENT=1 duckdb -csv -c "select 1 as a, 'x' as b" | cat
 == 一个结构化工具由什么构成
 对模型来说，一个结构化工具就是几栏文字。
 
-#matrix(columns: (0.6fr, 2.4fr), [*项目*], [*内容*], [名称], [查询快照], [说明], [按冻结时刻，返回研究范围内每只证券当时可用的值。只读。], [参数], [冻结时刻，须带时区；范围的名称], [返回], [每只证券一行：值、版本、没有值的原因], [出错时], [时刻未带时区：拒绝执行，并说明缺少什么])
+#matrix(title: "一个结构化工具的组成", columns: (0.6fr, 2.4fr), [*项目*], [*内容*], [名称], [查询快照], [说明], [按冻结时刻，返回研究范围内每只证券当时可用的值。只读。], [参数], [冻结时刻，须带时区；范围的名称], [返回], [每只证券一行：值、版本、没有值的原因], [出错时], [时刻未带时区：拒绝执行，并说明缺少什么])
 
 模型看得到的只有这几栏，是否调用这个工具、参数怎样填写，都以此为依据；说明含糊，它就只能猜测。写工具说明与#chapref(<delegate>)讲的写委托道理相同：把对方无从知道的写进去。
 
@@ -107,7 +107,7 @@ lrwxr-xr-x@ 1 … check-export -> /var/folders/…/.skills-manager/skills/check-
 == 使用外来技能之前
 一份技能里的文字，智能体会当作做法去执行；附带的脚本，会以你的权限运行。因此，从别处得来的技能和从网上下载的程序一样，使用之前要检查。skill-scanner 是做这项检查的一种工具：它用一组规则扫描技能目录中的每个文件，标出可疑之处，并按严重程度分级；默认不调用模型。
 
-规则查得出写在脚本里的意图。同类的意图写成 `SKILL.md` 里的一步，能否标出，取决于措辞是否命中规则：本章“上手”最后一项的那种写法，扫描器判为安全；换一种写法，就判为不安全，最高严重级别为 `HIGH`（各次扫描见#chapref(<case-records>)表中“外来技能的扫描”一行）。判断一段文字的用意，要靠人去读，或者让 skill-scanner 调用模型来分析（`--use-llm`，需要模型服务的 API 密钥）。扫描通过，只说明没有哪条规则把它判为不安全。
+规则查得出写在脚本里的意图。同类的意图写成 `SKILL.md` 里的一步，能否标出，取决于措辞是否命中规则：本章“上手”最后一项的那种写法，扫描器判为安全；换一种写法，就判为不安全，最高严重级别为 `HIGH`（各次扫描见#tabref(<table-runs>, row: [外来技能的扫描])）。判断一段文字的用意，要靠人去读，或者让 skill-scanner 调用模型来分析（`--use-llm`，需要模型服务的 API 密钥）。扫描通过，只说明没有哪条规则把它判为不安全。
 
 == 钩子
 钩子写在宿主的设置文件中。一条钩子规定在什么事件发生时运行什么命令，还可以设定超时。常用的事件有会话开始、用户发言、工具调用前后、智能体每次答完和上下文压缩之后；工具调用前后的钩子可以只对指定的工具生效。下面这一条，本章“上手”要装进项目的 `.claude/settings.json`：
@@ -182,7 +182,7 @@ claude --permission-mode default --strict-mcp-config --mcp-config /tmp/mcp-sembl
 f=$(/bin/ls -t ~/.claude/projects/*search-practice*/*.jsonl | head -1)
 ```
 
-#chapref(<case-records>)表中“一个 MCP 服务”一行记录了一次单独运行的试验，以 `claude -p` 启动、不进入交互。这次运行中，智能体先调用 semble 的 `search`，列表的第一行就是 `mcp__semble__search`；它找到两个 `export_rows`，随后按委托的要求读代码确认：在一条命令里用 `grep` 查找这个函数名出现的位置，再用 `cat` 读了两个函数所在的文件。
+#tabref(<table-runs>, row: [一个 MCP 服务])记录了一次单独运行的试验，以 `claude -p` 启动、不进入交互。这次运行中，智能体先调用 semble 的 `search`，列表的第一行就是 `mcp__semble__search`；它找到两个 `export_rows`，随后按委托的要求读代码确认：在一条命令里用 `grep` 查找这个函数名出现的位置，再用 `cat` 读了两个函数所在的文件。
 
 接着安装一条钩子和一份技能。
 
@@ -219,7 +219,7 @@ EOF
 
 完成后退出，先打开 `.claude/hook.log`：钩子每运行一次记录一行，`exit=` 后面是测试的退出码。再用 `git diff` 查看改动，应当只多出那一行文档字符串；不想保留，就运行 `git checkout export.py`。
 
-#chapref(<case-records>)表中“钩子”一行记录了两次单独运行的试验，用的是当时的委托，以 `claude -p` 启动、不进入交互。两次运行中，智能体都改了三次文件，日志也都是三行，`exit=` 后面依次是 0、1、0。只有在第二次修改之后，智能体才收到一条标为 `PostToolUse:Edit hook blocking error` 的报错。这两次运行的报告都写明这条反馈来自钩子，不是它自己运行测试得到的。
+#tabref(<table-runs>, row: [钩子])记录了两次单独运行的试验，用的是当时的委托，以 `claude -p` 启动、不进入交互。两次运行中，智能体都改了三次文件，日志也都是三行，`exit=` 后面依次是 0、1、0。只有在第二次修改之后，智能体才收到一条标为 `PostToolUse:Edit hook blocking error` 的报错。这两次运行的报告都写明这条反馈来自钩子，不是它自己运行测试得到的。
 
 另有四次按当时书中的步骤在终端里交互运行：其中三次的报告同样写明反馈来自钩子，另一次却说钩子似乎没有触发，而那条报错就在它收到的内容里。所以报告的说法仍须对照钩子日志核实。
 
@@ -248,7 +248,7 @@ description: Use when asked to check, verify or review a change to export.py in 
 f=$(/bin/ls -t ~/.claude/projects/*tools-practice*/*.jsonl | head -1)
 ```
 
-#chapref(<case-records>, link: false) 表中“技能”一行记录了两次单独运行的试验，以 `claude -p` 启动、不进入交互。两次运行中，委托的那句话都没有提到这份技能，智能体第一步调用的却正是它，列表的第一行是 `Skill`；接着它用一条命令查看了那次提交，并运行了测试。交回的报告都分为技能要求的三部分。
+#tabref(<table-runs>, row: [技能])记录了两次单独运行的试验，以 `claude -p` 启动、不进入交互。两次运行中，委托的那句话都没有提到这份技能，智能体第一步调用的却正是它，列表的第一行是 `Skill`；接着它用一条命令查看了那次提交，并运行了测试。交回的报告都分为技能要求的三部分。
 
 如果智能体没有调用这份技能，先检查描述那一行：它是否选中一份技能，主要依据就是这一行。
 

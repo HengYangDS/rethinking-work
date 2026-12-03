@@ -294,6 +294,25 @@ class PublicationInputs(edition.Edition):
                 rest = rest.replace(part, "", 1)
             self.assertEqual(rest, "", f"page {number}")
 
+    def test_tables_stand_under_their_numbers_and_titles(self):
+        # Tables are numbered in reading order; each one's number and title stand over it on the
+        # page where it starts, and a later page of a table that continues stands under 表 N（续）.
+        tables = self.fact("table titles")
+        self.assertEqual(len(tables), self.fact("count table"))
+        pages = [
+            "".join(word.text or "" for word in page.findall(".//pdf:word", edition.NS))
+            for page in self.pages()
+        ]
+        for number, table in enumerate(tables, 1):
+            with self.subTest(table=number):
+                self.assertTrue(table["title"].strip())
+                heading = f"表{number}{table['title'].replace(' ', '')}"
+                self.assertIn(heading, pages[table["page"] - 1])
+        for page, text in enumerate(pages, 1):
+            for number in re.findall(r"表(\d+)（续）", text):
+                with self.subTest(page=page, table=number):
+                    self.assertLess(tables[int(number) - 1]["page"], page)
+
     def test_practice_chapters_name_their_exercise_cases(self):
         start = self.fact("practice page")
         end = self.fact("closing page")
