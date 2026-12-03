@@ -27,7 +27,7 @@
 
 #partspan("一个人", "一群人")各附一组练习，每组配有要点，把其中的做法归结为几条。#chapref(<first>)带读者在自己的机器上与智能体完成第一次会话；#partref("智能体")其余各章，以及#chapspan(<run>, <evaluate>, link: false)和#chapref(<shared>, link: false)，末尾都设有一节“上手”。练习和“上手”要用到的现成文件，收录在随书的练习包中，见#chapref(<companion>)。
 
-刚加入团队的读者，可以先读篇幅不长的#partref("根")，接着读#partref("智能体")，亲手完成#chapref(<first>, link: false)的第一次会话，再回头读#partref("一个人")。带领团队的读者，可以先读#partref("根", "一群人", "人")。常用命令、清单、用语和要点索引见#chapref(<quickref>)。书中用到的工具及其职能，#chapref(<toolmap>)按#chapref(<agent>)划分的层次列出，不属于这几层的排在后面。
+刚加入团队的读者，可以先读篇幅不长的#partref("根")，接着读#partref("智能体")，亲手完成#chapref(<first>, link: false)的第一次会话，再回头读#partref("一个人")。带领团队的读者，可以先读#partref("根", "一群人", "人")。常用命令、核对清单、用语和做法清单索引见#chapref(<quickref>)。书中用到的工具及其职能，#chapref(<toolmap>)按#chapref(<agent>)划分的层次列出，不属于这几层的排在后面。
 
 #pagebreak()
 #heading(level: 1, outlined: false)[目录]<contents>
