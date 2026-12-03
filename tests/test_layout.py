@@ -381,7 +381,7 @@ class EditionLayout(edition.Edition):
 # Every kind of block the manuscript sets after a paragraph, as the manuscript writes it.
 SPECIMEN_BLOCKS = (
     "```sh\necho x\n```",
-    "#matrix(columns: (1fr, 1fr), [*甲*], [*乙*], [表一], [表二])",
+    '#matrix(title: "表题", columns: (1fr, 1fr), [*甲*], [*乙*], [表一], [表二])',
     '#note("注", [框内文字。])',
     "#card[卡][- 卡项一\n- 卡项二]",
     "- 列项一\n- 列项二",

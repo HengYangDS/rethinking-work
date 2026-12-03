@@ -416,20 +416,56 @@
     if filled.len() > 0 and filled.all(number-cell) { right } else { left }
   })
 }
-#let matrix(columns: (1.05fr, 1.4fr, 1.55fr), ..args) = {
-  // A table that continues on the next page repeats its header and keeps each row whole. Like a
-  // list, it has no space of its own: it takes the paragraph step after a lead-in and counts as a
-  // paragraph for what follows it.
+// A table takes the next number in reading order and a title (CY/T 170—2019 4.2.1, 4.2.2), numbered through the book
+// as the figures are (4.2.1.6). Number and title stand centred over the table's top line, one character's space apart,
+// in the sans face, bold, at the table's size (7.2.1, 7.3.2), and stay on the page where the table starts. A table that
+// continues on the next page repeats its header there under 表 N（续） (7.4.2.2): the header's first row is empty on the
+// table's first page. The compile fails on a table without a title. A table that the text cites from elsewhere carries
+// a label, and `tabref` prints its number.
+#let table-number = counter("book-table")
+#let matrix(title: none, tag: none, columns: (1.05fr, 1.4fr, 1.55fr), ..args) = {
+  let cells = args.pos()
+  if title == none { panic("matrix: the table headed " + repr(plain-text(cells.first())) + " has no title") }
+  // A table that continues on the next page repeats its header and keeps each row whole. Its title
+  // stands two units under the text above, after the paragraph step that follows a lead-in, and the
+  // table counts as a paragraph for what follows it.
   context if last-set.get() == "lead-in" { v(par.spacing) }
   set par(justify: false, first-line-indent: 0pt, leading: 4.5pt, spacing: 2 * space)
   set text(size: type-size.table)
   set table.cell(breakable: false)
-  let cells = args.pos()
-  let aligns = column-align(cells, columns.len())
-  flow-block(width: 100%, table(columns: columns, align: (x, _) => aligns.at(x) + top, inset: (x: 2 * space, y: 1.5 * space),
+  let n = columns.len()
+  let aligns = column-align(cells, n)
+  let heading = table.cell(colspan: n, align: center, stroke: (top: none, x: none), inset: 0pt, context {
+    let first = query(selector(<table-start>).before(here())).last().location().page()
+    if here().page() != first {
+      block(inset: (bottom: 1.5 * space), text(font: sans-face, weight: "bold")[表 #table-number.get().first()（续）])
+    }
+  })
+  table-number.step()
+  block(above: 2 * space, below: 1.5 * space, sticky: true, width: 100%, align(center, text(font: sans-face, weight: "bold",
+    [表 #context table-number.get().first()#h(1em)#title])))
+  flow-block(width: 100%, above: 0pt, [#metadata([#title])<table-start>#if tag != none [#metadata("table")#tag]#table(
+    columns: columns, align: (x, _) => aligns.at(x) + top, inset: (x: 2 * space, y: 1.5 * space),
     stroke: (x: none, y: .4pt + rule),
-    table.header(..cells.slice(0, columns.len())), ..cells.slice(columns.len())))
+    table.header(heading, ..cells.slice(0, n)), ..cells.slice(n))])
   last-set.update("paragraph")
+}
+// A pointer to a row names a cell of that row as the table prints it, without a bracketed gloss that follows the name
+// (“歧义先问” for 歧义先问（丙组、丁组）): 表 N 中“歧义先问”一行. The compile fails when no cell of the table reads so.
+#let tabref(tag, row: none) = context {
+  let marked = query(tag)
+  if marked.len() == 0 or marked.first().at("value", default: none) != "table" {
+    panic("tabref: " + repr(tag) + " does not mark a table")
+  }
+  let number = link(tag)[表 #table-number.at(tag).first()]
+  if row == none { return number }
+  let cells = query(selector(table).after(tag)).first().children
+    .map(c => if c.func() == table.header { c.children } else { (c,) }).flatten()
+  let name = plain-text(row).trim()
+  if not cells.any(c => { let cell = plain-text(c.body).trim(); cell == name or cell.starts-with(name + "（") }) {
+    panic("tabref: no cell of the table " + repr(tag) + " reads " + repr(name))
+  }
+  [#(number)中“#row”一行]
 }
 // A figure is set where it is called, after the text that introduces it and inside its own section: a
 // float would stand above the section's heading at the top of a page, or below the next section's at
