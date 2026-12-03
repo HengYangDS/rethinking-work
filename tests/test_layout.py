@@ -239,15 +239,20 @@ class EditionLayout(edition.Edition):
             return re.match(f"[{IDEOGRAPHS}]", text) is not None
 
         def top(line):
-            # The top of the line's body characters: the highest among its words that hold an
-            # ideograph. An ideograph inside an inline command is set smaller in the code face and
-            # sits lower, so the line's first such word alone can misplace a line that opens with a
-            # command (「echo … >> 文件」, 2026-12-03).
-            words = line.findall("pdf:word", NS)
-            tops = [
-                float(w.get("yMin")) for w in words if re.search(f"[{IDEOGRAPHS}]", w.text or "")
-            ]
-            return min(tops, default=None)
+            # The top of the line's first word that opens with an ideograph and is set at the body
+            # size. An ideograph inside an inline command is set smaller in the code face and sits
+            # lower, and a word joined to a Latin quotation mark stands taller; either would misplace
+            # the line (a line opening with 「echo … >> 文件」, 2026-12-03).
+            size = declared["body size"]
+            return next(
+                (
+                    float(w.get("yMin"))
+                    for w in line.findall("pdf:word", NS)
+                    if ideograph(w.text or "")
+                    and abs(float(w.get("yMax")) - float(w.get("yMin")) - size) < 0.5
+                ),
+                None,
+            )
 
         def flush(line):
             # A line that opens with an opening mark keeps only the half cell the mark sits in, at

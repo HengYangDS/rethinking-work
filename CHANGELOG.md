@@ -143,8 +143,8 @@ itself claim editorial acceptance.
 
 ### Fixed
 
-- `tests/test_layout.py` reads a body line's top from the highest of its words that hold an ideograph, not from its
-  first such word: an ideograph inside an inline command is set smaller in the code face, so a line that opened with
+- `tests/test_layout.py` reads a body line's top from its first word that opens with an ideograph and stands one body
+  size tall: an ideograph inside an inline command is set smaller in the code face, so a line that opened with
   「echo … >> 文件」 measured its paragraph step 2.9 pt short while it stood exactly in place.
 - Chapter 18's unattended task no longer hands the query to the agent. Under the allowlist the book printed, a
   command with the allowed opening ran another program and read and wrote files outside the working directory; the

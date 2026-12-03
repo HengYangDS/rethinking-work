@@ -102,8 +102,9 @@ continued on the next page repeat its header under 「表××（续）」 or 「
    pages (`lane/head-562297f.pdf`). On it the check of paragraph steps failed on p. 83, where a line opens with the
    command 「echo … >> 文件」: the check read a line's top from its first word that opens with an ideograph, here
    「文件」, set smaller in the code face, so the step measured 2.9 pt short, while the line's body characters stand
-   exactly one line under the line above. The check now reads the highest top among the line's words that hold an
-   ideograph.
+   exactly one line under the line above. The check now reads the top of the line's first word that opens with an
+   ideograph and stands one body size tall: a word inside a command is shorter, and a word joined to a Latin quotation
+   mark is taller (taking the highest such top instead was tried and misread 185 lines with quotation marks).
 
 ## Risks / Trade-offs
 
