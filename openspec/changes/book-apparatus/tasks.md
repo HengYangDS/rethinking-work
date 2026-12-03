@@ -5,29 +5,29 @@ B2, without its figures). New scope enters as a task here before it is worked.
 
 ## 1. Running heads
 
-- [ ] 1.1 The running head names each page's chapter by its label and title; done when the edition builds within its
+- [x] 1.1 The running head names each page's chapter by its label and title; done when the edition builds within its
       ceiling and a check reads every page's head against the chapter openings.
 
 ## 2. Tables
 
-- [ ] 2.1 `matrix` numbers each table in reading order and sets its title above it, with 「表 N（续）」 on a continued
+- [x] 2.1 `matrix` numbers each table in reading order and sets its title above it, with 「表 N（续）」 on a continued
       page; done when the build refuses a table without a title and a check reads each table's number and title.
-- [ ] 2.2 Every table in `book/` has a title, and the fifteen citations at a distance cite their table by number; done
+- [x] 2.2 Every table in `book/` has a title, and the fifteen citations at a distance cite their table by number; done
       when the edition builds without a warning.
 
 ## 3. Index
 
-- [ ] 3.1 The index collects the marks and orders them by declared keys; done when the build refuses a mark without a
+- [x] 3.1 The index collects the marks and orders them by declared keys; done when the build refuses a mark without a
       key and a key without a mark.
-- [ ] 3.2 Each entry is marked where the text explains it; done when the index prints every declared entry with at least
+- [x] 3.2 Each entry is marked where the text explains it; done when the index prints every declared entry with at least
       one page and takes at most two pages.
 
 ## 4. Pages and acceptance
 
-- [ ] 4.1 The edition stays within 200 pages; done when `tests/test_layout.py` and `tests/test_publication.py` pass in a
-      ticket.
-- [ ] 4.2 Every page is looked at; done when each page has been read for a fault of its head, its tables' titles and
-      the index, and each fault found is fixed or recorded in the design.
+- [x] 4.1 The edition stays within 200 pages; done when `tests/test_layout.py` and `tests/test_publication.py` pass in a
+      ticket (`layout-17b1342ddf7e`, 199 pages).
+- [x] 4.2 Every page is looked at; done when each page has been read for a fault of its head, its tables' titles and
+      the index, and each fault found is fixed or recorded in the design (`book-apparatus/look/findings.md`: none).
 - [ ] 4.3 The book edit is reviewed; done when its commands review and reading are recorded in `reviews.toml`.
 
 ## 5. Verification
