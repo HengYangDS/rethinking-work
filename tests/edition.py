@@ -67,10 +67,11 @@ FACTS = {
     "contents page": "query(<contents>).first().location().page()",
     "internal links": "query(link).filter(it => type(it.dest) == location)"
     ".map(it => (page:it.location().page(), target:it.dest.page()))",
-    # Each chapter in reading order, with its page and the name of the part it is in.
-    "chapter marks": '{ import "/publication/layout/style.typ": book-part, chapter-label;'
+    # Each chapter in reading order, with its page, its title and the name of the part it is in.
+    "chapter marks": '{ import "/publication/layout/style.typ": book-part, chapter-label, plain-text;'
     " query(<chapter-navigation>).map(it => (chapter:chapter-label(it),"
-    " page:it.location().page(), part:book-part.at(it.location()).name)) }",
+    " page:it.location().page(), part:book-part.at(it.location()).name,"
+    " title:plain-text(query(heading.where(level: 1).before(it.location())).last().body))) }",
     "closing page": "query(<closing>).first().location().page()",
     "raws": "query(raw).map(it => (text:it.text, lang:it.lang, block:it.block,"
     " page:it.location().page()))",
@@ -111,6 +112,8 @@ DECLARED = {
     "split least": "split-least.pt()",
     "open most": "open-most.em",
     "page ceiling": "page-ceiling",
+    # The page's top margin: a running head stands above it.
+    "top margin": "publisher-design.margin.y.pt()",
     "declared faces": "declared-faces",
     "opening marks": "opening-marks",
     "closing marks": "closing-marks",
