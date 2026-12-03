@@ -32,6 +32,15 @@ itself claim editorial acceptance.
   batch to their expected files, holds the inputs of any case with a `make_inputs.py` to what it writes, pairs each
   views file with its questions by their headings, and holds the ruler to its two known queries and to a returned query
   reaching only the loaded tables.
+- An index closes the book (「索　索引」, one page in three columns): the terms and named lists the book explains (those
+  of the quick reference's glossary, the four conditions and the three criteria with their names, the five roles, the
+  four kinds of things to understand beforehand, the five questions, the five cases to stop, the layers of the system,
+  the six properties, 「先约化，再推演」), the tools of the tool map and the sixteen practice cards, each with the pages of
+  the passages that explain it. The pages are taken in the compile from marks in the text (`idx`; a practice card is
+  marked from its title), and the order from sort keys declared once in `book/index.typ` (Hanyu Pinyin with tone
+  numbers; a Latin name as it is); a mark without a key, or a key without a mark, fails the compile. Appendix B drops
+  its paragraph listing the practice cards, which the index now lists, and the last part is named
+  「结语、后记、附录与索引」. `tests/test_publication.py` reads each entry and its pages in the index.
 
 ### Changed
 

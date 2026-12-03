@@ -22,7 +22,7 @@
 查得出哪台机器上的副本落后了。智能体的表现反常时，先要能回答：它读到的是哪一版？
 
 == 一个仓库，一套命令
-TeamAI 是一个开源工具（MIT 许可证），做的正是这几件事：团队的环境放在一个 Git 仓库里，下文称团队仓库；每个成员在自己的机器上运行一次 `teamai init`，此后用 `pull` 取回，用 `push` 交回，用 `status` 核对。`init`、`pull` 和 `status` 的做法见本章“上手”，`push` 见“改动先进分支”一节。承担同一职能的工具还有 Magpie 的共享库，列在#chapref(<toolmap>)。
+TeamAI#idx("TeamAI") 是一个开源工具（MIT 许可证），做的正是这几件事：团队的环境放在一个 Git 仓库里，下文称团队仓库；每个成员在自己的机器上运行一次 `teamai init`，此后用 `pull` 取回，用 `push` 交回，用 `status` 核对。`init`、`pull` 和 `status` 的做法见本章“上手”，`push` 见“改动先进分支”一节。承担同一职能的工具还有 Magpie#idx("Magpie") 的共享库，列在#chapref(<toolmap>)。
 
 第一次运行 `init`，它在团队仓库的 `main` 分支上建好目录结构，规则放在 `rules/`，技能放在 `skills/`；`teamai status` 列出的还有 MCP 服务、钩子、环境变量等十几类资源，本章只演示规则和技能。
 

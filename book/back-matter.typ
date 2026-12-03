@@ -1,5 +1,6 @@
 #import "/publication/layout/style.typ": *
 #import "/book/metadata.typ": *
+#import "/book/index.typ": index-keys
 #import "/publication/layout/packages.typ": package-versions, version-line
 #chapter(kind: "appendix", book-companion, [在自己的机器上运行#chapref(<practice-thinking>, link: false)至#chapref(<practice-collaborating>, link: false)和各章的“上手”。])<companion>
 本书与随书的练习包同在一个压缩包中。解压后得到“#book-title”文件夹，内有全书的 PDF、一份说明“#book-note”、练习包“#book-pack”文件夹、MIT 许可证全文和一份校验清单；PDF 和练习包的版本号相同。先读这份说明，再读“#book-pack”文件夹中的同名文件。数据均为小规模的合成数据，不含业务数据；读取数据、运行检查都不需要账号。
@@ -44,7 +45,7 @@ ollama pull <模型名>
 
 用 `jq` 读取会话记录的几步（#chaprun(<first>, <context>, <tools>, <boundaries>, <walkthrough>, <orchestrate>, link: false)和#chapref(<practice-agent>, link: false)）针对的是 Claude Code 的记录；Codex 的记录格式不同，读取方法见#chapref(<first>)“换一个宿主：Codex”一节。
 
-#chapter(kind: "appendix", "速查", "常用的命令、清单、书中的用语和做法卡的索引。")<quickref>
+#chapter(kind: "appendix", "速查", "常用的命令、清单和书中的用语。")<quickref>
 #matrix(title: "常用的命令", columns: (0.85fr, 2.45fr), [*要做的事*], [*怎样做*], [开启会话], [`claude --permission-mode default` 或 `codex`，在任务所在的目录中启动；用 `/exit` 退出], [继续会话], [`claude --continue`（接续最近的一次）、`claude --resume`（从以往的会话中选择一次），两条命令都要加上 `--permission-mode default`；`codex resume --last`], [非交互运行], [`claude -p "…" --output-format json`；`codex exec "…" --json -o /tmp/codex-last.txt`], [选择档位], [`claude --permission-mode plan`，其中 `plan` 可换成 `default`、`acceptEdits` 或 `dontAsk`；Codex 用 `--sandbox read-only` 或 `workspace-write`], [查看和整理会话], [会话中：`/context` 查看上下文的占用情况，`/compact` 把此前的对话压缩成一份摘要；`/clear` 另开一个空会话，旧会话保留在磁盘上，可以用 `/resume` 返回；`/memory` 列出并编辑说明文件和宿主自带的记忆；`/mcp`、`/hooks`、`/permissions` 查看接入了哪些工具和钩子、开放了哪些权限。Codex 中，`/status` 显示当前模型、审批方式和已用的 token 数，`/mcp`、`/permissions`、`/hooks` 与上面的同名命令对应，`/new` 在会话中另开一个新会话，`/fork` 从当前会话分出一个新会话], [设定其他启动选项], [Claude Code 的 `--model` 选择模型，`--effort` 设定本次会话的推理强度（`low` 至 `max` 共五级）；`--tools` 限定自带的工具，管不到 MCP 工具；`--allowedTools` 列出不必询问的工具，`--disallowedTools` 列出禁止使用的工具（全部 MCP 工具写作 `"mcp__*"`）；`--max-turns`、`--max-budget-usd` 设定单次运行的步数上限和花费上限，只在 `-p` 下有效；`-w`（`--worktree`）在一个隔离的工作副本中运行。Codex 用 `-m` 选择模型], [查看和切换模型], [`aigw status`；`aigw use <宿主> <服务商/模型>`，加 `--dry-run` 只预览改动；`aigw check <宿主> --depth client`], [查看本地模型], [`ollama list` 列出已下载的模型，`ollama ps` 列出已载入内存的模型], [列出智能体执行过的每一步], [#chapref(<first>)“对照记录收回结果”里的两条 `jq`：一条列出工具调用，一条列出工具返回的结果；Codex 的记录见同一章“换一个宿主：Codex”], [找到会话文件], [Claude Code：在 `~/.claude/projects/` 下，按启动目录分别存放，每次会话一个 `.jsonl`；派出的帮手，其记录在与会话文件同名的目录中的 `subagents/` 下。Codex：在 `~/.codex/sessions/<年>/<月>/<日>/` 下，文件名以 `rollout-` 开头], [新建工作副本], [`git worktree add ../名字 -b 分支`；查看：`git worktree list`], [合并与清理], [`git merge 分支`；`git worktree remove ../名字`；`git branch -d 分支`], [防止管道掩盖失败], [`set -o pipefail`], [以只读方式打开数据库], [`duckdb -no-agent -readonly 库文件`], [取用密钥], [`bw unlock` 由人在智能体之外的终端解锁，按提示设好 `BW_SESSION`；`bw get password <条目>` 写进脚本，由人在这个终端运行], [定时运行], [`hermes cron create "<时刻表>" --name <名称> --no-agent --script <脚本>`；`hermes cron list`；`hermes cron runs <编号>`；试完即删：`hermes cron remove <编号>`], [用看板分派任务], [`hermes kanban --board <板> create "<标题>" --body "<委托>"`；`hermes kanban --board <板> dispatch --max 1`；`hermes kanban --board <板> show <卡片编号>`], [检索记忆], [`hindsight memory recall <库> "<问题>" --prefer-observations=false`], [写入纠正], [`hindsight memory retain <库> "Correction: …" -t <日期>`], [同步共用的环境], [`teamai status` 查看宿主上的副本是否落后于团队仓库、有无本地改动；`teamai pull` 拉取团队的版本；`teamai push` 把改动推送到评审分支])
 
 下面这些清单，供做相应的事时逐项核对；最右一栏是相关的章节。
@@ -54,8 +55,6 @@ ollama pull <模型名>
 书中的一些用语，各在哪一章讲明：
 
 #matrix(title: "书中的用语", columns: (0.5fr, 2.9fr, 0.35fr), [*用语*], [*在书中的意思*], [*章*], [帮手], [另行启动的智能体，负责任务的一部分，只把结论带回来], [#chapnum(<change>)], [认知带宽], [一个人在一段时间里能弄明白的事的限度；弄明白一件事，就占用一部分], [#chapnum(<invariants>)], [线索], [没有对照原始记录核实过的说法。以线索为依据的结论，本身也只是线索], [#chapnum(<invariants>)], [作保], [一种做法本身不是条件，在动手昂贵时却大多意味着某个条件已经满足], [#chapnum(<invariants>)], [要害], [支撑一个结论的那几项，比如用的是哪个时间、分母是什么], [#chapnum(<invariants>)], [委托], [把一件事交出去时写下的书面要求], [#chapnum(<question>)], [冻结时刻], [数据要复原到的那一刻], [#chapnum(<practice-thinking>)], [探针], [一条答案已知的记录，用来检验一项查询或检查], [#chapnum(<practice-thinking>)], [宿主], [包在模型外面的那层程序：组装请求，执行工具，询问人，保存会话], [#chapnum(<agent>)], [上下文], [这一次送到模型眼前的全部文字], [#chapnum(<agent>)], [档位], [宿主何时停下来询问人的几种设定], [#chapnum(<first>)], [问题域], [按事情可能怎样出错划分的一类问题，由一个人负责到底], [#chapnum(<team>)], [位置], [必须有人担任的一个问题域；一个人可以兼任几个，以弄得明白为限], [#chapnum(<team>)], [成色], [看一个人的工作，多少和快慢之外要看的：因为他，谁的工作变得可以依靠了], [#chapnum(<talent>)])
-
-做法卡共十六张，分在四组练习中。#chapref(<practice-thinking>)：“拆一个差异”“时点查询”“核对谁是谁”“报告一项检查”“选一个来源”。#chapref(<practice-agent>)：“读一份报告”“哪些交给程序”“写一份工具说明”“选档位”。#chapref(<practice-doing>)：“核验一个结果”“写一份委托”“查错”。#chapref(<practice-collaborating>)：“责任”“写”“评审与分歧”“留什么，留在哪”。
 
 #chapter(kind: "appendix", "工具地图", "书中出现的工具，各在哪一层或哪一类，承担什么职能，由谁发布或维护。")<toolmap>
 认识一种工具，先问它在哪一层、解决哪一个问题。下表的分层依照#chapref(<agent>)。每种工具归入哪一层，以主要讲它的那一章为准；“章”一栏为“—”的几行，正文没有展开，列在这里，是让读者知道宿主还有这一项能力，按 2026 年 12 月 1 日的官方文档写成。意图、评审和团队共用的环境不属于这几层，而是与它们配合使用，排在后面。名称和版本以 2026 年 11 月为准。
@@ -144,3 +143,5 @@ ollama pull <模型名>
 
 #v(2 * space)
 #small[本书使用 #link("https://typst.app/docs/")[Typst] #version-line(sys.version) 排版，插图在同一次排版中用 Typst 的 #link("https://typst.app/universe/package/fletcher")[fletcher] #version-line(package-versions.fletcher) 绘制，练习中的查询在 #link("https://duckdb.org/docs/stable/")[DuckDB] 上运行。]
+#chapter(mark: "索", "索引", "书中讲明的用语、介绍的工具和做法卡，依字母顺序排列，中文按汉语拼音；页码指向讲明或介绍它的地方。", head: "索引")<book-index>
+#book-index(index-keys)

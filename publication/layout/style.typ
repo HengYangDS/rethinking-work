@@ -387,8 +387,12 @@
 // still moves whole.
 // The title's label lets layout checks treat it as a break, since its lone line is not reported as a
 // `par`; the card's mark lets them see where it splits.
+// An index mark: the passage it stands in explains the entry, and the index prints the page. It prints nothing. An
+// entry may stand under another (`sub`): a practice card stands under 做法卡, and `card` marks it from its title.
+#let idx(entry, sub: none) = [#metadata((entry: entry, sub: sub))<index-mark>]
 #let card(title, body) = flow-block(mark: <card>, above: par-space, below: par-space, most: whole-height + par-space)[
   #block(sticky: true, above: 0pt, below: par-space, strong(title)) <card-title>
+  #{ let (kind, ..name) = plain-text(title).split("："); if name.len() > 0 { idx(kind, sub: name.join("：")) } }
   #body
 ]
 #let note(title, body) = flow-block(width: 100%, fill: tint, mark: <sample-box>,
@@ -466,6 +470,46 @@
     panic("tabref: no cell of the table " + repr(tag) + " reads " + repr(name))
   }
   [#(number)中“#row”一行]
+}
+// The index: each entry once, in the order of the sort key declared for it (Hanyu Pinyin with tone numbers for a
+// Chinese entry, the name for a Latin one), under the initial letter of its key, with the pages of its marks, each page
+// linked to its mark; the entries under one stand below it. A key is named `entry` or `entry/sub`. The compile fails on
+// a mark whose entry has no key, and on a key that no mark uses.
+#let book-index(keys) = context {
+  let marks = query(<index-mark>)
+  let name(m) = if m.value.sub == none { m.value.entry } else { m.value.entry + "/" + m.value.sub }
+  let named = marks.map(name).dedup()
+  for n in named { if n not in keys { panic("index: no sort key for " + repr(n)) } }
+  for n in keys.keys() {
+    if n not in named and not named.any(it => it.starts-with(n + "/")) { panic("index: no mark for " + repr(n)) }
+  }
+  let pages(n) = {
+    let seen = ()
+    let found = ()
+    for m in marks.filter(m => name(m) == n) {
+      let folio = counter(page).at(m.location()).first()
+      if folio not in seen { seen.push(folio); found.push(link(m.location(), str(folio))) }
+    }
+    found.join("，")
+  }
+  let order(names) = names.sorted(key: n => keys.at(n))
+  let top = order(keys.keys().filter(n => "/" not in n))
+  set text(size: type-size.contents)
+  // Each entry is a block, not a paragraph: the index is a list set in its own size, and the checks of body
+  // paragraphs (their steps and indents) pass it by.
+  set par(first-line-indent: 0pt, justify: false, leading: 4.5pt, hanging-indent: 2em)
+  set block(spacing: 4.5pt)
+  columns(3, gutter: 4 * space, {
+    for letter in top.map(n => upper(keys.at(n).first())).dedup() {
+      block(above: 3 * space, below: 1.5 * space, sticky: true, text(font: sans-face, weight: "bold", letter))
+      for n in top.filter(n => upper(keys.at(n).first()) == letter) {
+        block[#n#h(1em)#pages(n)]
+        for sub in order(keys.keys().filter(it => it.starts-with(n + "/"))) {
+          block[#h(1em)#sub.slice(n.len() + 1)#h(1em)#pages(sub)]
+        }
+      }
+    }
+  })
 }
 // A figure is set where it is called, after the text that introduces it and inside its own section: a
 // float would stand above the section's heading at the top of a page, or below the next section's at

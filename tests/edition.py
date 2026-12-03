@@ -49,6 +49,12 @@ FACTS = {
     # Each numbered table in reading order: the page it starts on and its title.
     "table titles": '{ import "/publication/layout/style.typ": plain-text;'
     " query(<table-start>).map(it => (page:it.location().page(), title:plain-text(it.value))) }",
+    # The index: the page it opens on, the sort key of each entry, and each mark's entry, the entry
+    # it stands under, and its printed page.
+    "index": '{ import "/book/index.typ": index-keys;'
+    " (page: query(<book-index>).first().location().page(), keys: index-keys,"
+    " marks: query(<index-mark>).map(m => (entry: m.value.entry, sub: m.value.sub,"
+    " page: counter(page).at(m.location()).first()))) }",
     **{f"block {end}s": f"query(<block-{end}>).map(it => {PLACE})" for end in ("start", "end")},
     # Each figure drawn from `diagrams/`: the diagram it names and its alternative text.
     "figures": "query(figure.where(kind: image)).map(it => (source:"

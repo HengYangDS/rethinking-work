@@ -13,7 +13,7 @@
   (name: "一群人", files: ("parts/team", "parts/roles", "parts/writing", "parts/review", "parts/standing",
     "parts/shared", "parts/improve", "parts/talent", "parts/leading", "parts/practice-collaborating")),
   (name: "人", files: ("parts/growth",)),
-  (name: "结语、后记与附录", numbered: false, files: ("parts/closing", "back-matter")),
+  (name: "结语、后记、附录与索引", numbered: false, files: ("parts/closing", "back-matter")),
 )
 #include "front-matter.typ"
 #{

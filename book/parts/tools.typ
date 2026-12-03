@@ -10,7 +10,7 @@
 == 常用的四种方式
 让智能体增加一种能力，或者让某件事每次必定发生，目前常见的有四种方式。表中的名称只是当前的通行说法，区分这四种方式，看的是各自承担的职能。
 
-#matrix(title: "增加能力的四种方式", columns: (0.8fr, 1.6fr, 1.4fr, 1.2fr), [*方式*], [*含义*], [*适合*], [*确认可用的标准*], [命令行], [直接运行已有的命令], [查询、测试、构建、版本管理], [在实际使用的宿主中，智能体从输入到输出完整运行过一遍], [结构化工具], [按通行的协议（MCP）接入，带有名称、说明、参数格式和返回格式], [参数和返回格式须严格规定的查找和操作], [在实际使用的宿主中，智能体能找到工具、完成调用并读取结果], [技能（Skill）], [写成文字的操作步骤，可附脚本和参考材料，遇到相符的任务才读入], [反复进行、步骤稳定的事], [在一项实际任务中，智能体确实选中了这份技能，完整读过，并按其中的做法执行], [钩子（Hook）], [某件事发生时，由宿主固定执行的动作，不经过模型判断], [每一次都必须发生的事], [触发后成功、触发后失败、停用三种情形都已分别试过])
+#matrix(title: "增加能力的四种方式", columns: (0.8fr, 1.6fr, 1.4fr, 1.2fr), [*方式*], [*含义*], [*适合*], [*确认可用的标准*], [命令行], [直接运行已有的命令], [查询、测试、构建、版本管理], [在实际使用的宿主中，智能体从输入到输出完整运行过一遍], [结构化工具], [按通行的协议（MCP#idx("MCP")）接入，带有名称、说明、参数格式和返回格式], [参数和返回格式须严格规定的查找和操作], [在实际使用的宿主中，智能体能找到工具、完成调用并读取结果], [技能（Skill）], [写成文字的操作步骤，可附脚本和参考材料，遇到相符的任务才读入], [反复进行、步骤稳定的事], [在一项实际任务中，智能体确实选中了这份技能，完整读过，并按其中的做法执行], [钩子（Hook）], [某件事发生时，由宿主固定执行的动作，不经过模型判断], [每一次都必须发生的事], [触发后成功、触发后失败、停用三种情形都已分别试过])
 
 能用一条现成的命令配合一份技能解决的，先这样做。需要严格规定参数和返回格式时，再接入结构化工具。每次都必须发生的事，比如改完文件运行一遍格式检查，交给钩子，不靠模型自己记得去做。
 
@@ -23,7 +23,7 @@
 
 常用的几种命令行工具如下，每种只负责一类事：
 
-#matrix(title: "常用的命令行工具", tag: <table-cli-tools>, columns: (1fr, 3fr), [*要做的事*], [*工具与命令示例*], [按字面查找文本], [ripgrep \ `rg -n 'return_bps' exercises/cases`], [按语法结构查找代码], [ast-grep \ `ast-grep run --lang python --pattern 'row["return_bps"]' .`], [按语义查找代码], [semble \ `semble search "…" <目录> --top-k 3`], [查找调用关系], [code-review-graph \ `code-review-graph query callers_of <名称> --repo .`], [比较两个文件的结构], [difftastic \ `difft --display inline a.py b.py`], [计算和比对数据], [DuckDB \ `duckdb -no-agent -csv -f query.sql`], [比较两版接口说明], [oasdiff \ `oasdiff breaking before.yaml after.yaml --format json --fail-on ERR`], [从 JSON 中选取字段], [jq \ `jq '.[0] | {id, operation, path}'`], [验证程序行为], [unittest \ `EXPORT_MODULE=export_bug python3 -B -m unittest -v test_export.py`])
+#matrix(title: "常用的命令行工具", tag: <table-cli-tools>, columns: (1fr, 3fr), [*要做的事*], [*工具与命令示例*], [按字面查找文本], [ripgrep#idx("ripgrep") \ `rg -n 'return_bps' exercises/cases`], [按语法结构查找代码], [ast-grep#idx("ast-grep") \ `ast-grep run --lang python --pattern 'row["return_bps"]' .`], [按语义查找代码], [semble \ `semble search "…" <目录> --top-k 3`], [查找调用关系], [code-review-graph \ `code-review-graph query callers_of <名称> --repo .`], [比较两个文件的结构], [difftastic#idx("difftastic") \ `difft --display inline a.py b.py`], [计算和比对数据], [DuckDB#idx("DuckDB") \ `duckdb -no-agent -csv -f query.sql`], [比较两版接口说明], [oasdiff#idx("oasdiff") \ `oasdiff breaking before.yaml after.yaml --format json --fail-on ERR`], [从 JSON 中选取字段], [jq#idx("jq") \ `jq '.[0] | {id, operation, path}'`], [验证程序行为], [unittest \ `EXPORT_MODULE=export_bug python3 -B -m unittest -v test_export.py`])
 
 DuckDB 有一种专供智能体阅读的输出模式。三个条件同时满足时，它就改用这种模式：环境中有表明调用者是智能体的变量，比如 `AI_AGENT`；输出不直接显示在终端上，比如经管道交给另一个程序；命令里也没有规定输出格式。可以在终端里模拟一次智能体的调用：
 
@@ -55,7 +55,7 @@ Claude Code 还可以不改动已有的任何配置，只为一次会话接入�
 所以，接入是否成功，要在实际使用的那个宿主里检验：在命令行或另一个宿主中调用成功，不能说明在这个宿主中也能成功。排查时从出问题的那一处接入查起，不必一开始就把程序和宿主全部重装。
 
 == 查看服务提供的工具
-一个 MCP 服务可以提供多个工具；每个工具交给模型的几栏文字，不经宿主也可以打印出来。mcporter 是查看和调试 MCP 服务的命令行工具。#chapref(<context>)用过的 semble 也可以作为 MCP 服务运行，下面就用 mcporter 查看它提供哪些工具。`--stdio semble` 让 mcporter 把 semble 作为子进程临时启动，不写入任何配置：
+一个 MCP 服务可以提供多个工具；每个工具交给模型的几栏文字，不经宿主也可以打印出来。mcporter#idx("mcporter") 是查看和调试 MCP 服务的命令行工具。#chapref(<context>)用过的 semble 也可以作为 MCP 服务运行，下面就用 mcporter 查看它提供哪些工具。`--stdio semble` 让 mcporter 把 semble 作为子进程临时启动，不写入任何配置：
 
 ```sh
 mcporter list --stdio semble --name semble --schema --all-parameters
@@ -74,13 +74,13 @@ function search(query: string, repo: unknown, top_k?: number,
 签名是 mcporter 为便于人读而写成的。模型收到的是其后的结构说明，其中写明每个参数的名称、类型、是否必填，有默认值的还写明默认值。完整输出的末行写着 `2 tools`：这个服务提供 `search` 和 `find_related` 两个工具。`search` 的工具说明，大意是：只搜索一次；查询词写函数名、类名或行为描述，不写报错信息；结果给出文件和行号，应直接打开该处，不要重复搜索。
 
 == 技能
-技能是一个目录，其中有一份 `SKILL.md`，必要时再附 `references/` 和 `scripts/`。`SKILL.md` 的文件头写明 `name` 和 `description` 两项即可，本章“上手”中的那一份就只写了这两项。
+技能#idx("技能")是一个目录，其中有一份 `SKILL.md`，必要时再附 `references/` 和 `scripts/`。`SKILL.md` 的文件头写明 `name` 和 `description` 两项即可，本章“上手”中的那一份就只写了这两项。
 
 按技能的设计，模型通常只看到文件头的名称和描述，遇到相符的任务才读正文，`references/` 里的材料用到时才读，因此不相关的做法不占上下文。描述决定它是否被选中，正文决定选中后是否有用。
 
 宿主的技能目录有用户级的，也有项目级的。用户级的（比如 `~/.claude/skills/`）不属于某个项目，该用户在这个宿主中启动的每个会话都能用到其中的技能；项目级的在项目里（比如 `.claude/skills/`），供在这个项目的目录中启动的会话使用，本章“上手”用的是这一处。
 
-技能多了，需要在一处统一管理。skills-manager 把技能集中在 `~/.skills-manager/` 下的一个库里，再按需部署给各个宿主。部署，就是在宿主的用户级技能目录中建立一个指向库中那份技能的符号链接。
+技能多了，需要在一处统一管理。skills-manager#idx("skills-manager") 把技能集中在 `~/.skills-manager/` 下的一个库里，再按需部署给各个宿主。部署，就是在宿主的用户级技能目录中建立一个指向库中那份技能的符号链接。
 
 初次试用时，把 `HOME` 指向一个临时目录，这样实际使用的技能库和宿主配置都不受影响。下面用命令行程序 `skills-manager-cli`，把练习包里的那份技能安装到库中，再部署给 Claude Code。第一行等号后面的路径，按#chapref(<first>)换成“#book-pack”目录的位置：
 
@@ -105,12 +105,12 @@ lrwxr-xr-x@ 1 … check-export -> /var/folders/…/.skills-manager/skills/check-
 链接存在，只说明已经部署。智能体是否会选中这份技能、通读一遍并照其中的做法执行，要用一项实际任务来检验。本章“上手”用同一份技能，在 `~/first-session` 的一份副本里做这项检验。
 
 == 使用外来技能之前
-一份技能里的文字，智能体会当作做法去执行；附带的脚本，会以你的权限运行。因此，从别处得来的技能和从网上下载的程序一样，使用之前要检查。skill-scanner 是做这项检查的一种工具：它用一组规则扫描技能目录中的每个文件，标出可疑之处，并按严重程度分级；默认不调用模型。
+一份技能里的文字，智能体会当作做法去执行；附带的脚本，会以你的权限运行。因此，从别处得来的技能和从网上下载的程序一样，使用之前要检查。skill-scanner#idx("skill-scanner") 是做这项检查的一种工具：它用一组规则扫描技能目录中的每个文件，标出可疑之处，并按严重程度分级；默认不调用模型。
 
 规则查得出写在脚本里的意图。同类的意图写成 `SKILL.md` 里的一步，能否标出，取决于措辞是否命中规则：本章“上手”最后一项的那种写法，扫描器判为安全；换一种写法，就判为不安全，最高严重级别为 `HIGH`（各次扫描见#tabref(<table-runs>, row: [外来技能的扫描])）。判断一段文字的用意，要靠人去读，或者让 skill-scanner 调用模型来分析（`--use-llm`，需要模型服务的 API 密钥）。扫描通过，只说明没有哪条规则把它判为不安全。
 
 == 钩子
-钩子写在宿主的设置文件中。一条钩子规定在什么事件发生时运行什么命令，还可以设定超时。常用的事件有会话开始、用户发言、工具调用前后、智能体每次答完和上下文压缩之后；工具调用前后的钩子可以只对指定的工具生效。下面这一条，本章“上手”要装进项目的 `.claude/settings.json`：
+钩子#idx("钩子")写在宿主的设置文件中。一条钩子规定在什么事件发生时运行什么命令，还可以设定超时。常用的事件有会话开始、用户发言、工具调用前后、智能体每次答完和上下文压缩之后；工具调用前后的钩子可以只对指定的工具生效。下面这一条，本章“上手”要装进项目的 `.claude/settings.json`：
 
 ```json
 { "hooks": { "PostToolUse": [ { "matcher": "Edit|Write",
@@ -125,7 +125,7 @@ lrwxr-xr-x@ 1 … check-export -> /var/folders/…/.skills-manager/skills/check-
 == 两种管理上下文的工具
 大量输出不应全部进入上下文。有两种工具专门处理这件事，一种借助钩子，一种借助 MCP。
 
-RTK 借助的是一条工具调用之前（`PreToolUse`）的钩子，只对 `Bash` 生效，命令是 `rtk hook claude`（为 Codex 写入的则是 `rtk hook codex`）。智能体每次要运行一条 shell 命令，宿主都先把这次调用交给它：有对应的 `rtk` 命令，就改写成那条命令，输出经它压缩后再进入上下文；没有，就保持原样。
+RTK#idx("RTK") 借助的是一条工具调用之前（`PreToolUse`）的钩子，只对 `Bash` 生效，命令是 `rtk hook claude`（为 Codex 写入的则是 `rtk hook codex`）。智能体每次要运行一条 shell 命令，宿主都先把这次调用交给它：有对应的 `rtk` 命令，就改写成那条命令，输出经它压缩后再进入上下文；没有，就保持原样。
 
 `rtk init -g` 把 RTK 接入宿主：它把那条钩子写进 `~/.claude/settings.json`，新建 `~/.claude/RTK.md`，并在用户级说明文件 `~/.claude/CLAUDE.md` 中加一行引用 `RTK.md`，三处都是全局配置。`rtk init -g --uninstall` 撤销这三处改动，RTK 的过滤规则模板和使用记录则仍留在用户的应用数据目录中。要接入 Codex，加上 `--codex`。`rtk init --show` 列出各项配置的状态。再看两条命令会被怎样改写：
 
@@ -143,7 +143,7 @@ rtk git log --oneline -20 exit=3
 
 RTK 压缩的只是篇幅。`git log -20` 经它改写之后，每次提交合并为一行，完整的哈希、`Author:` 和 `Date:` 两行以及空行都省去了。用一个仓库最近的二十次提交测量，输出从 12,900 多字节减到 5700 多字节；`git log --oneline -20` 的输出本已十分紧凑，一个字节也没有减少。省去的若恰好是决定下一步怎么做的那一行，仍须查看原始输出。
 
-context-mode 采用另一种思路。它是一个 MCP 服务，为智能体提供几个 `ctx_*` 工具，用来对大文件和大量输出先筛选、计数、求和，只把答案放进上下文。它的说明中有一句话值得照做：超过约二十行的数据，凡是需要计数、求和、筛选、查找的，都用 `ctx_execute`，只打印答案。没有安装这两种工具，也可以照这个思路做。
+context-mode#idx("context-mode") 采用另一种思路。它是一个 MCP 服务，为智能体提供几个 `ctx_*` 工具，用来对大文件和大量输出先筛选、计数、求和，只把答案放进上下文。它的说明中有一句话值得照做：超过约二十行的数据，凡是需要计数、求和、筛选、查找的，都用 `ctx_execute`，只打印答案。没有安装这两种工具，也可以照这个思路做。
 
 == 格式正确，不等于结果正确
 工具说明中规定的参数和返回格式，比如证券代码是字符串、时间带有时区、以基点计的收益是整数，约束的只是调用和返回的形式。结果是否正确则是另一回事。零收益的行是否保留，同一条记录取哪个版本，“当时可用”看公布时间、入库时间还是两者都看，都由业务规则决定；结果违反了这些规则，格式检查发现不了，要靠#chapref(<verify>)讲的办法去核验。

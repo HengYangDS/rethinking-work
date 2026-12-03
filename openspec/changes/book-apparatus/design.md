@@ -57,20 +57,30 @@ continued on the next page repeat its header under 「表××（续）」 or 「
 4. **Mentions.** Each table follows the paragraph that introduces it, which the layout keeps with it; those paragraphs
    stay as they are (「下表……」, 「……如下：」). The fifteen places that cite a table at a distance, by its chapter and
    「那张表」, 「表中“…”一行」 or 「的依据表」, cite it by its number instead, so the reader can find it.
-5. **The index is taken from marks.** A mark in the text names an entry at the passage that explains it; the index
-   collects the marks, prints each entry once with the pages of its marks, and orders the entries by sort keys declared
-   once beside it (Hanyu Pinyin for a Chinese entry, the name for a Latin one), grouped by initial letter. A mark whose
-   entry has no key, or a key without a mark, fails the build. Its entries are the terms that the quick reference's
-   glossary lists, the named lists the book uses (the four conditions of a result, the five questions, the five roles,
-   the layers of the system), the tools that the tool map lists, and the sixteen practice cards. It stands after the
-   appendices with the label 「索」 under the head 「索引」, as the closing sections stand under 「终」 and 「记」, and its
-   pages carry its own running head.
+5. **The index is taken from marks.** A mark (`idx`) in the text names an entry at the passage that explains it; it
+   prints nothing and stands mid-sentence after the words it marks, since a tag at a paragraph's start keeps two marks
+   of punctuation from closing up. A practice card is marked from its title (「做法卡：……」), under the entry 做法卡. The
+   index collects the marks, prints each entry once with the printed pages of its marks, each page linked to its mark,
+   and orders the entries by sort keys declared once in `book/index.typ`: Hanyu Pinyin with tone numbers for a Chinese
+   entry, so that 先, 显 and 线 stand in dictionary order, and the name for a Latin one, grouped by initial letter. A
+   mark whose entry has no key, or a key without a mark, fails the build (`lane/refusals.md`). Its entries are the
+   terms and named lists the book explains: the quick reference's glossary, the four conditions and the three criteria
+   with their names, the five roles, the four kinds of things to understand beforehand, the five questions, the five
+   cases to stop, the layers of the system, the six properties and 「先约化，再推演」; the tools the tool map lists (Git
+   by its working copies, the one passage that explains it); and the sixteen practice cards: 88 entries with pages
+   from 89 marks (73 in the text, 16 from card titles), under 90 keys. Each entry is a block, not a paragraph, so the
+   checks of body paragraphs pass the index by. It stands after the appendices with the label 「索」 under the head
+   「索引」, as the closing sections stand under 「终」 and 「记」, and the last part is named 「结语、后记、附录与索引」.
+   Appendix B's paragraph that listed the practice cards by chapter is dropped, since the index lists them with their
+   pages.
 6. **Pages.** The placeholder measure of the titles (+3 pages) set its line with no space above it, so it understated
    the cost. Measured on the lane: titles two units under the text and one and a half over the table give 200 pages;
    with one unit under the title, 200; with three units over it, 201; at a paragraph step, 205
    (`committee-structure/book-apparatus/lane/tables-3*.pdf`). Column shares that wrap fewer lines in tables 27, 32 and
-   34 bring it to 199, and clear a header that left 「具」 alone on a line. Where the sum with the index passes 200,
-   chapters are shortened by concise rewriting before any leading is changed.
+   34 bring it to 199, and clear a header that left 「具」 alone on a line. The index in two columns took two pages
+   (200); in three columns at 9 pt it takes one, and appendix B, without its paragraph on the cards, one page fewer:
+   199 pages (`lane/index-4.pdf`). No chapter is shortened in this Change; three chapters that the titles pushed a few
+   lines onto a new page (07, 18 and 20) are where the next Change's pages are found first.
 
 ## Risks / Trade-offs
 

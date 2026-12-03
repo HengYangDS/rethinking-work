@@ -61,7 +61,7 @@
 == 把改动交给评审
 第一轮评审，值得请智能体来做：它读得快，也不厌其烦。怎样请、怎样问、怎样查看它实际查了什么，#chapref(<verify>)讲过。
 
-组织代码评审，可以用 Open Code Review，命令是 `ocr`。与评审直接相关的有三个子命令：`ocr review` 把差异交给配置好的模型评审；`ocr scan` 不看差异，把整个文件交给模型审阅；`ocr delegate` 不调用模型，只把待评审的文件和适用的规则整理出来，交给当前的智能体或人阅读。模型服务用 `ocr config` 配置；也可以运行 `ocr auth`，以 ChatGPT 账号登录。`ocr review` 和 `ocr scan` 会把代码发给模型服务；哪些代码能发出去，要先按#chapref(<boundaries>)“数据能不能出去”一节定下来。本章用到的工具列在#chapref(<companion>)。
+组织代码评审，可以用 Open Code Review#idx("Open Code Review")，命令是 `ocr`。与评审直接相关的有三个子命令：`ocr review` 把差异交给配置好的模型评审；`ocr scan` 不看差异，把整个文件交给模型审阅；`ocr delegate` 不调用模型，只把待评审的文件和适用的规则整理出来，交给当前的智能体或人阅读。模型服务用 `ocr config` 配置；也可以运行 `ocr auth`，以 ChatGPT 账号登录。`ocr review` 和 `ocr scan` 会把代码发给模型服务；哪些代码能发出去，要先按#chapref(<boundaries>)“数据能不能出去”一节定下来。本章用到的工具列在#chapref(<companion>)。
 
 以#chapref(<first>)的 `~/first-session` 为练习对象。修复导出函数的那次提交，在#chapref(<first>, link: false)打上了标签 `fix`。在该目录中运行：
 
