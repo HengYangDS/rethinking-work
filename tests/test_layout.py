@@ -241,8 +241,8 @@ class EditionLayout(edition.Edition):
         def top(line):
             # The top of the line's first word that opens with an ideograph and is set at the body
             # size. An ideograph inside an inline command is set smaller in the code face and sits
-            # lower, and a word joined to a Latin quotation mark stands taller; either would misplace
-            # the line (a line opening with 「echo … >> 文件」, 2026-12-03).
+            # lower, and a word joined to a Latin quotation mark stands taller; either one would
+            # misplace the line (a line opening with 「echo … >> 文件」, 2026-12-03).
             size = declared["body size"]
             return next(
                 (
