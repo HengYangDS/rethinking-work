@@ -249,7 +249,6 @@
     if last-set.get() == "lead-in" { v(par.spacing) }
     last-set.update("block"); it; last-set.update("paragraph")
   }
-  show table.cell.where(y: 0): set text(font: sans-face, weight: "bold", size: type-size.table-head)
   show figure.caption: set text(size: type-size.caption, fill: muted)
   // Commands are meant to be copied: no line-number gutter in the text layer, and a short inline command never breaks
   // across lines. A box may break on either side, so the word joiner keeps a closing mark that follows the command on
@@ -431,12 +430,14 @@
   let cells = args.pos()
   if title == none { panic("matrix: the table headed " + repr(plain-text(cells.first())) + " has no title") }
   // A table that continues on the next page repeats its header and keeps each row whole. Its title
-  // stands two units under the text above, after the paragraph step that follows a lead-in, and the
-  // table counts as a paragraph for what follows it.
-  context if last-set.get() == "lead-in" { v(par.spacing) }
-  set par(justify: false, first-line-indent: 0pt, leading: 4.5pt, spacing: 2 * space)
+  // stands two units under the text above, whether that text is a lead-in or not, and the table
+  // counts as a paragraph for what follows it. Its cells are ragged but broken by the optimizing
+  // line breaker, under which alone the cost of a runt holds there.
+  set par(justify: false, first-line-indent: 0pt, leading: 4.5pt, spacing: 2 * space, linebreaks: "optimized")
   set text(size: type-size.table)
   set table.cell(breakable: false)
+  // The column heads: the table's first row, under the row that carries 「表 N（续）」 on a later page.
+  show table.cell.where(y: 1): set text(font: sans-face, weight: "bold", size: type-size.table-head)
   let n = columns.len()
   let aligns = column-align(cells, n)
   let heading = table.cell(colspan: n, align: center, stroke: (top: none, x: none), inset: 0pt, context {
