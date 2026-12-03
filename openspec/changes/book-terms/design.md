@@ -33,7 +33,10 @@ verdict stood. Their reports and the agreed list are in `build/evidence/committe
    chapter 17's quoted runs (`walkthrough.typ`), and the practice pack's recorded agent outputs say it; 时点 alone is
    used for another thing (`knowing.typ:3`). 冻结 in Chinese freezes funds or accounts. The verb form 「在冻结之前」 in
    the first practice's answer had no referent left and becomes 「在截止时点之前」. 「用同一份冻结的输入」 in chapter 16
-   means frozen input, another sense, and stays.
+   means frozen input, another sense, and stays. Two places already said 截止时刻 of the same thing —
+   `context.typ:62` (table 15, 「未带时区的截止时刻视为错误」) and `practice-doing.typ:71` (「截止时刻要写明时区」) — and
+   become 截止时点 too, so that one name stays for one thing; 截止时间, an ordinary time limit in four places, stays.
+   The practice pack's `rule-6.txt` keeps 截止时刻, being a recorded agent's own words.
 3. **转述有损 → 转述走样.** B found it against A's first pass; A accepted. 有损 takes an object (有损健康); 「X 有损」 is the
    syntax of English "lossy". The book says 走样 elsewhere, in seven files at `ca31bb8`. Figure 2 now reads 「意思每传一次都可能走样」
    pointing to 「转述走样」; the criterion takes its name from the fact it answers.
@@ -41,7 +44,7 @@ verdict stood. Their reports and the agreed list are in `build/evidence/committe
    same terms and change with them, so that the printed figures, the text and the practice pack agree.
 5. **The decided-terms rule.** The three old words join the book style's substitutions with their replacements and a
    case that names each, so the prose check (`publication/justfile` `prose-check`, ETHOS's `book-prose` gate) refuses
-   them. The rule's message no longer carries one date; its header gives each group's source.
+   them, and so does 截止时刻. The rule's message no longer carries one date; its header gives each group's source.
 6. **The index.** The keys follow the new words (要点 `yao4 dian3`, 截止时点 `jie2 zhi3 shi2 dian3`, 转述走样
    `zhuan3 shu4 zou3 yang4`); the entries move to their initial's group in the file, whose order the compile does not
    read (`book-index` sorts by key).

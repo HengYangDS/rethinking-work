@@ -15,8 +15,8 @@ practice pack print them, and the p. 113 split. New scope enters as a task here 
 
 ## 2. Verification
 
-- [ ] 2.1 The edition builds within its ceiling and its layout rules; done when it has at most 200 pages and
-      `tests/test_layout.py` passes in a host ticket.
+- [x] 2.1 The edition builds within its ceiling and its layout rules; done when it has at most 200 pages and
+      `tests/test_layout.py` passes in a host ticket (199 pages; 34 passed on `5cb37dc`).
 - [ ] 2.2 The commands review and the reading of the changed passages are recorded in
       `publication/acceptance/reviews.toml`; done when `tests/test_acceptance.py` passes.
 

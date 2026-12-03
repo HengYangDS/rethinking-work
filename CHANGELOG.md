@@ -48,7 +48,8 @@ itself claim editorial acceptance.
 - Three names the book had coined give way to standard words: the practice cards are 要点 (「要点：责任」,
   「每个练习都附一份“要点”」), where 「卡」 named a physical card; the moment a snapshot is restored to is 截止时点, the
   word the book already used in chapter 17's quoted runs, where 冻结 in Chinese means frozen funds or accounts; and the
-  criterion 转述有损 is 转述走样, since 有损 takes an object in Chinese and the book says 走样 elsewhere. The change
+  criterion 转述有损 is 转述走样, since 有损 takes an object in Chinese and the book says 走样 elsewhere. Two places
+  that said 截止时刻 of the same moment now say 截止时点 as well. The change
   runs through the text, the glossary, the index and its sort keys, figures 2 and 3, and the practice pack's transfer
   cases; 「冻结的输入」 in chapter 16 keeps its sense. The book style's decided terms
   (`.config/checks/vale/styles/book/decided-terms.yml`) now name the three old words with their replacements, so the
