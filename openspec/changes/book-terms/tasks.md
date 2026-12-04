@@ -17,8 +17,9 @@ practice pack print them, and the p. 113 split. New scope enters as a task here 
 
 - [x] 2.1 The edition builds within its ceiling and its layout rules; done when it has at most 200 pages and
       `tests/test_layout.py` passes in a host ticket (199 pages; 34 passed on `5cb37dc`).
-- [ ] 2.2 The commands review and the reading of the changed passages are recorded in
-      `publication/acceptance/reviews.toml`; done when `tests/test_acceptance.py` passes.
+- [x] 2.2 The commands review and the reading of the changed passages are recorded in
+      `publication/acceptance/reviews.toml`; done when `tests/test_acceptance.py` passes
+      (8 tests pass on `6c008d9`; entries read 2026-12-04T14:17:05+08:00).
 
 The full proof runs once, on the archive head, as the landing procedure orders.
 
@@ -36,6 +37,6 @@ work and its verification.
       and reference answers (4 occurrences, all of that kind).
 - [ ] 3.3 An unseen reader compares every changed passage, 原文 against 现在; done when its findings are in
       `build/evidence/deai/` and each is fixed, or declined with its reason.
-- [ ] 3.4 The edition keeps its ceiling and layout; done when the scratch build has at most 200 pages, no compiler
-      warning, and `tests/test_layout.py` passes in a host ticket on this head.
-- [ ] 3.5 The changelog records the pass; done when the light checks pass.
+- [x] 3.4 The edition keeps its ceiling and layout; done when the scratch build has at most 200 pages, no compiler
+      warning, and `tests/test_layout.py` passes in a host ticket on this head (200 pages; 15 passed on `6c008d9`).
+- [x] 3.5 The changelog records the pass; done when the light checks pass (readiness gates all pass on `6c008d9`).
