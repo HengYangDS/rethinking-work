@@ -7,9 +7,10 @@
   n((2, 1), <c>, [帮手], detail: [新的上下文], width: w),
   n((1, 2), <r>, [报告], detail: [转述，只是线索], width: 40mm),
   n((1, 3), <v>, [回到原件核验], width: 40mm, emphasis: true),
-  e((1, 0.28), (1, 0.5), marks: none, l[委托（还可能有说明文件）], label-side: left),
+  e((1, 0.28), (1, 0.5), marks: none, snap-to: (auto, none), l[委托（还可能有说明文件）], label-side: left),
   e((0, 0.5), (2, 0.5), marks: none),
-  e((0, 0.5), <a>), e((1, 0.5), <b>), e((2, 0.5), <c>),
+  e((0, 0.5), <a>, snap-to: (none, auto)), e((1, 0.5), <b>, snap-to: (none, auto)),
+  e((2, 0.5), <c>, snap-to: (none, auto)),
   e(<a>, <r>), e(<b>, <r>), e(<c>, <r>), e(<r>, <v>),
   e(<v>, (3, 3), (3, 0), <m>, l[要紧之处查实后，再决定], label-side: right),
 )
