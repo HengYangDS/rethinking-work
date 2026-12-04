@@ -16,8 +16,13 @@ itself claim editorial acceptance.
 
 ### Changed
 
-- The repository is licensed under CC BY 4.0 from this change on. `LICENSE` holds the official legal text, `pyproject.toml` declares `LicenseRef-CC-BY-4.0`, and the README and the rights notices name it, with the holder. Editions 0.2.x already released keep their MIT grant, and the README says so. The printed edition note and the archive note name the licence with the next edition rebuild.
-- The pinned tools move to their current stable releases: Node 26.14.0, prettier 3.10.2, uv 0.13.12 and ETHOS 0.2.0-beta.13; Typst 0.15.1 was already current. The Python line stays 3.12 until the next edition rebuild, whose commands review covers the new line.
+- The repository is licensed under CC BY 4.0 from this change on. `LICENSE` holds the official legal text, `pyproject.toml` declares `LicenseRef-CC-BY-4.0`, and the README and the rights notices name it, with the holder. Editions 0.2.x already released keep their MIT grant, and the README says so. The printed edition note and the archive note still named MIT at that point; the rebuild below names CC BY 4.0.
+- The pinned tools move to their current stable releases: Node 26.14.0, prettier 3.10.2, uv 0.13.12 and ETHOS 0.2.0-beta.13; Typst 0.15.1 was already current. The Python line stayed 3.12 until the rebuild below.
+- The Python line moves to 3.14: `requires-python >=3.14,<3.15`, a re-resolved `uv.lock` and the Mise lock's
+  3.14 release. The printed edition note in `book/front-matter.typ`, the pack description in
+  `book/back-matter.typ` and the archive note in `publication/notes/archive-start.zh.txt` name CC BY 4.0, and
+  `publication/acceptance/reviews.toml` records the commands review and the reading that cover this head's
+  trees, notes and Python line.
 
 ## [0.2.11] - 2026-12-04
 
