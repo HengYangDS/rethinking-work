@@ -37,3 +37,21 @@ The five new figures were drawn on 2026-12-03 in a disposable clone at `ce03d1f`
 
 - The edition is at its ceiling. Any later gain of text has to fold within a chapter's last page; the page numbers in `plan.md` are those of the 199-page draft and have moved.
 - The boxes use short forms of the text (for example 「完成并验收」, 「事后很难找到」). Readers compare each with the passage it stands for before the archive.
+
+## Independent review
+
+A reviewer that had not seen the Change was given the five figures as printed at 600 dpi, the five sources, the five
+call sites with the prose around them, and the diff; it built nothing and read nothing else. Figures 8 and 12 passed.
+Three findings, each answered:
+
+1. **Figure 11: two lines crossed at 新做法's corner** and read as a merge. The edge from 真实任务 now leaves the box
+   downward, turns at the height of 新做法's middle and enters the box's left edge with its arrowhead. It still meets
+   the 对错标准 line, now at a right angle in the open gap between the elbows: that line detours around 新做法 through
+   the only gap there is, so any edge from 真实任务 to 新做法 must cross it. What the change removes is the corner
+   collision that made a crossing look like a junction.
+2. **Figure 9's alternative text has 目标和范围 where the figure says 目标**: no change. The chapter's checkpoint note
+   asks 「这一批所做的，是否仍在任务记录中写下的目标和范围之内？」 (`book/parts/run.typ:40`), so the text states the
+   criterion the figure abbreviates.
+3. **Figure 10's alternative text says helpers read the instruction file by type**: no change. `book/parts/orchestrate.typ:21`
+   and `:23` say some helper types read the project's instruction file and some do not (「派出的也可能是不读说明文件的
+   类型」); the text paraphrases those lines.
