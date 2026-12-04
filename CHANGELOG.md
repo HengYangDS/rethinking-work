@@ -14,6 +14,8 @@ itself claim editorial acceptance.
 
 ## [Unreleased]
 
+## [0.2.11] - 2026-12-04
+
 ### Added
 
 - Five figures join parts 4 and 5, which carried one between them: how a check covers the errors it knows while
