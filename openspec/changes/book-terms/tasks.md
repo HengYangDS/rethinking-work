@@ -21,3 +21,21 @@ practice pack print them, and the p. 113 split. New scope enters as a task here 
       `publication/acceptance/reviews.toml`; done when `tests/test_acceptance.py` passes.
 
 The full proof runs once, on the archive head, as the landing procedure orders.
+
+## 3. Global de-AI pass (owner, 2026-12-03 18:5x)
+
+Scope: the owner asked for a global pass that removes wording no Chinese technical author would write, without
+raising the book above its page ceiling. The pass is read by three families part by part; this section records its
+work and its verification.
+
+- [x] 3.1 Every accepted row of the eight part tables and the book-level decisions is in the book, or is replaced by
+      a later agreed row; done when the round-6 and round-7 tables report no missing row, and `parts/superseded.tsv`
+      traces each row that a later round rewrote to the row now in its place, apart from the one space recorded in
+      `parts/part-5-merge-note.md` (verify-merge.py: 39 and 11 rows checked, 0 missing).
+- [x] 3.2 No place prints 「要点」 for a card; done when `grep -rn 要点 book/` shows only exercise-package sections
+      and reference answers (4 occurrences, all of that kind).
+- [ ] 3.3 An unseen reader compares every changed passage, 原文 against 现在; done when its findings are in
+      `build/evidence/deai/` and each is fixed, or declined with its reason.
+- [ ] 3.4 The edition keeps its ceiling and layout; done when the scratch build has at most 200 pages, no compiler
+      warning, and `tests/test_layout.py` passes in a host ticket on this head.
+- [ ] 3.5 The changelog records the pass; done when the light checks pass.

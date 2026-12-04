@@ -25,7 +25,8 @@ translated forms that keep coming back, and a human perspective on the people th
    stay exactly as they are. Add no fact, example or number.
 3. Write each sentence as a Chinese author would: subject and verb first, verbs rather than nouns made from verbs,
    no English participle used as a modifier, no passive where Chinese is active, one name per concept from
-   `references/terms.md`, the book's written register (not speech, not officialese).
+   `references/terms.md`, no name the book coined where Chinese has a standing word, the book's written register
+   (not speech, not officialese).
 4. Read each passage as its reader would: a member of a quantitative data department, a person. Where it speaks of
    people, apply `references/human-voice.md` first; where a rule is stated, say why before how.
 5. Shape the passage after `references/composition.md`: the exact word, rhythm, one point per paragraph, the order

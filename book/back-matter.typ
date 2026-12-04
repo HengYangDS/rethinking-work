@@ -9,7 +9,7 @@
 
 #raw(book-check, block: true, lang: "sh")
 
-预期输出的末尾有一行以 `Ran` 开头，写明运行了多少项检查，最后一行是 `OK`。其中三项检查针对有错误的版本，要求它确实失败：一是旧的导出函数漏掉零值，二是接口变更删除了原有的路径，三是不设截止时点的查询被尺子判为不通过。错误的版本失败，这三项才算通过，所以输出仍以 `OK` 结束；这也表明检查能识别这三种错误。
+预期输出的末尾有一行以 `Ran` 开头，写明运行了多少项检查，最后一行是 `OK`。其中三项检查针对有错误的版本，要求它确实失败：旧的导出函数漏掉零值，接口变更删除了原有的路径，不设截止时点的查询被尺子判为不通过。错误的版本失败，这三项才算通过，所以输出仍以 `OK` 结束；这也表明检查能识别这三种错误。
 
 各练习目录与章节的对应关系如下，路径相对于练习包的 `exercises/` 目录。
 
@@ -28,7 +28,9 @@
 
 凡启动智能体的步骤都会调用模型，需要一个已安装并登录的宿主。#chapref(<memory>, link: false)需要一个正在运行的 Hindsight 服务和它的密钥；#chapref(<orchestrate>, link: false)分派任务的一步需要一个已配置模型的 Hermes。其余命令都在本机运行，不调用模型。
 
-宿主和各工具如何安装、使用哪个账号和模型，以官方说明和读者所在团队当前的安排为准。书中工具的版本以 2026 年 11 月为准，列在#chapref(<toolmap>)；各次运行的条件见#chapref(<case-records>)。在 macOS 上，AIGW 和 Ollama 可以用 Homebrew 安装，TeamAI 用 npm 安装，本地模型另行下载，模型名见 Ollama 的模型库。已安装 Ollama 应用的读者，跳过下面的第二行，否则会重复安装：
+宿主和各工具如何安装、使用哪个账号和模型，以官方说明和读者所在团队当前的安排为准。书中工具的版本以 2026 年 11 月为准，列在#chapref(<toolmap>)；各次运行的条件见#chapref(<case-records>)。
+
+在 macOS 上，AIGW 和 Ollama 可以用 Homebrew 安装，TeamAI 用 npm 安装，本地模型另行下载，模型名见 Ollama 的模型库。已安装 Ollama 应用的读者，跳过下面的第二行，否则会重复安装：
 
 ```sh
 brew install hengyangds/tap/aigw
@@ -37,9 +39,9 @@ npm install -g teamai-cli
 ollama pull <模型名>
 ```
 
-缺少某一项工具时，相应的步骤只阅读，不运行。只装宿主、Git、Python 3、jq 和 DuckDB 这五样，#chaprun(<first>, <context>, <walkthrough>, <diagnose>, link: false)和#chapref(<practice-thinking>, link: false)、#chapref(<practice-doing>, link: false)、#chapref(<practice-collaborating>, link: false)要动手的步骤，除了用到下表中可选工具的，都可以做。各章要用到的工具如下：
+缺少某一项工具时，相应的步骤只阅读，不运行。只装宿主、Git、Python 3、jq 和 DuckDB 这五种，#chaprun(<first>, <context>, <walkthrough>, <diagnose>, link: false)和#chapref(<practice-thinking>, link: false)、#chapref(<practice-doing>, link: false)、#chapref(<practice-collaborating>, link: false)要动手的步骤，除了用到下表中可选工具的，都可以做。各章要用到的工具如下：
 
-#matrix(title: "各章要用到的工具", columns: (0.9fr, 2.4fr), [*章节*], [*要用到的工具*], [#chapref(<agent>, link: false)], [AIGW、Ollama，均为可选], [#chapref(<first>, link: false)], [宿主、Git、Python 3、jq；Codex（可选）], [#chapref(<context>, link: false)], [宿主、Git、jq；semble、code-review-graph、Codex，均为可选], [#chapref(<tools>, link: false)], [宿主、Git、Python 3、jq、semble；mcporter、skills-manager 命令行（`skills-manager-cli`）、RTK、skill-scanner、DuckDB，均为可选], [#chapref(<boundaries>, link: false)], [DuckDB、Python 3、curl、宿主、jq；Codex、Bitwarden 命令行（`bw`），均为可选], [#chapref(<memory>, link: false)], [Hindsight、Git、jq], [#chapref(<walkthrough>, link: false)], [DuckDB、宿主、jq], [#chapref(<run>, link: false)], [Hermes], [#chapref(<diagnose>, link: false)], [DuckDB], [#chapref(<orchestrate>, link: false)], [Hermes、宿主、Git、jq], [#chapref(<evaluate>, link: false)], [promptfoo、Inspect；Python 3、DuckDB、宿主，均为可选], [#chapref(<review>, link: false)], [Open Code Review（`ocr`）、difftastic（`difft`）、Git], [#chapref(<shared>, link: false)], [TeamAI（npm 包 `teamai-cli`）、Git], [#chapref(<practice-thinking>, link: false)、#chapref(<practice-collaborating>, link: false)], [DuckDB], [#chapref(<practice-agent>, link: false)], [jq、oasdiff、ast-grep；另需#chapref(<first>, link: false)会话的记录], [#chapref(<practice-doing>, link: false)], [Python 3])
+#matrix(title: "各章要用到的工具", columns: (0.55fr, 2.75fr), [*章节*], [*要用到的工具*], [#chapref(<agent>, link: false)], [AIGW、Ollama，均为可选], [#chapref(<first>, link: false)], [宿主、Git、Python 3、jq；Codex（可选）], [#chapref(<context>, link: false)], [宿主、Git、jq；semble、code-review-graph、Codex，均为可选], [#chapref(<tools>, link: false)], [宿主、Git、Python 3、jq、semble；mcporter、skills-manager 命令行（`skills-manager-cli`）、RTK、skill-scanner、DuckDB，均为可选], [#chapref(<boundaries>, link: false)], [DuckDB、Python 3、curl、宿主、jq；Codex、Bitwarden 命令行（`bw`），均为可选], [#chapref(<memory>, link: false)], [Hindsight、Git、jq], [#chapref(<walkthrough>, link: false)], [DuckDB、宿主、jq], [#chapref(<run>, link: false)], [Hermes], [#chapref(<diagnose>, link: false)], [DuckDB], [#chapref(<orchestrate>, link: false)], [Hermes、宿主、Git、jq], [#chapref(<evaluate>, link: false)], [promptfoo、Inspect；Python 3、DuckDB、宿主，均为可选], [#chapref(<review>, link: false)], [Open Code Review（`ocr`）、difftastic（`difft`）、Git], [#chapref(<shared>, link: false)], [TeamAI（npm 包 `teamai-cli`）、Git], [#chapref(<practice-thinking>, link: false)、#chapref(<practice-collaborating>, link: false)], [DuckDB], [#chapref(<practice-agent>, link: false)], [jq、oasdiff、ast-grep；另需#chapref(<first>, link: false)会话的记录], [#chapref(<practice-doing>, link: false)], [Python 3])
 
 正文还讲到 context-mode、OpenSpec、Orca、Multica、Paperclip、Phoenix 和 Magpie，说明各自起什么作用；“上手”不要求安装这些工具。
 
@@ -50,7 +52,7 @@ ollama pull <模型名>
 
 下面这些清单，供做相应的事时逐项核对；最右一栏是相关的章节。
 
-#matrix(title: "核对清单", columns: (0.95fr, 2.45fr, 0.35fr), [*清单*], [*条目*], [*章*], [一个结果的四个条件], [求实：已对照原始记录核实；显性：要求、意思、依据、限度，以及出了问题找谁，写在别人找得到的地方；分寸：话只说到证据所能支持的程度，不显露的错误事先核对，错了回头改正并且不再犯；着落：背后有人弄明白，并且有人承担责任], [#chapnum(<invariants>)], [须事先弄明白的四类事], [无法撤回的；下游要在其上继续工作的；出错而不显露的；第一次遇到的], [#chapnum(<invariants>)], [#partref("一个人")的五问], [这是在问什么；凭什么这样说；会看到什么；能说到哪一步；值不值得做], [#chapnum(<question>)], [选一个来源], [先写清用途；再按必要条件筛选：许可、范围、期间、覆盖、更正历史、可用时间；通过筛选的才比较成本，不合成一个总分；没有合格的来源，向提出需求的人说明，不降格采用], [#chapnum(<practice-thinking>)], [委托], [用途、对象、口径、边界、交回什么；先看一个难的样品], [#chapnum(<delegate>)], [收回结果], [先预测；设置一个探针；亲手核对一小部分；核对前后是否一致；三个数：该查多少、查了多少、通过多少], [#chapnum(<verify>)], [交接], [目标和怎样算完；现在到了哪一步；已经核验的；尚未核验的部分和已知尚未解决的问题；下一步做什么、哪些不得改动；相关材料和原始记录在哪里], [#chapnum(<run>)], [应当停下的五种情况], [要求不明；权限不足；来历不明；证据存疑；继续有害], [#chapnum(<roles>)], [汇报], [依次：结论，或者到了哪一步、与上次相比有何变化；关键的依据、影响和风险；建议，以及需要谁在何时之前决定什么；下一步由谁做、何时完成、怎样算完成], [#chapnum(<writing>)], [上报风险], [是什么风险；有什么影响，最晚何时决定还来得及；已采取哪些控制措施，效果如何；有哪些选项、各自代价如何，建议哪一个，由谁在何时之前决定], [#chapnum(<writing>)], [会议纪要], [结论；依据；作出的决定和作决定的人；要做的事和负责的人；未谈完的问题；风险], [#chapnum(<writing>)], [请人作决定], [通常依次：题目（点明对象、目的和状态）、结论、起决定作用的事实、需要对方决定的事项；背景和问题、范围内外和限制；事实和证据、哪几条是怎样核实的、尚不知道的情况、解释和其他可能的解释、几种办法及各自的代价；建议、风险和对策、剩余的风险和限度、何时重新审视；谁做什么、在哪一天之前、怎样算完成], [#chapnum(<writing>)], [评审意见], [在哪里；触发条件；后果；建议和验证], [#chapnum(<review>)], [记录理由], [要解决的问题；定下的做法；理由；排除的做法；何时重新审视], [#chapnum(<standing>)], [一个指标的五问], [它支持哪个决定；事实从哪里来；覆盖哪一段时间；边界在哪里；人们可能怎样利用它的漏洞], [#chapnum(<improve>)], [放手之前], [标准已经写明；结果可以核验；出现偏差来得及纠正；接手的人弄得明白，也担得起], [#chapnum(<leading>)], [带新人时回看进步], [看出要害是否比上次更快、更准；依据和适用范围是否交代清楚；方法是否沉淀为别人用得上的成果], [#chapnum(<growth>)])
+#matrix(title: "核对清单", columns: (0.95fr, 2.45fr, 0.35fr), [*清单*], [*条目*], [*章*], [一个结果的四个条件], [求实：已对照原始记录核实；显性：要求、意思、依据、限度，以及出了问题找谁，写在别人找得到的地方；分寸：话只说到证据所能支持的程度，不显露的错误事先核对，错了回头改正并且不再犯；着落：背后有人弄明白，并且有人承担责任], [#chapnum(<invariants>)], [须事先弄明白的四类事], [无法撤回的；下游要在其上继续工作的；出错而不显露的；第一次遇到的], [#chapnum(<invariants>)], [#partref("一个人")的五问], [这是在问什么；凭什么这样说；会看到什么；能说到哪一步；值不值得做], [#chapnum(<question>)], [选一个来源], [先写清用途；再按必要条件筛选：许可、范围、期间、覆盖、更正历史、可用时间；通过筛选的才比较成本，不合成一个总分；没有合格的来源，向提出需求的人说明，不降格采用], [#chapnum(<practice-thinking>)], [委托], [用途、对象、口径、边界、交回什么；先看一个难的样品], [#chapnum(<delegate>)], [收回结果], [先预测；设置一个探针；亲手核对一小部分；核对前后是否一致；三个数：该查多少、查了多少、通过多少], [#chapnum(<verify>)], [交接], [目标和怎样算完；现在到了哪一步；已经核验的；尚未核验的部分和已知尚未解决的问题；下一步做什么、哪些不得改动；相关材料和原始记录在哪里], [#chapnum(<run>)], [应当停下的五种情况], [要求不明；权限不足；来历不明；证据存疑；继续有害], [#chapnum(<roles>)], [汇报], [依次：结论，或者到了哪一步、与上次相比有何变化；关键的依据、影响和风险；建议，以及需要谁在何时之前决定什么；下一步由谁做、何时完成、怎样算完成], [#chapnum(<writing>)], [上报风险], [是什么风险；有什么影响，最晚何时决定还来得及；已采取哪些控制措施，效果如何；有哪些选项、各自代价如何，建议哪一个，由谁在何时之前决定], [#chapnum(<writing>)], [会议纪要], [结论；依据；作出的决定和作决定的人；要做的事和负责的人；未谈完的问题；风险], [#chapnum(<writing>)], [请人作决定], [通常依次：题目（点明对象、目的和状态）、结论、起决定作用的事实、需要对方决定的事项；背景和问题、范围内外和限制；事实和证据、哪几条是怎样核实的、尚不知道的情况、解释和其他可能的解释、几种办法及各自的代价；建议、风险和对策、剩余的风险和限度、何时重新审视；谁做什么、在哪一天之前、怎样算完成], [#chapnum(<writing>)], [评审意见], [在哪里；触发条件；后果；建议和验证], [#chapnum(<review>)], [记录理由], [要解决的问题；定下的做法；理由；排除的做法；何时重新审视], [#chapnum(<standing>)], [一个指标的五问], [它支持哪个决定；事实从哪里来；覆盖哪一段时间；边界在哪里；人们可能怎样利用它的漏洞], [#chapnum(<improve>)], [放手之前], [标准已经写明；结果可以核验；出现偏差来得及纠正；接手的人弄得明白，也担得起], [#chapnum(<leading>)], [带新人时回看进步], [看出要害是否比上次更快、更准；依据和适用范围是否交代清楚；方法是否整理成别人用得上的成果], [#chapnum(<growth>)])
 
 书中的一些用语，各在哪一章讲明：
 
@@ -77,7 +79,7 @@ ollama pull <模型名>
 
 第三种是在本机三个已在运行的服务上各做的一项试验，见#chapref(<orchestrate>)。三项试验交给智能体的都是答案唯一的只读问答。Hermes 0.23 的看板：在一块单独的板上建一张卡片，分派一次，这一轮运行用时 27 秒，结束时卡片为 `done`，摘要中的答案正确。Multica 0.10，本机部署：工单交给一个智能体，两分钟内评论中给出了正确答案，运行记录为已完成；工单状态却一直是 `todo`，三个半小时后才由人改为 `cancelled`。Paperclip 2026.11，本机实例：智能体的说明文件不允许它改动工单的状态。手动触发的一轮收到的消息是空的，没有执行任何操作，记为 `succeeded`。服务端分派之后，它答对了，答案作为评论贴出。此后，Paperclip 因工单状态未变而启动修复流程，又唤醒它两次，两次它都说明自己无权改动状态；修复记录写明至多尝试两次；达到上限后，工单转为 `blocked`，交给管理者，记录中最近一次运行的状态仍是 `succeeded`。另有同一章 Orca 的一次实测，没有交给智能体：11 月 18 日，Orca 1.4，一个临时仓库。建副本时，仓库写成 `path:` 加路径，命令报 `repo_not_found`，写成 `id:` 加编号才建成；在副本里开终端运行测试，读到的终端输出为空，其时终端守护进程处于降级状态，应用随后停止，输出始终没有读到。
 
-第四种是 2026 年 11 月 20 日对本书 0.2.2 版的一次按书中步骤运行，逐段核对其中印出的 90 段命令。用户主目录换成一个新建的空目录；机器和系统用户不变，沿用已安装的工具，登录时使用本机已配置的 AIGW 凭据读取程序。不调用模型的命令在一个不加载任何个人设置的 zsh 里运行。需要宿主的几段在终端里交互运行，用书中印出的启动命令和委托；宿主请求许可时，只放行书中说明过的那几类。版本是 Claude Code 2.1.311（模型为 Claude Opus 5.5）、Codex 0.170 和 Hermes 0.23.2。结果是 80 段与书一致，9 段有出入，1 段安装命令只做了预演。0.2.3 版改正了这 9 段，以及正文中几处与运行所见不符的说法。改正后的说法中有四项，起初只依据官方文档。其中两项随后按改后的文字重新运行过：#chapref(<boundaries>, link: false)的练习在 `default` 档下运行了两次；接续会话时在命令中写明档位，启动后查看状态栏，没有发送内容。另两项后来补做了试验，见表中注明“补做”的两行。
+第四种是 2026 年 11 月 20 日对本书 0.2.2 版的一次按书中步骤运行，逐段核对其中印出的 90 段命令。用户主目录换成一个新建的空目录；机器和系统用户不变，沿用已安装的工具，登录时由本机已配置的程序读取 AIGW 凭据。不调用模型的命令在一个不加载任何个人设置的 zsh 里运行。需要宿主的几段在终端里交互运行，用书中印出的启动命令和委托；宿主请求许可时，只放行书中说明过的那几类。版本是 Claude Code 2.1.311（模型为 Claude Opus 5.5）、Codex 0.170 和 Hermes 0.23.2。结果是 80 段与书一致，9 段有出入，1 段安装命令只做了预演。0.2.3 版改正了这 9 段，以及正文中几处与运行所见不符的说法。改正后的说法中有四项，起初只依据官方文档。其中两项随后按改后的文字重新运行过：#chapref(<boundaries>, link: false)的练习在 `default` 档下运行了两次；接续会话时在命令中写明档位，启动后查看状态栏，没有发送内容。另两项后来补做了试验，见表中注明“补做”的两行。
 
 第五种是 11 月 20 日晚对 0.2.3 版定稿的又一次按书中步骤运行，条件同第四种，只是版本较新：Claude Code 2.1.329、Codex 0.171 和 Hermes 0.23.3。这次核对的 92 段是 0.2.3 版印出的全部命令，改正过的各段都在其中。逐段判定，91 段的运行结果与书中印出的一致，1 段安装命令只做了预演。逐段判定之外，正文对运行结果的叙述另有两处与所见不符：一处是#chapref(<tools>, link: false)钩子练习中智能体的报告，一处是#chapref(<memory>, link: false)第二次检索返回的内容。11 月 21 日，两处各按同样的条件重新运行了三次，也归入这一种。#chapref(<tools>, link: false)和#chapref(<memory>, link: false)所写的，是这几次运行所见；#chapref(<memory>, link: false)所说的五次，一次取自第四种，其余四次取自这一种。这五次的第二次检索中，四次只返回观察；另一次还带回了那条纠正的事实条目，因为所用的服务端一次只执行一项归纳任务，不分记忆库，那时还没有轮到这条纠正。改写后的观察里，有时写着“此前曾决定删除空值所在行”，有时连提交 `keep-null-rows` 也写明了，只有一次两者都没有。11 月 20 日晚的那次运行中，Claude Code 在接续会话时询问是否安装一个语言服务器插件，拒绝之后再次询问；#chapref(<tools>, link: false)的练习做到中途，它又问了一次。
 
@@ -143,5 +145,5 @@ ollama pull <模型名>
 
 #v(2 * space)
 #small[本书使用 #link("https://typst.app/docs/")[Typst] #version-line(sys.version) 排版，插图在同一次排版中用 Typst 的 #link("https://typst.app/universe/package/fletcher")[fletcher] #version-line(package-versions.fletcher) 绘制，练习中的查询在 #link("https://duckdb.org/docs/stable/")[DuckDB] 上运行。]
-#chapter(mark: "", "索引", "书中讲明的用语、介绍的工具和要点，依字母顺序排列，中文按汉语拼音；页码指向讲明或介绍它的地方。", head: "索引")<book-index>
+#chapter(mark: "", "索引", "书中讲明的用语、介绍的工具和做法清单，依字母顺序排列，中文按汉语拼音；页码指向讲明或介绍它的地方。", head: "索引")<book-index>
 #book-index(index-keys)

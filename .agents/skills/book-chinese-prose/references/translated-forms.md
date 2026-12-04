@@ -1,7 +1,8 @@
 # Translated forms that keep coming back
 
 Each entry: the form, why it reads as translated, and the written-Chinese form that replaces it. Examples are from
-the book before 2026-11-26. Judge by sense; a form that is right in its place stays.
+the book before 2026-11-26. Test the sentence against whether a careful Chinese editor would print it in a book; that
+its meaning can be recovered is not a reason to keep it (see the calibration cases at the end).
 
 ## English verbs carried over word for word
 
