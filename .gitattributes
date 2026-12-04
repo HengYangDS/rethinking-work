@@ -6,3 +6,6 @@ exercises/** ethos-role=docs
 exercises/cases/export-regression/export_bug.py ethos-role=code
 exercises/cases/export-regression/export_fixed.py ethos-role=code
 exercises/cases/export-regression/test_export.py ethos-role=test
+
+# The CC BY 4.0 legal text is published verbatim; its layout belongs to Creative Commons.
+/LICENSE linguist-vendored

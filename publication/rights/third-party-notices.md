@@ -48,7 +48,7 @@ verbatim in its own document.
 The figures are drawn with fletcher, imported by version from Typst Universe;
 fletcher imports CeTZ, and CeTZ imports oxifmt. None of these packages' source
 is copied into this repository, and each keeps its own license, which the
-repository's MIT License does not replace. Each complete package tree, its
+repository's CC BY 4.0 License does not replace. Each complete package tree, its
 `LICENSE` files included, is bound by
 [typst-packages.sha256](../supply/typst-packages.sha256).
 
@@ -63,7 +63,7 @@ repository's MIT License does not replace. Each complete package tree, its
 The authored manuscript, diagrams, documentation, code and teaching
 fixtures, and the PDF and practice pack built from them, are licensed
 under the repository's
-[MIT License](../../LICENSE), copyright (c) 2026 衡阳. This grant does not replace
+[CC BY 4.0 License](../../LICENSE), copyright (c) 2026 衡阳. This grant does not replace
 third-party licenses. The publisher notice above describes Neat
 Book's own examples and font choices; this publication's font supply is
 described below.
@@ -77,7 +77,7 @@ Their dependency audit is not a claim that every produced PDF or input is safe.
 
 No standalone font binaries are included in this repository's source. The
 delivered PDF embeds its used font faces, which is distinct from distributing
-the original font files. Source-code licenses, including the MIT License that
+the original font files. Source-code licenses, including the CC BY 4.0 License that
 also covers the PDF, do not relicense those fonts.
 
 | Font supply       | Source and terms                                                                                                                                                                                                                                                                                                                                                                |

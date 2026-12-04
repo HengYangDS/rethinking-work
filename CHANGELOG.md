@@ -14,6 +14,11 @@ itself claim editorial acceptance.
 
 ## [Unreleased]
 
+### Changed
+
+- The repository is licensed under CC BY 4.0 from this change on. `LICENSE` holds the official legal text, `pyproject.toml` declares `LicenseRef-CC-BY-4.0`, and the README, the edition note, the archive note and the rights notices name it. Editions 0.2.x already released keep their MIT grant, and the README says so.
+- Python moves to 3.14 (`requires-python` is `>=3.14`) and the pinned tools move to their current stable releases: Node 26.14.0, Typst 0.15.1, prettier 3.10.2, uv 0.13.12 and ETHOS 0.2.0-beta.13. `uv.lock` re-resolves under 3.14, and coverage moves from 7.17.5 to 7.18.0.
+
 ## [0.2.11] - 2026-12-04
 
 ### Added

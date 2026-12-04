@@ -8,7 +8,7 @@
 > `template/assets/logo.svg` were prepared for this project. The cover logo is an
 > original geometric drawing of an open book, not an institution's logo.
 > `thumbnail.png` is rendered from this project's own cover. These project files
-> are covered by the root MIT license.
+> are covered by the root CC BY 4.0 license.
 >
 > ElegantBook is a visual reference, not a source-code dependency. No ElegantBook
 > source files, cover artwork, example pages, or book excerpts are distributed.
@@ -20,7 +20,7 @@
 >
 > Dependencies are imported by version from Typst Universe. Their source files and
 > icon collections are not vendored into this repository or its release archive.
-> Each dependency keeps its own license; Neat Book's MIT license does not relicense
+> Each dependency keeps its own license; Neat Book's MIT license (embedded in this repository under CC BY 4.0) does not relicense
 > third-party code, artwork, or trademarks.
 >
 > | Dependency                    | License                                              | Source                                                                 |
@@ -60,7 +60,7 @@
 >
 > Other language icons selected by a user retain their own upstream terms.
 > The codly-languages README records additional exceptions, including jq, Lean,
-> strace, BibTeX, and Typst. The MIT license for its configuration code must not be
+> strace, BibTeX, and Typst. The CC BY 4.0 license for this repository must not be
 > read as a blanket license for every depicted brand or icon. If distributing a
 > standalone PDF with third-party icons, retain the relevant credits with the
 > distribution. Icons can be disabled with a scoped
@@ -82,7 +82,7 @@
 > - New Computer Modern Math: GUST Font License,
 >   <https://ctan.org/pkg/newcomputermodern>.
 >
-> ## MIT dependency acknowledgments
+> ## Third-party MIT dependency acknowledgments
 >
 > These acknowledgments supplement the notices shipped by the dependencies:
 >
