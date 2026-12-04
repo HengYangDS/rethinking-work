@@ -46,11 +46,16 @@ prevail. What follows is that practice for word choice and sentence making (遣�
   the reference; a pointer to a paragraph of the same appendix does not, and that is how the reader tells the two
   apart. Where the sentence already speaks of another table (下表), end that sentence first. The `book-prose` gate
   holds this form.
-- **A chapter's closing.** The last paragraph says in its first clause only what changes, and nothing the chapter
-  did not say: a chapter whose points rest on one kind of tool names that kind (记忆系统、评测的工具), or the few things
-  they rest on (模型和宿主), one that
-  spans several kinds writes 「工具」, and 「具体的工具」 where 工具 recurs in the points in another sense. The
-  second half is 「下面三点不变」, or the chapter's own name for what stays (查错的办法).
+- **A chapter's closing.** The last paragraph says in its first clause only what changes, and nothing the chapter did
+  not say: a chapter whose points rest on one kind of tool names that kind (记忆系统、评测的工具), or the few things they
+  rest on (模型和宿主), and one that spans several kinds writes 「工具」. The points follow as they stand. A frame that
+  announces their number (「下面三点不变」) or their durability (「具体的工具会换」) is left out: the book states the points,
+  not the shape of the list.
+- **A form that repeats.** A sentence shape that recurs chapter after chapter reads as made by a machine: a fixed
+  closing frame, the same question at the end of every introduction, 「X 不等于 Y」 or 「不是 X，而是 Y」 as the standard
+  turn, 「一是……二是……」 wherever items are listed, a colon and semicolons strung through one long sentence. Each may
+  appear where the argument turns on it; none becomes the book's default, and one shape is not used twice for the same
+  job.
 - **Shortened output.** A block that prints only part of what the command printed says so before the block: in the
   sentence that leads to it, in a bracket in the command's lead-in, 「（输出有删节……）」, or in a sentence of its own
   between the command and the block. The note never comes after the block. Where every cut is marked with 「…」,

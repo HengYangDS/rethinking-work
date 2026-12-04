@@ -14,6 +14,10 @@ head, in Chinese. Read every sentence; do not summarize. Mark each place where:
 - **E, word and composition**: a word that is not the most exact one, a near repetition, stacked modifiers, an
   unbalanced parallel, a paragraph without one point, a missing or mechanical transition, a section out of the order a
   reader needs, a passage out of proportion, an ending that trails (`composition.md`).
+- **G, machine-made**: a name the book coined where Chinese has a standing word; a number turned into a name and used
+  chapter after chapter (「两件事」「三个数」); a form repeated across chapters (a fixed closing, the same question at the
+  end of every introduction, 「X 不等于 Y」, 「不是 X，而是 Y」, 「一是……二是……」, colon-semicolon chains); an action-result
+  compound (「弄明白」「做出来」) used past the one place the argument needed it.
 
 Do not mark a sentence only because another wording is possible. Facts, numbers, commands and quoted words are not to
 be changed; if a fix would change one, say so instead of proposing it.

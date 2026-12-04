@@ -3,6 +3,16 @@
 One concept, one name, throughout the book. The Vale style `book` holds the decidable replacements
 (`.config/checks/vale/styles/book/decided-terms.yml`, `avoided-words.yml`); this table holds the names themselves.
 
+## Names the book does not coin
+
+Where Chinese has a standing word for the thing, the book uses it. A name coined so that the book sounds like it has a
+vocabulary of its own (a made-up label, a term borrowed from another field) sends the reader looking for a difference
+that is not there. When no standing word carries the sense and the book must have a name, the first place it appears
+says in one clause which standing word it stands for; after that the book keeps one name.
+
+A count is not a name. 「两件事」「三个数」 can open one paragraph; used chapter after chapter for a fixed set, they make
+the reader go back and count, and a list says it more plainly.
+
 ## Roles (`book/parts/roles.typ`)
 
 | 名称       | 指什么                                                                                                       | 不写成                           |

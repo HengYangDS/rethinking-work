@@ -45,6 +45,35 @@ itself claim editorial acceptance.
 
 ### Changed
 
+- Three layout faults in the revised prose are repaired without giving back any agreed wording: on p. 70 one sentence
+  gains 「其中」 after its colon (the page's justified line had opened past the declared bound), on p. 110 four
+  characters go (a scheduled-run block kept only two of its lines before the page break), and two paragraphs are
+  joined with no change to their words (chapter 26's sample box and appendix A's list of directories). The three
+  reader families accepted each repair; the colon's two characters took a second round, where all three preferred
+  「其中」 to 「写清」. The edition keeps 200 pages and `tests/test_layout.py` passes.
+- The prose is revised wherever it read as machine-made rather than as a Chinese technical author's writing: a
+  chapter's closing frame that announced 「下面三点不变」 now states the three points themselves; the eleven chapter
+  introductions that ended in a question now end in a statement of the tension or the cost; a set named by its size
+  (「三个数」) is named by its members (通过、失败、跳过) or as counts; and 弄明白 falls from six uses to four in the
+  passage that leaned on it. Three families read the book part by part, a third reader settled every disagreement into
+  one wording, and each accepted replacement is applied verbatim; the rounds are recorded in
+  `publication/acceptance/reviews.toml`. 「认知带宽」 stays by the owner's word. The practice cards are called
+  做法清单 in the four remaining places that still said 要点, completing the rename.
+- Thirty-nine further revisions answer a second, independent reading of every changed passage: where the first pass
+  had run a list together into one sentence, the items are marked again (the last chapter's account of the three ways
+  of writing it did not take); where it had removed a clause's connective, the sentence is put right (「即使有一条……也
+  只能促使它发问」); a deleted qualifier is back (判得对不等于量得准); and a practice's numbered references read
+  「第 4 题参考答案」 again, the questions being numbered within each chapter rather than by exercise. Three families
+  read every point; the ones they did not settle alike went to a further round.
+- Eleven more revisions settle what the second reading left in dispute: a back-reference to 「负责的三点」 now says
+  which three; the question of who decides and who acts carries its answer in the same sentence (决定须有作决定的人，
+  行动须有一个负责完成的人); the account of what a coordinator keeps says 智能体 where two 「它」 could both be read as the
+  tools; the tool table's names are 「只是当前采用的说法」, with the standard term in brackets behind each; the
+  injection example quotes the trial file as it stands; a check that passes everything reads 「这项检查都会判为通过」;
+  and a comparison whose 「分量」 had lost its subject reads 「一个人的分量里」. Three tightenings hold the book at its
+  200-page ceiling without dropping a point: the reconnect's purpose is stated once, two sentences about latency are
+  shortened, and the bound that cannot be read on its own says so in fewer words. The two points the readers did not
+  settle alike at first went back to them with each side's reasons; both settled on the book's present wording.
 - Three names the book had coined give way to standard words: the practice cards are 要点 (「要点：责任」,
   「每个练习都附一份“要点”」), where 「卡」 named a physical card; the moment a snapshot is restored to is 截止时点, the
   word the book already used in chapter 17's quoted runs, where 冻结 in Chinese means frozen funds or accounts; and the
