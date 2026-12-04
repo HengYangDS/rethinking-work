@@ -35,8 +35,9 @@ work and its verification.
       `parts/part-5-merge-note.md` (verify-merge.py: 39 and 11 rows checked, 0 missing).
 - [x] 3.2 No place prints 「要点」 for a card; done when `grep -rn 要点 book/` shows only exercise-package sections
       and reference answers (4 occurrences, all of that kind).
-- [ ] 3.3 An unseen reader compares every changed passage, 原文 against 现在; done when its findings are in
-      `build/evidence/deai/` and each is fixed, or declined with its reason.
+- [x] 3.3 An unseen reader compares every changed passage, 原文 against 现在; done when its findings are in
+      `build/evidence/deai/` and each is fixed, or declined with its reason
+      (round-9 bundle 43 passages; 1 fix: orchestrate.typ:18 comma; 3 declined with reason).
 - [x] 3.4 The edition keeps its ceiling and layout; done when the scratch build has at most 200 pages, no compiler
       warning, and `tests/test_layout.py` passes in a host ticket on this head (200 pages; 15 passed on `6c008d9`).
 - [x] 3.5 The changelog records the pass; done when the light checks pass (readiness gates all pass on `6c008d9`).
