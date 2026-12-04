@@ -23,8 +23,8 @@ edition rebuild.
 
 ## 3. Verification
 
-- [ ] 3.1 The changelog records the change; done when the light checks pass.
-- [ ] 3.2 `ethos status` passes on the committed head with no required gaps.
-- [ ] 3.3 `tests/test_acceptance.py` passes: the recorded reviews cover the committed head.
+- [x] 3.1 The changelog records the change; done when the light checks pass.
+- [x] 3.2 `ethos status` passes on the committed head with no required gaps.
+- [x] 3.3 `tests/test_acceptance.py` passes: the recorded reviews cover the committed head.
 
 The full proof runs once, on the archive head, as the landing procedure orders.
