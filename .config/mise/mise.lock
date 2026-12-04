@@ -54,17 +54,17 @@ url = "https://github.com/oasdiff/oasdiff/releases/download/v1.41.0/oasdiff_1.41
 url_api = "https://api.github.com/repos/oasdiff/oasdiff/releases/assets/792292325"
 
 [[tools."http:ethos"]]
-version = "0.2.0-beta.12"
+version = "0.2.0-beta.13"
 backend = "http:ethos"
-specifiers = ["0.2.0-beta.12"]
+specifiers = ["0.2.0-beta.13"]
 
 [tools."http:ethos"."platforms.linux-x64"]
-checksum = "sha256:e5e4a390c9a7616067522606160dc0cc63ee8725acd54b30ab3df89b6cf286f0"
-url = "https://github.com/HengYangDS/ethos/releases/download/v0.2.0-beta.12/ethos-0.2.0-beta.12-linux-x64.tar.gz"
+checksum = "sha256:3d417fa474da8b6e658e240e665c1c7fd141415948f5eb7cd621fe1e3ee72e8f"
+url = "https://github.com/HengYangDS/ethos/releases/download/v0.2.0-beta.13/ethos-0.2.0-beta.13-linux-x64.tar.gz"
 
 [tools."http:ethos"."platforms.macos-arm64"]
-checksum = "sha256:71929b950100188c39a76026e4ff6a6d2d7a35a8fda608483e1e9b2a18729f59"
-url = "https://github.com/HengYangDS/ethos/releases/download/v0.2.0-beta.12/ethos-0.2.0-beta.12-macos-arm64.tar.gz"
+checksum = "sha256:0c1b61b09aa453912acae3c9c7315aa1063d98210f314662c90218d49fb51efa"
+url = "https://github.com/HengYangDS/ethos/releases/download/v0.2.0-beta.13/ethos-0.2.0-beta.13-macos-arm64.tar.gz"
 
 [[tools.just]]
 version = "1.59.0"
@@ -84,37 +84,37 @@ url = "https://github.com/casey/just/releases/download/1.59.0/just-1.59.0-aarch6
 url_api = "https://api.github.com/repos/casey/just/releases/assets/643129724"
 
 [[tools.node]]
-version = "26.13.1"
+version = "26.14.0"
 backend = "core:node"
-specifiers = ["26.13.1"]
+specifiers = ["26.14.0"]
 
 [tools.node."platforms.linux-x64"]
-checksum = "sha256:518674de2b621728a5e4486f5fb3b7d2900bb3cc4aa97969edaa463db99f9778"
-url = "https://nodejs.org/dist/v26.13.1/node-v26.13.1-linux-x64.tar.gz"
+checksum = "sha256:a7fa9204c3f21869de0e3e6658ad8fbd119ade99de373d5791c3b72a7f34341c"
+url = "https://nodejs.org/dist/v26.14.0/node-v26.14.0-linux-x64.tar.gz"
 
 [tools.node."platforms.macos-arm64"]
-checksum = "sha256:aec2514ea1ceb2ba52455e9ec65986f6749a06dd759e5db2a72e6889668c9735"
-url = "https://nodejs.org/dist/v26.13.1/node-v26.13.1-darwin-arm64.tar.gz"
+checksum = "sha256:1c65aaa7d4f1a86e3448f09c536ea45f6e23e2ef472390eee080e9a8deb9a1fe"
+url = "https://nodejs.org/dist/v26.14.0/node-v26.14.0-darwin-arm64.tar.gz"
 
 [[tools."npm:prettier"]]
-version = "3.10.1"
-aube = { path = "locks/npm-prettier/3.10.1", digest = "sha256:2d1e8d35e9c42e9df167e305f2f8d5fc6fa8ab982cf1070a7e5148d73b5c5534" }
+version = "3.10.2"
+aube = { path = "locks/npm-prettier/3.10.2", digest = "sha256:209c0e8400414cc9892572f8300eacebc8f0fb37c406e8e664dc523dc6c240b4" }
 backend = "npm:prettier"
-specifiers = ["3.10.1"]
+specifiers = ["3.10.2"]
 
 [[tools.python]]
-version = "3.12.16"
+version = "3.14.10"
 backend = "core:python"
-specifiers = ["3.12"]
+specifiers = ["3.14"]
 
 [tools.python."platforms.linux-x64"]
-checksum = "sha256:7e1adaea26c959d13aa1120be1ae62a1ea1bb52adcb382679fffe9217e22adff"
-url = "https://github.com/astral-sh/python-build-standalone/releases/download/20261124/cpython-3.12.16+20261124-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz"
+checksum = "sha256:5fb0ad8fb10728de5e0edc7d70b816263cbeed6760cea9d0bcd9846fd2039589"
+url = "https://github.com/astral-sh/python-build-standalone/releases/download/20261201/cpython-3.14.10+20261201-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz"
 provenance = "github-attestations"
 
 [tools.python."platforms.macos-arm64"]
-checksum = "sha256:9d6d9d0d85feda3f9cb4eb3e048f0fed21ed280feda087927eaa4fbc7124826f"
-url = "https://github.com/astral-sh/python-build-standalone/releases/download/20261124/cpython-3.12.16+20261124-aarch64-apple-darwin-install_only_stripped.tar.gz"
+checksum = "sha256:3106ec6408d5b9ebbb759ca09a1206e5191223d571af57de5fb34fe8c30fa703"
+url = "https://github.com/astral-sh/python-build-standalone/releases/download/20261201/cpython-3.14.10+20261201-aarch64-apple-darwin-install_only_stripped.tar.gz"
 provenance = "github-attestations"
 
 [[tools.typst]]
@@ -135,20 +135,20 @@ url = "https://github.com/typst/typst/releases/download/v0.15.1/typst-aarch64-ap
 url_api = "https://api.github.com/repos/typst/typst/releases/assets/480299147"
 
 [[tools.uv]]
-version = "0.13.10"
+version = "0.13.12"
 backend = "aqua:astral-sh/uv"
-specifiers = ["0.13.10"]
+specifiers = ["0.13.12"]
 
 [tools.uv."platforms.linux-x64"]
-checksum = "sha256:bf65ac1a0af10f92c522d91ac096c7c0a39657647b155577e7836c2cbbb4526c"
-url = "https://github.com/astral-sh/uv/releases/download/0.13.10/uv-x86_64-unknown-linux-gnu.tar.gz"
-url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/788885027"
+checksum = "sha256:0bc2e0afabc7791518b20545e54bc5dec8c401b4063ce4b5060133a73210f8ee"
+url = "https://github.com/astral-sh/uv/releases/download/0.13.12/uv-x86_64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/819508815"
 provenance = "github-attestations"
 
 [tools.uv."platforms.macos-arm64"]
-checksum = "sha256:e419bf07533bdbf48795fc793601c834dd79db57a8c49ce8e25cfe3a8639958d"
-url = "https://github.com/astral-sh/uv/releases/download/0.13.10/uv-aarch64-apple-darwin.tar.gz"
-url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/788884643"
+checksum = "sha256:d905e1a64548255c3ed1235fc933e5f7d0d5b7351d2b458c715d47577fe1412c"
+url = "https://github.com/astral-sh/uv/releases/download/0.13.12/uv-aarch64-apple-darwin.tar.gz"
+url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/819508470"
 provenance = "github-attestations"
 
 [[tools.vale]]

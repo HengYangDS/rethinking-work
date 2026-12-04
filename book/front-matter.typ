@@ -34,4 +34,4 @@
 #contents()
 
 #v(1fr)
-#small[本书版次：#book-edition。各版的全书 PDF 和练习包，可从仓库 #link("https://" + book-home + "/releases")[#book-home] 的发布页（Releases）下载，改动记在该仓库的 `CHANGELOG.md`（英文）中。发现书中的错误，请在该仓库的问题页（Issues）中提出，写明版次和页码，并摘录有误的文字。书稿、插图和练习材料，以及据此生成的 PDF 和练习包，按 MIT 许可证发布，著作权归作者#(book-author)所有，许可证全文见该仓库的 `LICENSE`（英文）；排版所用的第三方软件包和字体（包括嵌入 PDF 的字体）各依其自身的许可证，见该仓库的 `publication/rights/`（英文）。]
+#small[本书版次：#book-edition。各版的全书 PDF 和练习包，可从仓库 #link("https://" + book-home + "/releases")[#book-home] 的发布页（Releases）下载，改动记在该仓库的 `CHANGELOG.md`（英文）中。发现书中的错误，请在该仓库的问题页（Issues）中提出，写明版次和页码，并摘录有误的文字。书稿、插图和练习材料，以及据此生成的 PDF 和练习包，按 CC BY 4.0 许可证发布，著作权归作者#(book-author)所有，许可证全文见该仓库的 `LICENSE`（英文）；排版所用的第三方软件包和字体（包括嵌入 PDF 的字体）各依其自身的许可证，见该仓库的 `publication/rights/`（英文）。]
