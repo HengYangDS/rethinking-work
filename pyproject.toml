@@ -4,7 +4,7 @@ description = "Native verification tools for the Rethinking Work publication"
 license = "LicenseRef-CC-BY-4.0"
 # The Python line .config/mise/config.toml installs, repeated here for uv and ETHOS, which read it from this
 # table; uv refuses an environment whose interpreter falls outside it.
-requires-python = ">=3.14"
+requires-python = ">=3.12,<3.13"
 # The version is the edition's, read from VERSION when a resolution needs the project's metadata.
 dynamic = ["version"]
 dependencies = []

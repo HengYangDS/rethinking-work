@@ -5,7 +5,7 @@ minimum_release_age = "24h"
 [tools]
 node = "26.14.0"
 # The Python line the tests, the exercises and the practice pack run on; the lock pins its release.
-python = "3.14"
+python = "3.12"
 typst = "0.15.1"
 just = "1.59.0"
 "npm:prettier" = "3.10.2"
