@@ -16,6 +16,12 @@ itself claim editorial acceptance.
 
 ### Added
 
+- Five figures join parts 4 and 5, which carried one between them: how a check covers the errors it knows while
+  a new error needs a person to recognise it and make it a check (chapter 16), a long task done in batches with a
+  checkpoint against the goal written at the start (chapter 18), what goes out to helpers and what comes back
+  (chapter 20), the three parts of the ruler (chapter 21), and the four layers an experience can rest in with the
+  three levels of remedy (chapter 26). Each is drawn once from a source in `diagrams/`, with a caption and an
+  alternative text; the book now has twelve figures and the edition stays at 200 pages.
 - README.md places a reader's section in Chinese before the contributor sections: the book's title and author, where
   the latest edition is downloaded, how to report an error, how to cite the book, where the exercises, the conditions
   of the book's runs and the grounds of its main conclusions are, where a contributor starts, and the licence.

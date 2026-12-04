@@ -16,6 +16,11 @@ colours in [palette.typ](../publication/layout/palette.typ).
 | [context.typ](context.typ)             | What one request to the model contains                                     |
 | [memory.typ](memory.typ)               | Historical recall, current verification, action and correction             |
 | [reconcile.typ](reconcile.typ)         | A snapshot rebuilt on two time axes and compared security by security      |
+| [check-reuse.typ](check-reuse.typ)     | Errors a check covers, and how a new error becomes a check                 |
+| [long-task.typ](long-task.typ)         | A long task in batches, each ending at a checkpoint against the goal       |
+| [helpers.typ](helpers.typ)             | Helpers started from a brief; their reports checked at the source          |
+| [ruler.typ](ruler.typ)                 | The ruler's three parts, and how a new way is compared with the old        |
+| [layers.typ](layers.typ)               | Four layers an experience can rest in, and the level of remedy on each     |
 
 There is no separate render step. `reader-figure` in
 [style.typ](../publication/layout/style.typ) draws `diagrams/<name>.typ` inside
