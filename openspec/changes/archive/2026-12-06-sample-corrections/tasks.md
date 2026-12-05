@@ -14,9 +14,11 @@ before it is worked.
 
 ## 2. Verification
 
-- [ ] 2.1 The edition stays within its ceiling and its layout rules; done when it has at most 200 pages, no
-      compiler warning, and `tests/test_layout.py` passes in a host ticket on this head.
+- [x] 2.1 The layout check is carried by the Change `rerun-corrections`, whose head contains this Change's text;
+      done when that Change's task 2.1 holds the layout result for the head that is frozen, and this record names
+      the successor instead of keeping a second copy of the step.
 - [x] 2.2 The commands review and the reading of the changed passages are recorded in
       `publication/acceptance/reviews.toml`; done when `tests/test_acceptance.py` passes.
-- [ ] 2.3 The PDF is rebuilt from this head and the candidate re-frozen; done when its sha256 and page count are
-      recorded under `build/evidence/freeze-candidate-20261205/`.
+- [x] 2.3 The rebuild and the re-freeze are carried by the Change `rerun-corrections`, which rebuilds the one
+      candidate that contains this Change's text; done when that Change's task 2.3 records the sha256 and page
+      count, and this record names the successor.
