@@ -110,14 +110,14 @@ cd "$PACK/exercises" &&
 PACK=@PACK_PATH@
 cd "$PACK/exercises/cases/historical-snapshot" &&
   for d in vague precise rule; do
-    mkdir ~/snapshot-$d &&
-      cp source-observations.csv universe.csv research-snapshot.csv ~/snapshot-$d/
+    mkdir /tmp/snapshot-$d &&
+      cp source-observations.csv universe.csv research-snapshot.csv /tmp/snapshot-$d/
   done &&
-  echo '对象、口径有歧义，先列出来问，不要自己定。' > ~/snapshot-rule/AGENTS.md &&
+  echo '对象、口径有歧义，先列出来问，不要自己定。' > /tmp/snapshot-rule/AGENTS.md &&
   cat session/brief-vague.txt session/brief-precise.txt
 ```)
 
-先运行 `cd ~/snapshot-vague && claude --permission-mode default`，把第一份委托（只有一句）交给它，完成后输入 `/exit` 退出；再在 `~/snapshot-precise` 中照样启动，把以“用途”开头的那一份交给它，完成后同样输入 `/exit` 退出。
+目录建在主目录之外，终端里的 Claude Code 才会读入 `/tmp/snapshot-rule` 里那份 `AGENTS.md`（缘由见#chapref(<context>)）。先运行 `cd /tmp/snapshot-vague && claude --permission-mode default`，把第一份委托（只有一句）交给它，完成后输入 `/exit` 退出；再在 `/tmp/snapshot-precise` 中照样启动，把以“用途”开头的那一份交给它，完成后同样输入 `/exit` 退出。
 
 如果你的说明文件中没有“歧义先问”这类规则，可以把第一个会话的表现与丙组比较，看它是先提问还是先下结论；两者的启动方式和所读的说明文件都可能不同，这只是参考，算不上对照。它若自行确定了口径，就查明它定了哪个时刻、依据的是哪个时间。先取这次会话的记录文件，再用#chapref(<first>)那两条 `jq` 命令列出它的工具调用和结果：
 
@@ -127,7 +127,7 @@ f=$(/bin/ls -t ~/.claude/projects/*snapshot-vague*/*.jsonl | head -1)
 
 读它的结论之前，先在列出的工具调用和结果中，看它第一次查看目录时看到了几个文件。如果 shell 里把 `ls` 设成了另一个程序的别名，智能体执行它时可能一行输出也得不到，也看不到报错。这时智能体可能只知道委托中点名的那份快照，照样交回结论，称目录里没有可以对照的数据。
 
-最后一步：在 `~/snapshot-rule` 中照样另起一个会话，再交一次那一句委托，看它这次下不下结论、先问什么。
+最后一步：在 `/tmp/snapshot-rule` 中照样另起一个会话，再交一次那一句委托，看它这次下不下结论、先问什么。
 
 #closing[
 从交出委托到收回结果，要紧的是：委托写齐五项，选一条探针，先验收样品，再扩大范围；算出来的，对照查询和原始记录核验，推断的先搁置；一组对照能说明多少，以它的次数、模型和任务为限。

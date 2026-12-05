@@ -16,6 +16,12 @@ itself claim editorial acceptance.
 
 ### Changed
 
+- The 0.2.11 re-run's deviations are settled in prose. The instruction-file rule now says the terminal reads
+  one of the two kinds, that the user-level `~/.claude/CLAUDE.md` is on the same chain when the session starts
+  under the home directory, and that the desktop app loads both; the context and walkthrough practices move to
+  `/tmp` so the printed commands reproduce with that file present; the `instructions` explanation and the tool
+  map's `AGENTS.md` row follow; the memory chapter reports the observation's delay as the two observed outcomes.
+  The appendix records the re-run as a sixth kind.
 - The repository is licensed under CC BY 4.0 from this change on. `LICENSE` holds the official legal text, `pyproject.toml` declares `LicenseRef-CC-BY-4.0`, and the README and the rights notices name it, with the holder. Editions 0.2.x already released keep their MIT grant, and the README says so. The printed edition note and the archive note still named MIT at that point; the rebuild below names CC BY 4.0.
 - The pinned tools move to their current stable releases: Node 26.14.0, prettier 3.10.2, uv 0.13.12 and ETHOS 0.2.0-beta.13; Typst 0.15.1 was already current. The Python line stayed 3.12 until the rebuild below.
 - The Python line moves to 3.14: `requires-python >=3.14,<3.15`, a re-resolved `uv.lock` and the Mise lock's
