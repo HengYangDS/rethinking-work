@@ -57,7 +57,7 @@ duckdb -no-agent -csv < quality.sql
 == 练习三：核对谁是谁
 对应#chapref(<model>)：先想清楚错误会出在哪里、会是什么样子，再选择一种能够发现它的比较方法。数据在 `cases/keyed-reconciliation/` 和 `cases/effective-date-mapping/`。
 
-#question(<q-keyed>)先做第一个，在 `cases/keyed-reconciliation/` 中。要核对两份按主体（标识所对应的公司或所有人）汇总的记录数，一份是预期的，一份是实际收到的，都只有 E01、E02 两行，合计都是 10,000 条。请问：只核对行数和总数，能否断定两份一致？应当怎样核对？如果逐个主体比较时两份不一致，可能是什么原因？先写下回答，再运行：
+#question(<q-keyed>)先做第一个，在 `cases/keyed-reconciliation/` 中。要核对两份按主体（标识所对应的公司或个人）汇总的记录数，一份是预期的，一份是实际收到的，都只有 E01、E02 两行，合计都是 10,000 条。请问：只核对行数和总数，能否断定两份一致？应当怎样核对？如果逐个主体比较时两份不一致，可能是什么原因？先写下回答，再运行：
 
 ```sh
 duckdb -no-agent -csv < entity-reconciliation.sql

@@ -39,9 +39,9 @@ its reason. One change is the author's, not a reader's point: 时点 replaces �
   teaches, because the spelled-out name wrapped the part's blurb and split the box below it.
 - **大模型** is the one name for the model that drives an agent (P1#3); the place that called it 语言模型 follows.
 - **步步过问** replaces 逐步过问 in both chapters (P4#6).
-- **截止时间** stays in its four places (P2#3 declined). The book-terms Change of 2026-12-04 decided that these four
-  are an ordinary time limit; the reader reads them as the cutoff. The re-readers of 2.2 are asked to judge whether
-  any of the four is the cutoff.
+- **截止时间** keeps three of its four places (P2#3 declined). question.typ:88 and practice-thinking.typ:19 mean 知道到
+  哪一刻 but come before the term is defined, so the ordinary word is right; context.typ:18 means a deadline. The
+  fourth, context.typ:22, was read by the re-reader as the as-of moment and now says 时点 (Decision 5).
 - **时点**, not 截止时点, names the moment a dataset is restored to (the author's decision of 2026-12-05: 「截止时点是在
   领域内的专有名词，我们一般叫时点」). The book already used 时点 for this sense from the knowing chapter on, and
   the forty-seven places that said 截止时点, the glossary entry, the index and the reconcile figure now say 时点.
@@ -63,34 +63,69 @@ closing now starts from its first point.
   because the tool map has no line to spare on that page.
 - P7#3: the Paperclip cell takes the chapter's own words, 越出权限的事交给管理这个组织的人, and drops its gloss of
   “心跳”, which the chapter gives, so that the cell keeps three lines.
-- P6#2: the point is declined (see the table). The leading chapter keeps 底线 as a general word.
+- P6#2: the pointer is withdrawn and the leading chapter keeps 底线 as a general word. The re-reader found the
+  pointer connected and read without strain, so this is not a fault of the reading; the author asked on 2026-12-05
+  whether the passage states it too absolutely (「话是否要讲那么死，不留余地？」), and the editor took the pointer
+  out. The absolute sentence is the invariants chapter's own (「不论风险高低都要守住的只有两条」), which the
+  leading chapter's five uses of 底线 rest on; whether to loosen it is the author's to decide and is put to him.
 - Passages lengthened by a taken point were folded back by shorter wording elsewhere in the same paragraph or cell,
   never by dropping a point, so that the edition keeps 200 pages.
 
 ### 4. Declined points
 
-| Point | Reason                                                                                                                                                                                                                         |
-| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| P1#22 | The chapter order in that sentence follows the argument; the reader rated the trouble 不太可能.                                                                                                                                |
-| P2#3  | Decision 1: the book-terms Change settled these four places.                                                                                                                                                                   |
-| P2#10 | The sixth property is quoted word for word in appendix D; the editor reads it correctly in place.                                                                                                                              |
-| P2#20 | The heading carries the section's claim.                                                                                                                                                                                       |
-| P2#24 | Rated 不太可能 by the reader.                                                                                                                                                                                                  |
-| P3#19 | The book-terms Change kept 工作副本 as an ordinary word; the index names the Git term beside it.                                                                                                                               |
-| P3#21 | A note rated 可能. Both its wording and a shorter one opened lines on p. 69; the same paragraph says that Codex needs `--codex`.                                                                                               |
-| P4#12 | The reader's wording needs the default of `--catch-up`, which the record does not hold.                                                                                                                                        |
-| P4#23 | Rated 不太可能 by the reader.                                                                                                                                                                                                  |
-| P5#9  | The reader's wording needs a consequence that only the run record could give; the reader declined to draft it.                                                                                                                 |
-| P5#18 | Rated 不太可能 by the reader.                                                                                                                                                                                                  |
-| P6#2  | The reader's reading of 底线 as the invariants chapter's two lines is available, and the author declined to make it explicit on 2026-12-05: the word stays general, and the chapter's own 越过底线 / 底线之上 carry the sense. |
-| P6#5  | The fix needs the form of the department's rules, which the book's sources do not show.                                                                                                                                        |
-| P6#9  | Whether one of the three answers is enough is the author's own judgement, not the editor's.                                                                                                                                    |
-| P6#10 | Listing the four kinds again would add lines in a chapter with none to spare.                                                                                                                                                  |
-| P6#14 | The reader notes that the ground is already stated two source lines earlier; restating it would add a line in a chapter with none to spare.                                                                                    |
-| P6#20 | The wording is probably the department's own; the editor keeps it.                                                                                                                                                             |
-| P6#24 | The reader's bridge would add a metaphor the book does not have.                                                                                                                                                               |
-| P7#17 | The longer gloss of 作保 cost a line the appendix does not have; the entry keeps its wording.                                                                                                                                  |
-| P7#22 | The reader's wording rests on an inference about who signs in; it needs the author.                                                                                                                                            |
+| Point | Reason                                                                                                                                      |
+| ----- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| P1#22 | The chapter order in that sentence follows the argument; the reader rated the trouble 不太可能.                                             |
+| P2#3  | Decision 1: the book-terms Change settled these four places.                                                                                |
+| P2#10 | The sixth property is quoted word for word in appendix D; the editor reads it correctly in place.                                           |
+| P2#20 | The heading carries the section's claim.                                                                                                    |
+| P2#24 | Rated 不太可能 by the reader.                                                                                                               |
+| P3#19 | The book-terms Change kept 工作副本 as an ordinary word; the index names the Git term beside it.                                            |
+| P3#21 | A note rated 可能. Both its wording and a shorter one opened lines on p. 69; the same paragraph says that Codex needs `--codex`.            |
+| P4#12 | The reader's wording needs the default of `--catch-up`, which the record does not hold.                                                     |
+| P4#23 | Rated 不太可能 by the reader.                                                                                                               |
+| P5#9  | The reader's wording needs a consequence that only the run record could give; the reader declined to draft it.                              |
+| P5#18 | Rated 不太可能 by the reader.                                                                                                               |
+| P6#2  | Decision 3: the pointer is withdrawn, and the chapter's own 越过底线 / 底线之上 carry the sense.                                            |
+| P6#5  | The fix needs the form of the department's rules, which the book's sources do not show.                                                     |
+| P6#9  | Whether one of the three answers is enough is the author's own judgement, not the editor's.                                                 |
+| P6#10 | Listing the four kinds again would add lines in a chapter with none to spare.                                                               |
+| P6#14 | The reader notes that the ground is already stated two source lines earlier; restating it would add a line in a chapter with none to spare. |
+| P6#20 | The wording is probably the department's own; the editor keeps it.                                                                          |
+| P6#24 | The reader's bridge would add a metaphor the book does not have.                                                                            |
+| P7#17 | The longer gloss of 作保 cost a line the appendix does not have; the entry keeps its wording.                                               |
+| P7#22 | The reader's wording rests on an inference about who signs in; it needs the author.                                                         |
+
+### 5. The re-read of this revision
+
+Seven readers who had not seen these passages read the 120 changed pages of the revision at head `96dd23c` and
+reported 22 points; the reviewer checked 12 of the factual claims against the frozen sources and found them as
+stated. All 22 are settled: twenty as proposed, two in other words, none declined.
+
+| Point | Landed as                                                                                                                                                                                                                                            |
+| ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| P1#1  | work.typ:25 reads 「却给不了回测所要的，即改版以前每一天当时的分类」; the 顿号 had let 「回测所要的」 stand as an object of its own.                                                                                                                 |
+| P1#2  | invariants.typ:39 breaks after 「接着往下做」 and drops 凭: 「依据不外两种：…」.                                                                                                                                                                     |
+| P2#1  | agent.typ:91, where MCP first appears, reads 「命令、MCP（模型上下文协议）工具、技能、钩子」; the cell gives up its 「它的手：」 prefix so that the gloss costs no line. The expansion at context.typ:79 follows it with 「一种接入工具的通行协议」. |
+| P2#2  | first.typ:9 reads 「换成练习包“实战练习”的位置」: the pack directory is 实战练习 itself, as `PACK=@PACK_PATH@` in the pack shows.                                                                                                                    |
+| P2#3  | practice-thinking.typ:60 reads 「公司或个人」.                                                                                                                                                                                                       |
+| P2#4  | context.typ:79 reads 「目录越大，索引越大，服务保留的也越多」. The reader's 「占用的内存」 would assert what the service holds in memory, which the source does not say; naming the retainer settles what was dangling.                              |
+| P2#5  | choice.typ:16 gives the condition once: 「要看的是剔除它以后还剩多少：覆盖的证券大幅减少…」.                                                                                                                                                         |
+| P3#1  | tools.typ:110 opens 「把凭据文件发往外部地址这样的意图，写在脚本里」, so that the intent is not read as an event.                                                                                                                                    |
+| P3#2  | tools.typ:11 reads 「表中的名称按现在的叫法」; 通行 stood twice on one page.                                                                                                                                                                         |
+| P4#1  | walkthrough.typ:88 reads 应当, as context.typ:20 does.                                                                                                                                                                                               |
+| P4#2  | run.typ:149 reads 「该查、查了、通过各多少」, the book's other form.                                                                                                                                                                                 |
+| P5#1  | evaluate.typ:17 reads 「约 32 个百分点」: two standard deviations of the 16 stated in the same sentence are 31.6, and 30 was the editor's own slip.                                                                                                  |
+| P5#2  | writing.typ:35 reads 「作出的决定和负责的人」, the name the six items use.                                                                                                                                                                           |
+| P5#3  | evaluate.typ:75 ends its first clause with a full stop, so the sentence has one colon.                                                                                                                                                               |
+| P5#4  | orchestrate.typ:5 drops the comma that broke the parallel with the two clauses before it.                                                                                                                                                            |
+| P5#5  | practice-doing.typ:54 reads 「同时给出该查多少」.                                                                                                                                                                                                    |
+| P5#6  | review.typ:8 joins two clauses with a comma; the 顿号 had read as a list.                                                                                                                                                                            |
+| P6#1  | closing.typ:25 ends the third item at 「只讲做成了的事。」 and gives the reason in its own sentence: 「没有达到预期的做法，同样可以用来说明道理…」.                                                                                                  |
+| P7#1  | back-matter.typ:51 reads 「`/fork` 从当前会话分出一个新会话」, distinct again from `/new`.                                                                                                                                                           |
+| P7#2  | back-matter.typ:64 names the program: 「由 `bw` 从中取出密钥」.                                                                                                                                                                                      |
+| P7#3  | back-matter.typ:128 reads 「#chapref(<question>)所陈述的六种性质」.                                                                                                                                                                                  |
+| P7#4  | back-matter.typ:55 lets 核对 govern the list: 「亲手核对一小部分、前后的数是否一致、分项之和是否等于总数」. The verb costs no character, so appendix B keeps its two pages.                                                                          |
 
 ## Risks / Trade-offs
 
@@ -102,3 +137,8 @@ closing now starts from its first point.
   re-readers.
 - 时点 replaces 截止时点 in forty-seven places, and the word also carries its ordinary sense in several of them; the
   re-readers see the whole book at this head and can say where the replacement reads wrong.
+- Two folds in this round cost something: the agent chapter's table cell gave up 「它的手：」 to pay for the MCP
+  gloss, and appendix B's checklist lets 核对 govern three items rather than repeating it. Both are visible to the
+  next reader as they are, not as they were first written.
+- The round that settles these points has not read the sentences it changed; the reviewer runs a small round on
+  them before the archive.
