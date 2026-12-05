@@ -36,7 +36,7 @@ itself claim editorial acceptance.
   settled (`design.md`, Decision 5). Twenty are taken as proposed. Two are taken in other words: the semble passage
   names the service that keeps the index instead of claiming memory, and the checklist lets 核对 govern three items
   rather than repeating it, which costs no line and keeps appendix B at two pages. One factual slip the revision
-  itself introduced is corrected: two standard deviations of the 16 points stated in the same sentence are 32, not 30. The pointer from 底线 to the invariants chapter is withdrawn, and the edition stays at 200 pages.
+  itself introduced is corrected: two standard deviations of the 16 points stated in the same sentence are 32, not 30. The edition stays at 200 pages.
 
 ## [0.2.11] - 2026-12-04
 
