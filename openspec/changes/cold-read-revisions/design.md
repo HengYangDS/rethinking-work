@@ -63,12 +63,12 @@ closing now starts from its first point.
   because the tool map has no line to spare on that page.
 - P7#3: the Paperclip cell takes the chapter's own words, 越出权限的事交给管理这个组织的人, and drops its gloss of
   “心跳”, which the chapter gives, so that the cell keeps three lines.
-- P6#2: the pointer is withdrawn and the leading chapter keeps 底线 as a general word. The re-reader found the
-  pointer connected and read without strain, so this is not a fault of the reading; the author asked on 2026-12-05
-  whether the passage states it too absolutely (「话是否要讲那么死，不留余地？」), and the editor took the pointer
-  out. The absolute sentence is the invariants chapter's own (「不论风险高低都要守住的只有两条」), which the
-  leading chapter's five uses of 底线 rest on; it was put to the author, and on 2026-12-05 he answered 「保持」, so
-  the invariants chapter is unchanged as well.
+- P6#2: the pointer stays. The re-reader found it connected and read without strain, so this is not a fault of the
+  reading. The author asked on 2026-12-05 whether the passage states it too absolutely (「话是否要讲那么死，不留
+  余地？」); the editor first read that as a wish to remove the pointer and did, then put the invariants chapter's
+  own sentence (「不论风险高低都要守住的只有两条」) to him, which his 「保持」 settles. He also answered 保留 to the
+  same concern as the reviewer put it (「《带领》章新加的「底线（第三章）」指向保留吗？」, relayed by the reviewer,
+  15:20), so the pointer is restored to its wording at `96dd23c` and the invariants chapter is unchanged.
 - Passages lengthened by a taken point were folded back by shorter wording elsewhere in the same paragraph or cell,
   never by dropping a point, so that the edition keeps 200 pages.
 
