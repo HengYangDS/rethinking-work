@@ -45,7 +45,8 @@ itself claim editorial acceptance.
   brief did not settle that case. The round's remaining points are settled in Decision 6: the ruler passage now
   says 值 on both sides of its comparison, and three points are declined because the ordinary word stands before
   the term is defined, because the wording quoted is the exercise's own, or because it sits inside a verbatim
-  record.
+  record. Two more readers took the changed sentences: the semble passage now names what the service keeps —
+  「服务保留的索引也越大」 — where it had repeated the sentence above and stopped at quantity.
 
 ## [0.2.11] - 2026-12-04
 

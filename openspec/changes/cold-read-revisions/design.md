@@ -145,6 +145,21 @@ current head. Settled as follows.
 | A, p.59       | Declined. 「某一刻可用」 is the exercise's own convention, quoted; the table's other use of the cutoff wording is not a second name for it.                                                                                                  |
 | E, p.128      | Declined. orchestrate.typ:171 sits inside a verbatim record of a task's latest summary; a quotation stays as spoken.                                                                                                                         |
 
+### 7. The small round (F and G)
+
+Two more readers took the sentences this Change changed: F the 22 receipts of Decision 5, G the four folds. Neither
+found a fault of fact; F found nothing to change, G one sentence.
+
+| Point             | Disposition                                                                                                                                                                                                                                                                                                                                                                                                        |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| G, p.60           | Taken. 「服务保留的也越多」 repeated the sentence above and stopped at quantity, so the 「所以」 rested on a cost the reader had to supply. It now says 「服务保留的索引也越大」, which names what is kept and stays inside what the source supports; the stronger claim about memory is not in the source.                                                                                                        |
+| F, 22 receipts    | No change. Every receipt reads through.                                                                                                                                                                                                                                                                                                                                                                            |
+| F, p.22 and p.32  | Declined. 时点 appears there in its everyday as-of sense before p.36 names it. That is the book's order — the ordinary word first, the name later — and it is the same order that kept 截止时间 at p.20 and p.35: a reader who has just met 可用时间 on p.21 could take 时点 for it, but the next clause, 回测所模拟的每一天, settles it. The suggested six characters would fall on a page with no line to spare. |
+| G, p.185 and p.46 | Declined. 「前后的数字」 and 「命令行」 would each align a word with another page's spelling at the cost of a character on a page with none free; the reader who raised them rated both 非必需.                                                                                                                                                                                                                    |
+
+F's report leaves one thing unproved and says so: whether `/fork` is Codex's command. The book prints it in the
+commands table; the reading that produced that cell is in `f6cfe7a` and was not re-run here.
+
 ## Risks / Trade-offs
 
 - A point taken in other words may still read wrong to a reader; 2.2 has every changed passage read by readers who
