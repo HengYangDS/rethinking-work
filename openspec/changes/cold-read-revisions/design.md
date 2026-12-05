@@ -67,7 +67,8 @@ closing now starts from its first point.
   pointer connected and read without strain, so this is not a fault of the reading; the author asked on 2026-12-05
   whether the passage states it too absolutely (「话是否要讲那么死，不留余地？」), and the editor took the pointer
   out. The absolute sentence is the invariants chapter's own (「不论风险高低都要守住的只有两条」), which the
-  leading chapter's five uses of 底线 rest on; whether to loosen it is the author's to decide and is put to him.
+  leading chapter's five uses of 底线 rest on; it was put to the author, and on 2026-12-05 he answered 「保持」, so
+  the invariants chapter is unchanged as well.
 - Passages lengthened by a taken point were folded back by shorter wording elsewhere in the same paragraph or cell,
   never by dropping a point, so that the edition keeps 200 pages.
 
