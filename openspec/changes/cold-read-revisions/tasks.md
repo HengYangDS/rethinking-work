@@ -13,7 +13,7 @@ before it is worked.
 
 ## 2. Verification
 
-- [ ] 2.1 The edition builds within its ceiling and its layout rules; done when it has at most 200 pages, no compiler
+- [x] 2.1 The edition builds within its ceiling and its layout rules; done when it has at most 200 pages, no compiler
       warning, and `tests/test_layout.py` passes in a host ticket on this head.
 - [x] 2.2 Readers who did not write the changes read every changed passage; done when each point they raise is settled
       or declined with its reason.
