@@ -29,6 +29,9 @@ itself claim editorial acceptance.
   so that 压缩 keeps its one sense, spells out the three counts instead of using them as a name, and calls the model
   that drives an agent 大模型 in every chapter. Seven chapter closings no longer open with a frame that announces
   what will change or how many points follow. The edition stays at 200 pages and keeps its layout rules.
+- The moment a dataset is restored to is 时点, the field's own name, in place of the coined 截止时点 (the author,
+  2026-12-05). The glossary, the index and the reconcile figure follow, and `decided-terms.yml` now refuses
+  截止时点 beside 冻结时刻 and 截止时刻.
 
 ## [0.2.11] - 2026-12-04
 

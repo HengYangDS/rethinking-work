@@ -9,11 +9,11 @@
 
 #raw(book-check, block: true, lang: "sh")
 
-预期输出的末尾有一行以 `Ran` 开头，写明运行了多少项检查，最后一行是 `OK`。其中三项检查针对有错误的版本，要求这些版本确实失败：旧的导出函数漏掉零值，接口变更删除了原有的路径，不设截止时点的查询被尺子判为不通过。错误的版本失败，这三项才算通过，所以输出仍以 `OK` 结束；这也表明检查能识别这三种错误。
+预期输出的末尾有一行以 `Ran` 开头，写明运行了多少项检查，最后一行是 `OK`。其中三项检查针对有错误的版本，要求这些版本确实失败：旧的导出函数漏掉零值，接口变更删除了原有的路径，不设时点的查询被尺子判为不通过。错误的版本失败，这三项才算通过，所以输出仍以 `OK` 结束；这也表明检查能识别这三种错误。
 
 各练习目录与章节的对应关系如下，路径相对于练习包的 `exercises/` 目录。
 
-#matrix(title: "练习目录与章节", columns: (1.2fr, 1.03fr, 1.87fr), [*练习目录*], [*对应章节*], [*练习内容*], [`cases/historical-snapshot/`], [#chapref(<practice-thinking>)、#chapref(<walkthrough>)、#chapref(<practice-collaborating>)], [六只证券在某一时刻的可用数据；一份快照中的四处错误；截止时点后移带来的变化；两步顺序写反的查询], [`cases/keyed-reconciliation/`], [#chapref(<practice-thinking>)], [总数相同而两个主体的数据被对调的情形], [`cases/effective-date-mapping/`], [#chapref(<practice-thinking>)], [带有效期的归属；无匹配与多个匹配], [`cases/source-selection/`], [#chapref(<practice-thinking>)], [先筛必要条件、再比成本的来源选择], [`cases/two-source-differences/`], [#chapref(<practice-thinking>)], [两家第一批收盘价的差异：记法不同的三类、一只仅在一边出现的证券、一行未解释的差异；用下一批检验预测], [`cases/export-regression/`], [#chapref(<first>)至#chapref(<memory>)、\ #chapref(<orchestrate>)、\ #chapref(<review>)、\ #chapref(<practice-agent>)、#chapref(<practice-doing>)], [把零值和空值混为一谈的函数；让检查先失败一次], [`cases/api-evolution/`], [#chapref(<practice-agent>)], [删除一个接口路径，被识别为不兼容的变更], [`templates/eval/`], [#chapref(<evaluate>)], [三把尺子，其中两把无须调用模型])
+#matrix(title: "练习目录与章节", columns: (1.2fr, 1.03fr, 1.87fr), [*练习目录*], [*对应章节*], [*练习内容*], [`cases/historical-snapshot/`], [#chapref(<practice-thinking>)、#chapref(<walkthrough>)、#chapref(<practice-collaborating>)], [六只证券在某一时刻的可用数据；一份快照中的四处错误；时点后移带来的变化；两步顺序写反的查询], [`cases/keyed-reconciliation/`], [#chapref(<practice-thinking>)], [总数相同而两个主体的数据被对调的情形], [`cases/effective-date-mapping/`], [#chapref(<practice-thinking>)], [带有效期的归属；无匹配与多个匹配], [`cases/source-selection/`], [#chapref(<practice-thinking>)], [先筛必要条件、再比成本的来源选择], [`cases/two-source-differences/`], [#chapref(<practice-thinking>)], [两家第一批收盘价的差异：记法不同的三类、一只仅在一边出现的证券、一行未解释的差异；用下一批检验预测], [`cases/export-regression/`], [#chapref(<first>)至#chapref(<memory>)、\ #chapref(<orchestrate>)、\ #chapref(<review>)、\ #chapref(<practice-agent>)、#chapref(<practice-doing>)], [把零值和空值混为一谈的函数；让检查先失败一次], [`cases/api-evolution/`], [#chapref(<practice-agent>)], [删除一个接口路径，被识别为不兼容的变更], [`templates/eval/`], [#chapref(<evaluate>)], [三把尺子，其中两把无须调用模型])
 
 练习包中还有以下几项：
 
@@ -56,7 +56,7 @@ ollama pull <模型名>
 
 书中的一些用语，各在哪一章讲明：
 
-#matrix(title: "书中的用语", columns: (0.5fr, 2.9fr, 0.35fr), [*用语*], [*在书中的意思*], [*章*], [帮手], [另行启动的智能体，负责任务的一部分，只把结论带回来], [#chapnum(<change>)], [认知带宽], [一个人在一段时间里能弄明白的事的限度；弄明白一件事，就占用一部分], [#chapnum(<invariants>)], [线索], [没有对照原始记录核实过的说法。以线索为依据的结论，本身也只是线索], [#chapnum(<invariants>)], [作保], [一种做法本身不是条件，在动手昂贵时却大多意味着某个条件已经满足], [#chapnum(<invariants>)], [要害], [支撑一个结论的那几项，比如用的是哪个时间、分母是什么], [#chapnum(<invariants>)], [委托], [把一件事交出去时写下的书面要求], [#chapnum(<question>)], [截止时点], [数据要复原到的那一刻], [#chapnum(<practice-thinking>)], [探针], [一条答案已知的记录，用来检验一项查询或检查], [#chapnum(<practice-thinking>)], [宿主], [包在模型外面的那层程序：组装请求，执行工具，询问人，保存会话], [#chapnum(<agent>)], [上下文], [这一次送到模型眼前的全部文字], [#chapnum(<agent>)], [档位], [宿主何时停下来询问人的几种设定], [#chapnum(<first>)], [问题域], [按事情可能怎样出错划分的一类问题，由一个人负责到底], [#chapnum(<team>)], [位置], [必须有人担任的一个问题域；一个人可以兼任几个，以弄得明白为限], [#chapnum(<team>)], [成色], [看一个人的工作，多少和快慢之外要看的：因为他，谁的工作变得可以依靠了], [#chapnum(<talent>)])
+#matrix(title: "书中的用语", columns: (0.5fr, 2.9fr, 0.35fr), [*用语*], [*在书中的意思*], [*章*], [帮手], [另行启动的智能体，负责任务的一部分，只把结论带回来], [#chapnum(<change>)], [认知带宽], [一个人在一段时间里能弄明白的事的限度；弄明白一件事，就占用一部分], [#chapnum(<invariants>)], [线索], [没有对照原始记录核实过的说法。以线索为依据的结论，本身也只是线索], [#chapnum(<invariants>)], [作保], [一种做法本身不是条件，在动手昂贵时却大多意味着某个条件已经满足], [#chapnum(<invariants>)], [要害], [支撑一个结论的那几项，比如用的是哪个时间、分母是什么], [#chapnum(<invariants>)], [委托], [把一件事交出去时写下的书面要求], [#chapnum(<question>)], [时点], [数据要复原到的那一刻], [#chapnum(<practice-thinking>)], [探针], [一条答案已知的记录，用来检验一项查询或检查], [#chapnum(<practice-thinking>)], [宿主], [包在模型外面的那层程序：组装请求，执行工具，询问人，保存会话], [#chapnum(<agent>)], [上下文], [这一次送到模型眼前的全部文字], [#chapnum(<agent>)], [档位], [宿主何时停下来询问人的几种设定], [#chapnum(<first>)], [问题域], [按事情可能怎样出错划分的一类问题，由一个人负责到底], [#chapnum(<team>)], [位置], [必须有人担任的一个问题域；一个人可以兼任几个，以弄得明白为限], [#chapnum(<team>)], [成色], [看一个人的工作，多少和快慢之外要看的：因为他，谁的工作变得可以依靠了], [#chapnum(<talent>)])
 
 #chapter(kind: "appendix", "工具地图", "书中出现的工具，各在哪一层或哪一类，承担什么职能，由谁发布或维护。")<toolmap>
 认识一种工具，先问它在哪一层、解决哪一个问题。下表的分层依照#chapref(<agent>)。每种工具归入哪一层，以主要讲它的那一章为准；“章”一栏为“—”的几行，正文没有展开，列在这里，是让读者知道宿主还有这一项能力，按 2026 年 12 月 1 日的官方文档写成。意图、评审和团队共用的环境不属于这几层，而是与它们配合使用，排在后面。名称和版本以 2026 年 11 月为准。

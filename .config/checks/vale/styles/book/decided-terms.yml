@@ -37,8 +37,9 @@ swap:
   头一: 第一
   搞定: 完成
   做法卡: 做法清单
-  冻结时刻: 截止时点
-  截止时刻: 截止时点
+  冻结时刻: 时点
+  截止时刻: 时点
+  截止时点: 时点
   转述有损: 转述走样
 tests:
   - name: replaced words are named with their replacement
@@ -50,14 +51,15 @@ tests:
         "'交付' instead of '落地'",
       ]
   - name: the coined names of 2026-12-03 are named with their replacement
-    input: 练习后附一张做法卡；查询要写明冻结时刻，截止时刻要带时区；转述有损。
+    input: 练习后附一张做法卡；查询要写明冻结时刻，截止时刻要带时区，截止时点也要避免；转述有损。
     contains:
       [
         "'做法清单' instead of '做法卡'",
-        "'截止时点' instead of '冻结时刻'",
-        "'截止时点' instead of '截止时刻'",
+        "'时点' instead of '冻结时刻'",
+        "'时点' instead of '截止时刻'",
+        "'时点' instead of '截止时点'",
         "'转述走样' instead of '转述有损'",
       ]
   - name: the replacements themselves pass
-    input: 由他决定，谁决定，谁负责；询问人确认无法撤回的事，交付以后由他负责。练习后附有做法清单；查询要写明截止时点；转述走样。
+    input: 由他决定，谁决定，谁负责；询问人确认无法撤回的事，交付以后由他负责。练习后附有做法清单；查询要写明时点；转述走样。
     absent: book.decided-terms
