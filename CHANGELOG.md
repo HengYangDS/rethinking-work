@@ -48,6 +48,17 @@ itself claim editorial acceptance.
   record. Two more readers took the changed sentences: the semble passage now names what the service keeps —
   「服务保留的索引也越大」 — where it had repeated the sentence above and stopped at quantity.
 
+### Fixed
+
+- The error-rate sample of the frozen candidate is settled, and its three counted errors are corrected
+  (`build/evidence/freeze-candidate-20261205/sample/`). Ten readers in two families read 100,878 layout characters
+  and reported 136 points; twelve judges and a third family answered 397 verdicts, 13 yes. Three places count, each
+  an error of two points: the question mark missing inside the quotes (p.120), the 顿号 before an appositive (p.129),
+  and the 顿号 between two clauses (p.164); at 0.3 points the sample reads 0.03 per 10,000 characters against the bar
+  of 10. One further yes (p.151) is not counted because the sentence states its own condition; counting it would read
+  0.23 per 10,000, and the sample still passes. The whole-book command re-run also found a code-review-graph count the
+  pack no longer yields: the line in `context.typ` now prints this head's output, verified by running the block.
+
 ## [0.2.11] - 2026-12-04
 
 ### Added
