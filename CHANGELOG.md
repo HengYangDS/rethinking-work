@@ -37,6 +37,12 @@ itself claim editorial acceptance.
   names the service that keeps the index instead of claiming memory, and the checklist lets 核对 govern three items
   rather than repeating it, which costs no line and keeps appendix B at two pages. One factual slip the revision
   itself introduced is corrected: two standard deviations of the 16 points stated in the same sentence are 32, not 30. The edition stays at 200 pages.
+- A value's own availability is 可用时间, and 时点 keeps the moment a dataset is restored to, which is what the
+  author meant by the word. Two readers found that collapsing 截止时点 into 时点 had left chapter 6 defining
+  时点 against the glossary's use of it, so that p.36 could be read as 「不晚于它自己可用的时刻」. Eight
+  sentences follow the split. Separately, the conclusion box on p.104, which is the deliverable to the
+  researcher, accounted for five of the six securities and not S04; it now says S04 had no value and that the
+  brief did not settle that case.
 
 ## [0.2.11] - 2026-12-04
 
