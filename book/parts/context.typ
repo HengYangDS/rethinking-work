@@ -119,7 +119,7 @@ AGENTS.md:1-19
 code-review-graph build --repo .
 ```
 
-它向标准错误输出若干行日志，向标准输出则只打印一行 `Full build: 16 files, 111 nodes, 165 edges (postprocess=full)`。图存放在当前目录里新建的 `.code-review-graph/` 中。接着问哪里调用了 `export_rows`：
+它向标准错误输出若干行日志，向标准输出则只打印一行 `Full build: 23 files, 118 nodes, 361 edges (postprocess=full)`。图存放在当前目录里新建的 `.code-review-graph/` 中。接着问哪里调用了 `export_rows`：
 
 ```sh
 code-review-graph query callers_of export_rows --repo .
