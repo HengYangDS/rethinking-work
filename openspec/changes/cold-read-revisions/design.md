@@ -128,6 +128,14 @@ stated. All 22 are settled: twenty as proposed, two in other words, none decline
 | P7#3  | back-matter.typ:128 reads 「#chapref(<question>)所陈述的六种性质」.                                                                                                                                                                                  |
 | P7#4  | back-matter.typ:55 lets 核对 govern the list: 「亲手核对一小部分、前后的数是否一致、分项之和是否等于总数」. The verb costs no character, so appendix B keeps its two pages.                                                                          |
 
+Two points came from the round that read the revision at `9b6082c` (readers B, D and E), and are settled in place:
+
+- Reader B, p.104: the conclusion box, which is the deliverable, accounted for S01, S02, S05 and S06 but not S04.
+  It now says 「S04 当时没有值，快照里也没有这一行，委托没有规定这种情形」, after the sentence that names S06. A
+  recipient checking six securities no longer meets one with no verdict; the box grew by one sentence and p.104's
+  layout is unchanged.
+- Readers D and E on the two senses of 时点: Decision 1, 可用时间.
+
 ## Risks / Trade-offs
 
 - A point taken in other words may still read wrong to a reader; 2.2 has every changed passage read by readers who
