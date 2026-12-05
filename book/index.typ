@@ -9,7 +9,7 @@
   "钩子": "gou1 zi5",
   "核得过来": "he2 de5 guo4 lai2",
   "技能": "ji4 neng2",
-  "截止时点": "jie2 zhi3 shi2 dian3",
+  "时点": "shi2 dian3",
   "决策负责人": "jue2 ce4 fu4 ze2 ren2",
   "可逆": "ke3 ni4",
   "六个性质（模型的）": "liu4 ge4 xing4 zhi4",
