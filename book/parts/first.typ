@@ -6,7 +6,7 @@
 需要准备的有：一个已经安装并登录的宿主、Git、Python、jq，以及随书的练习包。安装、账号和模型见#chapref(<companion>)。本章的命令以 Claude Code#idx("Claude Code") 为例；用 Codex#idx("Codex") 的读者，交出任务、查看差异、运行测试的步骤相同，只是启动方式、询问的时机和会话记录有所不同，见“换一个宿主：Codex”一节。
 
 == 准备一个可以随意修改的目录
-把#link(<agent>)[上一章]那个导出函数及其测试复制到一个新目录，并提交一次。第一行等号后面的路径，换成练习包所在目录“#book-pack”的位置：
+把#link(<agent>)[上一章]那个导出函数及其测试复制到一个新目录，并提交一次。第一行等号后面的路径，换成练习包“#book-pack”的位置：
 
 #pack-code(```sh
 PACK=@PACK_PATH@
