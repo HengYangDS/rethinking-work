@@ -128,13 +128,22 @@ stated. All 22 are settled: twenty as proposed, two in other words, none decline
 | P7#3  | back-matter.typ:128 reads 「#chapref(<question>)所陈述的六种性质」.                                                                                                                                                                                  |
 | P7#4  | back-matter.typ:55 lets 核对 govern the list: 「亲手核对一小部分、前后的数是否一致、分项之和是否等于总数」. The verb costs no character, so appendix B keeps its two pages.                                                                          |
 
-Two points came from the round that read the revision at `9b6082c` (readers B, D and E), and are settled in place:
+### 6. The round that read `9b6082c` (five readers)
 
-- Reader B, p.104: the conclusion box, which is the deliverable, accounted for S01, S02, S05 and S06 but not S04.
-  It now says 「S04 当时没有值，快照里也没有这一行，委托没有规定这种情形」, after the sentence that names S06. A
-  recipient checking six securities no longer meets one with no verdict; the box grew by one sentence and p.104's
-  layout is unchanged.
-- Readers D and E on the two senses of 时点: Decision 1, 可用时间.
+Five readers read the revision at `9b6082c` before the later commits, and the reviewer mapped their points onto the
+current head. Settled as follows.
+
+| Point         | Disposition                                                                                                                                                                                                                                  |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| B, p.104      | Taken. The conclusion box, the deliverable to the researcher, accounted for S01, S02, S05 and S06 but not S04. It now says 「S04 当时没有值，快照里也没有这一行，委托没有规定这种情形」 after the S06 sentence. p.104's layout did not move. |
+| D, E, p.21–36 | Taken: Decision 1, 可用时间. Two readers found the same clash without knowing of each other's report.                                                                                                                                        |
+| C, p.131      | Taken. 「快照里的值，与时点实际已有的数据不一致」 now says 值, so that both sides of the comparison are named alike.                                                                                                                         |
+| A, p.57       | Taken earlier, in the 22: context.typ:22 reads 时点, which now sits after the definition.                                                                                                                                                    |
+| C, p.170      | No change. Reader C read the passage without the pointer and found it sound; the author answered 保留, and the pointer is his.                                                                                                               |
+| A, p.20       | Declined. question.typ:88 keeps 截止时间. 时点 is defined at p.36 and p.20 stands sixteen pages before it; p.21 now defines 可用时间, so the reason A gave for the change — that p.21 explains the word on the next page — no longer holds.  |
+| A, p.35       | Declined, for the same reason: practice-thinking.typ:19 is one page before the definition, and the book names a thing after it has used the ordinary word for it.                                                                            |
+| A, p.59       | Declined. 「某一刻可用」 is the exercise's own convention, quoted; the table's other use of the cutoff wording is not a second name for it.                                                                                                  |
+| E, p.128      | Declined. orchestrate.typ:171 sits inside a verbatim record of a task's latest summary; a quotation stays as spoken.                                                                                                                         |
 
 ## Risks / Trade-offs
 

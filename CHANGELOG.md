@@ -42,7 +42,10 @@ itself claim editorial acceptance.
   时点 against the glossary's use of it, so that p.36 could be read as 「不晚于它自己可用的时刻」. Eight
   sentences follow the split. Separately, the conclusion box on p.104, which is the deliverable to the
   researcher, accounted for five of the six securities and not S04; it now says S04 had no value and that the
-  brief did not settle that case.
+  brief did not settle that case. The round's remaining points are settled in Decision 6: the ruler passage now
+  says 值 on both sides of its comparison, and three points are declined because the ordinary word stands before
+  the term is defined, because the wording quoted is the exercise's own, or because it sits inside a verbatim
+  record.
 
 ## [0.2.11] - 2026-12-04
 
