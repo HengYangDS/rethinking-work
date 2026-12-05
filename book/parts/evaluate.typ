@@ -72,7 +72,7 @@ promptfoo eval -c promptfooconfig.yaml --no-cache --no-share -o results.json
 
 要让 promptfoo 改用真实模型，`providers` 一行就写成 `anthropic:messages:<模型编号>` 的形式（各家的写法见它的文档），密钥放在环境变量中；要它算的数据写进提示，断言也改成检查回答。要检验结果是否稳定，可在命令中加 `--repeat 2`，把每项测试各运行两遍。
 
-也可以沿用宿主的登录来调用模型，同一目录中的 `model_ruler.py` 用的就是这种办法。任务取自#chapref(<walkthrough>)的快照（练习包的 `exercises/cases/historical-snapshot/`，下面记作 `$CASE`）。写一条查询，列出这样的证券：快照里的值，与时点实际已有的数据不一致。对错标准 `expected-differences.csv` 是该案例事先写下的，查询的输出须与它逐行相同。`briefs/` 中的两份委托只差一段，那一段写明交回哪五列及各列的取值。基线是未写明列的那份。脚本用 `claude -p` 把委托交给宿主，不给工具；交回的查询只能读到载入的三张表。
+也可以沿用宿主的登录来调用模型，同一目录中的 `model_ruler.py` 用的就是这种办法。任务取自#chapref(<walkthrough>)的快照（练习包的 `exercises/cases/historical-snapshot/`，下面记作 `$CASE`）。写一条查询，列出这样的证券：快照里的值，与时点实际已有的值不一致。对错标准 `expected-differences.csv` 是该案例事先写下的，查询的输出须与它逐行相同。`briefs/` 中的两份委托只差一段，那一段写明交回哪五列及各列的取值。基线是未写明列的那份。脚本用 `claude -p` 把委托交给宿主，不给工具；交回的查询只能读到载入的三张表。
 
 先运行 `python3 model_ruler.py --case "$CASE" --check`：它不调用模型，用一对一错两条已知的查询确认尺子按预期判定（运行真实模型要花钱，`echo` 那一步也是为此；判得对未必量得准，章末有一例）。再把 `--check` 换成 `--ask 3`，两份委托各交给模型三次。2026 年 12 月 1 日的运行（自测，一个模型，条件见#chapref(<case-records>)）中，未写明列的那份三次都未通过，写明的三次都通过，六次调用按宿主的估算合计约 0.12 美元。
 
