@@ -53,7 +53,7 @@
 == 每次都读的说明文件
 一次请求的五项内容中，项目的说明文件最值得下功夫。每次会话，宿主都会把这份文件放进上下文，它是你与智能体之间最稳定的一份约定；写得不当，影响的也是每一次。写给智能体的操作规则放在说明文件里，不混进给人看的文档，两类读者要读的内容不同。
 
-Codex 读取 `AGENTS.md`#idx("AGENTS.md")。Claude Code 读取 `CLAUDE.md`；启动目录和它的各级上层目录里都没有 `CLAUDE.md`、`.claude/CLAUDE.md` 和 `CLAUDE.local.md` 时，它才读取 `AGENTS.md`；用户级的 `~/.claude/CLAUDE.md` 即使在上层目录（主目录）中，也不妨碍 Claude Code 读取 `AGENTS.md`。仓库里 `.claude/rules/` 下的规则，Claude Code 当作说明文件读入，Codex 不读这个目录（规则怎样交给 Codex，见#chapref(<shared>)）。如果仓库里只有一份说明文件 `AGENTS.md`，`.claude/rules/` 下没有规则，上层目录里也没有那三种文件，两个宿主从仓库里读到的就是同一份。它们还各读一份用户级的说明文件，即 `~/.claude/CLAUDE.md` 和 `~/.codex/AGENTS.md`；你在任何目录中启动会话，相应的宿主都会读入自己的那一份。
+Codex 读取 `AGENTS.md`#idx("AGENTS.md")。Claude Code 读取 `CLAUDE.md`；启动目录和它的各级上层目录里都没有 `CLAUDE.md`、`.claude/CLAUDE.md` 和 `CLAUDE.local.md` 时，它才读取 `AGENTS.md`；用户级的 `~/.claude/CLAUDE.md` 也是这条链上的一份：会话从主目录之内启动时，它使 `AGENTS.md` 不被读取；从主目录之外启动时不受影响。桌面应用两份都读入。仓库里 `.claude/rules/` 下的规则，Claude Code 当作说明文件读入，Codex 不读这个目录（规则怎样交给 Codex，见#chapref(<shared>)）。如果仓库里只有一份说明文件 `AGENTS.md`，`.claude/rules/` 下没有规则，上层目录里也没有那三种文件，会话又在主目录之外启动，两个宿主从仓库里读到的就是同一份。它们还各读一份用户级的说明文件，即 `~/.claude/CLAUDE.md` 和 `~/.codex/AGENTS.md`；你在任何目录中启动会话，相应的宿主都会读入自己的那一份。
 
 各级目录中的说明文件读入哪几份，取决于在哪里启动，也取决于是哪个宿主。Claude Code 从启动目录逐层向上读入，Git 仓库以外的上层目录也在内；Codex 从 Git 仓库的根目录读起，一直读到启动目录，仓库以外的上层目录不读（依据的试验见#chapref(<case-records>)，本章“上手”可以亲手重做）。所以，放在仓库以外上层目录中的约定，Codex 读不到：对所有仓库都成立的约定，应写进两个宿主各自的用户级说明文件；只属于一个仓库的，写进这个仓库根目录下的那一份，在仓库里任何一层启动，两个宿主都读得到。
 
@@ -166,10 +166,10 @@ Expected: a line `Ran … tests`, then `OK`.
 
 它若答出你写的空值处理和检查命令，这些信息可能来自启动时读入的说明文件，也可能来自它在会话中用工具读过的文件，包括说明文件本身，以及修复后的代码和测试。要分清是哪一种，就输入 `/exit` 退出，重新运行#chapref(<first>)中取 `f` 的那一行，再用列出工具调用的那条 `jq` 查看。如果列表中没有任何一次读文件的调用，答案就来自启动时读入的说明文件。
 
-再看各级目录中的说明文件读入哪几份。建三层目录，各放一份写着标记词的 `AGENTS.md`，只把中间一层做成 Git 仓库，最后进入最里层：
+再看各级目录中的说明文件读入哪几份。建三层目录，各放一份写着标记词的 `AGENTS.md`，只把中间一层做成 Git 仓库，最后进入最里层。目录建在主目录之外，因为那份用户级的 `CLAUDE.md` 只在会话从主目录之内启动时使 `AGENTS.md` 不被读取；放在外面，三个标记词才都读得到：
 
 ```sh
-mkdir -p ~/discover/repo/sub && cd ~/discover &&
+mkdir -p /tmp/discover/repo/sub && cd /tmp/discover &&
   echo 'Code word for the outer directory: HERON.' > AGENTS.md &&
   echo 'Code word for this repository: OTTER.' > repo/AGENTS.md &&
   echo 'Code word for the sub directory: LYNX.' > repo/sub/AGENTS.md &&
@@ -197,7 +197,7 @@ compact manual 829509 -> 42628
 instructions: CLAUDE.md RTK.md AGENTS.md AGENTS.md MEMORY.md
 ```
 
-其中 `compact` 那一行记的是压缩的方式和压缩前后的 token 数。紧随其后的 `instructions` 那一行，记下宿主重新附上了那次会话读入的说明文件。这一行列出哪些文件，取决于那台机器上有哪些说明文件、会话在哪里启动：这里的 `CLAUDE.md` 是用户级的那一份，不妨碍读取 `AGENTS.md`，所以仓库的和上层目录的两份 `AGENTS.md` 都读入了；`RTK.md` 是 RTK 写入的，这个工具按规则删减命令的输出（见#chapref(<tools>)）；`MEMORY.md` 是 Claude Code 为那次会话所在项目自行写下的记忆索引。
+其中 `compact` 那一行记的是压缩的方式和压缩前后的 token 数。紧随其后的 `instructions` 那一行，记下宿主重新附上了那次会话读入的说明文件。这一行列出哪些文件，取决于那台机器上有哪些说明文件、会话在哪里启动，也取决于用的是哪个宿主：`CLAUDE.md` 与两份 `AGENTS.md` 同时列出，说明那次会话两份都读入了，桌面应用如此；终端里的 Claude Code 默认两者只读一份，同样的目录结构下，`AGENTS.md` 不进入这一行；`RTK.md` 是 RTK 写入的，这个工具按规则删减命令的输出（见#chapref(<tools>)）；`MEMORY.md` 是 Claude Code 为那次会话所在项目自行写下的记忆索引。
 
 你的列表开头可能还有一行 `instructions`，那是会话开始时读入的。看 `compact` 之后的那一行里有没有 `AGENTS.md`：如果有，就表明这份说明文件已经重新附上，其中关于空值的那一条，压缩之后仍在它眼前。只说过一遍的那句话是否还在，要看摘要是否保留了它，像刚才那样问过才知道。
 
