@@ -25,6 +25,6 @@ worked.
       text of `sample-corrections`, whose task 2.1 names this one, so one result serves both.
 - [x] 2.2 The commands review and the reading of the changed passages are recorded in
       `publication/acceptance/reviews.toml`; done when `tests/test_acceptance.py` passes.
-- [ ] 2.3 The PDF is rebuilt from this head and the candidate re-frozen; done when its sha256 and page count are
+- [x] 2.3 The PDF is rebuilt from this head and the candidate re-frozen; done when its sha256 and page count are
       recorded under `build/evidence/freeze-candidate-20261205/`. The frozen candidate also covers the text of
       `sample-corrections`, whose task 2.3 names this one.
