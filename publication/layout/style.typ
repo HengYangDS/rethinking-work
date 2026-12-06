@@ -141,9 +141,16 @@
   set page(header: context {
     let before(it) = it.location().page() <= here().page()
     let marks = query(<chapter-navigation>).filter(before)
+    let openings = query(<part-opening>).filter(before)
     let headings = query(heading.where(level: 1)).filter(before)
-    let current = if marks.len() > 0 {
-      let mark = marks.last()
+    // A part's title page heads with the part, not with the chapter it follows.
+    let open = if openings.len() > 0 { openings.last() }
+    let mark = if marks.len() > 0 { marks.last() }
+    // The colophon closes the book: its page carries no running head.
+    let colophon = query(<colophon>).filter(before)
+    let current = if colophon.len() > 0 { "" } else if open != none and (mark == none or open.location().page() >= mark.location().page()) {
+      [#open.value.number#h(1em)#open.value.name]
+    } else if mark != none {
       let label = chapter-label(mark)
       [#if label != "" [#label#h(1em)]#query(heading.where(level: 1).before(mark.location())).last().body]
     } else if headings.len() > 0 { headings.last().body }
@@ -382,6 +389,41 @@
   ]
   last-set.update("block")
 }
+// A part opens on a page of its own: its number and name, a rule, one sentence on what the part asks, where the part
+// sits in the book, and, where the part answers questions it lists, the question and the chapter that answers it. It is
+// the part's opening: the running head names it and the contents give its page. No chapter numbering counts it and
+// nothing cites it.
+#let part-page(asks, hint: none, map: none) = context {
+  let part = book-part.get()
+  pagebreak(weak: false)
+  [#metadata((number: part.number, name: part.name))<part-opening>]
+  block(above: 30mm, below: 0pt)[
+    #set par(first-line-indent: 0pt, justify: false)
+    #text(font: sans-face, size: type-size.section, fill: muted)[第#(part.number)部]
+    #v(7mm)
+    #text(size: type-size.chapter, weight: "bold")[#part.name]
+    #v(11mm)
+    #line(length: 34mm, stroke: 1.2pt + slate)
+    #v(11mm)
+    #block(width: 80%, text(size: type-size.lead, fill: ink, asks))
+  ]
+  if map != none {
+    v(12mm)
+    block(width: 80%)[
+      #set par(first-line-indent: 0pt, justify: false, leading: 7pt)
+      #for (question, answer) in map {
+        grid(columns: (1fr, auto),
+          text(size: type-size.small, fill: ink)[#question],
+          text(font: sans-face, size: type-size.small, fill: muted)[#answer])
+        v(2mm)
+      }
+    ]
+  }
+  v(1fr)
+  if hint != none {
+    block(width: 80%, text(font: sans-face, size: type-size.small, fill: muted, hint))
+  }
+}
 // Keep a chapter's closing lines with the paragraph before them, so that one
 // or two lines are not stranded on a page of their own.
 // The label lets layout checks find a chapter's closing block, whose lone paragraph Typst does not
@@ -396,11 +438,27 @@
 // An index mark: the passage it stands in explains the entry, and the index prints the page. It prints nothing. An
 // entry may stand under another (`sub`): a practice card stands under 要点, and `card` marks it from its title.
 #let idx(entry, sub: none) = [#metadata((entry: entry, sub: sub))<index-mark>]
-#let card(title, body) = flow-block(mark: <card>, above: par-space, below: par-space, most: whole-height + par-space)[
-  #block(sticky: true, above: 0pt, below: par-space, strong(title)) <card-title>
-  #{ let (kind, ..name) = plain-text(title).split("："); if name.len() > 0 { idx(kind, sub: name.join("：")) } }
+#let card(title, body, number: none) = flow-block(mark: <card>, above: par-space, below: par-space, most: whole-height + par-space)[
+  #block(sticky: true, above: 0pt, below: par-space,
+    strong(if number == none { title } else { [做法清单 #number#h(0.4em)：#title] })) <card-title>
+  #{ if number != none { idx("做法清单", sub: plain-text(title)) } else {
+    let (kind, ..name) = plain-text(title).split("："); if name.len() > 0 { idx(kind, sub: name.join("：")) } } }
   #body
 ]
+// The sixteen checklists are numbered in reading order, 1 to 16. The names are declared here once: a card takes its
+// number from this list, so a card that is renamed, added or moved without the list stops the build instead of
+// printing a number that no longer matches the reading order.
+#let checklist-names = (
+  "拆一个差异", "时点查询", "核对谁是谁", "报告一项检查", "选一个来源",
+  "读一份报告", "哪些交给程序", "写一份工具说明", "选档位",
+  "核验一个结果", "写一份委托", "查错",
+  "责任", "写一份汇报", "评审与分歧", "留什么，留在哪",
+)
+#let checklist(name, body) = {
+  let at = checklist-names.position(it => it == plain-text(name))
+  if at == none { panic("checklist: " + repr(name) + " is not one of the sixteen") }
+  card(name, body, number: at + 1)
+}
 #let note(title, body) = flow-block(width: 100%, fill: tint, mark: <sample-box>,
   stroke: (left: 1.5pt + slate), inset: (x: 3 * space, y: 2.5 * space), above: 3 * space, below: 3 * space)[
   #set par(first-line-indent: 0pt, justify: false, leading: 5.5pt, spacing: 13.5pt)
