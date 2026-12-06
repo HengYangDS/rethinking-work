@@ -22,7 +22,9 @@ does, and the re-run's report only records the observation.
 - No claim about the `instructionFiles` setting's accepted values. Probe P6 wrote `"both"` and got the default
   behaviour; the CLI's strings name `claude-md`, `claude-md-or-agents-md`, `claude-md-and-agents-md` and
   `managed-only`, but none was run, and the chapter's subject is the default rule.
-- No re-run of the 73 blocks shared with 0.2.3; the appendix says they were not re-run on this head.
+- No second run of the six non-`sh` blocks that are identical to 0.2.3 (two `json`, two `sql`, two
+  `python`); the appendix says their 0.2.3 record is reused. The 67 `sh` blocks shared with 0.2.3 ran on
+  this head with the other 24.
 - No change to the RTK passage, the `openspec list` time column, or the two placeholders; the appendix records
   them as differences that do not affect a conclusion.
 
