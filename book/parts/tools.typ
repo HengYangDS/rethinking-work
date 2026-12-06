@@ -25,14 +25,14 @@
 
 #matrix(title: "常用的命令行工具", tag: <table-cli-tools>, columns: (1fr, 3fr), [*要做的事*], [*工具与命令示例*], [按字面查找文本], [ripgrep#idx("ripgrep") \ `rg -n 'return_bps' exercises/cases`], [按语法结构查找代码], [ast-grep#idx("ast-grep") \ `ast-grep run --lang python --pattern 'row["return_bps"]' .`], [按语义查找代码], [semble \ `semble search "…" <目录> --top-k 3`], [查找调用关系], [code-review-graph \ `code-review-graph query callers_of <名称> --repo .`], [比较两个文件的结构], [difftastic#idx("difftastic") \ `difft --display inline a.py b.py`], [计算和比对数据], [DuckDB#idx("DuckDB") \ `duckdb -no-agent -csv -f query.sql`], [比较两版接口说明], [oasdiff#idx("oasdiff") \ `oasdiff breaking before.yaml after.yaml --format json --fail-on ERR`], [从 JSON 中选取字段], [jq#idx("jq") \ `jq '.[0] | {id, operation, path}'`], [验证程序行为], [unittest \ `EXPORT_MODULE=export_bug python3 -B -m unittest -v test_export.py`])
 
-DuckDB 有一种专供智能体阅读的输出模式。三个条件同时满足时，它就改用这种模式：环境中有表明调用者是智能体的变量，比如 `AI_AGENT`；输出不直接显示在终端上，比如经管道交给另一个程序；命令里也没有规定输出格式。可以在终端里模拟一次智能体的调用：
+DuckDB 有一种专供智能体阅读的输出模式，三个条件同时满足时启用：环境中有一个表明调用者是智能体的变量（如 `AI_AGENT`），输出不直接显示在终端上（如经管道交出），命令里也没有规定输出格式。可以在终端里模拟一次：
 
 ```sh
 AI_AGENT=1 duckdb -c "select 1 as a, 'x' as b" | cat
 AI_AGENT=1 duckdb -csv -c "select 1 as a, 'x' as b" | cat
 ```
 
-第一条先向标准错误写入一行以 `duckdb agent mode on` 开头的提示，再输出一张标有列类型的表，表头是 `| a:INTEGER | b:VARCHAR |`。第二条规定了 `-csv`，输出的是 `a,b` 和 `1,x` 两行，与人在终端里运行 `duckdb -csv` 看到的相同。这印证了第三个条件：规定了输出格式，就不会进入这种模式。因此，显式关闭这种模式的 `-no-agent`，只在没有规定格式时才起作用。书中的 DuckDB 命令，除上面演示用的两条外，都带 `-no-agent`，为的是即使漏写了格式，输出也不随调用者而变。
+第一条先向标准错误写入一行 `duckdb agent mode on` 的提示，再输出一张标有列类型的表，表头是 `| a:INTEGER | b:VARCHAR |`；第二条规定了 `-csv`，输出与人在终端里运行 `duckdb -csv` 相同。可见规定了格式就不进入这种模式，`-no-agent` 只在没有规定格式时才起作用。书中的 DuckDB 命令，除上面演示用的两条外，都带 `-no-agent`，为的是即使漏写了格式，输出也不随调用者而变。
 
 用管道把表中的 `oasdiff` 和 `jq` 连起来时，要留意退出码。`$?` 只反映管道中最后一条命令的退出码：带 `--fail-on ERR` 的 `oasdiff` 在接口不兼容时以 1 退出，接在后面的 `jq` 却以 0 退出，整条管道就返回 0，看上去成功了。先执行 `set -o pipefail`，管道中任何一段失败，整条管道就返回失败。读智能体的记录时也是一样：一条带管道的命令以 0 结束，其中仍可能有一段失败。
 
@@ -61,15 +61,7 @@ Claude Code 还可以不改动已有的任何配置，只为一次会话接入�
 mcporter list --stdio semble --name semble --schema --all-parameters
 ```
 
-输出很长，下面只摘录 `search` 的签名和其中两项参数，并略去了 `title` 和 `minimum` 两个字段：
-
-```
-function search(query: string, repo: unknown, top_k?: number, …): searchOutput;
-  "top_k": { "default": 5, "description": "Number of results to return.", "type": "integer" },
-  "required": [ "query", "repo" ]
-```
-
-签名是 mcporter 为便于人读而写成的。模型收到的是其后的 JSON Schema，其中写明每个参数的名称、类型、是否必填，有默认值的还写明默认值。完整输出的末行写着 `2 tools`：这个服务提供 `search` 和 `find_related` 两个工具。`search` 的工具说明，大意是：只搜索一次；查询词写函数名、类名或行为描述，不写报错信息；结果给出文件和行号，应直接打开该处，不要重复搜索。
+输出中，每个工具先有一行签名，如 `function search(query: string, repo: unknown, top_k?: number, …): searchOutput;`，其后的 JSON Schema 写明每个参数的名称、类型、是否必填，有默认值的还写明默认值。签名是 mcporter 为便于人读写成的，模型收到的是 Schema。末行 `2 tools` 说明这个服务提供 `search` 和 `find_related` 两个工具。`search` 的说明大意是：只搜索一次；查询词写函数名、类名或行为描述，不写报错信息；结果给出文件和行号，应直接打开该处，不要重复搜索。
 
 == 技能
 技能#idx("技能")是一个目录，其中有一份 `SKILL.md`，必要时再附 `references/` 和 `scripts/`。`SKILL.md` 的文件头写明 `name` 和 `description` 两项即可，本章“上手”中的那一份就只写了这两项。
@@ -90,13 +82,7 @@ HOME="$T" skills-manager-cli skills deploy check-export --agent claude_code
 /bin/ls -l "$T/.claude/skills"
 ```)
 
-输出有删节，只保留最后一行，行内也有省略：
-
-```
-lrwxr-xr-x@ 1 … check-export -> /var/folders/…/.skills-manager/skills/check-export
-```
-
-这就是那个符号链接。第二行中的 `mkdir` 不可省略：skills-manager 依据宿主的目录是否存在，判断这个宿主是否已经安装；没有 `.claude` 这个目录，部署那一步就会报错，提示这个宿主没有安装（`error: agent is not installed: Claude Code`）。要撤销部署，把 `deploy` 换成 `undeploy` 即可，链接随之删除，库中的那一份仍在。试完后，用 `rm -r "$T"` 删除这个临时目录。
+`/bin/ls -l` 打印的最后一行就是那个符号链接：`check-export -> …/.skills-manager/skills/check-export`。第二行中的 `mkdir` 不可省略：skills-manager 依据宿主的目录是否存在，判断这个宿主是否已经安装；没有 `.claude` 这个目录，部署那一步就会报错（`error: agent is not installed: Claude Code`）。要撤销部署，把 `deploy` 换成 `undeploy` 即可，链接随之删除，库中的那一份仍在。试完后，用 `rm -r "$T"` 删除这个临时目录。
 
 链接存在，只说明已经部署。智能体是否会选中这份技能、通读一遍并照其中的做法执行，要用一项实际任务来检验。本章“上手”用同一份技能，在 `~/first-session` 的一份副本里做这项检验。
 
@@ -123,7 +109,7 @@ lrwxr-xr-x@ 1 … check-export -> /var/folders/…/.skills-manager/skills/check-
 
 RTK#idx("RTK") 借助的是一条工具调用之前（`PreToolUse`）的钩子，只对 `Bash` 生效，命令是 `rtk hook claude`（为 Codex 写入的则是 `rtk hook codex`）。智能体每次要运行一条 shell 命令，宿主都先把这次调用交给 RTK：有对应的 `rtk` 命令，就改写成那条命令，输出经 RTK 删减后再进入上下文；没有，就保持原样。
 
-`rtk init -g` 把 RTK 接入宿主：它把那条钩子写进 `~/.claude/settings.json`，新建 `~/.claude/RTK.md`，并在用户级说明文件 `~/.claude/CLAUDE.md` 中加一行引用 `RTK.md`，三处都是全局配置。`rtk init -g --uninstall` 撤销这三处改动，RTK 的过滤规则模板和使用记录则仍留在用户的应用数据目录中。要接入 Codex，加上 `--codex`。`rtk init --show` 列出各项配置的状态。再看两条命令会被怎样改写：
+`rtk init -g` 把那条钩子写进 `~/.claude/settings.json`，新建 `~/.claude/RTK.md`，并在用户级说明文件 `~/.claude/CLAUDE.md` 中加一行引用它，三处都是全局配置；`--uninstall` 撤销这三处，过滤规则模板和使用记录仍留在应用数据目录中；`--codex` 接入 Codex，`--show` 列出各项状态。再看两条命令会被怎样改写：
 
 ```sh
 rtk rewrite "git log --oneline -20"; echo " exit=$?"
@@ -137,7 +123,7 @@ rtk git log --oneline -20 exit=3
 
 子命令 `rewrite` 打印出改写结果，末尾不换行，所以 `exit=` 接在同一行。退出码告诉钩子下一步怎样做。0 表示已经改写，并且设置中的放行清单（#chapref(<boundaries>)）覆盖了这条命令，改写后的命令可以直接执行。1 表示没有对应的命令，不输出任何内容，命令原样运行；上面的测试命令就是这样，它不经过 RTK。2 表示命中了禁止规则。3 表示已经改写，但放行清单没有覆盖这条命令，执行前宿主仍会询问人；上面的 `git log` 就是这样。
 
-RTK 按规则删减输出。`git log -20` 经它改写之后，每次提交合并为一行，完整的哈希、`Author:` 和 `Date:` 两行以及空行都省去了。用一个仓库最近的二十次提交测量，输出从 12,900 多字节减到 5700 多字节；`git log --oneline -20` 的输出本已十分紧凑，一个字节也没有减少。省去的若恰好是决定下一步怎么做的那一行，仍须查看原始输出。
+RTK 按规则删减输出：`git log -20` 改写后每次提交合并为一行，省去完整哈希、`Author:` 和 `Date:` 两行以及空行；用一个仓库最近的二十次提交测量，输出从 12,900 多字节减到 5700 多字节，而本已紧凑的 `git log --oneline -20` 一个字节也没有减少。省去的若恰好是决定下一步怎么做的那一行，仍须查看原始输出。
 
 context-mode#idx("context-mode") 采用另一种思路。它是一个 MCP 服务，为智能体提供几个 `ctx_*` 工具，用来对大文件和大量输出先筛选、计数、求和，只把答案放进上下文。它的说明中有一句话值得照做：超过约二十行的数据，凡是需要计数、求和、筛选、查找的，都用 `ctx_execute`，只打印答案。没有安装这两种工具，也可以照后一种思路做。
 
@@ -178,7 +164,7 @@ claude --permission-mode default --strict-mcp-config --mcp-config /tmp/mcp-sembl
 f=$(/bin/ls -t ~/.claude/projects/*search-practice*/*.jsonl | head -1)
 ```
 
-#tabref(<table-runs>, row: [一个 MCP 服务])记录了一次单独运行的试验，以 `claude -p` 启动、不进入交互。这次运行中，智能体先调用 semble 的 `search`，列表的第一行就是 `mcp__semble__search`；它找到两个 `export_rows`，随后按委托的要求读代码确认：在一条命令里用 `grep` 查找这个函数名出现的位置，再用 `cat` 读了两个函数所在的文件。
+#tabref(<table-runs>, row: [一个 MCP 服务])记录了一次以 `claude -p` 启动的单独试验：智能体先调用 semble 的 `search`，列表的第一行就是 `mcp__semble__search`，随后按委托的要求用 `grep` 和 `cat` 读了代码确认。
 
 接着安装一条钩子和一份技能。
 
@@ -215,9 +201,7 @@ EOF
 
 完成后退出，先打开 `.claude/hook.log`：钩子每运行一次记录一行，`exit=` 后面是测试的退出码。再用 `git diff` 查看改动，应当只多出那一行文档字符串；不想保留，就运行 `git checkout export.py`。
 
-#tabref(<table-runs>, row: [钩子])记录了两次单独运行的试验，用的是较早一版的委托，第二步末尾的措辞与上面这一份不同，以 `claude -p` 启动、不进入交互。两次运行中，智能体都改了三次文件，日志也都是三行，`exit=` 后面依次是 0、1、0。只有在第二次修改之后，智能体才收到一条标为 `PostToolUse:Edit hook blocking error` 的报错。这两次运行的报告都写明这条反馈来自钩子，不是它自己运行测试得到的。
-
-另有四次按当时书中的步骤在终端里交互运行：其中三次的报告同样写明反馈来自钩子，另一次却说钩子似乎没有触发，而那条报错就在它收到的内容里。所以报告的说法仍须对照钩子日志核实。
+#tabref(<table-runs>, row: [钩子])与紧接的一行记录了六次运行：两次以 `claude -p` 启动，用的是较早一版的委托，第二步末尾的措辞与上面这一份不同；四次按当时书中的步骤在终端里交互运行。六次的日志都是三行，`exit=` 依次为 0、1、0，报错都在第二次修改之后送达，内容中标着 `PostToolUse:Edit hook blocking error`。报告都说这条反馈来自钩子，但交互运行的四次中，有一次说钩子似乎没有触发。所以报告的说法仍须对照钩子日志核实。
 
 技能是下面这一份，写下了“检查一处改动”的做法：
 
@@ -244,7 +228,7 @@ description: Use when asked to check, verify or review a change to export.py in 
 f=$(/bin/ls -t ~/.claude/projects/*tools-practice*/*.jsonl | head -1)
 ```
 
-#tabref(<table-runs>, row: [技能])记录了两次试验，同样以 `claude -p` 启动。两次运行中，委托的那句话都没有提到这份技能，智能体第一步调用的却正是它，列表的第一行是 `Skill`；接着它用一条命令查看了那次提交，并运行了测试。交回的报告都分为技能要求的三部分。
+#tabref(<table-runs>, row: [技能])记录了两次试验：委托没有提到这份技能，两次却都先调用了它，随后查看提交、运行测试，报告按技能要求分三部分。
 
 如果智能体没有调用这份技能，先检查描述那一行：它是否选中一份技能，主要依据就是这一行。
 
