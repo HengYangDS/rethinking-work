@@ -1,0 +1,52 @@
+## Why
+
+Two panels of six release readers each scored the frozen draft of `6ba63ad` (200 pages) on the rubric of the
+route to 90 (`build/evidence/expert-committee-20261130/route-to-terminal-20261202.md`). Ten opinions are in. Their mean
+is 85.7 against the gate of 90, with 19 of 70 dimension scores at 90 or above, so the scale can award 90. The lowest
+dimensions are 结构与论证 (82.33%) and 编辑与成书 (83.00%); the same instrument gave 0.2.10 83.1, so the draft's
+sentences already stand where the last edition stood, and what remains is not in them.
+
+The lowest scores name the same layers. No numbered part opens on a page of its own, so the structure is invisible:
+part three holds 47 pages against part six's 3 and the closing's 1. The apparatus is thin: the index runs one page at
+chapter level, the licence stands in the contents page's footer, the sixteen checklists carry no number. And a few
+arguments are missing: the organisation the title promises, how responsibility divides against the classic principle,
+what a goal looks like as a team writes it, and how paying by attainment meets the evidence on motivation.
+
+The author decided on 2026-12-06 at 21:48 to rebuild the skeleton and the argument and measure once more.
+
+## What Changes
+
+- Every numbered part opens on a title page: its number, its name, one sentence on what the part asks, and a short
+  reading hint. The pair 一个人 / 一群人 keeps its deliberate mirror; part six gains pages instead of a new name.
+- Part three hangs its chapters under the model's six properties: its title page carries the map from property to
+  chapter, catalogue-like tool material moves to Appendix C, and the part gives up about four pages.
+- Part six grows to 6–8 pages and the closing to 2–3, with the predecessors numbered and the extra step as its own
+  paragraph.
+- The preface fits in two pages; the contents gain three reading paths, for a member, a team lead and a reviewer.
+- The apparatus: a colophon page of its own, a two-page index with subject entries and the checklists' entries,
+  checklists numbered 1–16 and entered in 表 42, and figures 2, 7 and 9 split, cut or reset.
+- The argument: the organisation the title promises, responsibility's split against the classic principle, a goal form
+  a team can write, paying by attainment against the evidence on motivation, and a table of team measures.
+- Each of the four practice groups states a goal, a time and the mark that shows it is done; Appendix A closes with one
+  exercise that joins them.
+- The sentences and facts the readers named are corrected, including the afterword's date.
+- The edition stays within its 200-page ceiling. Cuts land before additions, and each batch returns the pages it adds.
+
+## Capabilities
+
+### New Capabilities
+
+None.
+
+### Modified Capabilities
+
+- `manuscript-structure`: every numbered part opens on its title page; the checklists carry one number each in reading
+  order and are entered in 表 42.
+- `reader-exercises`: each practice group states its goal, its time and the mark that shows it is done.
+
+## Impact
+
+`book/` (parts, front and back matter, layout style), `publication/layout/`, `tests/test_layout.py` and
+`tests/test_references.py` where a new check is owed, `CHANGELOG.md`, and `publication/acceptance/reviews.toml` before
+the archive. The page ceiling and the layout rules stay as declared. Two sessions that have not seen this Change
+measure the finished draft once; their result is evidence for the next edition, not a task of this Change.

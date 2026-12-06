@@ -61,12 +61,10 @@ Claude Code 还可以不改动已有的任何配置，只为一次会话接入�
 mcporter list --stdio semble --name semble --schema --all-parameters
 ```
 
-输出很长，下面只摘录 `search` 的两部分：mcporter 写成函数形式的签名，以及 JSON Schema 中的三项。签名折成了两行，三项各并为一行，并略去了 `title` 和 `minimum` 两个字段：
+输出很长，下面只摘录 `search` 的签名和其中两项参数，并略去了 `title` 和 `minimum` 两个字段：
 
 ```
-function search(query: string, repo: unknown, top_k?: number,
-                max_snippet_lines?: unknown, content?: unknown): searchOutput;
-  "query": { "description": "Natural language or code query.", "type": "string" },
+function search(query: string, repo: unknown, top_k?: number, …): searchOutput;
   "top_k": { "default": 5, "description": "Number of results to return.", "type": "integer" },
   "required": [ "query", "repo" ]
 ```
@@ -87,10 +85,8 @@ function search(query: string, repo: unknown, top_k?: number,
 #pack-code(```sh
 PACK=@PACK_PATH@
 T=$(mktemp -d) && mkdir "$T/.claude"
-HOME="$T" skills-manager-cli skills install \
-  "$PACK/exercises/cases/export-regression/agent" | jq -c '{ok, name}'
-HOME="$T" skills-manager-cli skills deploy check-export --agent claude_code \
-  | jq -c '{ok, agents, changed_pairs}'
+HOME="$T" skills-manager-cli skills install "$PACK/exercises/cases/export-regression/agent"
+HOME="$T" skills-manager-cli skills deploy check-export --agent claude_code
 /bin/ls -l "$T/.claude/skills"
 ```)
 

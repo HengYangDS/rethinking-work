@@ -27,11 +27,14 @@
 
 #partspan("一个人", "一群人")各附一组练习，每组配有做法清单，把其中的做法归结为几条。#chapref(<first>)带读者在自己的机器上与智能体完成第一次会话；#partref("智能体")其余各章，以及#chapspan(<run>, <evaluate>, link: false)和#chapref(<shared>, link: false)，末尾都设有一节“上手”。练习和“上手”要用到的现成文件，收录在随书的练习包中，见#chapref(<companion>)。
 
-刚加入团队的读者，可以先读篇幅不长的#partref("根")，接着读#partref("智能体")，亲手完成#chapref(<first>, link: false)的第一次会话，再回头读#partref("一个人")。带领团队的读者，可以先读#partref("根", "一群人", "人")。常用命令、核对清单和书中的用语见#chapref(<quickref>)，各份做法清单可从书末的索引查到。书中用到的工具及其职能，#chapref(<toolmap>)按#chapref(<agent>)划分的层次列出，不属于这几层的排在后面。
+常用命令、核对清单和书中的用语见#chapref(<quickref>)，各份做法清单可从书末的索引查到。书中用到的工具及其职能，#chapref(<toolmap>)按#chapref(<agent>)划分的层次列出，不属于这几层的排在后面。目录之后另列三条阅读路径，按成员、带领团队和评审人分别给出先读哪几部。
 
 #pagebreak()
 #heading(level: 1, outlined: false)[目录]<contents>
 #contents()
 
 #v(1fr)
-#small[本书版次：#book-edition。各版的全书 PDF 和练习包，可从仓库 #link("https://" + book-home + "/releases")[#book-home] 的发布页（Releases）下载，改动记在该仓库的 `CHANGELOG.md`（英文）中。发现书中的错误，请在该仓库的问题页（Issues）中提出，写明版次和页码，并摘录有误的文字。书稿、插图和练习材料，以及据此生成的 PDF 和练习包，按 CC BY 4.0 许可证发布，著作权归作者#(book-author)所有，许可证全文见该仓库的 `LICENSE`（英文）；排版所用的第三方软件包和字体（包括嵌入 PDF 的字体）各依其自身的许可证，见该仓库的 `publication/rights/`（英文）。]
+#small[按自己所处的位置，选一条路径，各条只列要先读的部分：
+- 成员——#partref("根")；#partref("智能体")的#chaprun(<agent>, <first>)，照#chapref(<first>)完成第一次会话；再回头读#partref("一个人")。
+- 带领团队——#partref("根", "一群人", "人")。
+- 评审人——#partref("根")；#partref("一群人")的#chapspan(<roles>, <review>)。]
