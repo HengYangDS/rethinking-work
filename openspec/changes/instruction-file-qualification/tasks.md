@@ -24,5 +24,5 @@ New scope enters as a task here before it is worked.
       compiler warning, and `tests/test_layout.py` passes in a host ticket on this head.
 - [x] 2.2 The commands review and the reading of the changed passages are recorded in
       `publication/acceptance/reviews.toml`; done when `tests/test_acceptance.py` passes.
-- [ ] 2.3 The PDF is rebuilt from this head and the candidate re-frozen; done when its sha256 and page count are
+- [x] 2.3 The PDF is rebuilt from this head and the candidate re-frozen; done when its sha256 and page count are
       recorded under `build/evidence/freeze-candidate-20261205/`.
