@@ -6,17 +6,17 @@ worked.
 
 ## 1. Text
 
-- [ ] 1.1 The Change's files are valid; done when `openspec validate rerun-corrections --strict` passes.
-- [ ] 1.2 `context.typ` no longer claims a user-level `CLAUDE.md` cannot suppress `AGENTS.md`, states the host
+- [x] 1.1 The Change's files are valid; done when `openspec validate rerun-corrections --strict` passes.
+- [x] 1.2 `context.typ` no longer claims a user-level `CLAUDE.md` cannot suppress `AGENTS.md`, states the host
       difference in the `instructions` explanation, and builds its practice under `/tmp`; done when the rule and
       the probes P1–P5 and C1–C2 agree, and the practice block builds the same three-level structure the probes used.
-- [ ] 1.3 `memory.typ` states the observation's delay as the two observed outcomes; done when no sentence claims a
+- [x] 1.3 `memory.typ` states the observation's delay as the two observed outcomes; done when no sentence claims a
       fixed two minutes.
-- [ ] 1.4 `walkthrough.typ` builds its three practice directories under `/tmp`; done when the block runs, the rule
+- [x] 1.4 `walkthrough.typ` builds its three practice directories under `/tmp`; done when the block runs, the rule
       file lands in `/tmp/snapshot-rule`, and the log glob still matches the session directory.
-- [ ] 1.5 `back-matter.typ` follows the practice path, corrects the `AGENTS.md` tool-map row, adds the sixth kind,
+- [x] 1.5 `back-matter.typ` follows the practice path, corrects the `AGENTS.md` tool-map row, adds the sixth kind,
       and records the eight probes in the `说明文件读取范围` row; done when no text contradicts the probes.
-- [ ] 1.6 `CHANGELOG.md` records the change; done when the repository's light checks pass.
+- [x] 1.6 `CHANGELOG.md` records the change; done when the repository's light checks pass.
 
 ## 2. Verification
 
