@@ -55,7 +55,7 @@
 
 Codex 读取 `AGENTS.md`#idx("AGENTS.md")。Claude Code 读取 `CLAUDE.md`；启动目录和它的各级上层目录里都没有 `CLAUDE.md`、`.claude/CLAUDE.md` 和 `CLAUDE.local.md` 时，它才读取 `AGENTS.md`；用户级的 `~/.claude/CLAUDE.md` 也是这条链上的一份：会话从主目录之内启动时，它使 `AGENTS.md` 不被读取；从主目录之外启动时不受影响。桌面应用两份都读入。仓库里 `.claude/rules/` 下的规则，Claude Code 当作说明文件读入，Codex 不读这个目录（规则怎样交给 Codex，见#chapref(<shared>)）。如果仓库里只有一份说明文件 `AGENTS.md`，`.claude/rules/` 下没有规则，上层目录里也没有那三种文件，会话又在主目录之外启动，两个宿主从仓库里读到的就是同一份。它们还各读一份用户级的说明文件，即 `~/.claude/CLAUDE.md` 和 `~/.codex/AGENTS.md`；你在任何目录中启动会话，相应的宿主都会读入自己的那一份。
 
-各级目录中的说明文件读入哪几份，取决于在哪里启动，也取决于是哪个宿主。Claude Code 从启动目录逐层向上读入，Git 仓库以外的上层目录也在内；Codex 从 Git 仓库的根目录读起，一直读到启动目录，仓库以外的上层目录不读（依据的试验见#chapref(<case-records>)，本章“上手”可以亲手重做）。所以，放在仓库以外上层目录中的约定，Codex 读不到：对所有仓库都成立的约定，应写进两个宿主各自的用户级说明文件；只属于一个仓库的，写进这个仓库根目录下的那一份，在仓库里任何一层启动，两个宿主都读得到。
+各级目录中的说明文件读入哪几份，取决于在哪里启动，也取决于是哪个宿主。Claude Code 从启动目录逐层向上读入，Git 仓库以外的上层目录也在内；Codex 从 Git 仓库的根目录读起，一直读到启动目录，仓库以外的上层目录不读（依据的试验见#chapref(<case-records>)，本章“上手”可以亲手重做）。所以，放在仓库以外上层目录中的约定，Codex 读不到：对所有仓库都成立的约定，应写进两个宿主各自的用户级说明文件；只属于一个仓库的，写进这个仓库根目录下的那一份，在仓库里任何一层启动，两个宿主都读得到；终端会话从主目录之内启动而 `~/.claude/CLAUDE.md` 存在时，Claude Code 除外——用桌面应用可以两份都读到。
 
 练习包里就有一份，位于 `exercises/AGENTS.md`，用英文写成，三十多行。下表按它的四节译出要点，说明每一节应当写些什么。
 
@@ -162,7 +162,7 @@ Expected: a line `Ran … tests`, then `OK`.
 - Change `test_export.py` to make a test pass.
 ```
 
-保存后提交（`git add AGENTS.md && git commit -q -m "docs: agent instructions"`），然后在这个目录里启动一个新会话（`claude --permission-mode default`），只问：“这个目录里，收益是空的行怎么处理？检查用哪条命令？”
+保存后提交（`git add AGENTS.md && git commit -q -m "docs: agent instructions"`），然后在这个目录里启动一个新会话（`claude --permission-mode default`；已运行过 `rtk init -g` 的，改用桌面应用在此目录中开启，使两份说明文件都读入），只问：“这个目录里，收益是空的行怎么处理？检查用哪条命令？”
 
 它若答出你写的空值处理和检查命令，这些信息可能来自启动时读入的说明文件，也可能来自它在会话中用工具读过的文件，包括说明文件本身，以及修复后的代码和测试。要分清是哪一种，就输入 `/exit` 退出，重新运行#chapref(<first>)中取 `f` 的那一行，再用列出工具调用的那条 `jq` 查看。如果列表中没有任何一次读文件的调用，答案就来自启动时读入的说明文件。
 
