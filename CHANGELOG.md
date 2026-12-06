@@ -16,6 +16,11 @@ itself claim editorial acceptance.
 
 ### Changed
 
+- The three passages left by review `79138ef` point 10 are corrected: the placement paragraph's closing sentence
+  gains the condition under which a terminal Claude Code session inside the home directory does not read the
+  repository's `AGENTS.md` when `~/.claude/CLAUDE.md` is present (and notes that the desktop app reads both);
+  the context chapter's practice session step gains a parenthetical for readers who have that user file; the
+  orchestration chapter's helper-miss sentence names the second cause alongside the agent-type cause.
 - The 0.2.11 re-run's deviations are settled in prose. The instruction-file rule now says the terminal reads
   one of the two kinds, that the user-level `~/.claude/CLAUDE.md` is on the same chain when the session starts
   under the home directory, and that the desktop app loads both; the context and walkthrough practices move to
