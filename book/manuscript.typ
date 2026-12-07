@@ -30,7 +30,7 @@
   (name: "一群人", files: ("parts/team", "parts/roles", "parts/writing", "parts/review", "parts/standing",
     "parts/shared", "parts/improve", "parts/talent", "parts/leading", "parts/practice-collaborating"),
     asks: [一群人怎样一起弄明白，而不只是各自把事情做完？],
-    hint: [这一部接#partref("智能体", "交出去以后")：一个人与智能体配合的做法，是这一部的起点。]),
+    hint: [这一部接#partref("智能体", "交出去以后")：一个人与智能体配合的做法，是这一部的起点。带团队的读者可以先读#chapspan(<team>, <review>)，再把#chapref(<practice-collaborating>)与练习包中 `assessment/leading-cases.zh.md` 的三道题一并做完。]),
   (name: "人", files: ("parts/growth",),
     asks: [一个人的能力从何而来，又怎样在做事方式改变以后继续积累？],
     hint: [这一部只有一章，可以单独读；它落在读者自己身上。]),

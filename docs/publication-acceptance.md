@@ -14,6 +14,30 @@ and target bytes have been checked. The observable requirements belong to the
 edition is in `editorial-acceptance` and releasing it in `edition-delivery`. This
 guide explains their execution; it is not another acceptance or progress register.
 
+## Before a judgement
+
+A score and a threshold are an instrument, and the instrument is checked before
+it is used. The four rules below come from a review instrument that set a
+90-point line above its own 88-point ceiling and then reported the book as
+failing; they apply to every judgement this guide describes.
+
+- State the ceiling and the noise before the line. A threshold is written only
+  after the instrument's maximum, its run-to-run spread and its internal
+  consistency have been measured and reported; a line above the ceiling is an
+  arithmetic error, not a standard.
+- Bind every judgement to its object: the commit hash and the PDF's SHA-256. A
+  review of another head, or of a rebuilt PDF, is a review of something else.
+- Retire an instrument that reverses itself. When the same instrument judges
+  the same unchanged input both ways twice, its results are no longer evidence
+  and are not used to drive revision; the instrument is repaired or replaced
+  before it is run again.
+- Read the report before the owner does. A complete report goes to a reader who
+  did not write the change, against this guide and the record, before the owner
+  reads it; what that reader finds is fixed first.
+
+A measurement that cannot show its ceiling, its binding and its consistency is
+a self-test, not a qualification.
+
 ## Check complete meaning
 
 Prose is judged under 信、达、雅 as [the book's chapter on writing](../book/parts/writing.typ) states them, which is the shared
