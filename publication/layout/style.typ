@@ -552,6 +552,10 @@
 // Chinese entry, the name for a Latin one), under the initial letter of its key, with the pages of its marks, each page
 // linked to its mark; the entries under one stand below it. A key is named `entry` or `entry/sub`. The compile fails on
 // a mark whose entry has no key, and on a key that no mark uses.
+// The index's columns: how many stand across the text block, and the gap between two of them, which
+// the checks read to place a reader's entry in the column it stands in.
+#let index-columns = 3
+#let index-gutter = 4 * space
 #let book-index(keys) = context {
   let marks = query(<index-mark>)
   let name(m) = if m.value.sub == none { m.value.entry } else { m.value.entry + "/" + m.value.sub }
@@ -574,15 +578,19 @@
   set text(size: type-size.contents)
   // Each entry is a block, not a paragraph: the index is a list set in its own size, and the checks of body
   // paragraphs (their steps and indents) pass it by.
-  set par(first-line-indent: 0pt, justify: false, leading: 4.5pt, hanging-indent: 2em)
-  set block(spacing: 4.5pt)
-  columns(3, gutter: 4 * space, {
+  set par(first-line-indent: 0pt, justify: false, leading: 4.0pt, hanging-indent: 2em)
+  set block(spacing: 3.2pt)
+  // An entry stands whole in its column: a break inside one sets its name and its pages in
+  // different columns, and a reader looking one up finds half of it.
+  columns(index-columns, gutter: index-gutter, {
     for letter in top.map(n => upper(keys.at(n).first())).dedup() {
-      block(above: 3 * space, below: 1.5 * space, sticky: true, text(font: sans-face, weight: "bold", letter))
+      block(above: 3 * space, below: 1 * space, sticky: true, text(font: sans-face, weight: "bold", letter))
       for n in top.filter(n => upper(keys.at(n).first()) == letter) {
-        block[#n#h(1em)#pages(n)]
+        block(breakable: false)[#n#h(1em)#pages(n)]
         for sub in order(keys.keys().filter(it => it.starts-with(n + "/"))) {
-          block[#h(1em)#sub.slice(n.len() + 1)#h(1em)#pages(sub)]
+          // The indent is the block's, not a space in its text, so a sub-entry too wide for one
+          // line sits its continuation at its own indent instead of at the parent's.
+          block(breakable: false, inset: (left: 1em))[#sub.slice(n.len() + 1)#h(1em)#pages(sub)]
         }
       }
     }

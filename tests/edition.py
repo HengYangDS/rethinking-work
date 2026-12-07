@@ -84,7 +84,11 @@ FACTS = {
     " query(<chapter-navigation>).map(it => (chapter:chapter-label(it),"
     " page:it.location().page(), part:book-part.at(it.location()).name,"
     " title:plain-text(query(heading.where(level: 1).before(it.location())).last().body))) }",
+    # Each part's title page: the number and name its head carries, and the page it opens on.
+    "part openings": "query(<part-opening>).map(it => (number: it.value.number,"
+    " name: it.value.name, page: it.location().page()))",
     "closing page": "query(<closing>).first().location().page()",
+    "colophon page": "query(<colophon>).first().location().page()",
     "raws": "query(raw).map(it => (text:it.text, lang:it.lang, block:it.block,"
     " page:it.location().page()))",
     "practice page": "query(<practice-thinking>).first().location().page()",
@@ -126,6 +130,10 @@ DECLARED = {
     "page ceiling": "page-ceiling",
     # The page's top margin: a running head stands above it.
     "top margin": "publisher-design.margin.y.pt()",
+    # The index's columns, how many and the gap between two, and the text block they fill.
+    "index columns": "index-columns",
+    "index gutter": "index-gutter.pt()",
+    "text width": "text-width.pt()",
     "declared faces": "declared-faces",
     "opening marks": "opening-marks",
     "closing marks": "closing-marks",

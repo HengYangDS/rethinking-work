@@ -121,5 +121,5 @@ duckdb -no-agent -list data.duckdb -c "pragma database_list;"
 要让这类错误在入口处就报出来，先删除子目录里的空库（`rm data.duckdb`），再在报错的那条查询上加 `-readonly` 运行：只读方式下，DuckDB 不新建库，报的是 `Cannot open database … in read-only mode: database does not exist`。试完用 `cd ~ && rm -r ~/db-demo` 清理。
 
 #closing[
-工具会换。保留报错的原文，而不是对它的转述；对照成功的一次与失败的一次，让两次只差一处；检查若是为这一次专门搭建的，先查检查的条件。
+保留报错的原文，而不是对它的转述；对照成功的一次与失败的一次，让两次只差一处；检查若是为这一次专门搭建的，先查检查的条件。工具换过几代，这三条照旧。
 ]

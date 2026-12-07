@@ -46,17 +46,19 @@ def bare_comment_lines(script):
     return found
 
 
-def visual_lines(page, gap=None):
-    """A page's words as the lines a reader sees, top to bottom: words whose middles are within 4 pt
-    share a line, read left to right; a gap wider than `gap` points, when given, starts another
-    piece, as between two columns."""
+def page_pieces(page, gap=None):
+    """A page's words as the pieces a reader sees, top to bottom and left to right, each with the x
+    it starts at: words whose ink middles are within 6 pt share a line (a Chinese character and a
+    digit on one line sit up to about 4 pt apart, while the closest lines of the book are more than
+    14 pt apart); a gap wider than `gap` points, when given, starts another piece, as between two
+    columns or after a column's entry indent."""
     rows = []
     for word in sorted(
         page.findall(".//pdf:word", edition.NS),
         key=lambda word: float(word.get("yMin")) + float(word.get("yMax")),
     ):
         middle = (float(word.get("yMin")) + float(word.get("yMax"))) / 2
-        if rows and abs(rows[-1][0] - middle) < 4:
+        if rows and abs(rows[-1][0] - middle) < 6:
             rows[-1][1].append(word)
         else:
             rows.append((middle, [word]))
@@ -64,13 +66,48 @@ def visual_lines(page, gap=None):
     for _, row in rows:
         row.sort(key=lambda word: float(word.get("xMin")))
         piece = row[0].text or ""
+        start = float(row[0].get("xMin"))
         for before, word in itertools.pairwise(row):
             if gap is not None and float(word.get("xMin")) - float(before.get("xMax")) > gap:
-                pieces.append(piece)
-                piece = ""
+                pieces.append((start, piece))
+                piece, start = "", float(word.get("xMin"))
             piece += word.text or ""
-        pieces.append(piece)
+        pieces.append((start, piece))
     return pieces
+
+
+def visual_lines(page, gap=None):
+    """A page's pieces as the lines a reader sees."""
+    return [text for _, text in page_pieces(page, gap)]
+
+
+def index_columns(page, columns, text_width, gutter):
+    """The index page's columns, read top to bottom, each entry joined to its pages.
+
+    The index fills the text block, `text_width` pt wide, in `columns` columns `gutter` pt apart.
+    A word joins the column it stands in. Within a column the foot of each word's ink places its
+    line: a name and the digits of its pages sit on one line with their feet 1.1 pt apart, and the
+    next line of the index stands 11 pt on. A name too wide for one column runs on to the line after
+    it, which follows it in the same column, and its pages follow it there."""
+    width = (text_width - (columns - 1) * gutter) / columns
+    words = page.findall(".//pdf:word", edition.NS)
+    left = min(float(word.get("xMin")) for word in words)
+    found = []
+    for index in range(columns):
+        edge = left + index * (width + gutter)
+        band = sorted(
+            (word for word in words if edge - 2 <= float(word.get("xMin")) < edge + width),
+            key=lambda word: (float(word.get("yMax")), float(word.get("xMin"))),
+        )
+        lines = []
+        for word in band:
+            foot = float(word.get("yMax"))
+            if not lines or foot - lines[-1][0] > 4:
+                lines.append([foot, word.text or ""])
+            else:
+                lines[-1][1] += word.text or ""
+        found.append("".join(text for _, text in lines))
+    return found
 
 
 class PublicationInputs(edition.Edition):
@@ -301,9 +338,12 @@ class PublicationInputs(edition.Edition):
 
     def test_running_heads_name_each_page_s_chapter(self):
         # From the first chapter on, a page's head holds the book's title and the label and title of
-        # the last chapter, practice, appendix or closing section that opens on or before it.
+        # the last chapter, practice, appendix or closing section that opens on or before it; a
+        # part's title page heads with the part instead, and the colophon's page carries no head.
         marks = self.fact("chapter marks")
         self.assertTrue(marks)
+        parts = {opening["page"]: opening for opening in self.fact("part openings")}
+        colophon = self.fact("colophon page")
         title = self.fact("identity")["title"]["text"]
         bound = edition.declared()["top margin"]
         for number, page in enumerate(self.pages(), 1):
@@ -316,11 +356,19 @@ class PublicationInputs(edition.Edition):
                 if float(line.get("yMax")) < bound
                 for word in line.findall("pdf:word", edition.NS)
             )
+            if number == colophon:
+                # The colophon stands under no chapter, so its head carries the book's title alone.
+                self.assertEqual(head, title, f"page {number}")
+                continue
+            if number in parts:
+                pieces = (title, parts[number]["number"], parts[number]["name"])
+            else:
+                pieces = (title, opened[-1]["chapter"], opened[-1]["title"].replace(" ", ""))
             rest = head
-            for part in (title, opened[-1]["chapter"], opened[-1]["title"].replace(" ", "")):
-                with self.subTest(page=number, part=part):
-                    self.assertIn(part, rest)
-                rest = rest.replace(part, "", 1)
+            for piece in pieces:
+                with self.subTest(page=number, part=piece):
+                    self.assertIn(piece, rest)
+                rest = rest.replace(piece, "", 1)
             self.assertEqual(rest, "", f"page {number}")
 
     def test_tables_stand_under_their_numbers_and_titles(self):
@@ -346,18 +394,29 @@ class PublicationInputs(edition.Edition):
     def test_index_lists_each_entry_with_the_pages_of_its_marks(self):
         # Each entry of the index, and each entry under another, stands in a column of the index
         # followed by the printed pages of its marks; an entry whose marks all stand under it prints
-        # no page. A gap wider than 12 pt, more than the 1 em before the pages and less than the
-        # 16 pt gutter, ends a column.
+        # no page. The index fills the text block in its declared columns, so a piece joins the
+        # column it stands in, and an entry wider than its column runs on to the next line of the
+        # same column, with its pages after it there.
         index = self.fact("index")
+        colophon = self.fact("colophon page")
+        declared = edition.declared()
         listed = [
-            piece for page in self.pages()[index["page"] - 1 :] for piece in visual_lines(page, 12)
+            column
+            for page in self.pages()[index["page"] - 1 : colophon - 1]
+            for column in index_columns(
+                page, declared["index columns"], declared["text width"], declared["index gutter"]
+            )
         ]
         for name in index["keys"]:
             entry, _, sub = name.partition("/")
             marks = [m for m in index["marks"] if m["entry"] == entry and (m["sub"] or "") == sub]
             pages = "，".join(str(page) for page in sorted({m["page"] for m in marks}))
+            wanted = (sub or entry).replace(" ", "") + pages
             with self.subTest(entry=name):
-                self.assertIn((sub or entry).replace(" ", "") + pages, listed)
+                self.assertTrue(
+                    any(wanted in column for column in listed),
+                    f"{wanted!r} in none of the index's {len(listed)} columns",
+                )
 
     def test_practice_chapters_name_their_exercise_cases(self):
         start = self.fact("practice page")
