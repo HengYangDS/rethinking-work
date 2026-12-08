@@ -16,6 +16,9 @@ itself claim editorial acceptance.
 
 ### Changed
 
+- The development and CI toolchain moves to its latest stable releases at least a day old: oasdiff 1.42.0,
+  Vale 3.30.0 and uv 0.13.13 in mise, Mise 2026.12.5 and `jdx/mise-action` v5.3.0 in the hosted jobs, and
+  coverage 7.18.0 in the test environment. Python stays on its 3.14 line.
 - The three passages left by review `79138ef` point 10 are corrected: the placement paragraph's closing sentence
   gains the condition under which a terminal Claude Code session inside the home directory does not read the
   repository's `AGENTS.md` when `~/.claude/CLAUDE.md` is present (and notes that the desktop app reads both);
