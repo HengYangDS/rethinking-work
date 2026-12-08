@@ -64,13 +64,14 @@ pages returned is the target; the design does not fix a count before the move is
 
 ### 3. Pages are cut before they are added
 
-The lane's build measures 200 pages at this head (2026-12-08, no compiler warning). The twelve pages that took it
-there from `d634644`'s 212 came with the batches already landed, and the named cuts are among them, so the ceiling is
-met and thin: what remains adds about four pages (the six-question recall, the three-path table, the sample tasks in
-the evaluation chapter, the three-criteria table and the team measures table), and what remains to cut is the
-afterword's page, the advancement-level restatement and whatever the sparse pages still yield, between two and five.
-The projection is therefore 198 to 202, and the chapter-by-chapter squeeze is the reserve that keeps the final build
-at 200 or fewer. Every batch's build is gated at 200, and every figure here is an estimate until the build is measured.
+The lane's build measures 200 pages at this head (2026-12-08, no compiler warning). The fifteen pages that took it
+there from the 215-page argument batch were measured chapter by chapter, and about three of them are named cuts, so
+the ceiling is met with room: what remains adds about four pages (the three-path table, the three-criteria table, the
+sample tasks in the evaluation chapter, the six-question recall and the team measures table), and what remains to cut
+is the afterword's page, the advancement-level restatement, four and a half of the named cuts not yet taken, and
+whatever the sparse pages still yield, between six and a half and ten and a half. The projection is therefore 193 to
+197, and the chapter-by-chapter squeeze stays a reserve rather than a requirement. Every batch's build is gated at 200,
+and every figure here is an estimate until the build is measured.
 
 ### 4. The index takes its entries from marks
 
