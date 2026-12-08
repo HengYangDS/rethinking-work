@@ -29,7 +29,7 @@
   (name: "交出去以后", files: ("parts/delegate", "parts/verify", "parts/walkthrough", "parts/run",
     "parts/diagnose", "parts/orchestrate", "parts/evaluate", "parts/practice-doing"),
     asks: [把事交出去、把结果收回来，怎样凭这一交一收仍能弄明白？],
-    span: chapspan(<diagnose>, <evaluate>),
+    span: chapspan(<delegate>, <evaluate>),
     hint: [这一部接#partref("智能体")：交出去的是那一部所讲的那类工作。]),
   (name: "一群人", files: ("parts/team", "parts/roles", "parts/writing", "parts/review", "parts/standing",
     "parts/shared", "parts/improve", "parts/talent", "parts/leading", "parts/practice-collaborating"),
