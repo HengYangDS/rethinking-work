@@ -15,9 +15,9 @@ the page budget constrains each later batch, and the sentences come last.
 
 ## 2. Skeleton
 
-- [ ] 2.1 Each numbered part opens on a title page with its number, its name, one sentence saying what the part asks
-      and a reading hint; done when the built PDF shows the page before each part's first chapter carrying
-      number and name alone, and the contents give the part's page.
+- [x] 2.1 Each numbered part opens on a title page with its number, its name, the sentence that says what the part
+      asks, its chapter span and a reading hint; done when the built PDF shows the page before each part's first
+      chapter carrying those five and not the first chapter's title, and the contents give the part's page.
 - [ ] 2.2 Part three's title page carries the map from the six properties to the chapters, and catalogue material that
       Appendix C repeats leaves `book/parts/tools.typ`; done when the tools chapter holds no list that Appendix C
       states, and the title page maps the six properties to chapters. Measured at `12b459d` (review
@@ -26,8 +26,9 @@ the page budget constrains each later batch, and the sentences come last.
       per-chapter compression account (A9–A21).
 - [ ] 2.3 Part six runs 6–8 pages and the closing 2–3, with the four predecessors numbered and the extra step in a
       paragraph of its own; done when the built PDF's part six spans six pages or more and the closing two or more.
-- [ ] 2.4 The preface ends by page 2, and the contents are followed by three reading paths that name chapters; done
-      when the preface's last line stands on page 2 and each path is one sentence a reader can follow.
+- [x] 2.4 The preface ends by page 2, and the contents are followed by four reading paths — a starter, a member, a
+      team lead and a reviewer — that name chapters; done when the preface's last line stands on page 2 and each path
+      is one sentence a reader can follow.
 - [x] 2.5 The afterword no longer denies that a part is arranged by tool layer where the book says it is; done when the
       afterword and part three agree, read against each other.
 - [ ] 2.6 The afterword compresses to half a page, keeping only the practices the book excludes and when to reconsider
