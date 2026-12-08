@@ -7,7 +7,7 @@ their deductions into 部级 / 论证 / 成书 / 句子, with page deltas and po
 `build/evidence/rework-20261206/ledger.md`.
 
 The numbers that steer this Change: mean 85.63; dimension percentages 立意 87.29, 结构 81.11, 准确 88.06, 实践 85.83,
-适切 87.08, 语言 86.11, 成书 82.92; 26 of 84 dimension scores at 90 or above; panel means 86.5 and 84.5; the same
+适切 87.08, 语言 86.11, 成书 82.92; 26 of 84 dimension scores at 90 or above; panel means 86.5 and 84.75; the same
 instrument's reading of 0.2.10 was 83.17 and 83.00. The gate of 90 with a standard deviation of 2.3 is a floor
 requirement: every reader must reach 88, not the mean alone.
 
@@ -67,12 +67,14 @@ pages returned is the target; the design does not fix a count before the move is
 The lane's build stands at 212 pages after the skeleton and index batches, twelve above `6ba63ad`. The ledger's
 remaining A rows add 6.35 pages and the rows the two late opinions brought net −1.5 (a compressed afterword, four
 sparse pages merged back, and three additions of about a page each), so the final build is projected at 217 pages:
-seventeen must go. Eleven and a half are named and are cut first: the merged repeated examples, the condensed product
-runs in 验收 and the two demonstrations, the tighter Appendix D table, the practice-four answer space, the interface
-transcripts on pages 50 and 55 that date fastest, the installation passage in Appendix A, and the sparse pages 166,
-190, 41 and 128. The remaining five and a half are found while editing, chapter by chapter, by removing a second
-statement of something the book says once elsewhere. The ceiling is a gate on every batch's build, and every figure
-here is an estimate until the build is measured.
+seventeen must go. Seven and a half of the seventeen are named and are cut first: the merged repeated examples, the
+condensed product runs in 验收 and the two demonstrations, the tighter Appendix D table, the practice-four answer
+space, the interface transcripts on pages 50 and 55 that date fastest, and the installation passage in Appendix A.
+The afterword's page and the four sparse pages (166, 190, 41 and 128) are already inside the projection's −1.5, so
+they are not counted again; the batch that lands them reads about twelve and a half pages under the 212 head. The
+remaining nine and a half are found while editing, chapter by chapter, by removing a second statement of something the
+book says once elsewhere. The ceiling is a gate on every batch's build, and every figure here is an estimate until the
+build is measured.
 
 ### 4. The index takes its entries from marks
 
