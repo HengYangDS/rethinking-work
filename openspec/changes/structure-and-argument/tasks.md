@@ -108,8 +108,9 @@ the page budget constrains each later batch, and the sentences come last.
 - [x] 6.6 Appendix A opens with a three-path table — a member reading alone, a lead, a team reading together —
       giving the weeks, the chapters and the acceptance for each; done when a lead can plan a cycle from the table
       alone and the preface's two readings point at it. In the 200-page build of 2026-12-08: 表「三条用书路径」 in Appendix A,
-      three rows with 四周 / 五周 / 四周 and the chapters and practice groups each path uses; the preface's 起步 and
-      带领团队 readings both name 附录 A 开头的三条路径表.
+      three rows — 一个人自读 五周, 带着人读 五周, 团队共读 四周（合计九周） — with the parts, chapters and practice
+      groups each path uses; all three paths carry 交出去以后 and its 练三, so no part of the book is left out of every
+      path. The preface's 起步, 成员 and 带领团队 readings agree with the table, and 起步 names 第九章 before 第十章.
 - [ ] 6.7 The evaluation chapter carries three to five tasks with their standards written before the run, built on
       the practice pack's `cases/historical-snapshot` data, and a promptfoo configuration; done when a reader can run
       one and see it fail before it passes.
