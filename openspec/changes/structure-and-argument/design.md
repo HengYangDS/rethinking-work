@@ -64,13 +64,13 @@ pages returned is the target; the design does not fix a count before the move is
 
 ### 3. Pages are cut before they are added
 
-The lane's build measures 200 pages at this head (2026-12-08, no compiler warning), so the ceiling is already met and
-every remaining addition has to be paid for in the batch that makes it. The ledger's remaining rows add about four
-pages (the closing exercise, the three-path table, the three-criteria table, the six-question recall and the team
-measures table) and its named cuts remove about thirteen (six passages worth seven and a half, the advancement-level
-restatement, the afterword's page and four sparse pages), so the projection lands near 191 with about nine pages in
-hand. The cuts land before the additions, each batch's build is held at 200 pages or fewer, and every figure here is an
-estimate until the build is measured.
+The lane's build measures 200 pages at this head (2026-12-08, no compiler warning). The twelve pages that took it
+there from `d634644`'s 212 came with the batches already landed, and the named cuts are among them, so the ceiling is
+met and thin: what remains adds about four pages (the six-question recall, the three-path table, the sample tasks in
+the evaluation chapter, the three-criteria table and the team measures table), and what remains to cut is the
+afterword's page, the advancement-level restatement and whatever the sparse pages still yield, between two and five.
+The projection is therefore 198 to 202, and the chapter-by-chapter squeeze is the reserve that keeps the final build
+at 200 or fewer. Every batch's build is gated at 200, and every figure here is an estimate until the build is measured.
 
 ### 4. The index takes its entries from marks
 
