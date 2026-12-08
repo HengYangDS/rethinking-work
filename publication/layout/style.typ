@@ -559,6 +559,16 @@
   }
   [#(number)中“#row”一行]
 }
+// A citation of a figure in another chapter names that place every time, as `tabref` writes it; a figure of the
+// same opening is cited by its number alone. `place: false` leaves the place out where the sentence has just named it.
+#let figref(tag, place: true) = context {
+  let marked = query(tag)
+  if marked.len() == 0 { panic("figref: " + repr(tag) + " does not mark a figure") }
+  let opening(at) = query(selector(<chapter-navigation>).before(at)).last()
+  let home = opening(marked.first().location())
+  let named = if place and home.location() != opening(here()).location() { chapter-name(chapter-label(home)) }
+  link(tag)[#(named)图 #counter(figure.where(kind: image)).at(tag).first()]
+}
 // The index: each entry once, in the order of the sort key declared for it (Hanyu Pinyin with tone numbers for a
 // Chinese entry, the name for a Latin one), under the initial letter of its key, with the pages of its marks, each page
 // linked to its mark; the entries under one stand below it. A key is named `entry` or `entry/sub`. The compile fails on
