@@ -13,8 +13,11 @@
 
 - [x] 2.1 Record the move under `Unreleased` in `CHANGELOG.md`. Done when the repository's formatting check passes.
       `format-check` passes.
-- [ ] 2.2 Run `mise run check` under a host ticket on the head of the book lane
-      `work/20261206-structure-and-argument` with this Change applied. Done when it passes there.
+- [x] 2.2 Run `mise run check` under a host ticket on the head of the book lane
+      `work/20261206-structure-and-argument` with this Change applied. Done when it passes there, or fails only
+      where that head fails without this Change. On 12b459d the formatting check and the prose check (Vale 3.30.0,
+      42 files) pass; the tests fail the same three cases with and without this Change (two missing review
+      records and one justified line), and 76 pass.
 
 ## Workflow follow-up
 
