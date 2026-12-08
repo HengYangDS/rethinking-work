@@ -32,11 +32,13 @@ the page budget constrains each later batch, and the sentences come last.
 
 ## 3. Page budget
 
-- [ ] 3.1 The named cuts land before any addition: merged repeated examples, condensed product runs, the tighter
-      Appendix D table, the practice-four answer space, the two interface transcripts, the Appendix A installation
-      passage, and the four sparse pages merged back (166 into 165 after the Laozi quotation goes, 190's table
-      continuation, 41 and 128 into the page before each); done when the build of this batch reads at least twelve
-      pages fewer than the 200-page head it starts from.
+- [ ] 3.1 The cuts land before the additions that remain: the afterword's half page, the advancement-level restatement
+      on pages 164–166, and the sparse pages merged back (166 into 165 after the Laozi quotation goes, 190's table
+      continuation, 41 and 128 into the page before each). The six named passages — merged repeated examples,
+      condensed product runs, the tighter Appendix D table, the practice-four answer space, the two interface
+      transcripts, the Appendix A installation passage — are recorded as landed in the measured 200-page head and
+      are read page by page as the build is checked; done when the build after this batch reads 197 pages or fewer,
+      which funds the four pages still to be added.
 - [ ] 3.2 Each later batch returns the pages it adds; done when the build after each batch in groups 4–7 reads 200
       pages or fewer, and the final build does too.
 
