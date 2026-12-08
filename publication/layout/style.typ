@@ -67,7 +67,7 @@
 #let type-size = (
   chapter: 25pt, section: 14pt, subsection: 11pt, lead: 11pt,
   box-title: 10pt, table: 9.5pt, table-head: 9pt, caption: 8.5pt, small: 8.5pt, navigation: 8pt,
-  figure: 9pt, figure-detail: 7.5pt, contents: 9pt,
+  figure: 9.5pt, figure-detail: 8.5pt, contents: 9pt,
   cover: (title-en: 9pt, title: 39pt, subtitle: 15pt, text: 12pt),
 )
 // The language of the text, for hyphenation, line breaking and the PDF's metadata; the checks read it here.

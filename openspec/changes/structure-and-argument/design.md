@@ -64,14 +64,17 @@ pages returned is the target; the design does not fix a count before the move is
 
 ### 3. Pages are cut before they are added
 
-The lane's build measures 200 pages at this head (2026-12-08, no compiler warning). The fifteen pages that took it
-there from the 215-page argument batch were measured chapter by chapter, and about three of them are named cuts, so
-the ceiling is met with room: what remains adds about four pages (the three-path table, the three-criteria table, the
-sample tasks in the evaluation chapter, the six-question recall and the team measures table), and what remains to cut
-is the afterword's page, the advancement-level restatement, four and a half of the named cuts not yet taken, and
-whatever the sparse pages still yield, between six and a half and ten and a half. The projection is therefore 193 to
-197, and the chapter-by-chapter squeeze stays a reserve rather than a requirement. Every batch's build is gated at 200,
-and every figure here is an estimate until the build is measured.
+The lane's build measures 200 pages at this head (2026-12-08, no compiler warning), and the 215-page argument batch
+before it was measured chapter by chapter to see where the fifteen pages went. The ceiling is therefore met with no
+room to spare: only the work still open is counted. It adds about 3.8 pages — the three-path table 1.0, the
+three-criteria table 1.0, the sample tasks in the evaluation chapter 1.0, the six-question recall 0.5 and the team
+measures table 0.3 — and cuts about 5.5 to 9.5, of which one page is the advancement-level restatement now told once
+and 4.5 are the named cuts not yet taken (the Appendix D table, the practice-four answer space, the two interface
+transcripts and the margin of two compressions); what the sparse pages yield is not counted, since none of them was
+measured to yield a page. The projection is therefore 194 to 198, about 197 if the sparse pages yield nothing, and the
+chapter-by-chapter squeeze stays a reserve rather than a requirement. Two estimates were withdrawn after measurement:
+the afterword already stands on one page with the appendix starting a new one, so compressing it saves nothing, and
+the figure work of this batch cost no page. Every batch's build is gated at 200.
 
 ### 4. The index takes its entries from marks
 
