@@ -161,7 +161,9 @@
   // Chinese inside commands and outputs takes the sans face, not the serif body face. A symbol that
   // neither face holds, such as ℹ, takes Typst's own Libertinus Serif, declared as a fallback here
   // rather than reached by accident.
-  show raw: set text(font: code-face)
+  // Inline code sets on the body baseline, where the mono face puts its glyphs about half a point low
+  // against Chinese. Raise it and give the lift back to the edges, so the line box keeps its height.
+  show raw.where(block: false): set text(baseline: -0.08em, top-edge: .88em, bottom-edge: -.12em)
   // The rule reads no context: spacing inside `context` survives the edge of a paragraph, and a line may not break
   // between it and its neighbours. Curly marks in code are Chinese text in comments and take the same cells.
   show regex("[，。：；、？！（）]*[“”‘’][，。：；、？！（）“”‘’]*"): it => quote-run(it.text)
