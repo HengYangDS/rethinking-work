@@ -170,6 +170,10 @@
   // A number keeps the date or time unit after it on its line: 2026 年 11 月, 45 秒. A number in Chinese numerals is
   // not broken between its characters, as one in Arabic numerals is not: 十一, 四百四十.
   show regex("\d [年月日时分秒]"): it => it.text.replace(" ", "\u{a0}")
+  // A number keeps 第 before it and the wave line inside a range: 第 2～3 周 stays one piece, and a line
+  // neither ends with 第 nor begins inside the range.
+  show regex("第\\s*[0-9]+(～[0-9]+)?"): box
+  show regex("[0-9]+～[0-9]+"): box
   show regex("[零一二两三四五六七八九十百千万亿]{2,}"): box
   // A paragraph does not end with a character alone on its last line: the line breaker weighs such
   // a runt heavily against the other breaks it can choose.
