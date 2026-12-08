@@ -210,6 +210,8 @@ itself claim editorial acceptance.
   gains eight checklists, a glossary of fourteen of the book's terms and an index of the practice cards; appendix A
   names the smallest set of tools and calls chapter 19's hands-on the DuckDB exercise it is; appendix D names the two
   conclusions of chapter 30 that come from experience. The edition has 193 pages.
+- The changelog follows Keep a Changelog 2.0.0, where it followed 1.1.0. 2.0.0 changes the guidance, not the
+  format, so the released entries stand as they are.
 - After its answer and what a piece of work leaves, the closing states the four reasons the book's answer uses (the
   bottleneck, attention, programming as building a theory, the skills of those who monitor automation); the premise
   they were written under, that it no longer holds, and a 2025 survey of knowledge workers on how their critical
