@@ -101,9 +101,11 @@ the page budget constrains each later batch, and the sentences come last.
 - [ ] 6.5 A starting path a team can follow in its first month: where to begin and what the first month holds, told
       apart from the members', leads' and reviewers' reading paths; done when the path names the chapters it uses and
       a lead can plan the first month from the page alone.
-- [ ] 6.6 Appendix A opens with a three-path table — a member reading alone, a lead, a team reading together —
+- [x] 6.6 Appendix A opens with a three-path table — a member reading alone, a lead, a team reading together —
       giving the weeks, the chapters and the acceptance for each; done when a lead can plan a cycle from the table
-      alone and the preface's two readings point at it.
+      alone and the preface's two readings point at it. In the 200-page build of 2026-12-08: 表 40 on page 180,
+      three rows with 四周 / 五周 / 四周 and the chapters and practice groups each path uses; the preface's 起步 and
+      带领团队 readings both name 附录 A 开头的三条路径表.
 - [ ] 6.7 The evaluation chapter carries three to five tasks with their standards written before the run, built on
       the practice pack's `cases/historical-snapshot` data, and a promptfoo configuration; done when a reader can run
       one and see it fail before it passes.

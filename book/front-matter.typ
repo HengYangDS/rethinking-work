@@ -35,7 +35,7 @@
 
 #v(1fr)
 #small[按自己所处的位置，选一条路径，各条只列要先读的部分：
-- 起步——从#partref("根")读起，照#chapref(<first>)完成第一次会话；第一个月每周挑一个练习做完，遇到同类的事，对照相应的做法清单。
+- 起步——从#partref("根")读起，照#chapref(<first>)完成第一次会话；第一个月怎么排，见#chapref(<companion>)开头的三条路径表；遇到同类的事，对照相应的做法清单。
 - 成员——#partref("根")；#partref("智能体")的#chaprun(<agent>, <first>)，照#chapref(<first>)完成第一次会话；再回头读#partref("一个人")。
-- 带领团队——#partref("根", "一群人", "人")；#chapref(<practice-collaborating>)宜两人一起做，练习包中的 `assessment/leading-cases.zh.md` 另有三道题。
+- 带领团队——#partref("根", "一群人", "人")；#chapref(<practice-collaborating>)宜两人一起做，练习包中的 `assessment/leading-cases.zh.md` 另有三道题；周次与验收见#chapref(<companion>)开头的三条路径表。
 - 评审人——#partref("根")；#partref("一群人")的#chapspan(<roles>, <review>)。]

@@ -3,39 +3,43 @@
 #import "/book/index.typ": index-keys
 #import "/publication/layout/packages.typ": package-versions, version-line
 #chapter(kind: "appendix", book-companion, [在自己的机器上运行#chapref(<practice-thinking>, link: false)至#chapref(<practice-collaborating>, link: false)和各章的“上手”。])<companion>
-本书与随书的练习包同在一个压缩包中。解压后得到“#book-title”文件夹，内有全书的 PDF、一份说明“#book-note”、练习包“#book-pack”文件夹、CC BY 4.0 许可证全文和一份校验清单；PDF 和练习包的版本号相同。先读这份说明，再读“#book-pack”文件夹中的同名文件。数据均为小规模的合成数据，不含业务数据；读取数据、运行检查都不需要账号。
+三条路线的区别在读哪些部、练哪几组、几周走完；周次是一例，可以伸缩。
 
-练习包不会替读者安装任何软件。要运行它自带的全部检查，须已在机器上装好 #book-pack-tools；缺少其中一项时，仍可阅读相应练习的数据，并预测结果。在“#book-pack”目录中运行：
+#matrix(title: "三条用书路径", columns: (0.85fr, 0.4fr, 2.15fr, 1.6fr), [*路径*], [*周次*], [*读什么、练什么*], [*做到什么算完成*], [一个人自读], [四周], [第 1 周：#partref("根")，照#chapref(<first>)完成第一次会话；第 2–3 周：#partref("智能体")其余各章，配#chapref(<practice-agent>)；第 4 周：#partref("一个人")，配#chapref(<practice-thinking>)], [第一次会话交回结果；#chapref(<practice-thinking>)、#chapref(<practice-agent>)做完；遇到同类的事，能对着做法清单做], [带着人读], [五周], [第 1 周：#partref("根")与#chapref(<first>)；第 2–3 周：#partref("一群人")#chapspan(<team>, <shared>)；第 4 周：#chapref(<practice-collaborating>)两人一起做；第 5 周：#partref("一群人")#chapspan(<improve>, <leading>)与#partref("人")，另做练习包中 leading-cases 的三道题], [#chapref(<practice-collaborating>)做完；三道题的要点各说得出；带的人能自己完成一次会话], [团队共读], [四周], [每人先按第一条自读；第 1 周共读#partref("根")，第 2–3 周共读#partref("一群人")，第 4 周组内做#chapref(<practice-collaborating>)], [各人的第一次会话与#chapref(<practice-thinking>)做完；#chapref(<practice-collaborating>)在组内做完；对照#chapref(<shared>)的四点，说出本团队还差哪一点])
+
+本书与练习包同在一个压缩包中。解压得到的“#book-title”文件夹内有全书 PDF、说明“#book-note”（#book-pack 中有同名文件，先读这份）、练习包“#book-pack”、CC BY 4.0 许可证全文和一份校验清单；PDF 与练习包的版本号相同。数据均为小规模的合成数据，不含业务数据；读取数据、运行检查都不需要账号。
+
+练习包不替读者安装软件。要运行全部检查，须已装好 #book-pack-tools；缺其中一项时，仍可阅读相应练习的数据并预测结果。在“#book-pack”目录中运行：
 
 #raw(book-check, block: true, lang: "sh")
 
-预期输出的末尾有一行以 `Ran` 开头，写明运行了多少项检查，最后一行是 `OK`。其中三项检查针对有错误的版本，要求这些版本确实失败：旧的导出函数漏掉零值，接口变更删除了原有的路径，不设时点的查询被尺子判为不通过。错误的版本失败，这三项才算通过，输出仍以 `OK` 结束：检查能识别这三种错误。
+预期输出末尾有一行以 `Ran` 开头，写明运行了多少项检查，末行是 `OK`。其中三项针对有错的版本：旧的导出函数漏掉零值，接口变更删除了原有的路径，不设时点的查询被尺子判为不通过。只有这三个版本确实失败，三项才算通过、输出仍以 `OK` 结束，即检查认得出这三种错误。
 
 各练习目录与章节的对应关系如下，路径相对于练习包的 `exercises/` 目录。
 
-#matrix(title: "练习目录与章节", columns: (1.2fr, 1.03fr, 1.87fr), [*练习目录*], [*对应章节*], [*练习内容*], [`cases/historical-snapshot/`], [#chapref(<practice-thinking>)、#chapref(<walkthrough>)、#chapref(<practice-collaborating>)], [六只证券在某一时刻的可用数据；一份快照中的四处错误；时点后移带来的变化；两步顺序写反的查询], [`cases/keyed-reconciliation/`], [#chapref(<practice-thinking>)], [总数相同而两个主体的数据被对调的情形], [`cases/effective-date-mapping/`], [#chapref(<practice-thinking>)], [带有效期的归属；无匹配与多个匹配], [`cases/source-selection/`], [#chapref(<practice-thinking>)], [先筛必要条件、再比成本的来源选择], [`cases/two-source-differences/`], [#chapref(<practice-thinking>)], [两家第一批收盘价的差异：记法不同的三类、一只仅在一边出现的证券、一行未解释的差异；用下一批检验预测], [`cases/export-regression/`], [#chapref(<first>)至#chapref(<memory>)、\ #chapref(<orchestrate>)、\ #chapref(<review>)、\ #chapref(<practice-agent>)、#chapref(<practice-doing>)], [把零值和空值混为一谈的函数；让检查先失败一次], [`cases/api-evolution/`], [#chapref(<practice-agent>)], [删除一个接口路径，被识别为不兼容的变更], [`templates/eval/`], [#chapref(<evaluate>)], [三把尺子，其中两把无须调用模型])
+#matrix(title: "练习目录与章节", columns: (1.2fr, 1.03fr, 1.87fr), [*练习目录*], [*对应章节*], [*练习内容*], [`cases/historical-snapshot/`], [#chapref(<practice-thinking>)、#chapref(<walkthrough>)、#chapref(<practice-collaborating>)], [六只证券某时刻的可用数据；快照中的四处错误；时点后移的变化；两步写反的查询], [`cases/keyed-reconciliation/`], [#chapref(<practice-thinking>)], [总数相同而两个主体的数据被对调的情形], [`cases/effective-date-mapping/`], [#chapref(<practice-thinking>)], [带有效期的归属；无匹配与多个匹配], [`cases/source-selection/`], [#chapref(<practice-thinking>)], [先筛必要条件、再比成本的来源选择], [`cases/two-source-differences/`], [#chapref(<practice-thinking>)], [两家第一批收盘价的差异：记法不同的三类、一只仅在一边出现的证券、一行未解释的差异；用下一批检验预测], [`cases/export-regression/`], [#chapref(<first>)至#chapref(<memory>)、#chapref(<orchestrate>)、#chapref(<review>)、#chapref(<practice-agent>)、#chapref(<practice-doing>)], [把零值和空值混为一谈的函数；让检查先失败一次], [`cases/api-evolution/`], [#chapref(<practice-agent>)], [删除一个接口路径，被识别为不兼容的变更], [`templates/eval/`], [#chapref(<evaluate>)], [三把尺子，其中两把无须调用模型])
 
 练习包中还有以下几项：
 
-- `templates/task-brief.zh.md` 和 `templates/long-task-checkpoint.zh.md`：委托模板和检查点模板，按#chapref(<delegate>)和#chapref(<run>)的写法制作，可以复制后修改。
+- `templates/task-brief.zh.md` 和 `templates/long-task-checkpoint.zh.md`：委托模板和检查点模板，写法同#chapref(<delegate>)和#chapref(<run>)，可以复制后修改。
 - `cases/historical-snapshot/session/`：#chapref(<walkthrough>)两次运行的委托，以及按第二份委托交回的查询，可对照该章阅读。
-- `cases/historical-snapshot/session/control/`：#chapref(<walkthrough>, link: false)“去掉规则，再运行两组”和“同一份委托，换一个轻量模型”两节各次会话的原始回答，未作改动；另有轻量模型保存的查询。可对照这两节阅读。
+- `cases/historical-snapshot/session/control/`：#chapref(<walkthrough>, link: false)“去掉规则，再运行两组”和“同一份委托，换一个轻量模型”两节各次会话的原始回答，未作改动；另有轻量模型保存的查询，可对照这两节阅读。
 - `cases/export-regression/agent/`：#chapref(<tools>)“上手”中要安装的钩子设置和技能。
-- `assessment/transfer-cases.zh.md`：三道改变了条件的题目，附有要点。前两道在#chapref(<practice-thinking>, link: false)和#chapref(<practice-doing>, link: false)的基础上继续追问；第三道要求查明同一项能力从哪几处接入（命令行、MCP 服务、网页）、各处用的是哪个版本，可对照#chapref(<tools>)“安装之后，智能体未必看得见”一节阅读。这些题目是为本书编写的，要点随题公开，不是独立的考题，因此可以用于自查，不宜用作考核。
+- `assessment/transfer-cases.zh.md`：三道改变了条件的题目，附有要点。前两道在#chapref(<practice-thinking>, link: false)和#chapref(<practice-doing>, link: false)的基础上继续追问；第三道要求查明同一项能力从哪几处接入（命令行、MCP 服务、网页）、各处用的是哪个版本，可对照#chapref(<tools>)“安装之后，智能体未必看得见”一节阅读。这些题目为本书编写，要点随题公开，不是独立考题，宜自查，不宜用作考核。
 - `assessment/derivation-cases.zh.md` 和 `assessment/leading-cases.zh.md`：三问推演的七个情形和写给带领团队的人的三道题，三问见#chapref(<invariants>)；参考看法在对应的 `-views` 文件中，同样只用于自查。
 
-练习包自带的检查都以原件为准，所以凡是需要修改文件的步骤，一律不在练习包之内进行：要改变条件，先把相应的案例目录复制一份，在副本中修改。正文各章的“上手”照此安排，各用哪个目录，各章都写明了：#chapref(<first>)起用 `~/first-session`，编写说明文件、压缩上下文、读取提交说明、派出帮手和评审练习都在这个目录中做，#chapref(<tools>)安装钩子和技能用它的副本 `~/tools-practice`；检索与结构图另建 `~/search-practice`，接入服务的一步也在那里；#chapref(<context>, link: false)演示说明文件如何读入的一步另建 `/tmp/discover`；#chapref(<boundaries>, link: false)的几项试验、#chapref(<walkthrough>, link: false)的会话、#chapref(<run>, link: false)的脚本、#chapref(<diagnose>, link: false)的 DuckDB 试验，各用一个单独的目录；#chapref(<evaluate>, link: false)用 `templates/eval/` 的副本；#chapref(<shared>, link: false)用一个临时目录充当主目录。
+练习包自带的检查都以原件为准，凡需要改动文件的步骤都不在包内进行：要改变条件，先把相应的案例目录复制一份，在副本中修改。各章的“上手”照此安排，各用哪个目录都写明了：#chapref(<first>)起用 `~/first-session`，编写说明文件、压缩上下文、读取提交说明、派出帮手和评审练习都在这个目录中做，#chapref(<tools>)安装钩子和技能用它的副本 `~/tools-practice`；检索与结构图另建 `~/search-practice`，接入服务的一步也在那里；#chapref(<context>, link: false)演示说明文件如何读入的一步另建 `/tmp/discover`；#chapref(<boundaries>, link: false)的几项试验、#chapref(<walkthrough>, link: false)的会话、#chapref(<run>, link: false)的脚本、#chapref(<diagnose>, link: false)的 DuckDB 试验，各用一个单独的目录；#chapref(<evaluate>, link: false)用 `templates/eval/` 的副本；#chapref(<shared>, link: false)用一个临时目录充当主目录。
 
-凡启动智能体的步骤都会调用模型，需要一个已安装并登录的宿主。#chapref(<memory>, link: false)需要一个正在运行的 Hindsight 服务和它的密钥；#chapref(<orchestrate>, link: false)分派任务的一步需要一个已配置模型的 Hermes。其余命令都在本机运行，不调用模型。
+凡启动智能体的步骤都调用模型，需要已安装并登录的宿主；#chapref(<memory>, link: false)另需运行中的 Hindsight 服务及其密钥，#chapref(<orchestrate>, link: false)分派任务的一步另需已配置模型的 Hermes。其余命令都在本机运行。
 
-宿主和各工具如何安装、使用哪个账号和模型，都以官方说明和团队当前的安排为准。版本截至 2026 年 11 月，列在#chapref(<toolmap>)；运行条件见#chapref(<case-records>)。缺某项工具时，相应步骤只阅读、不运行。只装宿主、Git、Python 3、jq 和 DuckDB，也能做核心章节中要动手的步骤。各章要用到的工具如下：
+宿主和各工具的安装、账号和模型，以官方说明和团队当前的安排为准；版本截至 2026 年 11 月，列在#chapref(<toolmap>)，运行条件见#chapref(<case-records>)。缺某项工具时，相应步骤只阅读、不运行；只装宿主、Git、Python 3、jq 和 DuckDB，也能做核心章节要动手的步骤。各章要用到的工具如下：
 
 #matrix(title: "各章要用到的工具", columns: (0.55fr, 2.75fr), [*章节*], [*要用到的工具*], [#chapref(<agent>, link: false)], [AIGW、Ollama，均为可选], [#chapref(<first>, link: false)], [宿主、Git、Python 3、jq；Codex（可选）], [#chapref(<context>, link: false)], [宿主、Git、jq；semble、code-review-graph、Codex，均为可选], [#chapref(<tools>, link: false)], [宿主、Git、Python 3、jq、semble；mcporter、skills-manager 命令行（`skills-manager-cli`）、RTK、skill-scanner、DuckDB，均为可选], [#chapref(<boundaries>, link: false)], [DuckDB、Python 3、curl、宿主、jq；Codex、Bitwarden 命令行（`bw`），均为可选], [#chapref(<memory>, link: false)], [Hindsight、Git、jq], [#chapref(<walkthrough>, link: false)], [DuckDB、宿主、jq], [#chapref(<run>, link: false)], [Hermes], [#chapref(<diagnose>, link: false)], [DuckDB], [#chapref(<orchestrate>, link: false)], [Hermes、宿主、Git、jq], [#chapref(<evaluate>, link: false)], [promptfoo、Inspect；Python 3、DuckDB、宿主，均为可选], [#chapref(<review>, link: false)], [Open Code Review（`ocr`）、difftastic（`difft`）、Git], [#chapref(<shared>, link: false)], [TeamAI（npm 包 `teamai-cli`）、Git], [#chapref(<practice-thinking>, link: false)、#chapref(<practice-collaborating>, link: false)], [DuckDB], [#chapref(<practice-agent>, link: false)], [jq、oasdiff、ast-grep；另需#chapref(<first>, link: false)会话的记录], [#chapref(<practice-doing>, link: false)], [Python 3])
 
-正文还讲到 context-mode、OpenSpec、Orca、Multica、Paperclip、Phoenix 和 Magpie，说明各自起什么作用；“上手”不要求安装这些工具。用 `jq` 读取会话记录的几步（#chaprun(<first>, <context>, <tools>, <boundaries>, <walkthrough>, <orchestrate>, link: false)和#chapref(<practice-agent>, link: false)）针对 Claude Code；Codex 的记录格式不同，读取方法见#chapref(<first>)“换一个宿主：Codex”一节。
+正文还讲到 context-mode、OpenSpec、Orca、Multica、Paperclip、Phoenix 和 Magpie，说明各自的作用，“上手”不要求安装。用 `jq` 读取会话记录的几步（#chaprun(<first>, <context>, <tools>, <boundaries>, <walkthrough>, <orchestrate>, link: false)和#chapref(<practice-agent>, link: false)）针对 Claude Code；Codex 的记录格式不同，见#chapref(<first>)“换一个宿主：Codex”一节。
 
 == 从头走一遍
-各部分读完，可以拿手上的一件小事走一遍全程。题目不必大，一个人半天能做完的正好。先按#chapref(<delegate>)的五项把它写成一份委托：用途、对象、口径、边界、交回什么；做完之后按#chapref(<verify>)的清单核验，先写下预测，再让一项检查先失败一次；最后按#chapref(<run>)的五项写一份交接：目标和怎样算完，到了哪一步，已经核验的，尚未核验的，下一步做什么。
+各部分读完，拿手上的一件小事走一遍全程，以一个人半天能做完为宜。先按#chapref(<delegate>)的五项把它写成委托：用途、对象、口径、边界、交回什么；做完按#chapref(<verify>)的清单核验，先写下预测，再让一项检查先失败一次；最后按#chapref(<run>)的五项写交接：目标和怎样算完，到了哪一步，已经核验的，尚未核验的，下一步做什么。
 
 最后一步是验收：把委托和交接交给一位同事，只交这两份材料，不另作解释。对方照着能做完，这一遍就通过了；凡是要对方开口问的，就是委托或交接里还缺的一项。
 
