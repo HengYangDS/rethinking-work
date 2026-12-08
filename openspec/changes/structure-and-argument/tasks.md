@@ -1,17 +1,17 @@
 # Tasks
 
-Scope: the deductions of the ten first-round opinions of the two panels of 2026-12-06, sorted in
+Scope: the deductions of the twelve first-round opinions of the two panels of 2026-12-06, sorted in
 `build/evidence/rework-20261206/ledger.md`, and the author's decision of 21:48 to rebuild the skeleton and the argument.
 New scope enters as a task here before it is worked. Order is the dependency order: the skeleton sets the page budget,
 the page budget constrains each later batch, and the sentences come last.
 
 ## 1. Evidence complete
 
-- [ ] 1.1 The three opinions still owed are in `build/evidence/panel-20261206/` and the ledger is refreshed from
-      twelve; done when `panel-1/round1` and `round2` and `panel-2/round1` and `round2` each hold their six files and
-      the ledger's totals and page deltas read the final ten... twelve.
-- [ ] 1.2 Every ledger item is either a task below, a task of this Change, or a line under the design's Non-Goals with
-      its reason; done when no item is unaccounted for.
+- [ ] 1.1 The twelve first-round opinions are in `build/evidence/panel-20261206/` and the ledger carries all of them;
+      done when `panel-1/round1` and `round2` and `panel-2/round1` and `round2` each hold their six files, the ledger's
+      totals read the twelve (mean 85.63), and no opinion's item is missing from its A, B or C rows.
+- [ ] 1.2 Every ledger row is a task below, or a line under the design's Non-Goals with its reason; done when all
+      twenty-seven A rows, twenty-five B rows and eleven C rows are accounted for and none is unaccounted for.
 
 ## 2. Skeleton
 
@@ -23,16 +23,20 @@ the page budget constrains each later batch, and the sentences come last.
       states, and the part runs four pages shorter than at `6ba63ad`.
 - [ ] 2.3 Part six runs 6–8 pages and the closing 2–3, with the four predecessors numbered and the extra step in a
       paragraph of its own; done when the built PDF's part six spans six pages or more and the closing two or more.
-- [ ] 2.4 The preface ends by page 3, and the contents are followed by three reading paths that name chapters; done
-      when the preface's last line stands on page 3 and each path is one sentence a reader can follow.
+- [ ] 2.4 The preface ends by page 2, and the contents are followed by three reading paths that name chapters; done
+      when the preface's last line stands on page 2 and each path is one sentence a reader can follow.
 - [ ] 2.5 The afterword no longer denies that a part is arranged by tool layer where the book says it is; done when the
       afterword and part three agree, read against each other.
+- [ ] 2.6 The afterword compresses to half a page, keeping only the practices the book excludes and when to reconsider
+      each; done when the three summaries the preface, closing and afterword now share read as one each.
 
 ## 3. Page budget
 
 - [ ] 3.1 The named cuts land before any addition: merged repeated examples, condensed product runs, the tighter
       Appendix D table, the practice-four answer space, the two interface transcripts, the Appendix A installation
-      passage; done when the build of this batch reads at least seven pages shorter than `6ba63ad`.
+      passage, and the four sparse pages merged back (166 into 165 after the Laozi quotation goes, 190's table
+      continuation, 41 and 128 into the page before each); done when the build of this batch reads at least seventeen
+      pages fewer than the 212-page head it starts from, and the rest is found chapter by chapter while editing.
 - [ ] 3.2 Each later batch returns the pages it adds; done when the build after each batch in groups 4–7 reads 200
       pages or fewer, and the final build does too.
 
@@ -40,9 +44,11 @@ the page budget constrains each later batch, and the sentences come last.
 
 - [ ] 4.1 A colophon page at the end carries licence, edition, revision note, font rights and the release address;
       done when the contents page's footer holds none of them and the last page holds all.
-- [ ] 4.2 The index runs two pages with twenty to thirty subject entries drawn from 表 43 and the checklists, the
-      checklists' entries and no low-value tool entries; done when 表 43 and the index name the same entries and the
-      index's page count reads two.
+- [ ] 4.2 The index runs two columns over two pages, with twenty to thirty subject entries drawn from 表 43 and the
+      checklists, the six working words the publisher named (口径, 审阅, 尺子, 检查点, 带宽, 六问), the checklists'
+      entries and no low-value tool entries; done when 表 43 and the index name the same entries, the index's page
+      count reads two, and no entry names a page where its term does not stand (五问 points at 14 and 17, not 17
+      alone).
 - [ ] 4.3 Each 做法清单 card carries its number 1–16 and 表 42 lists the sixteen by number and name; done when a check
       reads the sixteen from the text and fails on a card without a number or two cards with one.
 - [ ] 4.4 Figure 2 is split, figures 7 and 9 are cut or redrawn, and the two core figures are reset so their labels read
@@ -55,8 +61,10 @@ the page budget constrains each later batch, and the sentences come last.
 
 - [ ] 5.1 The organisation the title promises is answered where the book turns from one person to a group and again
       where it turns back to the reader; done when each turn carries its answer in one to three paragraphs.
-- [ ] 5.2 Responsibility's split against the classic principle is stated as the conditions a criterion must satisfy;
-      done when the section names the principle, states the split and gives the conditions.
+- [ ] 5.2 Responsibility's split against the classic principle is stated as the conditions a criterion must satisfy,
+      and an attribution check separates appraisal from reward as two successive steps; done when the section names
+      the principle, states the split, gives the conditions, and a reader can point at the step that checks
+      attribution and at the step that sets appraisal apart from reward.
 - [ ] 5.3 A goal form a team can write (five lines) and an attainment scale read as a whole judgement; done when a
       reader can copy the form from the page.
 - [ ] 5.4 Paying by attainment is set against the evidence on motivation the book already cites; done when the tension
@@ -64,7 +72,14 @@ the page budget constrains each later batch, and the sentences come last.
 - [ ] 5.5 A table of team measures names what each measure can and cannot see; done when the team chapter carries the
       table and cuts the passages the role chapter already states.
 - [ ] 5.6 The redundancy of the second statement of advancement levels on pages 164–166 is removed and replaced by a
-      plain statement of the load question; done when the book states it once.
+      plain statement of the load question; the grade names and the meaning of each level go with it, keeping only
+      that growth widens what one can be relied on for and that appraisal reads direction, not items; done when the
+      book states it once and names no grade.
+- [ ] 5.7 The six questions are recalled once each in the chapters that answer one of them (24, 26, 28), and 表 43
+      and the index each carry an entry; done when a reader meets the frame three times after chapter 22.
+- [ ] 5.8 The three criteria (reversible, checkable, survives restatement) stand as a three-row table naming the
+      trigger and the check for each; done when the table fits on one page and the chapters that state a criterion
+      point at it.
 
 ## 6. Readers and practice
 
@@ -77,12 +92,23 @@ the page budget constrains each later batch, and the sentences come last.
 - [ ] 6.4 The gaps the readers named in the practice pack are closed: practice two names the memory chapter, practice
       one's fourth answer matches the output, and the pack's check skips a missing optional tool instead of failing;
       done when the pack's checks pass on a machine without that tool and the two wording defects are gone.
+- [ ] 6.5 A starting path a team can follow in its first month: where to begin and what the first month holds, told
+      apart from the members', leads' and reviewers' reading paths; done when the path names the chapters it uses and
+      a lead can plan the first month from the page alone.
+- [ ] 6.6 Appendix A opens with a three-path table — a member reading alone, a lead, a team reading together —
+      giving the weeks, the chapters and the acceptance for each; done when a lead can plan a cycle from the table
+      alone and the preface's two readings point at it.
+- [ ] 6.7 The evaluation chapter carries three to five tasks with their standards written before the run, built on
+      the practice pack's `cases/historical-snapshot` data, and a promptfoo configuration; done when a reader can run
+      one and see it fail before it passes.
 
 ## 7. Sentences and accuracy
 
-- [ ] 7.1 The layout-shaped passages: page 58's file-priority rule as a table, page 111's six conditions split, page
-      129's three statistical judgements in separate sentences, the fifth chapter's five labels lightened, page 179's
-      four maxims as a list; done when each reads as its form allows.
+- [ ] 7.1 The layout-shaped passages: page 58's file-priority rule as a table, page 62–63's table of an instruction
+      file's four sections without the exercise pack's own paths and conventions, page 111's six conditions split,
+      page 129's three statistical judgements in separate sentences, the seventeenth chapter's five labels lightened,
+      page 179's four maxims as a list; done when each reads as its form allows and no page of that table names a
+      directory or a convention a reader's own machine does not have.
 - [ ] 7.2 Facts and names: the afterword's date, the three terms settled once (约化, 理解, 原件), the Laozi quotation
       removed, and the sixteen-point standard deviation restated as a ceiling with a paired comparison; done when a
       reader finds one form of each term in the book and the quotation is gone.
@@ -90,6 +116,24 @@ the page budget constrains each later batch, and the sentences come last.
       billing page; done when no assertion about a product's behaviour stands without that bound.
 - [ ] 7.4 The practice pack's answer and check defects are corrected with 6.4; done when `tests/test_practice_pack.py`
       passes and the fourth answer names the output the exercise prints.
+- [ ] 7.5 Every table and figure the text points at is named by its number: the forty-seven tables and twelve figures
+      once through, and then a reading of every 「下表」「表中」 left in the text; done when a reader can find each
+      table and figure from the sentence that discusses it and no positional reference points past a page break.
+- [ ] 7.6 The five argument sentences the late opinions name: chapter 22 gains the step that makes the six questions
+      the landing condition in a data department; the handoff checklist says which layer it has checked (behaviour,
+      reasoning or delivery); chapter 9 limits what a passing test prevents; chapter 7 states when the evidence is
+      enough to assert; chapter 31 states what is lost when the lowest rungs are skipped; done when each reads as a
+      step a reader can follow and none is left to the reader to supply.
+- [ ] 7.7 The rules teams need where two people or a short week meet: how two people writing one memory entry are
+      resolved (one owner, or through review); table 37's chapter names the fallback when review time runs short, the
+      review time set before the option is chosen; the six-layer search says where it stops; done when a team can act
+      on each without asking the book a further question.
+- [ ] 7.8 The practice pack's three team-lead questions name the chapters they belong to in Appendix A, and page 44's
+      two outcomes for a run that returns nothing (it says so, or it invents one) stand as a two-row table with how to
+      tell them apart; done when Appendix A carries the mapping and the page carries the table.
+- [ ] 7.9 The style rule the two editors asked for is stated in the design and followed in the text: quotations and
+      command output are evidence and do not obey the third-person rule; done when the rule is written once and no
+      printed transcript has been rewritten into reported speech.
 
 ## 8. Verification
 

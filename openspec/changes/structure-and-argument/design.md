@@ -1,13 +1,13 @@
 ## Context
 
 The freeze of 2026-12-06 (`build/evidence/panel-20261206/freeze.py`) gave both panels the same candidate, `6ba63ad`,
-as one PDF, its paged text, the contents and the rubric. Ten first-round opinions are in
-(`build/evidence/panel-20261206/panel-{1,2}/round1/`); panel 1's round 2 has five of six. The ledger that sorts their
-deductions into 部级 / 论证 / 成书 / 句子, with page deltas and point estimates, is
+as one PDF, its paged text, the contents and the rubric. Twelve first-round opinions are in
+(`build/evidence/panel-20261206/panel-{1,2}/round1/`), each round directory holding its six. The ledger that sorts
+their deductions into 部级 / 论证 / 成书 / 句子, with page deltas and point estimates, is
 `build/evidence/rework-20261206/ledger.md`.
 
-The numbers that steer this Change: mean 85.7; dimension percentages 立意 87.25, 结构 82.33, 准确 87.33, 实践 86.33,
-适切 86.50, 语言 86.00, 成书 83.00; 19 of 70 dimension scores at 90 or above; panel means 86.5 and 84.5; the same
+The numbers that steer this Change: mean 85.63; dimension percentages 立意 87.29, 结构 81.11, 准确 88.06, 实践 85.83,
+适切 87.08, 语言 86.11, 成书 82.92; 26 of 84 dimension scores at 90 or above; panel means 86.5 and 84.5; the same
 instrument's reading of 0.2.10 was 83.17 and 83.00. The gate of 90 with a standard deviation of 2.3 is a floor
 requirement: every reader must reach 88, not the mean alone.
 
@@ -29,9 +29,17 @@ requirement: every reader must reach 88, not the mean alone.
 - No new example, case or number; where an argument needs evidence the record does not hold, it is written from
   sources the book already cites.
 - No change to the author's part names, to the six-property list, or to the book's register.
-- No reopening of the items the ledger classes C (a recovery-and-replay section, a tool-calling question in the
-  evaluation pack, a host-acquisition section, a data-egress table, and the review's social rules). They are rank
-  below what this Change can pay for in 200 pages and stay in the ledger for the next edition.
+- No reopening of the items the ledger classes C. Each has its reason: a recovery-and-replay section with duty
+  alerting states how to re-run a period, which is a promise this edition cannot keep in the pages left; a
+  tool-calling question in the evaluation pack belongs to the pack, not the book, and the pack changes on its own
+  cycle; a one-page classification of architectures needs a survey the book does not hold; a host-acquisition section
+  tells a reader to buy or build, which the record does not settle; a data-egress table states a policy only the
+  department can set; promoting the concurrency rule to tables, queues and external systems widens the claim beyond
+  what the book tests; the review's social rules, the decision record's retrieval path, an interface's owner and a
+  larger team each need their own chapter; the organisational policy for chapter 27 is the department's document, not
+  the book's; the four extra practice items need the pack rebuilt; the security-code mapping exercise and the deadline
+  restatement wait on the same; and table 28's identity-and-credentials row with TeamAI's per-person count waits for
+  the review that will fix the count. They stay in the ledger for the next edition.
 
 ## Decisions
 
@@ -56,11 +64,15 @@ pages returned is the target; the design does not fix a count before the move is
 
 ### 3. Pages are cut before they are added
 
-The additions in the ledger total about fourteen pages. Seven and a half are named in the opinions and are cut first:
-merged repeated examples, condensed product runs in 验收 and the two demonstrations, a tighter Appendix D table,
-the practice-four answer space, the interface transcripts on pages 50 and 55 that date fastest, and the installation
-passage in Appendix A. The rest is found while editing, chapter by chapter, by removing a second statement of
-something the book says once elsewhere. The ceiling is a gate on every batch's build.
+The lane's build stands at 212 pages after the skeleton and index batches, twelve above `6ba63ad`. The ledger's
+remaining A rows add 6.35 pages and the rows the two late opinions brought net −1.5 (a compressed afterword, four
+sparse pages merged back, and three additions of about a page each), so the final build is projected at 217 pages:
+seventeen must go. Eleven and a half are named and are cut first: the merged repeated examples, the condensed product
+runs in 验收 and the two demonstrations, the tighter Appendix D table, the practice-four answer space, the interface
+transcripts on pages 50 and 55 that date fastest, the installation passage in Appendix A, and the sparse pages 166,
+190, 41 and 128. The remaining five and a half are found while editing, chapter by chapter, by removing a second
+statement of something the book says once elsewhere. The ceiling is a gate on every batch's build, and every figure
+here is an estimate until the build is measured.
 
 ### 4. The index takes its entries from marks
 
@@ -99,10 +111,19 @@ colleague to follow from the artefacts alone.
 The two panels of the re-measurement are dispatched and read by sessions other than the one that edits. This Change
 prepares the frozen candidate (PDF, paged text, contents, brief, sha256) and stops there.
 
+### 10. Quotations and command output do not obey the third-person rule
+
+The register rule asks for the objective third person. Two editors found that printed session transcripts and command
+output carry the first person, and both held that this is right: the transcript is evidence, and turning it into
+reported speech would cost it that standing and weaken the appendix D runs a reader can repeat. The rule is therefore
+stated once, here: the third-person rule governs the book's own prose, not the quotations and command output it
+prints. The reviewer of the command blocks reads them by this rule.
+
 ## Risks / Trade-offs
 
-- **The ceiling.** Fourteen pages in and fourteen out, in a 200-page book, can crowd the layout. Mitigation: the cut
-  list lands first, and each batch's build is read for page count and for the layout checks before the next batch.
+- **The ceiling.** Seventeen pages out and about five in, in a book that stands at 212, can crowd the layout.
+  Mitigation: the cut list lands first, and each batch's build is read for page count and for the layout checks
+  before the next batch.
 - **Page numbers move.** Contents, index, cross-references and the running heads derive from the layout; the checks
   hold them. Any hand-written page number introduced by the rework fails a check.
 - **Part three's map without reordering.** If the map reads as decoration, the structure score will not move.
