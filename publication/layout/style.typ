@@ -325,11 +325,11 @@
   if link { std.link(target, text) } else { text }
 }
 #let chapnum(target) = context std.link(target, chapter-number(target))
-// A range of chapters, 第十八至二十一章, and a list, 第十、十一、十二章; each prints as the book
-// writes it, from the openings' numbers, and links to its first chapter.
+// A range of chapters, 第十八至二十一章, one chapter alone, 第三十一章, and a list, 第十、十一、十二章;
+// each prints as the book writes it, from the openings' numbers, and links to its first chapter.
 #let chapspan(first, last, link: true) = context {
   let (a, b) = (chapter-number(first), chapter-number(last))
-  let text = [第#zh-number(int(a))至#zh-number(int(b))章]
+  let text = if a == b { [第#zh-number(int(a))章] } else { [第#zh-number(int(a))至#zh-number(int(b))章] }
   if link { std.link(first, text) } else { text }
 }
 #let chaprun(..targets, link: true) = context {
@@ -399,7 +399,7 @@
 // sits in the book, and, where the part answers questions it lists, the question and the chapter that answers it. It is
 // the part's opening: the running head names it and the contents give its page. No chapter numbering counts it and
 // nothing cites it.
-#let part-page(asks, hint: none, map: none) = context {
+#let part-page(asks, hint: none, map: none, span: none) = context {
   let part = book-part.get()
   pagebreak(weak: false)
   [#metadata((number: part.number, name: part.name))<part-opening>]
@@ -426,8 +426,13 @@
     ]
   }
   v(1fr)
-  if hint != none {
-    block(width: 80%, text(font: sans-face, size: type-size.small, fill: muted, hint))
+  if span != none or hint != none {
+    block(width: 80%)[
+      #set par(first-line-indent: 0pt, justify: false, leading: 7pt)
+      #if span != none { text(font: sans-face, size: type-size.small, fill: muted)[本部#span] }
+      #if span != none and hint != none { v(3mm) }
+      #if hint != none { text(font: sans-face, size: type-size.small, fill: muted, hint) }
+    ]
   }
 }
 // Keep a chapter's closing lines with the paragraph before them, so that one
