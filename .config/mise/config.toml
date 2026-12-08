@@ -11,11 +11,11 @@ just = "1.59.0"
 "npm:prettier" = "3.10.2"
 duckdb = "2.0.1"
 ast-grep = "0.51.3"
-"github:oasdiff/oasdiff" = "1.41.0"
+"github:oasdiff/oasdiff" = "1.42.0"
 # The book's prose rules (the book style in .config/checks/vale) run with this Vale.
-vale = "3.29.0"
+vale = "3.30.0"
 # The test environment is synchronized and run by the locked uv, never by one found on PATH.
-uv = "0.13.12"
+uv = "0.13.13"
 
 # The ETHOS release; the lock holds each platform's checksum.
 [tools."http:ethos"]
