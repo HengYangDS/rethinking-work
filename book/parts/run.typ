@@ -172,7 +172,7 @@ hermes cron create "30 7 * * 1-5" --name check-output --no-agent \
 no output 2026-11-18
 ```
 
-这一次记为成功——脚本的退出码是 0：没有写 `exit` 时，退出码取自最后一条命令，`test` 不成立，随后的 `echo` 成功了。把脚本最后两行换成 `test -s "$f" || { echo "no output $(date +%F)"; exit 1; }` 和 `echo "ok $(date +%F)"`——没有产出就以 1 退出——再运行一次，这次输出 `Ran now: failed.`，送达的文件中注明 `**Status:** script failed`。最后 `echo '{}' > ~/unattended/runs/today.json` 放入一份产出文件，运行第三次，再列 `hermes cron runs <编号>`（只列其结果）：
+这一次记为成功——脚本的退出码是 0：没有写 `exit` 时，退出码取自最后一条命令，`test` 不成立，随后的 `echo` 成功了。在脚本末尾保留 `f=` 那一行，把第一版脚本最后那一行 `test -s "$f" || echo "no output $(date +%F)"` 换成 `test -s "$f" || { echo "no output $(date +%F)"; exit 1; }`，其下再加一行 `echo "ok $(date +%F)"`——没有产出就以 1 退出——再用 `hermes cron run <编号>` 运行一次，这次输出 `Ran now: failed.`，送达的文件中注明 `**Status:** script failed`。最后 `echo '{}' > ~/unattended/runs/today.json` 放入一份产出文件，运行第三次，再列 `hermes cron runs <编号>`（只列其结果）：
 
 ```
 35241474…  completed  job=60a058afaf63  source=direct  2026-11-18T15:46:40.594597+08:00
