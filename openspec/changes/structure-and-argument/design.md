@@ -64,17 +64,13 @@ pages returned is the target; the design does not fix a count before the move is
 
 ### 3. Pages are cut before they are added
 
-The lane's build stands at 212 pages after the skeleton and index batches, twelve above `6ba63ad`. The ledger's
-remaining A rows add 6.35 pages and the rows the two late opinions brought net −1.5 (a compressed afterword, four
-sparse pages merged back, and three additions of about a page each), so the final build is projected at 217 pages:
-seventeen must go. Seven and a half of the seventeen are named and are cut first: the merged repeated examples, the
-condensed product runs in 验收 and the two demonstrations, the tighter Appendix D table, the practice-four answer
-space, the interface transcripts on pages 50 and 55 that date fastest, and the installation passage in Appendix A.
-The afterword's page and the four sparse pages (166, 190, 41 and 128) are already inside the projection's −1.5, so
-they are not counted again; the batch that lands them reads about twelve and a half pages under the 212 head. The
-remaining nine and a half are found while editing, chapter by chapter, by removing a second statement of something the
-book says once elsewhere. The ceiling is a gate on every batch's build, and every figure here is an estimate until the
-build is measured.
+The lane's build measures 200 pages at this head (2026-12-08, no compiler warning), so the ceiling is already met and
+every remaining addition has to be paid for in the batch that makes it. The ledger's remaining rows add about four
+pages (the closing exercise, the three-path table, the three-criteria table, the six-question recall and the team
+measures table) and its named cuts remove about thirteen (six passages worth seven and a half, the advancement-level
+restatement, the afterword's page and four sparse pages), so the projection lands near 191 with about nine pages in
+hand. The cuts land before the additions, each batch's build is held at 200 pages or fewer, and every figure here is an
+estimate until the build is measured.
 
 ### 4. The index takes its entries from marks
 
@@ -123,7 +119,7 @@ prints. The reviewer of the command blocks reads them by this rule.
 
 ## Risks / Trade-offs
 
-- **The ceiling.** Seventeen pages out and about five in, in a book that stands at 212, can crowd the layout.
+- **The ceiling.** The book stands at 200 pages, so a batch that adds before it cuts breaks the ceiling at that batch.
   Mitigation: the cut list lands first, and each batch's build is read for page count and for the layout checks
   before the next batch.
 - **Page numbers move.** Contents, index, cross-references and the running heads derive from the layout; the checks
