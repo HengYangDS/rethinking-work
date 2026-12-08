@@ -25,7 +25,7 @@ the page budget constrains each later batch, and the sentences come last.
       paragraph of its own; done when the built PDF's part six spans six pages or more and the closing two or more.
 - [ ] 2.4 The preface ends by page 2, and the contents are followed by three reading paths that name chapters; done
       when the preface's last line stands on page 2 and each path is one sentence a reader can follow.
-- [ ] 2.5 The afterword no longer denies that a part is arranged by tool layer where the book says it is; done when the
+- [x] 2.5 The afterword no longer denies that a part is arranged by tool layer where the book says it is; done when the
       afterword and part three agree, read against each other.
 - [ ] 2.6 The afterword compresses to half a page, keeping only the practices the book excludes and when to reconsider
       each; done when the three summaries the preface, closing and afterword now share read as one each.
@@ -73,7 +73,7 @@ the page budget constrains each later batch, and the sentences come last.
       is stated and the resolution is left to the team with its cost.
 - [ ] 5.5 A table of team measures names what each measure can and cannot see; done when the team chapter carries the
       table and cuts the passages the role chapter already states.
-- [ ] 5.6 The redundancy of the second statement of advancement levels on pages 164–166 is removed and replaced by a
+- [x] 5.6 The redundancy of the second statement of advancement levels on pages 164–166 is removed and replaced by a
       plain statement of the load question; the grade names and the meaning of each level go with it, keeping only
       that growth widens what one can be relied on for and that appraisal reads direction, not items; done when the
       book states it once and names no grade.
