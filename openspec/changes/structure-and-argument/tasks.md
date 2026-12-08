@@ -46,13 +46,14 @@ the page budget constrains each later batch, and the sentences come last.
 
 - [ ] 4.1 A colophon page at the end carries licence, edition, revision note, font rights and the release address;
       done when the contents page's footer holds none of them and the last page holds all.
-- [ ] 4.2 The index runs two columns over two pages, with twenty to thirty subject entries drawn from 表 43 and the
+- [ ] 4.2 The index runs two columns over two pages, with twenty to thirty subject entries drawn from 表「核对清单」 and the
       checklists, the six working words the publisher named (口径, 审阅, 尺子, 检查点, 带宽, 六问), the checklists'
-      entries and no low-value tool entries; done when 表 43 and the index name the same entries, the index's page
-      count reads two, and no entry names a page where its term does not stand (五问 points at 14 and 17, not 17
-      alone).
-- [ ] 4.3 Each 做法清单 card carries its number 1–16 and 表 42 lists the sixteen by number and name; done when a check
-      reads the sixteen from the text and fails on a card without a number or two cards with one.
+      entries and no low-value tool entries; done when 表「核对清单」 and the index name the same entries, the index's page
+      count reads two, and no entry names a page where its term does not stand (五问 points at its definition and
+      at the chapter that lists the five questions; page numbers move with pagination, so the check reads the printed
+      pages of the head it runs on).
+- [ ] 4.3 Each 做法清单 card carries its number 1–16 and an appendix table lists the sixteen by number and name; done when the appendix table and the text
+      give the same sixteen and fails on a card without a number or two cards with one.
 - [x] 4.4 Figure 2 stands as two columns with its three criteria named in the caption (the publisher's alternative to a
       split, which the page budget could not fund), figure 7 is redrawn as a comparison of when each way applies and
       what it watches, figure 9 is cut with its source, and the figure type is set one step up; done when every label
@@ -79,13 +80,16 @@ the page budget constrains each later batch, and the sentences come last.
       plain statement of the load question; the grade names and the meaning of each level go with it, keeping only
       that growth widens what one can be relied on for and that appraisal reads direction, not items; done when the
       book states it once and names no grade.
-- [x] 5.7 The six questions are recalled once each in the chapters that answer one of them (24, 26, 28), and 表 43
+- [x] 5.7 The six questions are recalled once each in the chapters that answer one of them (24, 26, 28), and 表「书中的用语」
       and the index each carry an entry; done when a reader meets the frame three times after chapter 22. In the
-      200-page build of 2026-12-08: pages 143, 151 and 159; 表 43 carries 六问 after 位置; the index reads
+      200-page build of 2026-12-08: pages 143, 151 and 159; 表「书中的用语」 carries 六问 after 位置; the index reads
       「六问 138，143，151，159」.
-- [ ] 5.8 The three criteria (reversible, checkable, survives restatement) stand as a three-row table naming the
+- [x] 5.8 The three criteria (reversible, checkable, survives restatement) stand as a three-row table naming the
       trigger and the check for each; done when the table fits on one page and the chapters that state a criterion
-      point at it.
+      point at it. In the 200-page build of 2026-12-08: 表 3 三条判据 stands in chapter 3 with 判据 / 对应 /
+      什么时候用 / 查什么; the prose that the table repeats is gone from the section, so the chapter keeps its length.
+      The chapters that state a criterion now name its row: 4 (question), 8 (choice), 13 (boundaries, twice),
+      15 (delegate), 16 (verify) and 20 (orchestrate); the reference prints as 第三章表 3 with the row's name.
 
 ## 6. Readers and practice
 
@@ -103,7 +107,7 @@ the page budget constrains each later batch, and the sentences come last.
       a lead can plan the first month from the page alone.
 - [x] 6.6 Appendix A opens with a three-path table — a member reading alone, a lead, a team reading together —
       giving the weeks, the chapters and the acceptance for each; done when a lead can plan a cycle from the table
-      alone and the preface's two readings point at it. In the 200-page build of 2026-12-08: 表 40 on page 180,
+      alone and the preface's two readings point at it. In the 200-page build of 2026-12-08: 表「三条用书路径」 in Appendix A,
       three rows with 四周 / 五周 / 四周 and the chapters and practice groups each path uses; the preface's 起步 and
       带领团队 readings both name 附录 A 开头的三条路径表.
 - [ ] 6.7 The evaluation chapter carries three to five tasks with their standards written before the run, built on
@@ -133,7 +137,7 @@ the page budget constrains each later batch, and the sentences come last.
       enough to assert; chapter 31 states what is lost when the lowest rungs are skipped; done when each reads as a
       step a reader can follow and none is left to the reader to supply.
 - [ ] 7.7 The rules teams need where two people or a short week meet: how two people writing one memory entry are
-      resolved (one owner, or through review); table 37's chapter names the fallback when review time runs short, the
+      resolved (one owner, or through review); the chapter of 表「一群人的工作，先看这四项」 names the fallback when review time runs short, the
       review time set before the option is chosen; the six-layer search says where it stops; done when a team can act
       on each without asking the book a further question.
 - [ ] 7.8 The practice pack's three team-lead questions name the chapters they belong to in Appendix A, and page 44's
