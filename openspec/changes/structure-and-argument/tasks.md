@@ -20,7 +20,10 @@ the page budget constrains each later batch, and the sentences come last.
       number and name alone, and the contents give the part's page.
 - [ ] 2.2 Part three's title page carries the map from the six properties to the chapters, and catalogue material that
       Appendix C repeats leaves `book/parts/tools.typ`; done when the tools chapter holds no list that Appendix C
-      states, and the part runs four pages shorter than at `6ba63ad`.
+      states, and the title page maps the six properties to chapters. Measured at `12b459d` (review
+      `REVIEW-a2-12b459d.md`): the part is 52 pages, the same as at `6ba63ad` — the tools chapter's body is one page
+      shorter and the title page adds one — so the four pages this task estimated are not here; they sit in the
+      per-chapter compression account (A9–A21).
 - [ ] 2.3 Part six runs 6–8 pages and the closing 2–3, with the four predecessors numbered and the extra step in a
       paragraph of its own; done when the built PDF's part six spans six pages or more and the closing two or more.
 - [ ] 2.4 The preface ends by page 2, and the contents are followed by three reading paths that name chapters; done
@@ -114,6 +117,9 @@ the page budget constrains each later batch, and the sentences come last.
 - [ ] 6.7 The evaluation chapter carries three to five tasks with their standards written before the run, built on
       the practice pack's `cases/historical-snapshot` data, and a promptfoo configuration; done when a reader can run
       one and see it fail before it passes.
+- [ ] 6.8 The evaluation chapter assigns `CASE` before any printed command reads it: the ruler's two commands stand
+      after the hands-on block that sets `PACK` and `CASE`; done when every command in the chapter reads only names
+      the chapter has already set, in the order the page prints them.
 
 ## 7. Sentences and accuracy
 

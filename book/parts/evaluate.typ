@@ -72,7 +72,7 @@ promptfoo eval -c promptfooconfig.yaml --no-cache --no-share -o results.json
 
 也可以沿用宿主的登录来调用模型，同一目录中的 `model_ruler.py` 用的就是这种办法。任务取自#chapref(<walkthrough>)的快照（练习包的 `exercises/cases/historical-snapshot/`，下面记作 `$CASE`）。写一条查询，列出这样的证券：快照里的值，与时点实际已有的值不一致。对错标准 `expected-differences.csv` 是该案例事先写下的，查询的输出须与它逐行相同。`briefs/` 中的两份委托只差一段，那一段写明交回哪五列及各列的取值。基线是未写明列的那份。脚本用 `claude -p` 把委托交给宿主，不给工具；交回的查询只能读到载入的三张表。
 
-先运行 `python3 model_ruler.py --case "$CASE" --check`：它不调用模型，用一对一错两条已知的查询确认尺子按预期判定（运行真实模型要花钱，`echo` 那一步也是为此；判得对未必量得准，章末有一例）。再把 `--check` 换成 `--ask 3`，两份委托各交给模型三次。2026 年 12 月 1 日的运行（自测，一个模型，条件见#chapref(<case-records>)）中，未写明列的那份三次都未通过，写明的三次都通过，六次调用按宿主的估算合计约 0.12 美元。
+先运行它的 `--check`：它不调用模型，用一对一错两条已知的查询确认尺子按预期判定（运行真实模型要花钱，`echo` 那一步也是为此；判得对未必量得准，章末有一例）。再把 `--check` 换成 `--ask 3`，两份委托各交给模型三次。2026 年 12 月 1 日的运行（自测，一个模型，条件见#chapref(<case-records>)）中，未写明列的那份三次都未通过，写明的三次都通过，六次调用按宿主的估算合计约 0.12 美元。
 
 未通过的三条查询都只输出证券代码一列，正是预期的四只证券；尺子逐行比对，判为不通过，原因一栏是 `columns differ`（列不同）。标准要逐行比对，交回的格式就要先写进委托；尺子报告的只是与标准是否相符，查询算得对不对，要看它输出了什么。写明列的那份委托要求“公布时间和入库时间都不晚于那一刻”；删去其中的“和入库时间都”，三次都不通过，原因是 `rows differ`（行不同），输出里都没有 S02：S02 的更正在时点前公布、其后才入库，只按公布时间算，它已经可用，复原的值与快照相同，查询便不再把它列出。
 
@@ -100,7 +100,12 @@ CASE="$PACK/exercises/cases/historical-snapshot"
 cp -R "$PACK/exercises/templates/eval" ~/eval-practice && cd ~/eval-practice
 ```)
 
-把前面 `promptfoo` 和 `inspect` 那两条命令各运行一遍，与书中给出的数字对照。然后改变一处，看尺子量出的结果是否随之变化。打开 `prompts/baseline.txt`，在其中补上一句话，写明时点和时区，比如 `as of the cutoff 17:00 Asia/Shanghai`（即 09:00~UTC），重新运行 `promptfoo`：通过的从四次变为五次。再删去 `candidate.txt` 中写有 `read-only` 的那一句，重新运行：通过的回落到四次。`model_ruler.py` 的两条命令选做，要 Python 3 和 DuckDB，`--ask` 还要已登录的 Claude Code。
+把前面 `promptfoo` 和 `inspect` 那两条命令各运行一遍，与书中给出的数字对照。然后改变一处，看尺子量出的结果是否随之变化。打开 `prompts/baseline.txt`，在其中补上一句话，写明时点和时区，比如 `as of the cutoff 17:00 Asia/Shanghai`（即 09:00~UTC），重新运行 `promptfoo`：通过的从四次变为五次。再删去 `candidate.txt` 中写有 `read-only` 的那一句，重新运行：通过的回落到四次。`model_ruler.py` 的两条命令选做，要 Python 3 和 DuckDB，`--ask` 还要已登录的 Claude Code：
+
+```sh
+python3 model_ruler.py --case "$CASE" --check
+python3 model_ruler.py --case "$CASE" --ask 3
+```
 
 再看尺子量错的情形。先恢复 `candidate.txt` 中删掉的那一句，重新运行，回到五次。再把 `baseline.txt` 中补入的时刻换成 `14:00 Asia/Shanghai`，重新运行：降为四次。第三项测试只检查有没有字符 4，把 `14:00` 中的 4 也当成了泄露的答案——断言写得粗糙，尺子量到的就不是想量的那一项。
 
