@@ -53,9 +53,11 @@ the page budget constrains each later batch, and the sentences come last.
       alone).
 - [ ] 4.3 Each 做法清单 card carries its number 1–16 and 表 42 lists the sixteen by number and name; done when a check
       reads the sixteen from the text and fails on a card without a number or two cards with one.
-- [ ] 4.4 Figure 2 is split, figures 7 and 9 are cut or redrawn, and the two core figures are reset so their labels read
-      at print size; done when a reader can read every label on the page at 100% and no figure repeats the text beside
-      it.
+- [x] 4.4 Figure 2 stands as two columns with its three criteria named in the caption (the publisher's alternative to a
+      split, which the page budget could not fund), figure 7 is redrawn as a comparison of when each way applies and
+      what it watches, figure 9 is cut with its source, and the figure type is set one step up; done when every label
+      reads at print size and none of the three repeats the text beside it. Measured in the 200-page build of
+      2026-12-08: box titles 9.5 pt, detail and arrow labels 8.5 pt, body text 10.5 pt.
 - [ ] 4.5 The long restatements on pages 170 and 179 become a table or a list, and the six identical chapter closers
       become at most three; done when no closing repeats its neighbours' form and the two passages read as lists.
 
@@ -118,7 +120,7 @@ the page budget constrains each later batch, and the sentences come last.
       billing page; done when no assertion about a product's behaviour stands without that bound.
 - [ ] 7.4 The practice pack's answer and check defects are corrected with 6.4; done when `tests/test_practice_pack.py`
       passes and the fourth answer names the output the exercise prints.
-- [ ] 7.5 Every table and figure the text points at is named by its number: the forty-seven tables and twelve figures
+- [ ] 7.5 Every table and figure the text points at is named by its number: the forty-eight tables and eleven figures
       once through, and then a reading of every 「下表」「表中」 left in the text; done when a reader can find each
       table and figure from the sentence that discusses it and no positional reference points past a page break.
 - [ ] 7.6 The five argument sentences the late opinions name: chapter 22 gains the step that makes the six questions
