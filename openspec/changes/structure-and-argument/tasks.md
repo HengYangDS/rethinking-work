@@ -79,8 +79,10 @@ the page budget constrains each later batch, and the sentences come last.
       plain statement of the load question; the grade names and the meaning of each level go with it, keeping only
       that growth widens what one can be relied on for and that appraisal reads direction, not items; done when the
       book states it once and names no grade.
-- [ ] 5.7 The six questions are recalled once each in the chapters that answer one of them (24, 26, 28), and 表 43
-      and the index each carry an entry; done when a reader meets the frame three times after chapter 22.
+- [x] 5.7 The six questions are recalled once each in the chapters that answer one of them (24, 26, 28), and 表 43
+      and the index each carry an entry; done when a reader meets the frame three times after chapter 22. In the
+      200-page build of 2026-12-08: pages 143, 151 and 159; 表 43 carries 六问 after 位置; the index reads
+      「六问 138，143，151，159」.
 - [ ] 5.8 The three criteria (reversible, checkable, survives restatement) stand as a three-row table naming the
       trigger and the check for each; done when the table fits on one page and the chapters that state a criterion
       point at it.
