@@ -4,6 +4,7 @@
 #let index-keys = (
   "帮手": "bang1 shou3",
   "补录": "bu3 lu4",
+  "带宽": "dai4 kuan1",
   "成色": "cheng2 se4",
   "尺子": "chi3 zi5",
   "档位": "dang4 wei4",
@@ -12,6 +13,7 @@
   "工具调用": "gong1 ju4 diao4 yong4",
   "钩子": "gou1 zi5",
   "核得过来": "he2 de5 guo4 lai2",
+  "核对清单": "he2 dui4 qing1 dan3",
   "缓存": "huan3 cun2",
   "技能": "ji4 neng2",
   "记忆": "ji4 yi4",

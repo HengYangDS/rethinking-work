@@ -105,9 +105,9 @@ the page budget constrains each later batch, and the sentences come last.
 - [ ] 6.4 The gaps the readers named in the practice pack are closed: practice two names the memory chapter, practice
       one's fourth answer matches the output, and the pack's check skips a missing optional tool instead of failing;
       done when the pack's checks pass on a machine without that tool and the two wording defects are gone.
-- [ ] 6.5 A starting path a team can follow in its first month: where to begin and what the first month holds, told
-      apart from the members', leads' and reviewers' reading paths; done when the path names the chapters it uses and
-      a lead can plan the first month from the page alone.
+- [x] 6.5 A starting path a team can follow in its first five weeks (A25 set the span; the draft read "first month"):
+      where to begin and what the five weeks hold, told apart from the members', leads' and reviewers' reading paths;
+      done when the path names the chapters it uses and a lead can plan the five weeks from the page alone.
 - [x] 6.6 Appendix A opens with a three-path table — a member reading alone, a lead, a team reading together —
       giving the weeks, the chapters and the acceptance for each; done when a lead can plan a cycle from the table
       alone and the preface's two readings point at it. In the 200-page build of 2026-12-08: 表「三条用书路径」 in Appendix A,
