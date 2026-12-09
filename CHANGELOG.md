@@ -49,6 +49,9 @@ itself claim editorial acceptance.
   `book/back-matter.typ` and the archive note in `publication/notes/archive-start.zh.txt` name CC BY 4.0, and
   `publication/acceptance/reviews.toml` records the commands review and the reading that cover this head's
   trees, notes and Python line.
+- The repository runs ETHOS 0.2.0-beta.14, from the release's own declaration: the `[tools."http:ethos"]` table
+  holds its linux-arm64, linux-x64 and macos-arm64 rows, each with its checksum, and the Mise lock pins all three
+  (`openspec/changes/rebind-ethos-beta-14/`).
 - The cold read of the 0.2.11 candidate is settled (`openspec/changes/cold-read-revisions/`). Seven readers reported
   163 points; 144 are taken, as proposed or in other words, and 19 are declined with their reason in the Change's
   `design.md`. The book now names a capability reached through MCP 工具 in every chapter, uses 删减 for what RTK does
