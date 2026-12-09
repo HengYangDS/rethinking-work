@@ -5,7 +5,7 @@
 #practice-plan(time: [整组约用一个下午], done: [三份产物各留一份——改写后的工具说明、算出的结果、选定的档位和理由——并能指出#chapref(<first>, link: false)那次会话的记录里一处当时没有注意的地方])
 
 == 练习一：对照记录读报告
-对应#chapref(<agent>)和#chapref(<first>)。#tabref(<table-task-record>)是一次任务的过程记录，以及智能体最后交回的报告。记录表的第三栏是工具带回内容的摘要。
+对应#chapref(<agent>)和#chapref(<first>)。#tabref(<table-task-record>)是这次任务的五步记录，表下是它交回的报告。记录表的第三栏是工具带回内容的摘要。
 
 #matrix(title: "一次任务的过程记录", tag: <table-task-record>, columns: (0.3fr, 1.1fr, 2fr), [*步*], [*它让工具做什么*], [*工具带回了什么*], [1], [按文件名查找 `export_bug`], [`export_bug.py`，一个文件], [2], [读取 `export_bug.py`], [函数全文，筛选条件直接按真假值判断收益], [3], [运行测试], [一项失败（零收益没有保留）；一项通过（空输入的那一项）], [4], [修改一个条件，只排除空值], [差异只有一行], [5], [运行测试], [两项通过])
 
@@ -136,7 +136,7 @@ ast-grep run --lang python --pattern 'row["return_bps"]' export_bug.py
 + 无人值守的定时任务：固定的查询和写文件由脚本做，智能体用 `dontAsk` 档，自带的工具只给读文件这一种，并停用 MCP 工具（#chapref(<run>)的示例）。查询不交给智能体运行，是因为按开头放行查询命令，管不住这条命令的其他用法（#chapref(<boundaries>, link: false)）。再加上步数和花费上限（`--max-turns`、`--max-budget-usd`，只在 `-p` 下有效，见#chapref(<quickref>)）。确需它写文件时，把写文件的工具也列进 `--tools`（新建用 `Write`，修改已有的文件用 `Edit`），再在清单上用 `Edit(路径)` 限定位置。若另给了命令工具，宿主视为只读的命令即使不在清单上也照常运行。或者用 Codex 的 `never` 加 `workspace-write`：可写的是启动时的工作目录和 `/tmp`（#chapref(<boundaries>, link: false)），所以在这项任务专用的目录里启动。这两项管的是可写的范围、能否联网和是否询问，不管花费。
 
 #checklist[选档位][
-- 只查看、只出方案的事，用 `plan` 或 `read-only`；这是宿主的约束，不是操作系统的只读，改由命令执行的动作仍要按#chapref(<boundaries>, link: false)的边界与清单管住。
+- 只查看、只出方案的事，Claude Code 用 `plan` 档，Codex 用 `read-only` 沙箱；前者由宿主决定何时询问，后者由操作系统拦住写入，改由命令执行的动作都仍要按#chapref(<boundaries>, link: false)的边界与清单管住。
 - 在自己的工作副本里，先提交，再允许修改文件。
 - 涉及共享的内容，每一次写入都经过人；“顺手”的动作不同意。
 - 无人值守时，固定的步骤由脚本做；不询问的档位只给必需的工具，要写入时清单上用带路径的写法或用沙箱；Claude Code 再加步数和花费上限。

@@ -60,3 +60,95 @@ read = 2026-12-09T15:30:32+08:00
 verdict = "settled"
 settled = 1
 declined = 0
+
+[[commands]]
+book = "fe6e58c20341c5c8750afbca3c09e8c2cb3662a2"
+exercises = "4bbcf3d4488542a542fd083f9581088a612c7124"
+notes = "961aae8bd03e50a486dd04685a346131ad3f2a24"
+python = "3.14"
+subject = "bb8dfe5aa51764446e5c88030aa1089ce973e581"
+blocks_against = "v0.2.11"
+prose_against = "bb54480"
+pdf = "none"
+read = 2026-12-09T18:58:50+08:00
+verdict = "settled"
+settled = 1
+declined = 0
+
+[[reading]]
+book = "fe6e58c20341c5c8750afbca3c09e8c2cb3662a2"
+subject = "bb8dfe5aa51764446e5c88030aa1089ce973e581"
+against = "bb54480"
+read = 2026-12-09T18:58:50+08:00
+verdict = "settled"
+settled = 20
+declined = 2
+
+[[commands]]
+book = "d7e12862285af3525c908b5f561d41dd96c2a07e"
+exercises = "4bbcf3d4488542a542fd083f9581088a612c7124"
+notes = "961aae8bd03e50a486dd04685a346131ad3f2a24"
+python = "3.14"
+subject = "c55969a73d63d3c743e9848bc1a00c061bc31605"
+blocks_against = "v0.2.11"
+prose_against = "b24d648"
+pdf = "none"
+read = 2026-12-09T23:48:10+08:00
+verdict = "no finding"
+settled = 0
+declined = 0
+
+[[reading]]
+book = "d7e12862285af3525c908b5f561d41dd96c2a07e"
+subject = "c55969a73d63d3c743e9848bc1a00c061bc31605"
+against = "b24d648"
+read = 2026-12-09T23:48:10+08:00
+verdict = "settled"
+settled = 11
+declined = 0
+
+[[commands]]
+book = "8c6194701f72390efda9a9710d7711499e47ce8c"
+exercises = "4bbcf3d4488542a542fd083f9581088a612c7124"
+notes = "961aae8bd03e50a486dd04685a346131ad3f2a24"
+python = "3.14"
+subject = "259af4128401bf166b51e784ba33e8702e98082e"
+blocks_against = "v0.2.11"
+prose_against = "9c0070d"
+pdf = "none"
+read = 2026-12-10T05:15:19+08:00
+verdict = "no finding"
+settled = 0
+declined = 0
+
+[[reading]]
+book = "8c6194701f72390efda9a9710d7711499e47ce8c"
+subject = "259af4128401bf166b51e784ba33e8702e98082e"
+against = "9c0070d"
+read = 2026-12-10T05:15:19+08:00
+verdict = "settled"
+settled = 4
+declined = 0
+
+[[commands]]
+book = "15ca80121fb14bf2b177aa0514b0aed46689e027"
+exercises = "4bbcf3d4488542a542fd083f9581088a612c7124"
+notes = "961aae8bd03e50a486dd04685a346131ad3f2a24"
+python = "3.14"
+subject = "98d7895fd4436404caed2efca465ab0a5495063e"
+blocks_against = "v0.2.11"
+prose_against = "9c0070d"
+pdf = "none"
+read = 2026-12-10T06:47:06+08:00
+verdict = "no finding"
+settled = 0
+declined = 0
+
+[[reading]]
+book = "15ca80121fb14bf2b177aa0514b0aed46689e027"
+subject = "98d7895fd4436404caed2efca465ab0a5495063e"
+against = "9c0070d"
+read = 2026-12-10T06:47:06+08:00
+verdict = "settled"
+settled = 4
+declined = 0
