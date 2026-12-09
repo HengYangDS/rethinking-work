@@ -23,9 +23,13 @@ light work; the full proof runs as the child of one host ticket.
       (`paradigm-report.json`): `agents-entry` reports `AGENTS.md`, whose opening lacks the declared paragraph;
       `changelog-preamble` reports no gap.
 - [x] 1.5 Record the move under Changed in the Changelog's Unreleased section; done when the format check passes.
+      Done 2026-12-09 21:02: the formatting gate passes on `efb9a0b` (`light-gates/check-efb9a0b.txt`).
 
 ## 2. Qualification
 
-- [ ] 2.1 The light gates pass on the lane head under 0.2.0-beta.14; done when each gate's own reading is recorded.
-- [ ] 2.2 One reviewer that has not seen the change reviews its whole diff; done when each finding is answered in the
-      change or declined here with its reason.
+- [x] 2.1 The light gates pass on the lane head under 0.2.0-beta.14; done when each gate's own reading is recorded.
+      Done 2026-12-09 21:02: all 12 readiness gates pass on `efb9a0b`, each with its wall and CPU reading; the whole
+      check 54.6 s at 1.12 cores (`light-gates/check-efb9a0b.txt`).
+- [x] 2.2 One reviewer that has not seen the change reviews its whole diff; done when each finding is answered in the
+      change or declined here with its reason. Done 2026-12-09 21:5x: six findings, two should-fix and four nits,
+      each answered in the change (`review-efb9a0b.md`); none declined.

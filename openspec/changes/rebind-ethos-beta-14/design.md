@@ -2,8 +2,9 @@
 
 See [proposal.md](proposal.md). The move follows the lane order of the 0.2.0-beta.11 and 0.2.0-beta.12 binds: bind
 the release in the lane, prove the archived head, land, and publish `dev`. The accepted branch's declaration decides
-which runtime a plain `hook install` selects, so a lane that selects a newer release before it lands records a
-receipt for that departure; the receipt closes once the accepted branch declares the same release. The repository's
+which runtime a plain `hook install` selects: that call follows the accepted pin. A lane that binds another
+release before it lands names it with `--runtime` and a `--reason`, which records a receipt for the departure;
+the receipt closes once the accepted branch declares the same release. The repository's
 table took its URLs from `version` and named two platforms with no checksum; the release's own declaration names
 three platforms, each with its checksum.
 
@@ -25,9 +26,12 @@ three platforms, each with its checksum.
 ## Decisions
 
 - Copy the rows of `ethos-0.2.0-beta.14.mise.toml` into the table, after checking each archive checksum against the
-  release's `SHA256SUMS` and that archive's published digest. Alternative considered: change only `version`, as the
-  0.2.0-beta.12 bind did; that keeps the declaration short but leaves it a subset of the published one, without the
-  checksums and without linux-arm64, which the release declares.
+  release's `SHA256SUMS` and that archive's published digest. Alternatives considered: change only `version`, as
+  the 0.2.0-beta.12 bind did, which keeps the table short but leaves it a subset of the published one, without its
+  checksums and without linux-arm64; and keep the `{{version}}` template and add the checksums and the third row.
+  Both were declined: the table now equals the asset byte for byte, which makes a later release's rows a
+  comparison rather than a reading of a hand-kept declaration, and the version string it repeats is the one
+  place a mismatch between upload and declaration would show. Mise resolves the lock, not this table.
 - Lock with `mise lock http:ethos --platform linux-arm64,linux-x64,macos-arm64`, so that ETHOS alone gains the third
   platform and the other tools' entries stay as they are. The lock keeps its format version.
 - Bind from the lane with the locked console's `hook install --runtime <0.2.0-beta.14 runtime> --reason <text>`,
@@ -45,9 +49,9 @@ three platforms, each with its checksum.
   repository is admitted or queued at that moment.
 - [A later whole-lock run without `--platform` targets the lock's three platforms for every tool] → Mise's default
   takes the platforms already in the lockfile; such a run is its own Change and reads its dry run first.
-- [A rollback after the bind] → Restore the 0.2.0-beta.13 declaration and lock in a new Change, and bind the retained
-  runtime from a Work Lane with `hook install --runtime <0.2.0-beta.13 runtime> --reason <text>`, then run the full
-  proof before it lands.
+- [A rollback after the bind] → Restore the 0.2.0-beta.13 declaration and lock in a new Change, then bind that
+  retained runtime from a Work Lane with `hook install --runtime <0.2.0-beta.13 runtime> --reason <text>`, and run
+  the full proof before it lands.
 
 ## Migration Plan
 
