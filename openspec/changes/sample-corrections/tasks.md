@@ -16,14 +16,23 @@ Scope: the counted places of the 0.2.12 pre-release sample at `bb54480`
       that build.
 - [x] 2.2 The corrected places are re-read on the built PDF; done when each old wording is gone and no new error is
       found at them.
-- [ ] 2.3 A fresh draw of the corrected text is read by the sample stage before the edition qualifies; done when its
-      result is recorded, in this Change or a named successor.
+- [x] 2.3 A fresh draw of the corrected text is read by the sample stage before the edition qualifies; done when its
+      result is recorded, in this Change or a named successor (run-b24d648, 1.43 per 10,000, not qualifying).
 
 ## 3. Round 2
 
 - [x] 3.1 The eleven counted places of the `b24d648` sample are corrected as the design lists them; done when every
       replacement applies exactly once (`run-b24d648/corrections-round2.py`).
-- [ ] 3.2 The lane head builds a 200-page-or-shorter PDF; done when `pdfinfo` and the compiler's stderr are read from
+- [x] 3.2 The lane head builds a 200-page-or-shorter PDF; done when `pdfinfo` and the compiler's stderr are read from
+      that build (200 pages, no warning).
+- [x] 3.3 A fresh draw of the corrected text is read by the sample stage; done when its result is recorded in this
+      Change or a named successor (run-9c0070d5a8fc, 0.80 per 10,000, qualifying on the two families).
+
+## 4. Round 3
+
+- [x] 4.1 The four counted places of the `9c0070d` sample are corrected as the design lists them; done when every
+      replacement applies exactly once (`run-9c0070d5a8fc`'s replacements, applied as `corrections-round3.py`).
+- [ ] 4.2 The lane head builds a 200-page-or-shorter PDF; done when `pdfinfo` and the compiler's stderr are read from
       that build.
-- [ ] 3.3 A fresh draw of the corrected text is read by the sample stage; done when its result is recorded in this
-      Change or a named successor.
+- [ ] 4.3 The corrected places are re-read on the built PDF; done when each old wording is gone and no new error is
+      found at them.

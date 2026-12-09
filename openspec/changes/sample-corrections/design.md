@@ -81,3 +81,20 @@ place is corrected here:
 - p.102: a colon that names a question ends with ？ (2-1).
 - p.104: 「只有委托不同」 becomes 「除委托外，另有本章开头所说的两处不同」 (1-11; one entry for the two raisers, under the
   repeat cap).
+
+## Round 3: the counted places of the sample at `9c0070d`
+
+The fresh draw of the corrected text (run `build/evidence/error-rate-sample/run-9c0070d5a8fc/`, pages 70-120, 100,878
+layout characters) counted four places at 8.1 points, 0.80 per 10,000, and the edition qualifies. The third judge
+(Neon) is not evidence this round: against the round of `b24d648` it judged five unchanged inputs both ways, and the
+acceptance document's instrument rule retires a judge that reverses itself until it is repaired or replaced. The count
+therefore rests on the two model families. Each counted place is corrected here:
+
+- pp.74 and 75: the `default` row of table 23 and the sentence that repeats it say every write asks, without the
+  allowlist condition chapter 10 states; both now say 放行清单未放行时 (1-10). The same statement in the walkthrough
+  (p.81) takes the condition too, as its kind.
+- p.106: 「每组只改一处」 becomes 「各组比较时只改一处，甲、乙两组的第一次运行另有两处不同（见本章开头）」, the
+  record the chapter opening and pp.101, 104 keep (1-11).
+- p.106: the printed `cd` line drops the quotes around the pack path, so the tilde expands when a reader copies it
+  (1-10).
+- p.111: the parenthetical 「（告诉谁见下文）」 takes the comma between its two clauses (2-1).

@@ -91,6 +91,12 @@ itself claim editorial acceptance.
   beside them, two 顿号 between conditional clauses, the compaction check, the tool-call lead-in, the memory-clue
   date, the two read-only settings named apart, the probe sentence's scope, the figure-8 reference, a question's
   punctuation, and 「只有委托不同」 (`build/evidence/error-rate-sample/run-b24d648/`).
+- A fresh sample of the corrected text counted four places at 8.1 points over 100,878 layout characters (0.80 per
+  10,000 against a bar of 1.0), the edition qualifying; the third judge is not evidence this round, having judged
+  five unchanged inputs both ways. Four places are corrected: the `default` mode's asking now carries the allowlist
+  condition wherever the book states it, 「每组只改一处」 states the two further differences, the printed `cd` line
+  drops the quotes that stop the tilde expanding, and 「（告诉谁见下文）」 takes its comma
+  (`build/evidence/error-rate-sample/run-9c0070d5a8fc/`).
 - The error-rate sample of the frozen candidate is settled, and its three counted errors are corrected
   (`build/evidence/freeze-candidate-20261205/sample/`). Ten readers in two families read 100,878 layout characters
   and reported 136 points; twelve judges and a third family answered 397 verdicts, 13 yes. Three places count, each
