@@ -45,7 +45,7 @@ the page budget constrains each later batch, and the sentences come last.
       author's decision of 2026-12-09, so the two cuts not taken, the Appendix D table (about 1.5 pages) and the
       practice-four answer space (about 1.2), stay in the ledger as the next edition's reserve; done when 2.3 and 6.7
       stand in a build of 200 pages or fewer.
-- [ ] 3.2 Each later batch returns the pages it adds; done when the build after each batch in groups 4–7 reads 200
+- [x] 3.2 Each later batch returns the pages it adds; done when the build after each batch in groups 4–7 reads 200
       pages or fewer, and the final build does too.
 
 ## 4. Apparatus
@@ -181,7 +181,7 @@ the page budget constrains each later batch, and the sentences come last.
 
 - [ ] 8.1 The edition builds within its ceiling and its layout rules; done when it has at most 200 pages, no compiler
       warning, and `tests/test_layout.py` passes in a host ticket on this head.
-- [ ] 8.2 The commands review and the reading of the changed passages are recorded in
+- [x] 8.2 The commands review and the reading of the changed passages are recorded in
       `publication/acceptance/reviews.toml`; done when `tests/test_acceptance.py` passes.
 - [x] 8.3 The new checks for part title pages, checklist numbering and practice fields pass, and each fails on a
       source that lacks its subject; done when both directions are seen in the test output.
