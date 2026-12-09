@@ -236,7 +236,7 @@ book = "8c6194701f72390efda9a9710d7711499e47ce8c"
 exercises = "4bbcf3d4488542a542fd083f9581088a612c7124"
 notes = "961aae8bd03e50a486dd04685a346131ad3f2a24"
 python = "3.14"
-subject = "ead53be706baab06481ce93eddd7d23884391f8a"
+subject = "259af4128401bf166b51e784ba33e8702e98082e"
 blocks_against = "v0.2.11"
 prose_against = "9c0070d"
 pdf = "none"
@@ -247,7 +247,7 @@ declined = 0
 
 [[reading]]
 book = "8c6194701f72390efda9a9710d7711499e47ce8c"
-subject = "ead53be706baab06481ce93eddd7d23884391f8a"
+subject = "259af4128401bf166b51e784ba33e8702e98082e"
 against = "9c0070d"
 read = 2026-12-10T05:15:19+08:00
 verdict = "settled"
