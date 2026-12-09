@@ -23,6 +23,7 @@ RECONCILIATION = CASES / "keyed-reconciliation"
 MAPPING = CASES / "effective-date-mapping"
 TWO_SOURCES = CASES / "two-source-differences"
 MODEL_RULER = EXERCISES / "templates" / "eval" / "model_ruler.py"
+QUERIES = MODEL_RULER.parent / "queries"
 
 
 def run(case, *arguments, input=None, env=None):
@@ -404,14 +405,18 @@ class CompanionExercises(unittest.TestCase):
         ruler = (sys.executable, "-I", "-B", str(MODEL_RULER), "--case", str(SNAPSHOT))
         return run(cwd, *ruler, *arguments, env=env)
 
-    def test_model_ruler_tells_its_two_known_queries_apart(self):
+    def test_model_ruler_tells_each_tasks_known_queries_apart(self):
         result = self.ruler("--check")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertIn("known-bad   fail  (rows differ; should fail)", result.stdout)
-        for name, code in (("known-good.sql", 0), ("known-bad.sql", 1)):
-            with self.subTest(name=name):
-                scored = self.ruler("--score", str(MODEL_RULER.parent / "queries" / name))
-                self.assertEqual(scored.returncode, code, scored.stdout + scored.stderr)
+        for task, (standard, good, bad) in self.ruler_assignment("TASKS").items():
+            with self.subTest(task=task):
+                self.assertIn(f"{task:<12}known-bad   fail  (rows differ;", result.stdout)
+                for name, code in ((good, 0), (bad, 1)):
+                    scored = self.ruler("--task", task, "--score", str(QUERIES / name))
+                    self.assertEqual(scored.returncode, code, scored.stdout + scored.stderr)
+        # The briefs are written for differences; with no host on PATH a call cannot be made.
+        refused = self.ruler("--task", "values", "--ask", "1", env={**os.environ, "PATH": ""})
+        self.assertIn("written for the differences task", refused.stderr)
 
     def test_model_ruler_scores_the_query_inside_an_answer(self):
         query = (MODEL_RULER.parent / "queries" / "known-good.sql").read_text()
@@ -510,7 +515,7 @@ class CompanionExercises(unittest.TestCase):
     def test_model_ruler_briefs_describe_the_tables_it_loads(self):
         loaded = {
             table: re.findall(r"'(\w+)': '(\w+)'", columns)
-            for table, (_, columns) in self.ruler_tables().items()
+            for table, (_, columns) in self.ruler_assignment("TABLES").items()
         }
         for brief in sorted((MODEL_RULER.parent / "briefs").glob("*.txt")):
             with self.subTest(brief=brief.name):
@@ -520,13 +525,13 @@ class CompanionExercises(unittest.TestCase):
                 }
                 self.assertEqual(described, loaded)
 
-    def ruler_tables(self):
+    def ruler_assignment(self, name):
         # Read, not imported: an import would write bytecode under exercises/, which the
         # publication inputs test reads as text.
         for node in ast.parse(MODEL_RULER.read_text()).body:
-            if isinstance(node, ast.Assign) and getattr(node.targets[0], "id", "") == "TABLES":
+            if isinstance(node, ast.Assign) and getattr(node.targets[0], "id", "") == name:
                 return ast.literal_eval(node.value)
-        self.fail("model_ruler.py has no TABLES")
+        self.fail(f"model_ruler.py has no {name}")
 
     def test_overlapping_mapping_is_reported_not_arbitrarily_selected(self):
         sql = (MAPPING / "entity-mapping.sql").read_text()
