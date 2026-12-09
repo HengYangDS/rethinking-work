@@ -19,12 +19,14 @@ The author decided on 2026-12-06 at 21:48 to rebuild the skeleton and the argume
 - Every numbered part opens on a title page: its number, its name, one sentence on what the part asks, and a short
   reading hint. The pair 一个人 / 一群人 keeps its deliberate mirror; part six gains pages instead of a new name.
 - Part three hangs its chapters under the model's six properties: its title page carries the map from property to
-  chapter, catalogue-like tool material moves to Appendix C, and the part gives up about four pages.
-- Part six grows to 6–8 pages and the closing to 2–3, with the predecessors numbered and the extra step as its own
-  paragraph.
+  chapter, and catalogue-like tool material moves to Appendix C. The four pages this was estimated to return were not
+  found when measured (task 2.2).
+- The closing numbers the predecessors and sets the extra step in a paragraph of its own. The growth of part six to
+  6–8 pages and of the closing to 2–3, proposed here, is left to the next edition (design, Decision 11).
 - The preface fits in two pages; the contents gain three reading paths, for a member, a team lead and a reviewer.
 - The apparatus: a colophon page of its own, a two-page index with subject entries and the checklists' entries,
-  checklists numbered 1–16 and entered in 表 42, and figures 2, 7 and 9 split, cut or reset.
+  checklists numbered in reading order and listed under the index's 做法清单 entry, and figures 2, 7 and 9 split, cut
+  or reset.
 - The argument: the organisation the title promises, responsibility's split against the classic principle, a goal form
   a team can write, paying by attainment against the evidence on motivation, and a table of team measures.
 - Each of the four practice groups states a goal, a time and the mark that shows it is done; Appendix A closes with one
@@ -41,12 +43,12 @@ None.
 ### Modified Capabilities
 
 - `manuscript-structure`: every numbered part opens on its title page; the checklists carry one number each in reading
-  order and are entered in 表 42.
+  order and are listed by name under the index's 做法清单 entry.
 - `reader-exercises`: each practice group states its goal, its time and the mark that shows it is done.
 
 ## Impact
 
-`book/` (parts, front and back matter, layout style), `publication/layout/`, `tests/test_layout.py` and
-`tests/test_references.py` where a new check is owed, `CHANGELOG.md`, and `publication/acceptance/reviews.toml` before
+`book/` (parts, front and back matter, layout style), `publication/layout/`, `tests/test_publication.py` and
+`tests/edition.py` for the new checks, the practice pack's evaluation ruler, `CHANGELOG.md`, and `publication/acceptance/reviews.toml` before
 the archive. The page ceiling and the layout rules stay as declared. Two sessions that have not seen this Change
 measure the finished draft once; their result is evidence for the next edition, not a task of this Change.

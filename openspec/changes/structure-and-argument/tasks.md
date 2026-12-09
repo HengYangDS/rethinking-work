@@ -24,8 +24,10 @@ the page budget constrains each later batch, and the sentences come last.
       `REVIEW-a2-12b459d.md`): the part is 52 pages, the same as at `6ba63ad` — the tools chapter's body is one page
       shorter and the title page adds one — so the four pages this task estimated are not here; they sit in the
       per-chapter compression account (A9–A21).
-- [ ] 2.3 Part six runs 6–8 pages and the closing 2–3, with the four predecessors numbered and the extra step in a
-      paragraph of its own; done when the built PDF's part six spans six pages or more and the closing two or more.
+- [x] 2.3 The closing numbers its four predecessors and sets the step the book takes beyond them in a paragraph of its
+      own (`9974276`); done when the built PDF shows both on the closing's one page. The growth of part six to 6–8
+      pages in two chapters and of the closing to 2–3 is left to the next edition by the author's decision of
+      2026-12-09 (design, Decision 11).
 - [x] 2.4 The preface ends by page 2, and the contents are followed by four reading paths — a starter, a member, a
       team lead and a reviewer — that name chapters; done when the preface's last line stands on page 2 and each path
       is one sentence a reader can follow.
@@ -37,12 +39,12 @@ the page budget constrains each later batch, and the sentences come last.
 
 ## 3. Page budget
 
-- [ ] 3.1 The cuts land before the additions that remain. Settled: the advancement-level restatement (A18, space
-      within its page), the afterword (A22, withdrawn) and the sparse pages (A23, measured at none). The per-chapter
-      ledger of 12-08 shows no shrink yet in the Appendix D table (about 1.5 pages) or the practice-four answer space
-      (about 1.2); these two, and any further compression, are read page by page as the build is checked; done when
-      the build after this batch reads 197 pages or fewer, which funds part six and the closing (2.3) and the
-      evaluation tasks (6.7), or the shortfall goes to the owner with the scope it leaves.
+- [x] 3.1 The cuts were to fund part six and the closing (2.3) and the evaluation tasks (6.7). Settled: the
+      advancement-level restatement (A18, space within its page), the afterword (A22, withdrawn) and the sparse pages
+      (A23, measured at none). The evaluation tasks landed at 200 pages (`015cff6`) and 2.3 adds no page after the
+      author's decision of 2026-12-09, so the two cuts not taken, the Appendix D table (about 1.5 pages) and the
+      practice-four answer space (about 1.2), stay in the ledger as the next edition's reserve; done when 2.3 and 6.7
+      stand in a build of 200 pages or fewer.
 - [ ] 3.2 Each later batch returns the pages it adds; done when the build after each batch in groups 4–7 reads 200
       pages or fewer, and the final build does too.
 

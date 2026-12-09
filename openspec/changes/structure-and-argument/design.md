@@ -76,6 +76,10 @@ chapter-by-chapter squeeze stays a reserve rather than a requirement. Two estima
 the afterword already stands on one page with the appendix starting a new one, so compressing it saves nothing, and
 the figure work of this batch cost no page. Every batch's build is gated at 200.
 
+Outcome (2026-12-09): the open work landed at 200 pages without the named cuts. The evaluation tasks moved text within
+their chapter and added no page, and part six kept its pages (Decision 11), so the Appendix D table and the
+practice-four answer space were not cut; they stay in the ledger as the next edition's reserve.
+
 ### 4. The index takes its entries from marks
 
 The index keeps its one mechanism, marks in the text with declared sort keys. Twenty to thirty subject entries are
@@ -89,8 +93,10 @@ colophon page at the end, after the index, where a Chinese book puts them. The c
 
 ### 6. Checklists carry one number through the book
 
-Every 做法清单 card carries a number 1–16 in reading order, printed in its frame, and 表 42 lists the sixteen by
-number and name. This is layout and a check, not new prose.
+Every 做法清单 card carries a number in reading order, printed in its frame. The number comes from a counter, so a
+card moved in the text takes its new place's number, and the back matter reads the count from the same counter. The
+index's 做法清单 entry lists the cards by name; review item A8 chose that entry over a list in 表 42. This is layout
+and a check, not new prose.
 
 ### 7. The argument additions are written from what the book already holds
 
@@ -120,6 +126,16 @@ output carry the first person, and both held that this is right: the transcript 
 reported speech would cost it that standing and weaken the appendix D runs a reader can repeat. The rule is therefore
 stated once, here: the third-person rule governs the book's own prose, not the quotations and command output it
 prints. The reviewer of the command blocks reads them by this rule.
+
+### 11. Part six and the closing take structure, not pages
+
+The proposal had part six grow to 6–8 pages in two chapters and the closing to 2–3. The author decided on 2026-12-09
+to take the structural half only: the closing numbers the four predecessors and sets the step the book takes beyond
+them in a paragraph of its own (`9974276`). The growth is left to the next edition. No content was settled for part
+six's second chapter; the form the review ledger first proposed for it, the three things the book does not answer,
+runs against the book's rule of stating its positions without defensive qualification; and the book stands at its
+200-page ceiling, which the paragraph split alone pushed to 201 until a one-line merge returned it. The part of
+review item A3's estimated gain that rests on the added pages is given up.
 
 ## Risks / Trade-offs
 
