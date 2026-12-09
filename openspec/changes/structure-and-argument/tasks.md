@@ -124,7 +124,7 @@ the page budget constrains each later batch, and the sentences come last.
       three rows — 一个人自读 五周, 带着人读 五周, 团队共读 四周（合计九周） — with the parts, chapters and practice
       groups each path uses; all three paths carry 交出去以后 and its 练三, so no part of the book is left out of every
       path. The preface's 起步, 成员 and 带领团队 readings agree with the table, and 起步 names 第九章 before 第十章.
-- [ ] 6.7 The evaluation chapter carries three to five tasks with their standards written before the run, built on
+- [x] 6.7 The evaluation chapter carries three to five tasks with their standards written before the run, built on
       the practice pack's `cases/historical-snapshot` data, and a promptfoo configuration; done when a reader can run
       one and see it fail before it passes.
 - [x] 6.8 The evaluation chapter assigns `CASE` before any printed command reads it: the ruler's two commands stand

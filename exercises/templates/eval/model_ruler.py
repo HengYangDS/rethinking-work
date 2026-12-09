@@ -1,20 +1,29 @@
-"""A ruler that reaches a model: one task, a standard written down first, two briefs.
+"""A ruler that reaches a model: three tasks, each with a standard written down first.
 
-Task: write one DuckDB query that lists where a research snapshot differs from what the source
-held at the cutoff. Standard: the query's output equals the case's expected-differences.csv,
-line by line. The two briefs in briefs/ differ by one paragraph, the one that states the columns.
+Each task asks for one DuckDB query on the historical-snapshot case, and its standard is a CSV
+file the case wrote before any run, which the query's output must equal line by line:
+
+- differences: where the research snapshot differs from what the source held at the cutoff
+  (expected-differences.csv). The two briefs in briefs/ are written for this task and differ by
+  one paragraph, the one that states the columns.
+- quality: what is reported apart from the differences: a return missing at the cutoff, a
+  security with no row at the cutoff, one outside the universe (expected-quality.csv).
+- values: each security in the universe with the return available at the cutoff
+  (expected-values.csv).
 
     python3 model_ruler.py --case <historical-snapshot directory> --check
     python3 model_ruler.py --case <historical-snapshot directory> --ask 3
-    python3 model_ruler.py --case <historical-snapshot directory> --score <query file>
+    python3 model_ruler.py --case <historical-snapshot directory> --task values --score <file>
 
---check calls no model: it scores queries/known-good.sql and queries/known-bad.sql and exits 0
-only when the first passes and the second fails. --ask N gives each brief to the host N times
+--check calls no model: for each task it scores the task's known-good and known-bad queries in
+queries/ and exits 0 only when every known-good passes and every known-bad fails with rows
+differ. --ask N gives each brief to the host N times
 (`claude -p`, no tools), scores each returned query, prints the passes and the host's cost
 estimate, and writes the queries and a results.tsv under ./runs, replacing results.tsv and the
 queries of the same numbers from an earlier run. Arguments after `--` go to the host unchanged,
 for example `-- --model <id>`. --score scores one file, a query or an answer that holds one,
-written by anyone, and exits 0 only when it passes.
+written by anyone, against the task --task names (differences when none is named), and exits 0
+only when it passes.
 
 A returned query runs only after the three tables are loaded and DuckDB's safe mode is switched
 on, in a directory of its own that is removed afterwards: it reads the tables and no file of the
@@ -44,6 +53,16 @@ TABLES = {
         "research-snapshot.csv",
         "{'security_id': 'VARCHAR', 'event_date': 'DATE', 'return_bps': 'BIGINT'}",
     ),
+}
+
+
+# Each task: its standard in the case directory, and its known-good and known-bad queries in
+# queries/. A known-bad query has the right columns and the wrong rows; failing for another
+# reason (a parse error, say) would not show that the ruler tells a near miss from the right one.
+TASKS = {
+    "differences": ("expected-differences.csv", "known-good.sql", "known-bad.sql"),
+    "quality": ("expected-quality.csv", "quality-good.sql", "quality-bad.sql"),
+    "values": ("expected-values.csv", "values-good.sql", "values-bad.sql"),
 }
 
 
@@ -87,8 +106,8 @@ def extract(answer):
     return (block.group(1) if block else answer).strip()
 
 
-def score(case, sql):
-    """(passed, reason) for one query against the case's expected differences."""
+def score(case, sql, task="differences"):
+    """(passed, reason) for one query against the standard of one task."""
     if not sql.strip():
         return False, "no query"
     # -no-init: a reader's own ~/.duckdbrc would print on standard error and fail every query.
@@ -116,7 +135,7 @@ def score(case, sql):
     got = run.stdout.splitlines()
     if not got:
         return False, "no output"
-    want = (pathlib.Path(case) / "expected-differences.csv").read_text().splitlines()
+    want = (pathlib.Path(case) / TASKS[task][0]).read_text().splitlines()
     if got == want:
         return True, "same as expected"
     return False, "columns differ" if got[:1] != want[:1] else "rows differ"
@@ -161,18 +180,17 @@ def first_line(text):
 
 def check(case):
     verdicts = []
-    # The known-bad query has the right columns and the wrong rows; failing for another reason
-    # (a parse error, say) would not show that the ruler tells a near miss from the right query.
-    for name, expected, because in (
-        ("known-good", True, "same as expected"),
-        ("known-bad", False, "rows differ"),
-    ):
-        passed, reason = score(case, (HERE / "queries" / f"{name}.sql").read_text())
-        verdicts.append(passed == expected and reason == because)
-        verdict, wanted = ("pass" if value else "fail" for value in (passed, expected))
-        if not verdicts[-1]:
-            wanted += f" with {because}"
-        print(f"{name:<12}{verdict}  ({reason}; should {wanted})")
+    for task, (_, good, bad) in TASKS.items():
+        for name, query, expected, because in (
+            ("known-good", good, True, "same as expected"),
+            ("known-bad", bad, False, "rows differ"),
+        ):
+            passed, reason = score(case, (HERE / "queries" / query).read_text(), task)
+            verdicts.append(passed == expected and reason == because)
+            verdict, wanted = ("pass" if value else "fail" for value in (passed, expected))
+            if not verdicts[-1]:
+                wanted += f" with {because}"
+            print(f"{task:<12}{name:<12}{verdict}  ({reason}; should {wanted})")
     return 0 if all(verdicts) else 1
 
 
@@ -235,7 +253,7 @@ def main(arguments):
     )
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument(
-        "--check", action="store_true", help="score the two known queries; no model is called"
+        "--check", action="store_true", help="score each task's known queries; no model is called"
     )
     mode.add_argument(
         "--ask",
@@ -248,9 +266,19 @@ def main(arguments):
         metavar="FILE",
         help="score one query, or an answer that holds one; no model is called",
     )
+    parser.add_argument(
+        "--task",
+        choices=TASKS,
+        default="differences",
+        help="the task --score scores against; the briefs --ask gives are for differences",
+    )
     options = parser.parse_args(arguments)
-    if not (pathlib.Path(options.case) / "expected-differences.csv").is_file():
+    if not all(
+        (pathlib.Path(options.case) / standard).is_file() for standard, *_ in TASKS.values()
+    ):
         parser.error(f"{options.case} is not the historical-snapshot case directory")
+    if options.ask is not None and options.task != "differences":
+        parser.error("--ask gives the briefs, which are written for the differences task")
     if options.score and not pathlib.Path(options.score).is_file():
         parser.error(f"{options.score} not found")
     if options.ask is not None and options.ask < 1:
@@ -259,7 +287,8 @@ def main(arguments):
         if options.check:
             return check(options.case)
         if options.score:
-            passed, reason = score(options.case, extract(pathlib.Path(options.score).read_text()))
+            answer = extract(pathlib.Path(options.score).read_text())
+            passed, reason = score(options.case, answer, options.task)
             print(f"{'pass' if passed else 'fail'}  ({reason})")
             return 0 if passed else 1
         return measure(options.case, options.ask, host_arguments)

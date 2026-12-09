@@ -21,13 +21,18 @@ Checked on 2026-11-14 with promptfoo 0.125.1 and Inspect 0.3.289.
 `model_ruler.py` with `briefs/` and `queries/` is the third example. It needs
 Python 3 and DuckDB; `--ask` also needs Claude Code signed in.
 
-- Task: one DuckDB query that lists where `research-snapshot.csv` of
-  `cases/historical-snapshot/` differs from what the source held at the cutoff.
-- Standard: the query's output equals that case's `expected-differences.csv`,
-  line by line.
-- Briefs: `briefs/columns-open.txt` and `briefs/columns-stated.txt` differ by
-  one paragraph, the one that states the five columns and the three values of
-  `reason`.
+- Tasks: three, each one DuckDB query on `cases/historical-snapshot/`.
+  `differences` lists where `research-snapshot.csv` differs from what the source
+  held at the cutoff; `quality` lists what is reported apart from the
+  differences (a return missing at the cutoff, a security with no row at the
+  cutoff, one outside the universe); `values` lists each security in the
+  universe with the return available at the cutoff.
+- Standards: the query's output equals the case's `expected-differences.csv`,
+  `expected-quality.csv` or `expected-values.csv`, line by line; the case wrote
+  each before any run. `TASKS` in `model_ruler.py` names the three.
+- Briefs: `briefs/columns-open.txt` and `briefs/columns-stated.txt` are written
+  for `differences` and differ by one paragraph, the one that states the five
+  columns and the three values of `reason`.
 
 Run in this directory, with `CASE` set to the path of
 `cases/historical-snapshot/`:
@@ -36,13 +41,15 @@ Run in this directory, with `CASE` set to the path of
 python3 model_ruler.py --case "$CASE" --check
 python3 model_ruler.py --case "$CASE" --ask 3
 python3 model_ruler.py --case "$CASE" --score runs/columns-stated-1.sql  # a query that --ask kept
+python3 model_ruler.py --case "$CASE" --task values --score mine.sql
 ```
 
-`--check` calls no model. It scores `queries/known-good.sql` (the case's rule)
-and `queries/known-bad.sql` (the same query without the cutoff) and exits 0 only
-when the first passes and the second fails with `rows differ`: a known wrong
-query that failed for another reason, such as its columns, would not show that
-the ruler tells a near miss from the right query. `--ask 3` gives each brief to
+`--check` calls no model. For each task it scores a known-good query and a
+known-bad one in `queries/` (for `differences`, `known-good.sql`, the case's
+rule, and `known-bad.sql`, the same query without the cutoff) and exits 0 only
+when every known-good passes and every known-bad fails with `rows differ`: a
+known wrong query that failed for another reason, such as its columns, would
+not show that the ruler tells a near miss from the right query. `--ask 3` gives each brief to
 the host three times with
 `claude -p --tools "" --strict-mcp-config --disallowedTools "mcp__*"`, so the
 model has no tool and writes from the brief; it writes each returned query and a
@@ -50,7 +57,8 @@ model has no tool and writes from the brief; it writes each returned query and a
 same numbers from an earlier run, and prints one line per call and one per
 brief. Arguments after `--` go to the host, for example `-- --model <id>`.
 `--score` scores one file, a query or an answer that holds one in a fenced
-block, and calls no model.
+block, against the task `--task` names (`differences` when none is named), and
+calls no model. `--ask` gives the briefs, so it runs for `differences` only.
 
 A returned query runs only after the three CSV files are loaded as tables and
 DuckDB's safe mode is switched on, in a directory of its own that is removed
@@ -78,5 +86,5 @@ it now stands has not been run with a model.
   minutes. A call that returns nothing within three minutes is now recorded as
   `no answer from the host` and the round continues.
 
-Limits: three calls per brief, one model, one task; the briefs and the standard
-are the book's own.
+Limits: three calls per brief, one model, one task (`differences`, the only one
+with briefs); the briefs and the standards are the book's own.
