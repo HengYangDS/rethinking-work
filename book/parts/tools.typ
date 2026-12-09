@@ -203,7 +203,7 @@ description: Use when asked to check, verify or review a change to export.py in 
    - Not checked: what this check does not cover, such as other callers of `export_rows` and inputs the test has no case for.
 ```
 
-在 `~/tools-practice` 里再启动一个会话（命令同上），只说一句：“检查一下 fix 这次提交对 export.py 的改动。”（`fix` 是#chapref(<first>)给那次修复加的标签。）完成后退出，用#chapref(<first>, link: false)的 `jq` 命令列出工具调用，看第一行：
+在 `~/tools-practice` 里再启动一个会话（命令同上），只说一句：“检查一下 fix 这次提交对 export.py 的改动。”（`fix` 是#chapref(<first>)给那次修复加的标签。）完成后退出，先用下面这一行取得记录文件，再用#chapref(<first>, link: false)的 `jq` 命令列出工具调用，看第一行：
 
 ```sh
 f=$(/bin/ls -t ~/.claude/projects/*tools-practice*/*.jsonl | head -1)

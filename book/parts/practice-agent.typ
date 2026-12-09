@@ -136,7 +136,7 @@ ast-grep run --lang python --pattern 'row["return_bps"]' export_bug.py
 + 无人值守的定时任务：固定的查询和写文件由脚本做，智能体用 `dontAsk` 档，自带的工具只给读文件这一种，并停用 MCP 工具（#chapref(<run>)的示例）。查询不交给智能体运行，是因为按开头放行查询命令，管不住这条命令的其他用法（#chapref(<boundaries>, link: false)）。再加上步数和花费上限（`--max-turns`、`--max-budget-usd`，只在 `-p` 下有效，见#chapref(<quickref>)）。确需它写文件时，把写文件的工具也列进 `--tools`（新建用 `Write`，修改已有的文件用 `Edit`），再在清单上用 `Edit(路径)` 限定位置。若另给了命令工具，宿主视为只读的命令即使不在清单上也照常运行。或者用 Codex 的 `never` 加 `workspace-write`：可写的是启动时的工作目录和 `/tmp`（#chapref(<boundaries>, link: false)），所以在这项任务专用的目录里启动。这两项管的是可写的范围、能否联网和是否询问，不管花费。
 
 #checklist[选档位][
-- 只查看、只出方案的事，用 `plan` 或 `read-only`；这是宿主的约束，不是操作系统的只读，改由命令执行的动作仍要按#chapref(<boundaries>, link: false)的边界与清单管住。
+- 只查看、只出方案的事，Claude Code 用 `plan` 档，Codex 用 `read-only` 沙箱；前者由宿主决定何时询问，后者由操作系统拦住写入，改由命令执行的动作都仍要按#chapref(<boundaries>, link: false)的边界与清单管住。
 - 在自己的工作副本里，先提交，再允许修改文件。
 - 涉及共享的内容，每一次写入都经过人；“顺手”的动作不同意。
 - 无人值守时，固定的步骤由脚本做；不询问的档位只给必需的工具，要写入时清单上用带路径的写法或用沙箱；Claude Code 再加步数和花费上限。

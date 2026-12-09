@@ -58,3 +58,26 @@ this Change (its result is task 2.3, in this Change or a named successor).
   rebuild must stay within 200 pages, and the fresh draw of the final text, not this record, decides the edition.
 - The new draw (task 2.3) may find new errors at other pages; that result, not this Change, decides whether the edition
   qualifies.
+
+## Round 2: the counted places of the sample at `b24d648`
+
+The fresh draw of the figure-moved text (run `build/evidence/error-rate-sample/run-b24d648/`, pages 54-104, 100,878
+layout characters) counted 11 entries at 14.4 points, 1.43 per 10,000, and the edition does not qualify. Each counted
+place is corrected here:
+
+- p.58: the two cache-read fractions are written `1/20` and `1/10`, the form the other multipliers in the sentence take
+  (1-18, counted from Neon's reading).
+- p.58 and p.60: a 顿号 between two conditional clauses becomes a comma (2-1); the same construction in the chapter 10
+  passage takes the comma too, as its kind.
+- p.63: the compaction check says to open the summary and look; answering the question does not show the summary kept it
+  (1-11).
+- p.72: the lead-in says to take the record file first, then list the tool calls with chapter 10's `jq` (1-11).
+- p.84: 「更早的会话」 replaces 「几个月前的一次会话」, which the same chapter's own account of how the bank fills
+  contradicts (1-11).
+- p.92: `plan` (a host mode) and Codex's `read-only` (a sandbox the operating system enforces) are stated separately
+  (1-11).
+- p.98: the probe sentence says what it is about — this query's probe record — so the claim is scoped (1-11).
+- p.100: the sentence no longer points at figure 8 as showing all three items; the figure draws the first two (1-12).
+- p.102: a colon that names a question ends with ？ (2-1).
+- p.104: 「只有委托不同」 becomes 「除委托外，另有本章开头所说的两处不同」 (1-11; one entry for the two raisers, under the
+  repeat cap).
