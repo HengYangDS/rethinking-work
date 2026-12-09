@@ -14,6 +14,8 @@ itself claim editorial acceptance.
 
 ## [Unreleased]
 
+## [0.2.12] - 2026-12-09
+
 ### Changed
 
 - The book's structure and argument are reworked (`openspec/changes/structure-and-argument/`). Each numbered part
