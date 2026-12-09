@@ -52,6 +52,14 @@ the layout and need no check.
 exercises or reader notes no recorded review covers; the records and their format are in
 [reviews.toml](../publication/acceptance/reviews.toml).
 
+[test_diagnostics.py](test_diagnostics.py) holds the page report
+(`publication/diagnostics/page-diagnostics.py`) to a three-chapter fixture built
+twice: a clean build prints one row per chapter, the free lines and a paragraph
+tail, and reports no rule; a seeded build is named by each rule a fixture can
+hold, and one case changes a declared length to show the report reads it from
+the layout rather than holding it. The two builds are seconds long and belong to
+the light set.
+
 This is not a full editorial or visual acceptance suite. Migration comparison,
 PDF text and metadata checks, every-page inspection and reader review have
 different scopes; follow [edition acceptance](../docs/publication-acceptance.md).

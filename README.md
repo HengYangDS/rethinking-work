@@ -31,15 +31,16 @@ from `VERSION`, so the cover, the PDF's file name and both reader notes of the
 edition archive state the version that the release tag names. A version is not
 evidence of editorial acceptance.
 
-| Task                                  | Source owner                                                                          |
-| ------------------------------------- | ------------------------------------------------------------------------------------- |
-| Follow the argument and reading order | [Book](book/README.md)                                                                |
-| Change one subject or teaching case   | [Manuscript parts](book/parts/README.md)                                              |
-| Change page design or build settings  | [Publication](publication/README.md)                                                  |
-| Explain a relationship visually       | [Editable diagrams](diagrams/README.md)                                               |
-| Practice with public synthetic inputs | [Companion exercises](exercises/README.md)                                            |
-| Maintain and qualify an edition       | [Contributing](CONTRIBUTING.md), [edition acceptance](docs/publication-acceptance.md) |
-| Understand the accepted requirements  | [OpenSpec specifications](openspec/specs/), one per capability                        |
+| Task                                   | Source owner                                                                          |
+| -------------------------------------- | ------------------------------------------------------------------------------------- |
+| Follow the argument and reading order  | [Book](book/README.md)                                                                |
+| Change one subject or teaching case    | [Manuscript parts](book/parts/README.md)                                              |
+| Change page design or build settings   | [Publication](publication/README.md)                                                  |
+| Explain a relationship visually        | [Editable diagrams](diagrams/README.md)                                               |
+| Practice with public synthetic inputs  | [Companion exercises](exercises/README.md)                                            |
+| Maintain and qualify an edition        | [Contributing](CONTRIBUTING.md), [edition acceptance](docs/publication-acceptance.md) |
+| Understand the accepted requirements   | [OpenSpec specifications](openspec/specs/), one per capability                        |
+| Understand how the repository is built | [How the repository is built](docs/how-the-repository-is-built.md)                    |
 
 The companion-exercise index and the statement of run conditions and limits belong in
 [book/back-matter.typ](book/back-matter.typ). Examples are scenarios set in a

@@ -128,6 +128,16 @@ itself claim editorial acceptance.
   0.23 per 10,000, and the sample still passes. The whole-book command re-run also found a code-review-graph count the
   pack no longer yields: the line in `context.typ` now prints this head's output, verified by running the block.
 
+### Added
+
+- A built edition's page report is one module, `publication/diagnostics/page-diagnostics.py`, with the task
+  `diagnostics`: one ledger row per chapter, the free body lines a page has left, a page range's paragraph tails, and
+  the five layout rules `test_layout.py` checks, from one evaluation of the book and one read of the PDF. It replaces
+  four host scripts that a clone of this repository could not run, and `tests/test_diagnostics.py` holds it to a
+  three-chapter fixture built twice.
+- `docs/how-the-repository-is-built.md` states the path from source to a delivered edition, each step with the owner
+  that holds it and the reason it is held there.
+
 ## [0.2.11] - 2026-12-04
 
 ### Added
