@@ -1,8 +1,9 @@
 """The page diagnostics on a small built fixture.
 
-The fixture is one three-chapter manuscript built twice (`tests/fixtures/diagnostics`): clean, and with a violation
-of each rule the report checks that a fixture can hold. Each case runs the module as a contributor runs it — on a
-built PDF, with its own root, manuscript and layout — and reads the lines it prints. See tests/README.md.
+The fixture is one three-chapter manuscript built twice (`tests/fixtures/diagnostics`): clean, and
+with a violation of each rule the report checks that a fixture can hold. Each case runs the module
+a contributor runs it — on a built PDF, with its own root, manuscript and layout — and reads the
+lines it prints. See tests/README.md.
 """
 
 import atexit
