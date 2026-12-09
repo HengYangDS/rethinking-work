@@ -78,6 +78,8 @@ itself claim editorial acceptance.
 
 ### Fixed
 
+- The archive's reader note sent readers to the foot of the last contents page for the third-party licences. This
+  edition moved them to the colophon, the book's last page, and the note now points there.
 - The error-rate sample of the frozen candidate is settled, and its three counted errors are corrected
   (`build/evidence/freeze-candidate-20261205/sample/`). Ten readers in two families read 100,878 layout characters
   and reported 136 points; twelve judges and a third family answered 397 verdicts, 13 yes. Three places count, each

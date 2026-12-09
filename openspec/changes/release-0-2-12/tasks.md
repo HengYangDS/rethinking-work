@@ -9,6 +9,8 @@ Scope: release 0.2.12 from the head that lands the work since 0.2.11.
 - [ ] 1.2 The commands reviewer reads the cover, the edition line, the colophon and the printed blocks in the release
       PDF of this head, and the reading is recorded as the `[[release]]` entry; done when `tests/test_acceptance.py`
       passes.
+- [x] 1.3 The archive's reader note names where the third-party licences are printed in this edition; done when the
+      note and the colophon of the release PDF name the same page.
 
 ## 2. Error rate
 
