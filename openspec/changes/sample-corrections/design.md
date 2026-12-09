@@ -13,16 +13,19 @@ separate judgement.
 Goals: correct the counted places, and the kinds they belong to, so that a fresh draw of the corrected text can be read
 against the bar; keep the edition within 200 pages; leave every other sentence as it stands.
 
-Non-Goals: redesigning the passages, changing the figures' layout beyond the two label fixes, and reading the new draw
-inside this Change (its result is task 2.3, in this Change or a named successor).
+Non-Goals: redesigning the passages, moving any figure beyond what its kind requires, and reading the new draw inside
+this Change (its result is task 2.3, in this Change or a named successor).
 
 ## Decisions
 
-- **Nineteen places are corrected; two are declined.** The declined pair is the placement of figures 5 (p.56) and 6
-  (p.84): both stand immediately before the sentence that first names them and inside the section that sets them up, the
-  same order as figures 1 and 8, and the text after each describes it consistently. Neon judged both an error; the
-  Claude judges JC1 and JD1, with the page in view, did not. The places stay; the editor's reason is recorded here
-  rather than argued with the count.
+- **Nineteen counted places are corrected, and the figure-placement kind is corrected across the book.** The pair
+  counted at p.56 and p.84 (figures 5 and 6) stood immediately before the sentence that first names them; this record
+  first declined to move them, arguing the section around each sets it up. The acceptance document settles it the other
+  way: a figure stands after the text that introduces it, and "correct every error found, and its kind across the book"
+  is a release step. A search of every figure found five more in the same order — figures 1, 2, 3, 8 and 11 on pp. 7,
+  13, 38, 100 and 151 — and all seven now follow the paragraph that first links them, each inside its section. Neon
+  judged the pair an error; the Claude judges JC1 and JD1, with the page in view, did not; the count stands at the
+  sampled figure, and the correction is the editor's, taken on the document's requirement.
 - p.48: 「也要核对」 names no actor after two objects; 「这两处也要核对」 does.
 - p.51: the prefix option stops asking for commands that start with the text before `*`; the sentence gains the clause
   that deny rules and ask rules still decide, which chapter 13 states.
@@ -51,7 +54,7 @@ inside this Change (its result is task 2.3, in this Change or a named successor)
 
 - Two wording changes lengthen table cells and a figure detail line; the rebuild must still hold 200 pages or fewer, and
   a page that moves is compared against the ledger.
-- The declined pair stays counted in the old sample's figure; the correction record names them so that a later reader
-  sees why they stand.
+- Moving seven figures changes how three of the sampled pages (56, 84, 100) break and may shift later pages; the
+  rebuild must stay within 200 pages, and the fresh draw of the final text, not this record, decides the edition.
 - The new draw (task 2.3) may find new errors at other pages; that result, not this Change, decides whether the edition
   qualifies.
