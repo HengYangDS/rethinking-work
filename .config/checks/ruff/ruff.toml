@@ -1,0 +1,19 @@
+# This repository's Python is its tests and one command, publication/diagnostics/page-diagnostics.py. Its format and
+# lint policy is declared here, at the path a native consumer reads first, instead of inheriting a default written for
+# a library product. A rule is selected when this repository's code can meet it without contortion.
+
+cache-dir = "build/runtime/tool-cache/ruff"
+line-length = 100
+target-version = "py312"
+
+[format]
+quote-style = "double"
+indent-style = "space"
+line-ending = "lf"
+skip-magic-trailing-comma = false
+docstring-code-format = true
+
+[lint]
+select = ["E4", "E7", "E9", "F", "I", "UP", "B", "SIM", "C4", "RET", "PTH", "RUF"]
+# A docstring states a usage table and the report prints lines a person reads; neither is wrapped to 100 columns.
+ignore = ["E501"]

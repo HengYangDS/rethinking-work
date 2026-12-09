@@ -1,23 +1,29 @@
-"""Page diagnostics of a built edition: the pages each chapter takes, the room a page has left, the paragraph tails
-that would give up a line, and five of the layout rules, read before a layout ticket. Not a substitute for
-tests/test_layout.py.
+"""Page diagnostics of a built edition: the pages each chapter takes, the room a page has left,
+the paragraph tails that would give up a line, and five of the layout rules, read before a layout
+ticket. Not a substitute for tests/test_layout.py.
 
-    page-diagnostics.py ledger PDF [--baseline TSV]             one row per chapter; against a baseline, what changed
-    page-diagnostics.py slack PDF LEDGER [--each] [CHAPTER...]  free body lines on a chapter's last page
-    page-diagnostics.py tails PDF FIRST LAST [MOST]             each page's free lines and its short paragraph tails
-    page-diagnostics.py check PDF                               the five rules, one line each
-    page-diagnostics.py all PDF                                 the ledger and the five rules in one invocation
+    page-diagnostics.py ledger PDF [--baseline TSV]
+        one row per chapter; against a baseline, what changed
+    page-diagnostics.py slack PDF LEDGER [--each] [CHAPTER...]
+        free body lines on a chapter's last page
+    page-diagnostics.py tails PDF FIRST LAST [MOST]
+        each page's free lines and its short paragraph tails
+    page-diagnostics.py check PDF
+        the five rules, one line each
+    page-diagnostics.py all PDF
+        the ledger and the five rules in one invocation
 
-`row N` is the ledger's row: the practice chapters, the closing and the appendices count. It is not the printed
-chapter number.
+`row N` is the ledger's row: the practice chapters, the closing and the appendices count. It is
+not the printed chapter number.
 
-Every invocation reads one evaluation of the book, and one read of the PDF. Every layout number comes from the module
-that `--style` names, `publication/layout/style.typ` by default; the manuscript is `--main`, `book/main.typ`; the
-repository root is `--root`, the module's own repository. `--input NAME=VALUE` passes what the build received.
+Every invocation reads one evaluation of the book, and one read of the PDF. Every layout number
+comes from the module that `--style` names, `publication/layout/style.typ` by default; the
+manuscript is `--main`, `book/main.typ`; the repository root is `--root`, the module's own
+repository. `--input NAME=VALUE` passes what the build received.
 
-The PDF read has limits that the rules inherit: a line is one PDF line, and a page's body is every line after the
-running head with a final all-digit line (the page number) dropped. A two-line running head therefore counts as one
-more body line than it is.
+The PDF read has limits that the rules inherit: a line is one PDF line, and a page's body is every
+line after the running head with a final all-digit line (the page number) dropped. A two-line
+running head therefore counts as one more body line than it is.
 """
 
 import argparse
@@ -66,7 +72,7 @@ class Book:
         if within:
             command += ["--in", str(self.root / within)]
         return json.loads(
-            subprocess.run(command + [expression], cwd=self.root, check=True, **QUIET).stdout
+            subprocess.run([*command, expression], cwd=self.root, check=True, **QUIET).stdout
         )
 
     DECLARED = (
@@ -76,8 +82,8 @@ class Book:
     )
 
     def declarations(self):
-        """The layout's declared lengths and marks: read from the book's own evaluation when it ran, else alone,
-        without laying the book out."""
+        """The layout's declared lengths and marks: from the book's own evaluation when it ran, else
+        alone, without laying the book out."""
         if self._declarations is None and self._facts is not None:
             self._declarations = self._facts["declared"]
         if self._declarations is None:
@@ -143,21 +149,21 @@ class Book:
         )
 
     def body_lines(self, number):
-        """One page's body as (text, top, bottom): every line after the running head, its page number dropped."""
+        """One page's body as (text, top, bottom): lines after the running head, number dropped."""
         lines = [line for line in self.bbox_lines(number) if line[0].strip()]
         if lines and lines[-1][0].strip().isdigit():
             lines = lines[:-1]
         return [(text, top, bottom) for text, _, top, bottom in lines[1:]]
 
     def text_lines(self, number):
-        """One page's text lines as `pdftotext -layout` prints them: the running head dropped, page number dropped."""
+        """One page's text lines as `pdftotext -layout` prints them: head and number dropped."""
         lines = [line for line in self.text()[number - 1].splitlines() if line.strip()]
         if lines and lines[-1].strip().isdigit():
             lines = lines[:-1]
         return lines[1:] if lines else lines
 
     def feet(self):
-        """The lowest body line's bottom on each page that has one, and where the page number stands."""
+        """The lowest body line's bottom on each page with one, and where the page number stands."""
         feet = {
             number: max(bottom for _, _, bottom in self.body_lines(number))
             for number in range(1, len(self.pages()) + 1)
@@ -172,8 +178,8 @@ class Book:
 
 
 def ledger_rows(book):
-    """One row per chapter: its ledger number, its title as the page opens, its first and last page, its pages and
-    the body lines on its last page."""
+    """One row per chapter: its ledger number, its title as the page opens, its first and last
+    page, its pages and the body lines on its last page."""
     marks = book.facts()["chapters"]
     total = book.page_total()
     rows = []
@@ -207,7 +213,7 @@ def report_ledger(book, baseline):
 
 
 def report_slack(book, ledger, each, wanted):
-    """Free body lines on each chosen chapter's last page, against the lowest body line on any page."""
+    """Free body lines on each chosen chapter's last page, against the lowest line on any page."""
     step = book.declarations()["line"]
     firsts = [
         int(line.split("\t")[2])
@@ -236,7 +242,7 @@ def report_slack(book, ledger, each, wanted):
 
 
 def report_tails(book, first, last, most):
-    """Each page's free lines and every paragraph of more than one line whose last line is short: removing more
+    """Each page's free lines and every multi-line paragraph whose last line is short: removing more
     characters than that line holds gives the paragraph up a line."""
     step = book.declarations()["line"]
     feet, _ = book.feet()
@@ -258,7 +264,7 @@ def report_tails(book, first, last, most):
 
 
 def report_check(book):
-    """Five rules of tests/test_layout.py, each reported on one line. Not a substitute for the test."""
+    """Five rules of tests/test_layout.py, one line each. Not a substitute for the test."""
     facts = book.facts()
     declared = book.declarations()
     bound, closing, size = declared["bound"], declared["closing"], declared["size"]
@@ -286,10 +292,9 @@ def report_check(book):
     )
 
     # A justified line whose gaps open past the declared bound.
-    ideographs, setting_marks = (
-        re.compile(f"[{IDEOGRAPHS}]+"),
-        re.compile(f"[{IDEOGRAPHS}　-〿＀-￯“”‘’]+"),
-    )
+    ideographs = re.compile(f"[{IDEOGRAPHS}]+")
+    # The class is the book's punctuation, quotation marks included, as the printed line gives it.
+    setting_marks = re.compile(f"[{IDEOGRAPHS}　-〿＀-￯“”‘’]+")  # noqa: RUF001
     opened_found = []
     for number, page in enumerate(pages, 1):
         for line in page.findall(".//pdf:line", NS):
@@ -317,7 +322,10 @@ def report_check(book):
 
     # A code block split so that fewer than the least part stands on one of its pages.
     least = round(least_pt / bound + 0.5)
-    normalize = lambda line: re.sub(r"\s+", " ", line).strip()
+
+    def normalize(line):
+        return re.sub(r"\s+", " ", line).strip()
+
     text = book.text()
     printed = [[normalize(line) for line in page.splitlines()] for page in text]
     bodies = [[index for index, line in enumerate(page) if line] for page in printed]
@@ -359,7 +367,8 @@ def report_check(book):
     )
     print("split blocks:", split, "least", round(least_pt), "pt")
 
-    # A page left short before a block that opens the next page, where the manuscript does not end it on purpose.
+    # A page left short before a block that opens the next page, where the manuscript does not
+    # end it on purpose.
     allowed, space = declared["whole"], declared["space"]
     opened_pages = {block["page"] for block in facts["blocks"] if block["y"] - top < 1}
     bottom = max(feet.values())
@@ -376,11 +385,11 @@ def report_check(book):
 def main(argv=None):
     parser = argparse.ArgumentParser(
         prog="page-diagnostics.py",
-        description="Page diagnostics of a built edition: chapter pages, free lines, paragraph tails, layout rules.",
+        description="The pages of a built edition: chapter pages, free lines, tails, layout rules.",
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
-    # A global option may stand before or after the command. Each subcommand repeats the options with no default, so
-    # that a value given before the command is not replaced by the subcommand's default.
+    # A global option may stand before or after the command. Each subcommand repeats the options
+    # with no default, so a value given before the command keeps it.
     shared = argparse.ArgumentParser(add_help=False)
     shared.add_argument(
         "--root",
