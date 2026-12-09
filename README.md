@@ -99,8 +99,8 @@ released, rather than being copied into a second archive here.
 
 ## Continuous verification
 
-Both peers run the full proof of every push and build the edition's artifacts, as
-[source CI](publication/README.md#source-ci) describes.
+Both peers run the full proof and build the edition's artifacts on every push to `dev`, `main`, a `proposal/` branch
+or a release tag, and on merge requests, as [source CI](publication/README.md#source-ci) describes.
 
 ## Repository destinations and license
 

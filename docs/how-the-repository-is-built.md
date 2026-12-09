@@ -58,8 +58,9 @@ accepted edition, and a published release.
 - **Source.** `just --justfile publication/justfile build` compiles a candidate into ignored `build/artifacts/`. A
   successful compile proves that the source compiles.
 - **The proof.** `.ethos/profile.toml` declares the gates the full proof runs, the tests among them. Both peers run the
-  same proof and also build the edition's artifacts on every push: GitHub on its hosted macOS runner, GitLab on the
-  owner's local macOS runners. Each peer verifies independently; a passing job is the proof, or the artifacts, at that
+  same proof and also build the edition's artifacts on every push to `dev`, `main`, a `proposal/` branch or a release
+  tag, and on merge requests: GitHub on its hosted macOS runner, GitLab on the owner's local macOS runners. A push to a
+  lane branch runs nothing. Each peer verifies independently; a passing job is the proof, or the artifacts, at that
   commit on that platform, and it does not certify typography or approve an edition.
 - **Acceptance.** [Edition acceptance](publication-acceptance.md) states what a candidate must pass before delivery:
   the meaning checked against the run records, every changed page looked at, reader notes read, and — for the release

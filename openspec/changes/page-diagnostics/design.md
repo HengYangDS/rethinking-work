@@ -16,7 +16,8 @@ yields.
 **Goals**
 
 - One module inside the repository owns every page report, so a clone can run it and a test can hold it.
-- One evaluation of the book and one read of the PDF per invocation, whatever the invocation reports.
+- One evaluation of the book per invocation, and at most one read of the PDF's page boxes and one of its text,
+  whatever the invocation reports.
 - The printed formats the evidence files and the host scripts read stay as they are.
 - One page states how the repository is built and why, from what the repository holds.
 
@@ -49,7 +50,9 @@ The declarations come from the layout module named on the command line, defaulti
 `row/name/first/last/pages/lines` TSV with `total pages N` above it, or, against a baseline, only the changed rows as
 `row N name: pages a -> b, last-page lines c -> d`; `ch#N`, free lines and the last line; a page's line count and
 its paragraph tails; one line per finding. The numbers in old evidence files stay comparable, and a commit message
-quotes a run the same way.
+quotes a run the same way. One value moved: `slack` reads a page's foot as `layout-early.py` and `test_layout.py`
+read it, the lowest body line, where `page-slack.py` took the line that sorts last by its top; on the 0.2.12 PDF that
+is one chapter's free lines, by 0.09 line, and it is the value the edition's test computes.
 
 `all` is the task's shape: one invocation, one layout, the ledger and the five rules of the built candidate.
 
@@ -57,8 +60,8 @@ quotes a run the same way.
 
 The ledger row counts practice chapters, the closing and the appendices; the printed chapter number does not. Three
 commit messages of 2026-11-28 to 12-09 took the row for the chapter number, and the script's comment was the only
-place that said otherwise. The module prints its header line once per run and its docstring states it; the README
-section says it in one sentence.
+place that said otherwise. The module's docstring, the task's comment in `publication/justfile` and the README
+section each say it in one sentence; the printed rows stay as they were, so old ledgers compare.
 
 ### 4. The test builds a fixture
 
@@ -68,11 +71,14 @@ free lines and a two-character paragraph tail, and a seeded violation for each o
 code block split under the least part, a marked block split under it, and a page left short before a block that opens
 the next page. The fifth, an opened justified line, has no seed that holds on both peers' Typst: its rule reads the
 PDF's advance per character, and a fixture's stretch either merges into one word or splits into separate lines. Its
-code path is the ported one, and `test_layout.py` holds the same rule on the edition. One further case copies the
-fixture, lowers its declared `split-least`, and requires the report to read the new value.
+code path is the ported one, and `test_layout.py` holds the same rule on the edition. Two further cases copy the
+fixture and change what it declares: one lowers `split-least`; the other changes `body-line`, `space`,
+`whole-allowance` and the closing marks together, and requires every report that reads them to print the new values.
+The body size and the opening bound feed only the opened-line rule, so the edition's test is what holds them.
 
-The fixture is built by the same module's own tools on one thread; it is seconds long and belongs to the light set.
-It needs no review record, no PDF supply beyond `pdftotext`, and no network.
+The fixture is set in the supply's body face alone and built with system fonts ignored, so its layout is the same on
+any host that has the supply; a compile warning fails the build. Each build runs on one thread and takes about a
+second. It needs no review record, no PDF supply beyond `pdftotext`, and no network.
 
 ### 5. The page describes, it does not advertise
 
@@ -84,9 +90,12 @@ an accepted edition). No number is copied that a task computes.
 
 ## Risks / Trade-offs
 
-- The module becomes a second reader of the layout's facts beside `tests/edition.py`. They read different things: the
-  test holds rules on the edition; the module reports pages for a person. Both read the numbers from `style.typ`, and
-  neither holds a copy.
+- The five rules are written twice: in `report_check` here and in `tests/test_layout.py`, with the same character
+  class, tolerances and gap formulas; both read their numbers from `style.typ`, but nothing holds the two codes equal.
+  A rule changed in the test and not here makes the early report disagree with the gate. This Change moves the report
+  into the repository and does not merge the two; one implementation that `test_layout.py` calls is the next step,
+  owned by this repository's layout capability, and the duplicate is retired when the test calls the module's rule
+  functions.
 - A report is only as fresh as the PDF it reads, and the module cannot tell a stale PDF from a fresh one. It reads
   the page count twice, from the text and from the page boxes, and refuses when the two disagree, because a short read
   shifts every row after it; a PDF built for other inputs still reports its own pages without a word. The caller
@@ -94,3 +103,30 @@ an accepted edition). No number is copied that a task computes.
   built.
 - The fixture's own layout may differ from the book's as the layout changes; it asserts the module's behaviour, not
   the book's pages, so a layout change does not reach it.
+
+## Independent review
+
+One reviewer that had not seen the Change read `a25056f` against `bb54480` on 2026-12-09 and reported twelve findings
+(`build/evidence/lane-20261209-page-diagnostics/review-a25056f.md` in the canonical checkout). Each is answered here
+or in the code of the commit that closes task 5.2.
+
+1. Only `split-least` was shown to be read. A second case now changes `body-line`, `space`, `whole-allowance` and the
+   closing marks and requires `slack` and `check` to print the new values; the body size and the opening bound feed
+   only the untested opened-line rule, as decision 4 states.
+2. The five rules exist twice. Recorded under Risks with its owner and retirement condition; not merged here.
+3. The proposal's premise about `AGENTS.md` was stale. The proposal now names the Change that retired the folder, and
+   `AGENTS.md` names `publication/diagnostics/` again.
+4. The proposal promised five seeded rules. It now says four and why.
+5. Error paths ended in tracebacks. A failing tool stops the report with its name and its own message; the PDF, the
+   baseline and the ledger are checked before any evaluation; `--input` must be `NAME=VALUE`; a book without chapter
+   marks or breaks, a page range outside the PDF and a baseline line that is not a ledger row are refused by name.
+6. The docs page said CI runs on every push. It and `README.md` now name the branches, the tags and merge requests.
+7. Two design claims were wrong. Decision 3 now names where `row N` is stated; the fixture builds pass `--jobs 1`, and
+   the phrase "the light set" is gone from `tests/README.md`.
+8. `feet()` returned an unused second value with an undeclared length. It returns the feet alone.
+9. `measure-chars` was read and never used. It is no longer read.
+10. `all` printed the rules before the ledger. It prints the ledger first; the PDF-read wording is aligned with the
+    spec everywhere. The findings stay sorted by page and then text, so a report is the same on every run.
+11. The fixture's faces depended on the host. It names the supply's body face alone and is built with system fonts
+    ignored; a compile warning fails the build.
+12. A word was missing from the test's docstring. Restored.

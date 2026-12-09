@@ -1,11 +1,12 @@
 // A three-chapter fixture for the page reports: `--input seeded=true` adds one violation of each rule the reports
-// check. The page is small, so that the fixture's few lines reach a page break where the test puts it.
+// check. The page is small, so that the fixture's few lines reach a page break where the test puts it. The face is
+// the supply's body face alone, so the test builds it with system fonts ignored and gets one layout on any host.
 #import "layout/style.typ": *
 
 #let seeded = sys.inputs.at("seeded", default: "false") == "true"
 
 #set page(width: 220pt, height: 200pt, margin: 20pt, numbering: "1", header: [fixture])
-#set text(size: body-size, font: ("Songti SC", "PingFang SC", "Noto Serif CJK SC", "Libertinus Serif"))
+#set text(size: body-size, font: "Noto Serif CJK SC")
 #set par(leading: body-line - body-size, spacing: space, first-line-indent: 0pt, justify: false)
 
 #chapter[= 第一章 甲]
@@ -24,7 +25,7 @@
 第三章的正文。
 #if seeded [
   #pagebreak()
-  甲甲甲甲甲甲甲甲#linebreak()乙乙乙乙乙乙乙乙#linebreak()丙丙丙丙丙丙丙丙#linebreak()丁丁丁丁丁丁丁丁#linebreak()戊戊戊戊戊戊戊戊#linebreak()己己己己己己己己#linebreak()庚庚庚庚庚庚庚庚#linebreak()辛辛辛辛辛辛辛辛#linebreak()壬壬壬壬壬壬壬壬#linebreak()癸癸癸癸癸癸癸癸#linebreak()子子子子子子子子
+  甲甲甲甲甲甲甲甲#linebreak()乙乙乙乙乙乙乙乙#linebreak()丙丙丙丙丙丙丙丙#linebreak()丁丁丁丁丁丁丁丁#linebreak()戊戊戊戊戊戊戊戊#linebreak()己己己己己己己己#linebreak()庚庚庚庚庚庚庚庚#linebreak()辛辛辛辛辛辛辛辛#linebreak()壬壬壬壬壬壬壬壬#linebreak()癸癸癸癸癸癸癸癸
   #raw("one\ntwo\nthree\nfour\nfive\nsix", block: true, lang: "text")
 
   #pagebreak()

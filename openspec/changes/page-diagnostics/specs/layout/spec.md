@@ -23,7 +23,7 @@ candidate must meet before a layout run.
 
 - **WHEN** a page carries a closing character alone on a line, a justified line opens past the bound, a code block or
   a marked block is split below the least part, or a page is left short before a block that opens the next page
-- **THEN** the report names that page and the rule's figures on one line, and the edition's test holds the same rule.
+- **THEN** the report names that page and the rule's figures on one line.
 
 ### Requirement: Page reports read one evaluation and the declaration
 
@@ -34,7 +34,7 @@ SHALL take every length and mark they measure with from the layout module's decl
 
 - **WHEN** the layout module changes a length the reports measure with
 - **THEN** the reports read the new length from the declaration without an edit in the module, and a test fails when
-  the module names the length itself.
+  the module names a length or mark that a report prints itself.
 
 #### Scenario: An invocation reports several things
 

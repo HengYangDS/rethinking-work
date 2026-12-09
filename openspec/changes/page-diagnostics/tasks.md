@@ -1,12 +1,17 @@
 ## 1. The module
 
 - [x] 1.1 Create `publication/diagnostics/page-diagnostics.py` with the commands `ledger`, `slack`, `tails`, `check`
-      and `all`, reading one evaluation of the book and one read of the PDF per invocation, and taking every layout
+      and `all`, reading one evaluation of the book and at most one read each of the PDF's boxes and text per
+      invocation, and taking every layout
       number from the declaration named on the command line (default `publication/layout/style.typ`). Done when, on
       the 0.2.12 release PDF, `ledger`, `slack` and `tails` print the numbers the four driver scripts print for the
       same PDF and pages, `check` prints the same findings, and one invocation runs one evaluation where
-      `layout-early.py` ran six. On `release-4b0ee13.pdf` the three match line for line and `check` takes 17.0 s
-      of CPU against 58.2 s.
+      `layout-early.py` ran six. On `release-4b0ee13.pdf` the ledger (43 rows), the tails of pages 20-24 and `check`
+      match the retired scripts line for line; `slack` matches on 41 of 42 rows and ch#39 reads `free 0.9` where
+      `page-slack.py` read 1.0, because the retired script took a page's foot from the line that sorts last rather
+      than from the lowest line, and the module takes it as `layout-early.py` and `test_layout.py` do
+      (`build/evidence/diagnostics-compare-20261209/README.md` in the canonical checkout). An earlier note here said
+      the three matched, on a 3-line `slack` output that was a failed run.
 - [x] 1.2 Add the `diagnostics` task to `publication/justfile`. Done when `just --justfile publication/justfile
 diagnostics` prints the candidate's ledger and the five rules in one invocation, and exits with a message that
       names `build` when no candidate exists.
@@ -40,5 +45,6 @@ diagnostics` prints the candidate's ledger and the five rules in one invocation,
 - [x] 5.1 Run the formatting check, the prose check, `openspec validate --strict` and the new test on this head.
       Done when all pass and the run's figures are in the commit that closes this task. All pass on `a25056f`;
       the test ran 6 cases in 2.4 s and the readiness check reported every gate passing.
-- [ ] 5.2 Give the whole change to one independent review by a reviewer that has not seen it, and answer each finding
-      in code or in this Change's design. Done when the review's findings are recorded and each is answered.
+- [x] 5.2 Give the whole change to one independent review by a reviewer that has not seen it, and answer each finding
+      in code or in this Change's design. Done when the review's findings are recorded and each is answered. Twelve
+      findings on `a25056f`, each answered in the design's "Independent review"; seven cases pass.

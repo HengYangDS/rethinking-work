@@ -68,8 +68,8 @@ render:
     mkdir -p build/artifacts/pages
     typst compile --root . --format png --ppi 144 book/main.typ build/artifacts/pages/page-{0p}.png
 
-# The candidate's page ledger and its five early layout rules, from one evaluation of the book and one read of the
-# PDF. A report for a person, not a substitute for `test`. `row N` in the ledger is the ledger's row: the practice
+# The candidate's page ledger and its five early layout rules, from one evaluation of the book and one read of each of
+# the PDF's page boxes and text. A report for a person, not a substitute for `test`. `row N` in the ledger is the ledger's row: the practice
 # chapters, the closing and the appendices count, so it is not the printed chapter number.
 diagnostics: pdf-tools-check
     test -f "{{pdf}}" || { echo "No candidate PDF at {{pdf}}: run \`just --justfile publication/justfile build\` first." >&2; exit 1; }
