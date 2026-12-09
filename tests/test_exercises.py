@@ -408,7 +408,7 @@ class CompanionExercises(unittest.TestCase):
     def test_model_ruler_tells_each_tasks_known_queries_apart(self):
         result = self.ruler("--check")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        for task, (standard, good, bad) in self.ruler_assignment("TASKS").items():
+        for task, (_, good, bad) in self.ruler_assignment("TASKS").items():
             with self.subTest(task=task):
                 self.assertIn(f"{task:<12}known-bad   fail  (rows differ;", result.stdout)
                 for name, code in ((good, 0), (bad, 1)):
