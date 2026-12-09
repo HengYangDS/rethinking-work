@@ -2,8 +2,10 @@
 
 The repository declares and runs ETHOS 0.2.0-beta.13. ETHOS 0.2.0-beta.14 was published on 7 December 2026 (14:06
 CST), upgrades directly from 0.2.0-beta.13, and publishes its own Mise declaration, whose platform checksums equal
-the release's `SHA256SUMS` and the forge's asset digests. The workstation's version policy takes the latest release,
-and the other governed repositories already bind it.
+the release's `SHA256SUMS` and the forge's asset digests. The workstation's version policy takes the latest
+release. Four governed repositories bind it already (read 2026-12-09 21:4x:
+`data-department-work-guidelines`, `filmkit`, `ddwg-essentials-film` and `architecture-publications`); the two
+that still pin 0.2.0-beta.12 rebind in their own lanes.
 
 Of the release entry's changes (ETHOS `CHANGELOG.md`, section 0.2.0-beta.14), this repository meets these:
 
@@ -12,8 +14,9 @@ Of the release entry's changes (ETHOS `CHANGELOG.md`, section 0.2.0-beta.14), th
   changelog names each version, so its release steps keep their form.
 - A new proposal ref no longer counts the commits that its remote's release branch already holds.
 - The paradigm reports seven obligations that block nothing, among them the opening of `AGENTS.md` and the
-  changelog's preamble; what they report on this repository is read here and answered, where needed, by a Change of
-  its own.
+  changelog's preamble. What they report on this repository is read here. The one gap they report, the opening of
+  `AGENTS.md`, is answered by a Change of its own: owned by this session, drafted after this lane lands, and
+  reviewed on 2026-12-10.
 
 ETHOS's own move to Python 3.14 concerns only its runtime: the repository keeps the Python line it declares.
 
