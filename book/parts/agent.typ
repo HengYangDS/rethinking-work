@@ -124,7 +124,7 @@ aigw use claude example/claude-haiku-5-5 --dry-run
   ✓ Nothing was written: configuration, credentials and client files are unchanged
 ```
 
-先核对它要改写哪个文件：这里是 `~/.claude/settings.json`，即个人设置文件，行末的 `project` 是要对这个文件做的动作，也就是写入配置。第二行说明这一次什么也没有写入。凭据还没有保存时，输出中还有 `Token` 和 `Credential reader` 两处（上面已删去），分别写明凭据从哪里来、是否要在本机安装一个读取凭据的程序，也要核对。正式执行后如果改错了，可以运行 `aigw config rollback`，把配置和宿主的设置文件恢复原状。
+先核对它要改写哪个文件：这里是 `~/.claude/settings.json`，即个人设置文件，行末的 `project` 是要对这个文件做的动作，也就是写入配置。第二行说明这一次什么也没有写入。凭据还没有保存时，输出中还有 `Token` 和 `Credential reader` 两处（上面已删去），分别写明凭据从哪里来、是否要在本机安装一个读取凭据的程序；这两处也要核对。正式执行后如果改错了，可以运行 `aigw config rollback`，把配置和宿主的设置文件恢复原状。
 
 要查看 `client` 这一级检查在 Claude Code 里实际查了什么，运行 `aigw check claude --depth client`（可能消耗额度），看输出中的 `session.scope`。
 

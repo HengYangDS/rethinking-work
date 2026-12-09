@@ -51,6 +51,12 @@ itself claim editorial acceptance.
   `book/back-matter.typ` and the archive note in `publication/notes/archive-start.zh.txt` name CC BY 4.0, and
   `publication/acceptance/reviews.toml` records the commands review and the reading that cover this head's
   trees, notes and Python line.
+- The repository runs ETHOS 0.2.0-beta.14, from the release's own declaration: the `[tools."http:ethos"]` table
+  holds its linux-arm64, linux-x64 and macos-arm64 rows, each with its checksum, and the Mise lock pins all three
+  (`openspec/changes/rebind-ethos-beta-14/`).
+- `AGENTS.md` opens with the paradigm's declared paragraph, word for word, so the ETHOS 0.2.0-beta.14 audit
+  reports no `agents-entry` gap; the repository's own heading and three paragraphs stay its own, and the paragraph
+  this replaces said the same in other words (`openspec/changes/agents-entry-paragraph/`).
 - The cold read of the 0.2.11 candidate is settled (`openspec/changes/cold-read-revisions/`). Seven readers reported
   163 points; 144 are taken, as proposed or in other words, and 19 are declined with their reason in the Change's
   `design.md`. The book now names a capability reached through MCP 工具 in every chapter, uses 删减 for what RTK does
@@ -80,6 +86,21 @@ itself claim editorial acceptance.
 
 - The archive's reader note sent readers to the foot of the last contents page for the third-party licences. This
   edition moved them to the colophon, the book's last page, and the note now points there.
+- The pre-release error-rate sample of 0.2.12 counted 22 entries at 21 places over 100,878 layout characters
+  (2.81 per 10,000 against a bar of 1.0); nineteen places are corrected, and the figure-placement kind too: the seven
+  figures that stood before the paragraph naming them now follow it (`openspec/changes/sample-corrections/`,
+  `build/evidence/error-rate-sample/run-bb54480/`).
+- A fresh sample of the corrected text counted 11 entries at 14.4 points over 100,878 layout characters (1.43 per
+  10,000 against a bar of 1.0) at 11 places; each is corrected: two cache fractions in the form of the multipliers
+  beside them, two 顿号 between conditional clauses, the compaction check, the tool-call lead-in, the memory-clue
+  date, the two read-only settings named apart, the probe sentence's scope, the figure-8 reference, a question's
+  punctuation, and 「只有委托不同」 (`build/evidence/error-rate-sample/run-b24d648/`).
+- A fresh sample of the corrected text counted four places at 8.1 points over 100,878 layout characters (0.80 per
+  10,000 against a bar of 1.0), the edition qualifying; the third judge is not evidence this round, having judged
+  five unchanged inputs both ways. Four places are corrected: the `default` mode's asking now carries the allowlist
+  condition wherever the book states it, 「每组只改一处」 states the two further differences, the printed `cd` line
+  drops the quotes that stop the tilde expanding, and 「（告诉谁见下文）」 takes its comma
+  (`build/evidence/error-rate-sample/run-9c0070d5a8fc/`).
 - The error-rate sample of the frozen candidate is settled, and its three counted errors are corrected
   (`build/evidence/freeze-candidate-20261205/sample/`). Ten readers in two families read 100,878 layout characters
   and reported 136 points; twelve judges and a third family answered 397 verdicts, 13 yes. Three places count, each

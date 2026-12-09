@@ -8,9 +8,9 @@
 == 一次请求里有什么
 模型每走一步，都要把送给它的全部文字从头读一遍。这一长段文字就是上下文。
 
-#reader-figure("context", [一次请求送给模型的全部内容，即上下文（见#chapref(<agent>, link: false)第一条性质）], [宿主的说明、说明文件（项目级和用户级）、工具清单、到目前为止的对话、工具带回的内容，五项拼成上下文送给模型；模型读完，写出一段回答或者一个工具调用。])
-
 #figref(<diagram-context>)中大致有五项内容：宿主的说明，即模型的角色和须遵守的规则；说明文件#idx("说明文件")，项目级的写明这个仓库做什么、怎样检查、哪些内容不能改动，用户级的写明对所有项目都适用的约定；工具清单，列出有哪些工具、各自如何使用；到目前为止的对话，即你的要求和它的回答；工具带回的内容，比如读过的文件、查询的结果、报错信息。
+
+#reader-figure("context", [一次请求送给模型的全部内容，即上下文（见#chapref(<agent>, link: false)第一条性质）], [宿主的说明、说明文件（项目级和用户级）、工具清单、到目前为止的对话、工具带回的内容，五项拼成上下文送给模型；模型读完，写出一段回答或者一个工具调用。])
 
 == 长度上限与压缩
 上下文有长度上限，以 token 计。token#idx("token") 是模型处理文字时切分出的小片段，token 数与字数并不相等。在#chapref(<case-records>)所记试验使用的 Claude 轻量模型上，一个常用汉字大约占一个 token；换一个模型，分词方式可能不同，这个比例要重新测量。
@@ -37,7 +37,7 @@
 
 看第三次请求。三栏“输入”合计八万多个 token，其中 94% 从缓存读取，输出只有几百个。前两次的输入也都在六万个以上，输出都不到八百个。所以一件事用掉的 token，绝大部分是输入。
 
-从缓存读取便宜，写入缓存比读取贵得多。按厂商 2026 年 12 月 1 日的标价（改价以账单页为准），Claude Opus 5.5、Sonnet 5.5 和 Haiku 5.5 输出的 token，单价都是输入的 5 倍，写入缓存（时限五分钟）是输入的 1.25 倍；从缓存读取，前两个是输入的二十分之一，Haiku 5.5 是十分之一。所以请求开头的内容，比如说明文件，要保持稳定；中途改动开头，改动处之后的缓存就会作废，需要重新写入。缓存还有时限：按官方文档，用密钥接入时，Claude Code 的缓存默认闲置五分钟就失效，停顿更久再接着做，开头那几万个 token 要重新写入一遍。
+从缓存读取便宜，写入缓存比读取贵得多。按厂商 2026 年 12 月 1 日的标价（改价以账单页为准），Claude Opus 5.5、Sonnet 5.5 和 Haiku 5.5 输出的 token，单价都是输入的 5 倍，写入缓存（时限五分钟）是输入的 1.25 倍；从缓存读取，前两个是输入的 1/20，Haiku 5.5 是 1/10。所以请求开头的内容，比如说明文件，要保持稳定；中途改动开头，改动处之后的缓存就会作废，需要重新写入。缓存还有时限：按官方文档，用密钥接入时，Claude Code 的缓存默认闲置五分钟就失效，停顿更久再接着做，开头那几万个 token 要重新写入一遍。
 
 还有两个因素会改变总的花费。派出去的帮手（宿主中的子智能体，见#chapref(<orchestrate>)）各有自己的上下文，也各自按请求计费，总用量要把它们加上。压缩把长对话换成短摘要，省了费用，代价是细节只剩转述。
 
@@ -57,11 +57,11 @@
 
 #matrix(title: "两个宿主读入的说明文件", tag: <table-instruction-files>, columns: (0.8fr, 1.9fr, 0.9fr), [*宿主*], [*仓库里读入*], [*用户级读入*], [Claude Code], [从启动目录逐层向上读 `CLAUDE.md`、`.claude/CLAUDE.md`、`CLAUDE.local.md`，Git 仓库以外的上层目录也在内；三者一个也没有，才读 `AGENTS.md`；`.claude/rules/` 下的规则一并读入], [`~/.claude/CLAUDE.md`], [Codex], [从仓库根读到启动目录的 `AGENTS.md`，仓库以外的上层目录不读；不读 `.claude/rules/`], [`~/.codex/AGENTS.md`])
 
-有两处要留意。终端会话从主目录之内启动、`~/.claude/CLAUDE.md` 存在时，`AGENTS.md`#idx("AGENTS.md") 不被读取；从主目录之外启动，或改用桌面应用，则不受影响（桌面两份都读入）。仓库里只有一份 `AGENTS.md`、`.claude/rules/` 下没有规则、上层目录也没有那三种文件、会话又在主目录之外启动时，两个宿主读到的就是同一份。规则怎样交给 Codex，见#chapref(<shared>)。
+有两处要留意。终端会话从主目录之内启动，`~/.claude/CLAUDE.md` 存在时，`AGENTS.md`#idx("AGENTS.md") 不被读取；从主目录之外启动，或改用桌面应用，则不受影响（桌面两份都读入）。仓库里只有一份 `AGENTS.md`、`.claude/rules/` 下没有规则、上层目录也没有那三种文件、会话又在主目录之外启动时，两个宿主读到的仓库说明文件就是同一份。规则怎样交给 Codex，见#chapref(<shared>)。
 
 一条约定写在哪里，取决于它对谁成立（#tabref(<table-instruction-scope>)；依据见#chapref(<case-records>)，本章“上手”可重做）：
 
-#matrix(title: "约定写在哪里", tag: <table-instruction-scope>, columns: (0.9fr, 1.25fr, 1.25fr), [*约定的范围*], [*写在哪里*], [*为什么*], [对所有仓库都成立], [两个宿主各自的用户级说明文件], [Codex 不读仓库以外的上层目录], [只属于一个仓库], [这个仓库根目录下的说明文件], [两个宿主在任何一层启动都读得到], [只给 Claude Code], [`CLAUDE.md` 或 `.claude/rules/`], [Codex 不读 `.claude/rules/`])
+#matrix(title: "约定写在哪里", tag: <table-instruction-scope>, columns: (0.9fr, 1.25fr, 1.25fr), [*约定的范围*], [*写在哪里*], [*为什么*], [对所有仓库都成立], [两个宿主各自的用户级说明文件], [Codex 不读仓库以外的上层目录], [只属于一个仓库], [这个仓库根目录下的说明文件], [两个宿主在仓库内任何一层启动都读得到（Claude Code 有用户级例外）], [只给 Claude Code], [`CLAUDE.md` 或 `.claude/rules/`], [Codex 不读 `.claude/rules/`])
 
 练习包里就有一份，位于 `exercises/AGENTS.md`，用英文写成，三十多行，就是照#tabref(<table-agents-md>)的四节写的。
 
@@ -105,7 +105,7 @@ export-regression/export_bug.py:1-2
 
 排在第一的是一份时点查询，其中有“no version available”这样的字眼，与所问的事只是略有关联。检索把你引到相关内容附近，哪一份才是要找的，仍须自己阅读判断。
 
-检索找不到要找的内容，可能是索引没有收录那个文件。semble 默认只检索代码。“空值能不能补成零？”的答案写在 `AGENTS.md` 里，默认检索却找不到它。下面这条命令检索整个副本（`.`），末尾的 `--content docs` 让它检索文档。去掉这一项，就是默认检索，排在前三的是两个 Python 文件和一份 SQL 查询，没有 `AGENTS.md`。命令如下（输出有删节，只保留第一行）：
+检索找不到要找的内容，可能是索引没有收录那个文件。semble 默认只检索代码。关于“空值能不能补成零”的答案写在 `AGENTS.md` 里，默认检索却找不到它。下面这条命令检索整个副本（`.`），末尾的 `--content docs` 让它检索文档。去掉这一项，就是默认检索，排在前三的是两个 Python 文件和一份 SQL 查询，没有 `AGENTS.md`。命令如下（输出有删节，只保留第一行）：
 
 ```sh
 semble search "may an empty return be filled with zero" . \
@@ -178,7 +178,7 @@ Expected: a line `Ran … tests`, then `OK`.
 mkdir -p /tmp/discover/repo/sub && cd /tmp/discover &&
   echo 'Code word for the outer directory: HERON.' > AGENTS.md &&
   echo 'Code word for this repository: OTTER.' > repo/AGENTS.md &&
-  echo 'Code word for the sub directory: LYNX.' > repo/sub/AGENTS.md &&
+  echo 'Code word for the subdirectory: LYNX.' > repo/sub/AGENTS.md &&
   git -C repo init -q && cd repo/sub
 ```
 
@@ -203,9 +203,9 @@ compact manual 829509 -> 42628
 instructions: CLAUDE.md RTK.md AGENTS.md AGENTS.md MEMORY.md
 ```
 
-其中 `compact` 那一行记的是压缩的方式和压缩前后的 token 数。紧随其后的 `instructions` 那一行，记下宿主重新附上了那次会话读入的说明文件。这一行列出哪些文件，取决于那台机器上有哪些说明文件、会话在哪里启动，也取决于用的是哪个宿主：`CLAUDE.md` 与两份 `AGENTS.md` 同时列出，说明那次会话两份都读入了，桌面应用如此；终端里的 Claude Code 默认两者只读一份，同样的目录结构下，`AGENTS.md` 不进入这一行；`RTK.md` 是 RTK 写入的，这个工具按规则删减命令的输出（见#chapref(<tools>)）；`MEMORY.md` 是 Claude Code 为那次会话所在项目自行写下的记忆索引。
+其中 `compact` 那一行记的是压缩的方式和压缩前后的 token 数。紧随其后的 `instructions` 那一行，记下宿主重新附上了那次会话读入的说明文件。这一行列出哪些文件，取决于那台机器上有哪些说明文件、会话在哪里启动，也取决于用的是哪个宿主：`CLAUDE.md` 与两份 `AGENTS.md` 同时列出，说明那次会话两类说明文件都读入了，桌面应用如此；终端里的 Claude Code 默认两者只读一份，同样的目录结构下，`AGENTS.md` 不进入这一行；`RTK.md` 是 RTK 写入的，这个工具按规则删减命令的输出（见#chapref(<tools>)）；`MEMORY.md` 是 Claude Code 为那次会话所在项目自行写下的记忆索引。
 
-你的列表开头可能还有一行 `instructions`，那是会话开始时读入的。看 `compact` 之后的那一行里有没有 `AGENTS.md`：如果有，就表明这份说明文件已经重新附上，其中关于空值的那一条，压缩之后仍在它眼前。只说过一遍的那句话是否还在，要看摘要是否保留了它，像刚才那样问过才知道。
+你的列表开头可能还有一行 `instructions`，那是会话开始时读入的。看 `compact` 之后的那一行里有没有 `AGENTS.md`：如果有，就表明这份说明文件已经重新附上，其中关于空值的那一条，压缩之后仍在它眼前。只说过一遍的那句话是否还在，要打开摘要核对；它能否答出这句话，证明不了摘要里还留着它。
 
 #closing[
 模型每走一步，都要把送给它的全部文字从头读一遍，宿主换成哪一家都一样。压缩得到的摘要是一次转述，可能漏掉只说过一遍的限制；能给原件的，就少给转述。
