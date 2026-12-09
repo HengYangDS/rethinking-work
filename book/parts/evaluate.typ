@@ -107,7 +107,7 @@ python3 model_ruler.py --case "$CASE" --check
 python3 model_ruler.py --case "$CASE" --ask 3
 ```
 
-`--score` 给自己写的查询打分，不调用模型。为 `values` 写一条查询，存为 `mine.sql`，筛选时只看公布时间，不看入库时间，然后运行：
+`--score` 给自己写的查询打分，不调用模型。为 `values` 写一条查询，存为 `mine.sql`，输出的列与缺值的写法照 `expected-values.csv`，筛选时只看公布时间，不看入库时间，然后运行：
 
 ```sh
 python3 model_ruler.py --case "$CASE" --task values --score mine.sql

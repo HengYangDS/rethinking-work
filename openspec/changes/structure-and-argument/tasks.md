@@ -53,10 +53,12 @@ the page budget constrains each later batch, and the sentences come last.
 - [x] 4.1 A colophon page at the end carries licence, edition, revision note, font rights and the release address;
       done when the contents page's footer holds none of them and the last page holds all.
 - [x] 4.2 The index stays three columns on one page, since two columns would cost a page the ceiling does not have,
-      and gains 带宽 and 核对清单, the two entries a reader looked for and could not find; its tool entries stay, as the
-      only page entry for the names that 表「各层和各类别的工具及其职能」 gives by chapter (ledger A7, 12-08); done
-      when the index is one page, 带宽 and 核对清单 point at their pages, and 五问 points at its definition and at the
-      chapter that lists the five questions.
+      and gains 带宽 and 核对清单, the two entries a reader looked for and could not find; the tool entries left after
+      `dd265f6` stay, as the only page entry for the names that 表「各层和各类别的工具及其职能」 gives by chapter
+      (ledger A7, 12-08), while the five that commit dropped (ast-grep, difftastic, jq, oasdiff, ripgrep) are reached
+      through that table, since five more lines would take the index past its page; done when the index is one page,
+      带宽 and 核对清单 point at their pages, and 五问 points at its definition and at the chapter that lists the five
+      questions.
 - [x] 4.3 Each 做法清单 card carries its number 1–16 in reading order, and the index's 做法清单 entry lists the sixteen
       by name, since the index sorts by pinyin and prints no number (ledger A8, 12-08); done when a check fails and
       names the card when a card carries no number, two cards carry one, or the numbers do not run in reading order.
@@ -87,8 +89,9 @@ the page budget constrains each later batch, and the sentences come last.
       the book holds no source entry for that research (A16, `5b98b0e`), with the book's answer and its cost: what
       cannot be priced is counted too, or nobody does it; done when the tension, the answer and the cost stand in one
       paragraph.
-- [x] 5.5 A table of team measures names what each measure can and cannot see; done when the team chapter carries the
-      table and cuts the passages the role chapter already states.
+- [x] 5.5 A table of team measures names what each measure can and cannot see; done when the chapter 怎样知道变好了
+      (`improve.typ`) carries the table. The passages it repeats from the role chapter were to be cut; the section
+      already held only one sentence pointing back, so there was none to cut (ledger, A-group review).
 - [x] 5.6 The redundancy of the second statement of advancement levels on pages 164–166 is removed and replaced by a
       plain statement of the load question; the grade names and the meaning of each level go with it, keeping only
       that growth widens what one can be relied on for and that appraisal reads direction, not items; done when the
@@ -130,8 +133,9 @@ the page budget constrains each later batch, and the sentences come last.
       groups each path uses; all three paths carry 交出去以后 and its 练三, so no part of the book is left out of every
       path. The preface's 起步, 成员 and 带领团队 readings agree with the table, and 起步 names 第九章 before 第十章.
 - [x] 6.7 The evaluation chapter carries three to five tasks with their standards written before the run, built on
-      the practice pack's `cases/historical-snapshot` data, and a promptfoo configuration; done when a reader can run
-      one and see it fail before it passes.
+      the practice pack's `cases/historical-snapshot` data; done when a reader can run one and see it fail before it
+      passes. The three are scored by the pack's own ruler; the pack's promptfoo configuration stays the general
+      example the chapter introduces, since promptfoo scores a model's output and these tasks score a query's rows.
 - [x] 6.8 The evaluation chapter assigns `CASE` before any printed command reads it: the ruler's two commands stand
       after the hands-on block that sets `PACK` and `CASE`; done when every command in the chapter reads only names
       the chapter has already set, in the order the page prints them.
@@ -182,8 +186,9 @@ the page budget constrains each later batch, and the sentences come last.
 - [x] 8.3 The new checks for part title pages, checklist numbering and practice fields pass, and each fails on a
       source that lacks its subject; done when both directions are seen in the test output.
 - [ ] 8.4 `just check` passes on the final head; done when format, prose and tests are green in one run.
-- [ ] 8.5 One reviewer who has not seen this Change reviews the whole change before the archive; done when its
-      findings are answered in code or in the design.
+- [x] 8.5 One reviewer who has not seen this Change reviews the whole change before the archive; done when its
+      findings are answered in code or in the design. Twelve defects and ten notes on 20128ca; each is answered in
+      the commit that follows it, and N4, N6 and N10 as its message says.
 
 The full proof runs once, on the archive head, as the landing procedure orders. The two panels of the re-measurement
 are dispatched and read by sessions that have not seen this Change; this Change stops at the frozen candidate.

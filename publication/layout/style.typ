@@ -146,7 +146,7 @@
     // A part's title page heads with the part, not with the chapter it follows.
     let open = if openings.len() > 0 { openings.last() }
     let mark = if marks.len() > 0 { marks.last() }
-    // The colophon closes the book: its page carries no running head.
+    // The colophon closes the book and belongs to no chapter: its head carries the book's title alone.
     let colophon = query(<colophon>).filter(before)
     let current = if colophon.len() > 0 { "" } else if open != none and (mark == none or open.location().page() >= mark.location().page()) {
       [#open.value.number#h(1em)#open.value.name]

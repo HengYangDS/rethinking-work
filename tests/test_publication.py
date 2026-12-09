@@ -82,14 +82,16 @@ def visual_lines(page, gap=None):
     return [text for _, text in page_pieces(page, gap)]
 
 
-def index_columns(page, columns, text_width, gutter):
-    """The index page's columns, read top to bottom, each entry joined to its pages.
+def index_entries(page, columns, text_width, gutter):
+    """The index page's entries, read column by column, each name joined to its pages.
 
     The index fills the text block, `text_width` pt wide, in `columns` columns `gutter` pt apart.
     A word joins the column it stands in. Within a column the foot of each word's ink places its
     line: a name and the digits of its pages sit on one line with their feet 1.1 pt apart, and the
-    next line of the index stands 11 pt on. A name too wide for one column runs on to the line after
-    it, which follows it in the same column, and its pages follow it there."""
+    next line of the index stands 11 pt on. A line continues the entry above it when that line
+    ends with the comma between two pages, or when it starts with a page and the line above ends
+    with a name; any other line starts an entry. The page's folio, which follows a line that ends
+    with a page, stands as a piece of its own."""
     width = (text_width - (columns - 1) * gutter) / columns
     words = page.findall(".//pdf:word", edition.NS)
     left = min(float(word.get("xMin")) for word in words)
@@ -107,7 +109,14 @@ def index_columns(page, columns, text_width, gutter):
                 lines.append([foot, word.text or ""])
             else:
                 lines[-1][1] += word.text or ""
-        found.append("".join(text for _, text in lines))
+        for _, text in lines:
+            after = found[-1] if found else ""
+            if found and (
+                after.endswith("，") or (text[:1].isdigit() and not after[-1:].isdigit())
+            ):
+                found[-1] += text
+            else:
+                found.append(text)
     return found
 
 
@@ -356,9 +365,18 @@ class PublicationInputs(edition.Edition):
         numbered = [checklist["name"] for checklist in checklists]
         unnumbered = [name for name in self.fact("card names") if name not in numbered]
         self.assertEqual(unnumbered, [], "cards without a number")
-        for place, checklist in enumerate(checklists, 1):
+        # The number a card prints, read from the page in reading order.
+        printed = [
+            int(number)
+            for page in self.pages()
+            for number in re.findall(
+                r"做法清单(\d+)：", "".join(visual_lines(page)).replace(" ", "")
+            )
+        ]
+        self.assertEqual(len(printed), len(checklists), "printed numbers against the cards")
+        for place, (checklist, number) in enumerate(zip(checklists, printed, strict=False), 1):
             with self.subTest(card=checklist["name"], page=checklist["page"]):
-                self.assertEqual(checklist["number"], place)
+                self.assertEqual(number, place)
         shared = sorted({name for name in numbered if numbered.count(name) > 1})
         self.assertEqual(shared, [], "cards that share a name")
 
@@ -464,9 +482,9 @@ class PublicationInputs(edition.Edition):
         colophon = self.fact("colophon page")
         declared = edition.declared()
         listed = [
-            column
+            entry
             for page in self.pages()[index["page"] - 1 : colophon - 1]
-            for column in index_columns(
+            for entry in index_entries(
                 page, declared["index columns"], declared["text width"], declared["index gutter"]
             )
         ]
@@ -476,10 +494,7 @@ class PublicationInputs(edition.Edition):
             pages = "，".join(str(page) for page in sorted({m["page"] for m in marks}))
             wanted = (sub or entry).replace(" ", "") + pages
             with self.subTest(entry=name):
-                self.assertTrue(
-                    any(wanted in column for column in listed),
-                    f"{wanted!r} in none of the index's {len(listed)} columns",
-                )
+                self.assertIn(wanted, listed, f"no index entry reads {wanted!r}")
 
     def test_practice_chapters_name_their_exercise_cases(self):
         start = self.fact("practice page")

@@ -15,8 +15,8 @@ chapter on the following page. The unnumbered closing group SHALL open on no suc
 #### Scenario: A part is added or removed
 
 - **WHEN** a numbered part is added to or removed from the reading order
-- **THEN** every part's number and every reference to a part follow the new order, and the counts check no longer
-  expects the former number of title pages.
+- **THEN** every part's number and every reference to a part follow the new order, and the title-page check requires
+  a title page of each numbered part without an edit at the check.
 
 ### Requirement: Checklists numbered in reading order
 
@@ -34,3 +34,20 @@ cards carry one number, or the numbers do not run in reading order.
 
 - **WHEN** a card carries no number, two cards carry one number, or a number is out of reading order
 - **THEN** a check fails and names the card.
+
+## MODIFIED Requirements
+
+### Requirement: Running heads name the chapter
+
+The edition SHALL head each page from the first chapter on with the label that the contents give the chapter,
+practice, appendix or closing section the page belongs to, and with its title. A numbered part's title page SHALL be
+headed with the part's number and name instead, and the colophon page, which belongs to no chapter, with the book's
+title alone.
+
+#### Scenario: A page is headed
+
+- **WHEN** the book is built
+- **THEN** each page from the first chapter on carries in its running head the book's title and the label and title of
+  the last chapter, practice, appendix or closing section that opens at or before it, a part's title page carries the
+  part's number and name in their place, the colophon page carries the book's title alone, and a check fails and
+  names the page whose head reads otherwise.

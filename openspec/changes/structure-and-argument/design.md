@@ -28,7 +28,8 @@ requirement: every reader must reach 88, not the mean alone.
 
 - No new example, case or number; where an argument needs evidence the record does not hold, it is written from
   sources the book already cites.
-- No change to the author's part names, to the six-property list, or to the book's register.
+- No change to the six-property list or to the book's register; the author's part names stand, except part six's
+  (Decision 12).
 - No reopening of the items the ledger classes C. Each has its reason: a recovery-and-replay section with duty
   alerting states how to re-run a period, which is a promise this edition cannot keep in the pages left; a
   tool-calling question in the evaluation pack belongs to the pack, not the book, and the pack changes on its own
@@ -82,9 +83,11 @@ practice-four answer space were not cut; they stay in the ledger as the next edi
 
 ### 4. The index takes its entries from marks
 
-The index keeps its one mechanism, marks in the text with declared sort keys. Twenty to thirty subject entries are
-drawn from 表 43 and the sixteen checklists, the checklists get their entries, and the low-value tool entries the
-target reader named are dropped. Two pages replace one, and 表 43 keeps the same entries as the index.
+The index keeps its one mechanism, marks in the text with declared sort keys. Subject entries are drawn from 表 43
+and the sixteen checklists, the checklists get their entries, and five low-value tool entries the target reader named
+are dropped. The index stays one page in three columns: two columns or a second page would cost a page the ceiling
+does not have (review A7). The check compares each printed entry whole, name and pages, so an entry cannot pass as
+part of a longer one (带宽 inside 认知带宽).
 
 ### 5. A colophon page
 
@@ -100,18 +103,21 @@ and a check, not new prose.
 
 ### 7. The argument additions are written from what the book already holds
 
-The organisation the title promises is answered on the page where the book turns from a person to a group, and again
-where it turns from a group to the reader. Responsibility's split against the classic principle is stated as a
-condition, not as a rule: what a criterion must satisfy before a team may hold someone to it. A goal form is a
-five-line card a team can fill in. Paying by attainment is set against the evidence the book already cites on
-motivation, and the two are kept as a tension the team resolves, not as a verdict. Team measures get a table that
-names what each measure can and cannot see.
+The organisation the title promises is bounded once, where the book first names it (chapter 1): the book reaches
+as far as the four conditions can say, and the design above the team does not rest on it (review A13; the account
+owed upwards was withdrawn, since it argued that layer). Responsibility's split against the classic principle went
+with that boundary; what stands is an attribution check, putting another person in the same arrangement, and
+appraisal set apart from reward as two steps (A14). A goal form is a five-line card a team can fill in. Paying by
+attainment is set against the view that reward crowds out interest, stated in general terms since the book holds no
+source entry for that research (A16), with the book's answer and its cost, kept as a tension the team resolves, not
+as a verdict. Team measures get a table that names what each measure can and cannot see.
 
 ### 8. Practice groups state goal, time and completion
 
 Each of the four groups opens with a line: what skill it builds, how long it takes, and what a reader can do when it is
 done. Appendix A gains one closing exercise that uses a real task from the reader's own week: write a delegation with
-the five questions, check the result with a checklist, write the handoff with the five fields, and hand it to a
+the five questions, check the result with a checklist, write the handoff with the six items of the scheduled-run
+chapter's handoff note, and hand it to a
 colleague to follow from the artefacts alone.
 
 ### 9. The measurement is run by sessions that have not seen this Change
@@ -136,6 +142,15 @@ six's second chapter; the form the review ledger first proposed for it, the thre
 runs against the book's rule of stating its positions without defensive qualification; and the book stands at its
 200-page ceiling, which the paragraph split alone pushed to 201 until a one-line merge returned it. The part of
 review item A3's estimated gain that rests on the added pages is given up.
+
+### 12. Part six is named 人本身
+
+Part six was named 人, two characters from part two's 一个人; in the contents the two entries stood a page apart and
+read as one word cut short, the near-identical pair review item A1 names. The proposal answered it with pages for
+part six instead of a new name, and Decision 11 gives part six no pages, so the editor renamed it under the author's
+standing delegation (12-09, `ab4879d`): 人本身 is the phrase the preface already used for the part, every reference
+prints 第六部, and the mirror 一个人 / 一群人 that Decision 1 keeps is untouched. The author can restore 人 with one line
+in `book/manuscript.typ`.
 
 ## Risks / Trade-offs
 
