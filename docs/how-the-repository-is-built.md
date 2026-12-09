@@ -1,0 +1,129 @@
+---
+subject: rethinking-work:repository-build
+role: how-to
+state: active
+relations:
+  canonical_for: how the repository builds and delivers its edition
+---
+
+# How this repository is built
+
+This page states the path from source to a delivered edition, and why each step is held where it is. It is written for
+a reader who wants the pattern rather than the book. [README.md](../README.md) owns where each kind of source lives,
+[CONTRIBUTING.md](../CONTRIBUTING.md) the editing journey, and [edition acceptance](publication-acceptance.md) what a
+candidate must pass; this page joins them and adds nothing they do not already require.
+
+## One publication, one path
+
+The repository holds one Chinese publication and its teaching inputs, not a workstation setup and not a publishing
+engine. Its dependency path is one line:
+
+```text
+book/metadata.typ + publication/layout/ + book/manuscript.typ + diagrams/*.typ
+    -> book/main.typ -> candidate PDF -> qualification -> reader delivery
+```
+
+Each term has one owner: title, author and the edition's declared facts in `book/metadata.typ`; every length, face and
+spacing rule in `publication/layout/style.typ`; the parts, chapters and reading order in `book/manuscript.typ`; the
+figures' editable sources in `diagrams/`. A contribution changes the source that owns the reader's difficulty and then
+its consumers, which is why [CONTRIBUTING.md](../CONTRIBUTING.md) asks for the owner first and a global search later.
+
+The native task interface is `publication/justfile`; it is the one place the build's commands are written.
+
+## The toolchain is declared once
+
+`.config/mise/config.toml` declares the tools and its lock binds their releases, including the Typst that compiles the
+book and the Python line the tests and the practice pack run on. Homebrew owns what the tasks must inspect rather than
+declare: Poppler, through `publication/brewfile`, whose exact version is deliberately not locked.
+
+Everything that can change a page's bytes is pinned by checksum: the Typst packages the layout imports
+(`publication/supply/typst-packages.sha256`) and the faces the body, headings and code are set in
+(`publication/supply/*-faces.sha256`). The reason is narrow: another release of the same face, or a face fetched from
+another source, changes wrapping and the page count from identical source. A test holds the built PDF to the declared
+faces, and a test fails when the compile reads a package file that the manifest does not pin.
+
+## The edition's identity comes from Git
+
+`VERSION` owns the version number and nothing else does. `edition_inputs` in `publication/justfile` derives the
+edition's identity once, for every compile, test and archive: a checkout at the commit a signed tag `v<VERSION>` names,
+with no tracked file changed, is that version's release edition, dated by the tag; any other build is a draft, named
+and dated by its commit. No date is written by hand, and the cover, the PDF's file name and both reader notes of the
+edition archive therefore state what the tag states.
+
+## A build is not an acceptance
+
+Four states are kept apart on purpose, and the repository says so in as many words: source, a passing proof, an
+accepted edition, and a published release.
+
+- **Source.** `just --justfile publication/justfile build` compiles a candidate into ignored `build/artifacts/`. A
+  successful compile proves that the source compiles.
+- **The proof.** `.ethos/profile.toml` declares the gates the full proof runs, the tests among them. Both peers run the
+  same proof and also build the edition's artifacts on every push: GitHub on its hosted macOS runner, GitLab on the
+  owner's local macOS runners. Each peer verifies independently; a passing job is the proof, or the artifacts, at that
+  commit on that platform, and it does not certify typography or approve an edition.
+- **Acceptance.** [Edition acceptance](publication-acceptance.md) states what a candidate must pass before delivery:
+  the meaning checked against the run records, every changed page looked at, reader notes read, and — for the release
+  edition — the error-rate sample that the regulation and CY/T 266 set. These are judgements, made by people from the
+  artifact's own bytes.
+- **Delivery.** A release is published, archived and sent, in that order, and each step is checked against the remote
+  by the receipt or the checksum it produced.
+
+The separation is what keeps a green pipeline from standing in for a read page.
+
+## What the tests hold, and how they read
+
+The document checks read one build of the book per test process: `tests/edition.py` compiles the PDF once and
+evaluates every document fact the checks read in one `typst eval` beside it, and each check reads the PDF at most
+once. A check that lays the book out again fails on its own CPU budget, so a cheap test stays cheap.
+
+[tests/README.md](../tests/README.md) lists what each module holds: identity and navigation, layout and line breaking,
+the reader's first page against `book/metadata.typ`, chapter references, the practice pack, the printed shell blocks,
+and the acceptance records. `test_front_door.py` is the reason the README's first section cannot drift from the
+edition's declared title, author, release address and archive names.
+
+## The review record is a gate
+
+`publication/acceptance/reviews.toml` records, for each head, the reviews of the printed commands and prose against
+the run records, the readings of changed passages, and the release reading of the PDF at its SHA-256.
+`tests/test_acceptance.py` fails a head whose `book/`, `exercises/` or reader-note tree no recorded review covers. The
+reviewers change nothing; their findings stay in their own evidence folder and the record keeps the declared fields
+only. That is how a review becomes a fact the proof can read instead of a message somebody remembers.
+
+## Release
+
+The steps are in [edition acceptance](publication-acceptance.md#release); this is the shape they take.
+
+1. In a lane: set `VERSION`, give it a dated section in `CHANGELOG.md`, record the reviews, complete the release
+   Change's tasks and archive the Change.
+2. Read the release PDF at that head and record the reading; it replaces the previous release's entry.
+3. Prove the head, land it on `dev`, publish `dev` and then `main` to both peers.
+4. Tag it: `ethos land --release` writes the signed `v<VERSION>`; a clean checkout of that tag builds the release
+   edition.
+5. Build the edition archive from the tag and create the release on both forges; read both attachments back by their
+   SHA-256.
+6. Note on the previous release's pages that this edition supersedes it, deliver the archive beside the earlier
+   editions, and retire the lane once both peers' jobs are green.
+
+Publishing `main`, a tag and a release need the owner's word each time; landing a proved lane on `dev` does not.
+
+## Reading pages while revising
+
+A revision that moves text from one page to another is judged on the built PDF, and the pages it moves are counted
+before anything is re-read. `just --justfile publication/justfile diagnostics` prints, for the candidate, one row per
+chapter — its first and last page, its page count and the body lines on its last page — and the five layout rules that
+`test_layout.py` checks, from one evaluation of the book.
+
+The ledger's `row N` is the ledger's row, not the printed chapter number: the practice chapters, the closing and the
+appendices count as rows. Saved ledgers let a later build print only the chapters whose page count or last-page line
+count changed.
+
+The report is a reading aid. It does not replace `test`, it does not judge a page's look, and a clean report is not an
+accepted page.
+
+## The limits this repository states
+
+- An independent-machine PDF build is unqualified, including the supply's own fonts.
+- A passing build or job is not reader approval or publication.
+- A report from the page diagnostics is not a substitute for the layout test or a page's visual review.
+- The publication preserves exact signed Git objects and verifies each remote separately; equal source does not mean
+  identical CI, reviews or release records on two peers.

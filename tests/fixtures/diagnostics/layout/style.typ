@@ -1,0 +1,20 @@
+// The page diagnostics' own fixture: the lengths and marks the reports read, and no rule of the edition's layout.
+// A length here is the fixture's, not the book's; the reports must read every one of them from this file.
+
+#let body-size = 10pt
+#let body-line = 16pt
+#let space = 4pt
+#let open-most = 0.5em
+#let split-least = 3 * body-line
+#let whole-allowance = 2 * body-line
+#let measure-chars = 20
+#let closing-marks = "。，、；：？！）」』”’"
+
+// A chapter begins here: the report reads the mark, and the page's first body line names the row.
+#let chapter(body) = [#metadata(none)<chapter-navigation>#body]
+
+// A marked block: it may not be split below split-least on either page.
+#let whole-block(body) = [#metadata(none)<block-start>#body#metadata(none)<block-end>]
+
+// A block that opens the next page: the page before it may not be left short.
+#let lead-in(body) = [#metadata("lead-in")<lead-in>#body]

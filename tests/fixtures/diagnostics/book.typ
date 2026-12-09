@@ -1,0 +1,38 @@
+// A three-chapter fixture for the page reports: `--input seeded=true` adds one violation of each rule the reports
+// check. The page is small, so that the fixture's few lines reach a page break where the test puts it.
+#import "layout/style.typ": *
+
+#let seeded = sys.inputs.at("seeded", default: "false") == "true"
+
+#set page(width: 220pt, height: 200pt, margin: 20pt, numbering: "1", header: [fixture])
+#set text(size: body-size, font: ("Songti SC", "PingFang SC", "Noto Serif CJK SC", "Libertinus Serif"))
+#set par(leading: body-line - body-size, spacing: space, first-line-indent: 0pt, justify: false)
+
+#chapter[= 第一章 甲]
+第一章的第一行正文。
+第一章的第二行正文。
+
+#pagebreak()
+#chapter[= 第二章 乙]
+第二章的正文。
+#if seeded [
+  #par[前一行文字。#linebreak()中。]
+]
+
+#pagebreak()
+#chapter[= 第三章 丙]
+第三章的正文。
+#if seeded [
+  #pagebreak()
+  甲甲甲甲甲甲甲甲#linebreak()乙乙乙乙乙乙乙乙#linebreak()丙丙丙丙丙丙丙丙#linebreak()丁丁丁丁丁丁丁丁#linebreak()戊戊戊戊戊戊戊戊#linebreak()己己己己己己己己#linebreak()庚庚庚庚庚庚庚庚#linebreak()辛辛辛辛辛辛辛辛#linebreak()壬壬壬壬壬壬壬壬#linebreak()癸癸癸癸癸癸癸癸#linebreak()子子子子子子子子
+  #raw("one\ntwo\nthree\nfour\nfive\nsix", block: true, lang: "text")
+
+  #pagebreak()
+  丑丑丑丑丑丑丑丑#linebreak()寅寅寅寅寅寅寅寅#linebreak()卯卯卯卯卯卯卯卯#linebreak()辰辰辰辰辰辰辰辰#linebreak()巳巳巳巳巳巳巳巳#linebreak()午午午午午午午午#linebreak()未未未未未未未未#linebreak()申申申申申申申申#linebreak()酉酉酉酉酉酉酉酉#linebreak()戌戌戌戌戌戌戌戌#linebreak()亥亥亥亥亥亥亥亥
+  #whole-block[甲乙丙丁#linebreak()戊己庚辛#linebreak()壬癸子丑#linebreak()寅卯辰巳]
+
+  #pagebreak()
+  短页只有一行。
+  #pagebreak()
+  #lead-in[接下页的引导]
+]

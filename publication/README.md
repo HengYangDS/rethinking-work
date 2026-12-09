@@ -114,3 +114,13 @@ insets are multiples of `space`. A full-page look follows any change of the rhyt
 
 The contents group the chapters by the parts that `book/manuscript.typ` declares; no title or page number is copied by
 hand.
+
+## Page diagnostics
+
+[diagnostics/page-diagnostics.py](diagnostics/page-diagnostics.py) reports a built candidate's pages: one ledger row
+per chapter, the free body lines a page has left, the paragraph tails that would give up a line, and the five layout
+rules `test_layout.py` checks, from one evaluation of the book. `just --justfile publication/justfile diagnostics`
+prints the ledger and the rules together. The ledger's `row N` is the ledger's row — the practice chapters, the
+closing and the appendices count — not the printed chapter number. The report is a reading aid; it is not a substitute
+for `test`. How the repository builds and delivers the edition, and where each step is held, is
+[one page](../docs/how-the-repository-is-built.md).
