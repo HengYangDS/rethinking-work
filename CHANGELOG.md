@@ -83,6 +83,11 @@ itself claim editorial acceptance.
   (2.81 per 10,000 against a bar of 1.0); nineteen places are corrected, and the figure-placement kind too: the seven
   figures that stood before the paragraph naming them now follow it (`openspec/changes/sample-corrections/`,
   `build/evidence/error-rate-sample/run-bb54480/`).
+- A fresh sample of the corrected text counted 11 entries at 14.4 points over 100,878 layout characters (1.43 per
+  10,000 against a bar of 1.0) at 11 places; each is corrected: two cache fractions in the form of the multipliers
+  beside them, two 顿号 between conditional clauses, the compaction check, the tool-call lead-in, the memory-clue
+  date, the two read-only settings named apart, the probe sentence's scope, the figure-8 reference, a question's
+  punctuation, and 「只有委托不同」 (`build/evidence/error-rate-sample/run-b24d648/`).
 - The error-rate sample of the frozen candidate is settled, and its three counted errors are corrected
   (`build/evidence/freeze-candidate-20261205/sample/`). Ten readers in two families read 100,878 layout characters
   and reported 136 points; twelve judges and a third family answered 397 verdicts, 13 yes. Three places count, each

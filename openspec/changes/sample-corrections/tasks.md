@@ -18,3 +18,12 @@ Scope: the counted places of the 0.2.12 pre-release sample at `bb54480`
       found at them.
 - [ ] 2.3 A fresh draw of the corrected text is read by the sample stage before the edition qualifies; done when its
       result is recorded, in this Change or a named successor.
+
+## 3. Round 2
+
+- [x] 3.1 The eleven counted places of the `b24d648` sample are corrected as the design lists them; done when every
+      replacement applies exactly once (`run-b24d648/corrections-round2.py`).
+- [ ] 3.2 The lane head builds a 200-page-or-shorter PDF; done when `pdfinfo` and the compiler's stderr are read from
+      that build.
+- [ ] 3.3 A fresh draw of the corrected text is read by the sample stage; done when its result is recorded in this
+      Change or a named successor.
