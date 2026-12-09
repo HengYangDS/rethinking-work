@@ -55,7 +55,7 @@ the page budget constrains each later batch, and the sentences come last.
       only page entry for the names that 表「各层和各类别的工具及其职能」 gives by chapter (ledger A7, 12-08); done
       when the index is one page, 带宽 and 核对清单 point at their pages, and 五问 points at its definition and at the
       chapter that lists the five questions.
-- [ ] 4.3 Each 做法清单 card carries its number 1–16 in reading order, and the index's 做法清单 entry lists the sixteen
+- [x] 4.3 Each 做法清单 card carries its number 1–16 in reading order, and the index's 做法清单 entry lists the sixteen
       by name, since the index sorts by pinyin and prints no number (ledger A8, 12-08); done when a check fails and
       names the card when a card carries no number, two cards carry one, or the numbers do not run in reading order.
 - [x] 4.4 Figure 2 stands as two columns with its three criteria named in the caption (the publisher's alternative to a
@@ -105,7 +105,7 @@ the page budget constrains each later batch, and the sentences come last.
 
 - [x] 6.1 The team lead's path is named in the preface and carried by part five and the fourth practice group; done
       when the path names its chapters and part five serves it without a detour.
-- [ ] 6.2 Each of the four practice groups states its goal, its time and its completion mark (all four since
+- [x] 6.2 Each of the four practice groups states its goal, its time and its completion mark (all four since
       `9418a44`); done when the three are declared as fields of the practice chapter and printed from there, and a
       check reads the declaration and fails, naming the group, when one is missing.
 - [x] 6.3 Appendix A closes with one exercise that joins delegation, checking and handoff on a task from the reader's
@@ -171,7 +171,7 @@ the page budget constrains each later batch, and the sentences come last.
       warning, and `tests/test_layout.py` passes in a host ticket on this head.
 - [ ] 8.2 The commands review and the reading of the changed passages are recorded in
       `publication/acceptance/reviews.toml`; done when `tests/test_acceptance.py` passes.
-- [ ] 8.3 The new checks for part title pages, checklist numbering and practice fields pass, and each fails on a
+- [x] 8.3 The new checks for part title pages, checklist numbering and practice fields pass, and each fails on a
       source that lacks its subject; done when both directions are seen in the test output.
 - [ ] 8.4 `just check` passes on the final head; done when format, prose and tests are green in one run.
 - [ ] 8.5 One reviewer who has not seen this Change reviews the whole change before the archive; done when its

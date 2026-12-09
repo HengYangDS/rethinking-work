@@ -452,23 +452,25 @@
 #let card(title, body, number: none) = flow-block(mark: <card>, above: par-space, below: par-space, most: whole-height + par-space)[
   #block(sticky: true, above: 0pt, below: par-space,
     strong(if number == none { title } else { [做法清单 #number#h(0.4em)：#title] })) <card-title>
+  #metadata(plain-text(title))<card-name>
   #{ if number != none { idx("做法清单", sub: plain-text(title)) } else {
     let (kind, ..name) = plain-text(title).split("："); if name.len() > 0 { idx(kind, sub: name.join("：")) } } }
   #body
 ]
-// The sixteen checklists are numbered in reading order, 1 to 16. The names are declared here once: a card takes its
-// number from this list, so a card that is renamed, added or moved without the list stops the build instead of
-// printing a number that no longer matches the reading order.
-#let checklist-names = (
-  "拆一个差异", "时点查询", "核对谁是谁", "报告一项检查", "选一个来源",
-  "读一份报告", "哪些交给程序", "写一份工具说明", "选档位",
-  "核验一个结果", "写一份委托", "查错",
-  "责任", "写一份汇报", "评审与分歧", "留什么，留在哪",
-)
+// A 做法清单 card takes its number from its place in the reading order: inserting, removing or moving a card renumbers
+// every later one, with no number written at a card. The mark gives the checks each card's name; the count gives the
+// back matter the number of cards.
+#let checklist-count = counter("checklist")
 #let checklist(name, body) = {
-  let at = checklist-names.position(it => it == plain-text(name))
-  if at == none { panic("checklist: " + repr(name) + " is not one of the sixteen") }
-  card(name, body, number: at + 1)
+  checklist-count.step()
+  [#metadata((name: plain-text(name)))<checklist>]
+  card(name, body, number: context checklist-count.get().first())
+}
+// A practice group's plan: roughly how long the group takes and the mark by which a reader knows it is done. The goal
+// is the chapter's lead. Declared here, printed as one paragraph, and read by the checks from the mark.
+#let practice-plan(time: none, done: none) = {
+  if time == none or done == none { panic("practice-plan: time and done are both required") }
+  [#metadata((time: plain-text(time), done: plain-text(done)))<practice-plan>#time。做完的标准是#done。]
 }
 #let note(title, body) = flow-block(width: 100%, fill: tint, mark: <sample-box>,
   stroke: (left: 1.5pt + slate), inset: (x: 3 * space, y: 2.5 * space), above: 3 * space, below: 3 * space)[
