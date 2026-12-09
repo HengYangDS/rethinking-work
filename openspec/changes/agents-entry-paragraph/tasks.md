@@ -17,8 +17,10 @@ light work; the full proof runs as the child of one host ticket.
 
 ## 2. Qualification
 
-- [ ] 2.1 The light gates pass on the committed head, and the audit there reports no `agents-entry` gap; done when
-      each gate's own reading and that audit are recorded.
+- [x] 2.1 The light gates pass on the committed head, and the audit there reports no `agents-entry` gap; done when
+      each gate's own reading and that audit are recorded. Done 2026-12-10 02:20: all 12 readiness gates pass on
+      `18f4290`, the whole check 35.9 s at 1.14 cores (`light-gates/check-18f4290.txt`); the audit there reports
+      verdict `pass` with no paradigm gap and no required gap (`paradigm-audit-18f4290.json`).
 - [x] 2.2 One reviewer that has not seen the change reviews its whole diff; done when each finding is answered in the
       change or declined here with its reason. Done 2026-12-10 01:36: nine findings, five should-fix and four nits,
       each answered in the change, none declined (`build/evidence/agents-entry-paragraph/review-07a866f.md`).
