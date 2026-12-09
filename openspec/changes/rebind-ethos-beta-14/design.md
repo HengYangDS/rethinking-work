@@ -1,12 +1,13 @@
 ## Context
 
 See [proposal.md](proposal.md). The move follows the lane order of the 0.2.0-beta.11 and 0.2.0-beta.12 binds: bind
-the release in the lane, prove the archived head, land, and publish `dev`. The accepted branch's declaration decides
-which runtime a plain `hook install` selects: that call follows the accepted pin. A lane that binds another
-release before it lands names it with `--runtime` and a `--reason`, which records a receipt for the departure;
-the receipt closes once the accepted branch declares the same release. The repository's
-table took its URLs from `version` and named two platforms with no checksum; the release's own declaration names
-three platforms, each with its checksum.
+the release in the lane, prove the archived head, land, and publish `dev`. ETHOS follows an accepted branch's pin,
+and keeps a receipt for a lane that departs from it, only when that pin is the `github:HengYangDS/ethos` form
+(`adapters/repo/runtime/pin_selection.py`, the same in 0.2.0-beta.13 and 0.2.0-beta.14). This repository declares
+the `[tools."http:ethos"]` table, which ETHOS reads as the earlier form: a plain `hook install` leaves the
+selection where it is, and a lane's `hook install --runtime <dir> --reason <text>` moves it without a receipt. The
+repository's table took its URLs from `version` and named two platforms with no checksum; the release's own
+declaration names three platforms, each with its checksum.
 
 ## Goals / Non-Goals
 
@@ -22,6 +23,8 @@ three platforms, each with its checksum.
 - Changing the book, its tests, gates or declared commands.
 - Answering the new obligations here: each changes a file that readers or agents read first.
 - Moving the hosted jobs' own Mise version or any other locked tool.
+- Moving the declaration to the `github:HengYangDS/ethos` pin form: the release's own published declaration, which
+  this Change copies, uses the `http:ethos` table.
 
 ## Decisions
 
@@ -35,9 +38,10 @@ three platforms, each with its checksum.
 - Lock with `mise lock http:ethos --platform linux-arm64,linux-x64,macos-arm64`, so that ETHOS alone gains the third
   platform and the other tools' entries stay as they are. The lock keeps its format version.
 - Bind from the lane with the locked console's `hook install --runtime <0.2.0-beta.14 runtime> --reason <text>`,
-  which records the successor receipt and keeps the replaced selection as `ROLLBACK`; then read the `CURRENT` and
-  `ROLLBACK` selections and `ethos status`. Reason: one installed runtime decides every lane of the family, and the
-  gates of this lane must run the release it declares.
+  which keeps the replaced selection as `ROLLBACK`; then read the `CURRENT` and `ROLLBACK` selections and
+  `ethos status`. Reason: one installed runtime decides every lane of the family, and the gates of this lane must run
+  the release it declares. Under the `http:ethos` table the call leaves no receipt, so the selection rests on the
+  `CURRENT` file until the next explicit call.
 - Regenerate the pipelines only if `ethos lane project --check` reports drift under the new runtime.
 
 ## Risks / Trade-offs
