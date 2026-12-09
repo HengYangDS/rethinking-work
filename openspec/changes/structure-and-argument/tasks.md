@@ -7,10 +7,10 @@ the page budget constrains each later batch, and the sentences come last.
 
 ## 1. Evidence complete
 
-- [ ] 1.1 The twelve first-round opinions are in `build/evidence/panel-20261206/` and the ledger carries all of them;
+- [x] 1.1 The twelve first-round opinions are in `build/evidence/panel-20261206/` and the ledger carries all of them;
       done when `panel-1/round1` and `round2` and `panel-2/round1` and `round2` each hold their six files, the ledger's
       totals read the twelve (mean 85.63), and no opinion's item is missing from its A, B or C rows.
-- [ ] 1.2 Every ledger row is a task below, or a line under the design's Non-Goals with its reason; done when all
+- [x] 1.2 Every ledger row is a task below, or a line under the design's Non-Goals with its reason; done when all
       twenty-seven A rows, twenty-five B rows and eleven C rows are accounted for and none is unaccounted for.
 
 ## 2. Skeleton
@@ -18,7 +18,7 @@ the page budget constrains each later batch, and the sentences come last.
 - [x] 2.1 Each numbered part opens on a title page with its number, its name, the sentence that says what the part
       asks, its chapter span and a reading hint; done when the built PDF shows the page before each part's first
       chapter carrying those five and not the first chapter's title, and the contents give the part's page.
-- [ ] 2.2 Part three's title page carries the map from the six properties to the chapters, and catalogue material that
+- [x] 2.2 Part three's title page carries the map from the six properties to the chapters, and catalogue material that
       Appendix C repeats leaves `book/parts/tools.typ`; done when the tools chapter holds no list that Appendix C
       states, and the title page maps the six properties to chapters. Measured at `12b459d` (review
       `REVIEW-a2-12b459d.md`): the part is 52 pages, the same as at `6ba63ad` — the tools chapter's body is one page
@@ -31,54 +31,60 @@ the page budget constrains each later batch, and the sentences come last.
       is one sentence a reader can follow.
 - [x] 2.5 The afterword no longer denies that a part is arranged by tool layer where the book says it is; done when the
       afterword and part three agree, read against each other.
-- [ ] 2.6 The afterword compresses to half a page, keeping only the practices the book excludes and when to reconsider
-      each; done when the three summaries the preface, closing and afterword now share read as one each.
+- [x] 2.6 The afterword keeps its one page: half a page saves none, since Appendix A opens on a new page, and its
+      定下的做法 paragraph is the book's only statement of 先约化，再推演 (ledger A22, withdrawn on measurement,
+      12-08); done when the afterword is one page and still carries that paragraph.
 
 ## 3. Page budget
 
-- [ ] 3.1 The cuts land before the additions that remain: the afterword's half page, the advancement-level restatement
-      on pages 164–166, and the sparse pages merged back (166 into 165 after the Laozi quotation goes, 190's table
-      continuation, 41 and 128 into the page before each). The six named passages — merged repeated examples,
-      condensed product runs, the tighter Appendix D table, the practice-four answer space, the two interface
-      transcripts, the Appendix A installation passage — are recorded as landed in the measured 200-page head and
-      are read page by page as the build is checked; done when the build after this batch reads 197 pages or fewer,
-      which funds the four pages still to be added.
+- [ ] 3.1 The cuts land before the additions that remain. Settled: the advancement-level restatement (A18, space
+      within its page), the afterword (A22, withdrawn) and the sparse pages (A23, measured at none). The per-chapter
+      ledger of 12-08 shows no shrink yet in the Appendix D table (about 1.5 pages) or the practice-four answer space
+      (about 1.2); these two, and any further compression, are read page by page as the build is checked; done when
+      the build after this batch reads 197 pages or fewer, which funds part six and the closing (2.3) and the
+      evaluation tasks (6.7), or the shortfall goes to the owner with the scope it leaves.
 - [ ] 3.2 Each later batch returns the pages it adds; done when the build after each batch in groups 4–7 reads 200
       pages or fewer, and the final build does too.
 
 ## 4. Apparatus
 
-- [ ] 4.1 A colophon page at the end carries licence, edition, revision note, font rights and the release address;
+- [x] 4.1 A colophon page at the end carries licence, edition, revision note, font rights and the release address;
       done when the contents page's footer holds none of them and the last page holds all.
-- [ ] 4.2 The index runs two columns over two pages, with twenty to thirty subject entries drawn from 表「核对清单」 and the
-      checklists, the six working words the publisher named (口径, 审阅, 尺子, 检查点, 带宽, 六问), the checklists'
-      entries and no low-value tool entries; done when 表「核对清单」 and the index name the same entries, the index's page
-      count reads two, and no entry names a page where its term does not stand (五问 points at its definition and
-      at the chapter that lists the five questions; page numbers move with pagination, so the check reads the printed
-      pages of the head it runs on).
-- [ ] 4.3 Each 做法清单 card carries its number 1–16 and an appendix table lists the sixteen by number and name; done when the appendix table and the text
-      give the same sixteen and fails on a card without a number or two cards with one.
+- [x] 4.2 The index stays three columns on one page, since two columns would cost a page the ceiling does not have,
+      and gains 带宽 and 核对清单, the two entries a reader looked for and could not find; its tool entries stay, as the
+      only page entry for the names that 表「各层和各类别的工具及其职能」 gives by chapter (ledger A7, 12-08); done
+      when the index is one page, 带宽 and 核对清单 point at their pages, and 五问 points at its definition and at the
+      chapter that lists the five questions.
+- [ ] 4.3 Each 做法清单 card carries its number 1–16 in reading order, and the index's 做法清单 entry lists the sixteen
+      by name, since the index sorts by pinyin and prints no number (ledger A8, 12-08); done when a check fails and
+      names the card when a card carries no number, two cards carry one, or the numbers do not run in reading order.
 - [x] 4.4 Figure 2 stands as two columns with its three criteria named in the caption (the publisher's alternative to a
       split, which the page budget could not fund), figure 7 is redrawn as a comparison of when each way applies and
       what it watches, figure 9 is cut with its source, and the figure type is set one step up; done when every label
       reads at print size and none of the three repeats the text beside it. Measured in the 200-page build of
       2026-12-08: box titles 9.5 pt, detail and arrow labels 8.5 pt, body text 10.5 pt.
-- [ ] 4.5 The long restatements on pages 170 and 179 become a table or a list, and the six identical chapter closers
-      become at most three; done when no closing repeats its neighbours' form and the two passages read as lists.
+- [x] 4.5 The closing's restatement of the four predecessors reads as a list, and the six identical 「会换」 closers
+      are gone; the 带领 passage in chapter 30 stays prose, since it carries the turn from the three points of
+      responsibility to leading, which a list would flatten (ledger A21, 12-08); done when the four predecessors stand
+      as a list and no chapter closes with 「会换」.
 
 ## 5. Argument
 
-- [ ] 5.1 The organisation the title promises is answered where the book turns from one person to a group and again
-      where it turns back to the reader; done when each turn carries its answer in one to three paragraphs.
-- [ ] 5.2 Responsibility's split against the classic principle is stated as the conditions a criterion must satisfy,
-      and an attribution check separates appraisal from reward as two successive steps; done when the section names
-      the principle, states the split, gives the conditions, and a reader can point at the step that checks
-      attribution and at the step that sets appraisal apart from reward.
-- [ ] 5.3 A goal form a team can write (five lines) and an attainment scale read as a whole judgement; done when a
+- [x] 5.1 The organisation the title promises is bounded where the book first names it: page 7 separates the team
+      from the organisation and states that the design above the team does not rest on this book; the account owed
+      upwards is withdrawn, since it argues that layer (ledger A13, 12-09); done when page 7 carries the boundary and
+      no later chapter argues the layer it declines.
+- [x] 5.2 An attribution check (put another person in the same arrangement: does the same fault recur?) and
+      appraisal set apart from reward as two successive steps; the statement against the classic principle goes with
+      A13's boundary (ledger A14); done when a reader can point at the step that checks attribution and at the step
+      that sets appraisal apart from reward.
+- [x] 5.3 A goal form a team can write (five lines) and an attainment scale read as a whole judgement; done when a
       reader can copy the form from the page.
-- [ ] 5.4 Paying by attainment is set against the evidence on motivation the book already cites; done when the tension
-      is stated and the resolution is left to the team with its cost.
-- [ ] 5.5 A table of team measures names what each measure can and cannot see; done when the team chapter carries the
+- [x] 5.4 Paying by attainment is set against the view that reward crowds out interest, stated in general terms since
+      the book holds no source entry for that research (A16, `5b98b0e`), with the book's answer and its cost: what
+      cannot be priced is counted too, or nobody does it; done when the tension, the answer and the cost stand in one
+      paragraph.
+- [x] 5.5 A table of team measures names what each measure can and cannot see; done when the team chapter carries the
       table and cuts the passages the role chapter already states.
 - [x] 5.6 The redundancy of the second statement of advancement levels on pages 164–166 is removed and replaced by a
       plain statement of the load question; the grade names and the meaning of each level go with it, keeping only
@@ -97,15 +103,18 @@ the page budget constrains each later batch, and the sentences come last.
 
 ## 6. Readers and practice
 
-- [ ] 6.1 The team lead's path is named in the preface and carried by part five and the fourth practice group; done
+- [x] 6.1 The team lead's path is named in the preface and carried by part five and the fourth practice group; done
       when the path names its chapters and part five serves it without a detour.
-- [ ] 6.2 Each of the four practice groups states its goal, its time and its completion mark; done when a check reads
-      the three from each group's opening and fails on the one that lacks them.
-- [ ] 6.3 Appendix A closes with one exercise that joins delegation, checking and handoff on a task from the reader's
+- [ ] 6.2 Each of the four practice groups states its goal, its time and its completion mark (all four since
+      `9418a44`); done when the three are declared as fields of the practice chapter and printed from there, and a
+      check reads the declaration and fails, naming the group, when one is missing.
+- [x] 6.3 Appendix A closes with one exercise that joins delegation, checking and handoff on a task from the reader's
       own week; done when the exercise names its artefacts and its successor can follow it alone.
-- [ ] 6.4 The gaps the readers named in the practice pack are closed: practice two names the memory chapter, practice
-      one's fourth answer matches the output, and the pack's check skips a missing optional tool instead of failing;
-      done when the pack's checks pass on a machine without that tool and the two wording defects are gone.
+- [x] 6.4 The practice pack's two reader defects are settled: practice one's fourth answer matches the output (B9,
+      run on 12-08), and Appendix A states that the pack's checks exit non-zero when an optional tool is missing, which
+      is expected, while the checks keep failing on a missing executor as `tests/README.md` states (B10, `5b98b0e`);
+      practice two's memory exercise is ledger item C9 and stays under the Non-Goals; done when Appendix A carries the
+      sentence and `tests/test_practice_pack.py` passes.
 - [x] 6.5 A starting path a team can follow in its first five weeks (A25 set the span; the draft read "first month"):
       where to begin and what the five weeks hold, told apart from the members', leads' and reviewers' reading paths;
       done when the path names the chapters it uses and a lead can plan the five weeks from the page alone.
@@ -118,40 +127,41 @@ the page budget constrains each later batch, and the sentences come last.
 - [ ] 6.7 The evaluation chapter carries three to five tasks with their standards written before the run, built on
       the practice pack's `cases/historical-snapshot` data, and a promptfoo configuration; done when a reader can run
       one and see it fail before it passes.
-- [ ] 6.8 The evaluation chapter assigns `CASE` before any printed command reads it: the ruler's two commands stand
+- [x] 6.8 The evaluation chapter assigns `CASE` before any printed command reads it: the ruler's two commands stand
       after the hands-on block that sets `PACK` and `CASE`; done when every command in the chapter reads only names
       the chapter has already set, in the order the page prints them.
 
 ## 7. Sentences and accuracy
 
-- [ ] 7.1 The layout-shaped passages: page 58's file-priority rule as a table, page 62–63's table of an instruction
+- [x] 7.1 The layout-shaped passages: page 58's file-priority rule as a table, page 62–63's table of an instruction
       file's four sections without the exercise pack's own paths and conventions, page 111's six conditions split,
       page 129's three statistical judgements in separate sentences, the seventeenth chapter's five labels lightened,
       page 179's four maxims as a list; done when each reads as its form allows and no page of that table names a
       directory or a convention a reader's own machine does not have.
-- [ ] 7.2 Facts and names: the afterword's date, the three terms settled once (约化, 理解, 原件), the Laozi quotation
+- [x] 7.2 Facts and names: the afterword's date, the three terms settled once (约化, 理解, 原件), the Laozi quotation
       removed, and the sixteen-point standard deviation restated as a ceiling with a paired comparison; done when a
       reader finds one form of each term in the book and the quotation is gone.
-- [ ] 7.3 Version-sensitive assertions carry 「在本版实测，换版本先试」 once per family, and the cache price cites the
+- [x] 7.3 Version-sensitive assertions carry 「在本版实测，换版本先试」 once per family, and the cache price cites the
       billing page; done when no assertion about a product's behaviour stands without that bound.
-- [ ] 7.4 The practice pack's answer and check defects are corrected with 6.4; done when `tests/test_practice_pack.py`
+- [x] 7.4 The practice pack's answer and check defects are corrected with 6.4; done when `tests/test_practice_pack.py`
       passes and the fourth answer names the output the exercise prints.
-- [ ] 7.5 Every table and figure the text points at is named by its number: the forty-eight tables and eleven figures
+- [x] 7.5 Every table and figure the text points at is named by its number: the forty-eight tables and eleven figures
       once through, and then a reading of every 「下表」「表中」 left in the text; done when a reader can find each
       table and figure from the sentence that discusses it and no positional reference points past a page break.
-- [ ] 7.6 The five argument sentences the late opinions name: chapter 22 gains the step that makes the six questions
+- [x] 7.6 The five argument sentences the late opinions name: chapter 22 gains the step that makes the six questions
       the landing condition in a data department; the handoff checklist says which layer it has checked (behaviour,
       reasoning or delivery); chapter 9 limits what a passing test prevents; chapter 7 states when the evidence is
       enough to assert; chapter 31 states what is lost when the lowest rungs are skipped; done when each reads as a
       step a reader can follow and none is left to the reader to supply.
-- [ ] 7.7 The rules teams need where two people or a short week meet: how two people writing one memory entry are
+- [x] 7.7 The rules teams need where two people or a short week meet: how two people writing one memory entry are
       resolved (one owner, or through review); the chapter of 表「一群人的工作，先看这四项」 names the fallback when review time runs short, the
       review time set before the option is chosen; the six-layer search says where it stops; done when a team can act
       on each without asking the book a further question.
-- [ ] 7.8 The practice pack's three team-lead questions name the chapters they belong to in Appendix A, and page 44's
-      two outcomes for a run that returns nothing (it says so, or it invents one) stand as a two-row table with how to
-      tell them apart; done when Appendix A carries the mapping and the page carries the table.
-- [ ] 7.9 The style rule the two editors asked for is stated in the design and followed in the text: quotations and
+- [x] 7.8 Appendix A maps the practice pack's three team-lead questions to their chapters, and page 44 tells apart the
+      two outcomes of a run that returns nothing (it says so, or it invents one) by the record: every number in a
+      report needs a tool call and its output behind it (B23, B24, `b3495e7`; prose, since a table would cost a page
+      the ceiling does not have); done when Appendix A carries the mapping and the page carries the test.
+- [x] 7.9 The style rule the two editors asked for is stated in the design and followed in the text: quotations and
       command output are evidence and do not obey the third-person rule; done when the rule is written once and no
       printed transcript has been rewritten into reported speech.
 
