@@ -136,7 +136,9 @@ itself claim editorial acceptance.
   four host scripts that a clone of this repository could not run, and `tests/test_diagnostics.py` holds it to a
   three-chapter fixture built twice.
 - `docs/how-the-repository-is-built.md` states the path from source to a delivered edition, each step with the owner
-  that holds it and the reason it is held there.
+  that holds it and the reason it is held there; `docs/README.md` indexes the guides.
+- `.config/checks/ruff/ruff.toml` declares the Python format and lint policy at the first path the check reads, so
+  the module and the tests are held to this repository's own policy instead of a default written for a library.
 
 ## [0.2.11] - 2026-12-04
 
