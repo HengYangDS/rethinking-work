@@ -130,8 +130,17 @@ class Book:
         return self._text
 
     def page_total(self):
+        """The PDF's page count, from its text read, and the boxes' own count beside it: the two
+        disagree when a read is short, and every row after a short read is shifted."""
         text = self.text()
-        return len(text) - 1 if not text[-1].strip() else len(text)
+        total = len(text) - 1 if not text[-1].strip() else len(text)
+        boxes = len(self.pages())
+        if total != boxes:
+            raise SystemExit(
+                f"page-diagnostics: {self.pdf} reads {boxes} page boxes and {total} pages of text;"
+                " the reads disagree and the rows below them would be shifted"
+            )
+        return total
 
     def bbox_lines(self, number):
         """One page's lines, top to bottom, as (text, left, top, bottom)."""

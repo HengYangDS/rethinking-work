@@ -122,7 +122,7 @@ accepted page.
 
 ## The limits this repository states
 
-- An independent-machine PDF build is unqualified, including the supply's own fonts.
+- An independent-machine PDF bootstrap is unqualified: a build elsewhere has not been proved to reproduce this repository's PDF.
 - A passing build or job is not reader approval or publication.
 - A report from the page diagnostics is not a substitute for the layout test or a page's visual review.
 - The publication preserves exact signed Git objects and verifies each remote separately; equal source does not mean

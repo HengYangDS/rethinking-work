@@ -87,7 +87,10 @@ an accepted edition). No number is copied that a task computes.
 - The module becomes a second reader of the layout's facts beside `tests/edition.py`. They read different things: the
   test holds rules on the edition; the module reports pages for a person. Both read the numbers from `style.typ`, and
   neither holds a copy.
-- A report is only as fresh as the PDF it reads. The ledger prints the PDF's path and modification time above its
-  rows so a stale read is visible.
+- A report is only as fresh as the PDF it reads, and the module cannot tell a stale PDF from a fresh one. It reads
+  the page count twice, from the text and from the page boxes, and refuses when the two disagree, because a short read
+  shifts every row after it; a PDF built for other inputs still reports its own pages without a word. The caller
+  states the PDF it reads: the task prints the candidate's path, and `scratch-build.sh` names the module and the PDF it
+  built.
 - The fixture's own layout may differ from the book's as the layout changes; it asserts the module's behaviour, not
   the book's pages, so a layout change does not reach it.
