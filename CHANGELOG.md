@@ -80,8 +80,9 @@ itself claim editorial acceptance.
 ### Fixed
 
 - The pre-release error-rate sample of 0.2.12 counted 22 entries at 21 places over 100,878 layout characters
-  (2.81 per 10,000 against a bar of 1.0); nineteen places are corrected and two figure placements are recorded as
-  declined with reasons (`openspec/changes/sample-corrections/`, `build/evidence/error-rate-sample/run-bb54480/`).
+  (2.81 per 10,000 against a bar of 1.0); nineteen places are corrected, and the figure-placement kind too: the seven
+  figures that stood before the paragraph naming them now follow it (`openspec/changes/sample-corrections/`,
+  `build/evidence/error-rate-sample/run-bb54480/`).
 - The error-rate sample of the frozen candidate is settled, and its three counted errors are corrected
   (`build/evidence/freeze-candidate-20261205/sample/`). Ten readers in two families read 100,878 layout characters
   and reported 136 points; twelve judges and a third family answered 397 verdicts, 13 yes. Three places count, each
