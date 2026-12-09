@@ -2,7 +2,7 @@
 #chapter(kind: "practice", "智能体的练习", "四个练习：对照记录读报告，改写一份工具说明，让程序计算，为四件事选择档位。")<practice-agent>
 这一部各章末尾的“上手”，有几步要在你自己的 `~/first-session` 中完成。这里另加四个练习，都不必再把任务交给智能体。练习二、练习四用纸笔即可完成；练习一最后要用到#chapref(<first>, link: false)那次会话的记录；练习三要用到练习包中的文件，以及另行安装的 oasdiff 和 ast-grep。带题号的题目，答案在章末的“参考答案”一节；先写下自己的，再去对照。
 
-#practice-plan(time: [整组约用一个下午], done: [四份产物各留一份——改写后的工具说明、算出的结果、选定的档位和理由——并能指出#chapref(<first>, link: false)那次会话的记录里一处当时没有注意的地方])
+#practice-plan(time: [整组约用一个下午], done: [三份产物各留一份——改写后的工具说明、算出的结果、选定的档位和理由——并能指出#chapref(<first>, link: false)那次会话的记录里一处当时没有注意的地方])
 
 == 练习一：对照记录读报告
 对应#chapref(<agent>)和#chapref(<first>)。#tabref(<table-task-record>)是一次任务的过程记录，以及智能体最后交回的报告。记录表的第三栏是工具带回内容的摘要。

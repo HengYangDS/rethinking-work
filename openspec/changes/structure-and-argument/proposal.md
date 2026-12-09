@@ -1,10 +1,10 @@
 ## Why
 
 Two panels of six release readers each scored the frozen draft of `6ba63ad` (200 pages) on the rubric of the
-route to 90 (`build/evidence/expert-committee-20261130/route-to-terminal-20261202.md`). Ten opinions are in. Their mean
-is 85.7 against the gate of 90, with 19 of 70 dimension scores at 90 or above, so the scale can award 90. The lowest
-dimensions are 结构与论证 (82.33%) and 编辑与成书 (83.00%); the same instrument gave 0.2.10 83.1, so the draft's
-sentences already stand where the last edition stood, and what remains is not in them.
+route to 90 (`build/evidence/expert-committee-20261130/route-to-terminal-20261202.md`). Twelve opinions are in. Their
+mean is 85.63 against the gate of 90, with 26 of 84 dimension scores at 90 or above, so the scale can award 90. The
+lowest dimensions are 结构 (81.11%) and 成书 (82.92%); the same instrument read 0.2.10 at 83.17 and 83.00, so the
+draft's sentences already stand where the last edition stood, and what remains is not in them.
 
 The lowest scores name the same layers. No numbered part opens on a page of its own, so the structure is invisible:
 part three holds 47 pages against part six's 3 and the closing's 1. The apparatus is thin: the index runs one page at
@@ -23,12 +23,14 @@ The author decided on 2026-12-06 at 21:48 to rebuild the skeleton and the argume
   found when measured (task 2.2).
 - The closing numbers the predecessors and sets the extra step in a paragraph of its own. The growth of part six to
   6–8 pages and of the closing to 2–3, proposed here, is left to the next edition (design, Decision 11).
-- The preface fits in two pages; the contents gain three reading paths, for a member, a team lead and a reviewer.
-- The apparatus: a colophon page of its own, a two-page index with subject entries and the checklists' entries,
+- The preface fits in two pages; the contents gain four reading paths, for a starter, a member, a team lead and a
+  reviewer.
+- The apparatus: a colophon page of its own, a one-page index with subject entries and the checklists' entries,
   checklists numbered in reading order and listed under the index's 做法清单 entry, and figures 2, 7 and 9 split, cut
   or reset.
-- The argument: the organisation the title promises, responsibility's split against the classic principle, a goal form
-  a team can write, paying by attainment against the evidence on motivation, and a table of team measures.
+- The argument: where the book stops short of the organisation the title names, an attribution check with appraisal
+  kept apart from reward, a goal form a team can write, paying by attainment against the view that reward crowds out
+  interest, and a table of team measures.
 - Each of the four practice groups states a goal, a time and the mark that shows it is done; Appendix A closes with one
   exercise that joins them.
 - The sentences and facts the readers named are corrected, including the afterword's date.
