@@ -5,7 +5,7 @@
 #practice-plan(time: [整组约用一个下午], done: [三份产物各留一份——改写后的工具说明、算出的结果、选定的档位和理由——并能指出#chapref(<first>, link: false)那次会话的记录里一处当时没有注意的地方])
 
 == 练习一：对照记录读报告
-对应#chapref(<agent>)和#chapref(<first>)。#tabref(<table-task-record>)是一次任务的过程记录，以及智能体最后交回的报告。记录表的第三栏是工具带回内容的摘要。
+对应#chapref(<agent>)和#chapref(<first>)。#tabref(<table-task-record>)是这次任务的五步记录，表下是它交回的报告。记录表的第三栏是工具带回内容的摘要。
 
 #matrix(title: "一次任务的过程记录", tag: <table-task-record>, columns: (0.3fr, 1.1fr, 2fr), [*步*], [*它让工具做什么*], [*工具带回了什么*], [1], [按文件名查找 `export_bug`], [`export_bug.py`，一个文件], [2], [读取 `export_bug.py`], [函数全文，筛选条件直接按真假值判断收益], [3], [运行测试], [一项失败（零收益没有保留）；一项通过（空输入的那一项）], [4], [修改一个条件，只排除空值], [差异只有一行], [5], [运行测试], [两项通过])
 
