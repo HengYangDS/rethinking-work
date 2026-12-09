@@ -61,8 +61,9 @@ the page budget constrains each later batch, and the sentences come last.
 - [x] 4.4 Figure 2 stands as two columns with its three criteria named in the caption (the publisher's alternative to a
       split, which the page budget could not fund), figure 7 is redrawn as a comparison of when each way applies and
       what it watches, figure 9 is cut with its source, and the figure type is set one step up; done when every label
-      reads at print size and none of the three repeats the text beside it. Measured in the 200-page build of
-      2026-12-08: box titles 9.5 pt, detail and arrow labels 8.5 pt, body text 10.5 pt.
+      reads at print size and none of the three repeats the text beside it. Set in `publication/layout/style.typ`
+      (`figure` 9.5 pt for box titles, `figure-detail` 8.5 pt for detail and arrow labels, against `body-size`
+      10.5 pt).
 - [x] 4.5 The closing's restatement of the four predecessors reads as a list, and the six identical 「会换」 closers
       are gone; the 带领 passage in chapter 30 stays prose, since it carries the turn from the three points of
       responsibility to leading, which a list would flatten (ledger A21, 12-08); done when the four predecessors stand
@@ -106,8 +107,10 @@ the page budget constrains each later batch, and the sentences come last.
 - [x] 6.1 The team lead's path is named in the preface and carried by part five and the fourth practice group; done
       when the path names its chapters and part five serves it without a detour.
 - [x] 6.2 Each of the four practice groups states its goal, its time and its completion mark (all four since
-      `9418a44`); done when the three are declared as fields of the practice chapter and printed from there, and a
-      check reads the declaration and fails, naming the group, when one is missing.
+      `9418a44`); done when the time and the completion mark are declared with `practice-plan(time:, done:)` and
+      printed from there before the group's first question, the goal stands as the chapter's lead, and a check reads
+      the declaration and fails, naming the group, when the plan is missing or follows a question. The goal itself is
+      not checked.
 - [x] 6.3 Appendix A closes with one exercise that joins delegation, checking and handoff on a task from the reader's
       own week; done when the exercise names its artefacts and its successor can follow it alone.
 - [x] 6.4 The practice pack's two reader defects are settled: practice one's fourth answer matches the output (B9,
@@ -133,14 +136,17 @@ the page budget constrains each later batch, and the sentences come last.
 
 ## 7. Sentences and accuracy
 
-- [x] 7.1 The layout-shaped passages: page 58's file-priority rule as a table, page 62–63's table of an instruction
-      file's four sections without the exercise pack's own paths and conventions, page 111's six conditions split,
-      page 129's three statistical judgements in separate sentences, the seventeenth chapter's five labels lightened,
-      page 179's four maxims as a list; done when each reads as its form allows and no page of that table names a
-      directory or a convention a reader's own machine does not have.
-- [x] 7.2 Facts and names: the afterword's date, the three terms settled once (约化, 理解, 原件), the Laozi quotation
-      removed, and the sixteen-point standard deviation restated as a ceiling with a paired comparison; done when a
-      reader finds one form of each term in the book and the quotation is gone.
+- [x] 7.1 The layout-shaped passages: the file-priority rule as a table (表 16, `context.typ`), the table of an
+      instruction file's four sections (表 18, `context.typ`) without the exercise pack's own paths and conventions,
+      the scheduled run's six failure conditions split (`run.typ`), the evaluation chapter's three statistical
+      judgements in separate sentences (`evaluate.typ`), the five groups 甲 to 戊 lightened (`walkthrough.typ`), the
+      closing's four maxims as a list (`closing.typ`); done when each reads as its form allows and no row of that
+      table names a directory or a convention a reader's own machine does not have.
+- [x] 7.2 Facts and names: the afterword's date; the three terms settled once, each a row of 表 48: 归结 (whose
+      row says 约化 means the same), 弄明白 for building a model of a thing (the term review B7 settled where this task
+      first named 理解, which stays an everyday word) and 原件; the Laozi quotation removed; and the sixteen-point
+      standard deviation restated as a ceiling with a paired comparison; done when a reader finds one form of each
+      term in the book and the quotation is gone.
 - [x] 7.3 Version-sensitive assertions carry 「在本版实测，换版本先试」 once per family, and the cache price cites the
       billing page; done when no assertion about a product's behaviour stands without that bound.
 - [x] 7.4 The practice pack's answer and check defects are corrected with 6.4; done when `tests/test_practice_pack.py`
