@@ -16,6 +16,18 @@ itself claim editorial acceptance.
 
 ### Changed
 
+- The book's structure and argument are reworked (`openspec/changes/structure-and-argument/`). Each numbered part
+  opens on a title page with its number, its name, the question it asks, its chapter span and a reading hint; the
+  last part is named 人本身, and part three's page maps the model's six properties to the chapters that answer them.
+  Four reading paths follow the contents, and Appendix A closes with one exercise that joins delegation, checking and
+  handoff. The sixteen 做法清单 cards are numbered in reading order from one counter and listed by name in the index,
+  which also gains 带宽, 核对清单 and other terms readers looked for; a colophon page takes the licence, edition and
+  font rights from the contents page's footer. The book states where its argument stops short of organisation design,
+  checks attribution before it appraises, keeps appraisal apart from reward, and adds a five-line goal card, a table
+  of three criteria and a table of team measures. Each practice group declares its time and completion mark, and the
+  evaluation ruler scores three tasks, each against a standard written before the run. The closing numbers its four
+  predecessors; the growth of part six is left to the next edition. `tests/test_publication.py` checks the part pages,
+  the checklist numbers and the practice plans. The edition stays at 200 pages.
 - The three passages left by review `79138ef` point 10 are corrected: the placement paragraph's closing sentence
   gains the condition under which a terminal Claude Code session inside the home directory does not read the
   repository's `AGENTS.md` when `~/.claude/CLAUDE.md` is present (and notes that the desktop app reads both);
