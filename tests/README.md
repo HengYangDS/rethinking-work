@@ -24,7 +24,9 @@ They require native manuscript content
 and every diagram in `diagrams/` drawn once, by a figure with an alternative
 text, and reject private host paths in portable inputs. Navigation checks require the
 contents to list every chapter in reading order, the chapters to follow the parts that `book/manuscript.typ` declares
-(numbered chapters without a gap, each part's chapters together, a practice closing its part, appendices from A), the
+(numbered chapters without a gap, each part's chapters together, a practice closing its part, appendices from A),
+each numbered part to open on its title page just before its first chapter, the 做法清单 cards to be numbered in reading
+order, each practice chapter to declare its time and completion mark before its first question, the
 practice chapters to name exercise cases that exist, the hook settings and skill printed in the
 tools chapter to equal the exercise files, the printed hook script to pass on
 the fixed export and fail on the old one, and the back matter to state the

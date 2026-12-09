@@ -78,12 +78,24 @@ FACTS = {
     "contents page": "query(<contents>).first().location().page()",
     "internal links": "query(link).filter(it => type(it.dest) == location)"
     ".map(it => (page:it.location().page(), target:it.dest.page()))",
-    # Each chapter in reading order, with its page, its title and the name of the part it is in.
+    # Each chapter in reading order, with its page and height on it, its title, the name of the
+    # part it is in and whether that part is numbered.
     "chapter marks": '{ import "/publication/layout/style.typ":'
     " book-part, chapter-label, plain-text;"
     " query(<chapter-navigation>).map(it => (chapter:chapter-label(it),"
-    " page:it.location().page(), part:book-part.at(it.location()).name,"
+    " page:it.location().page(), y:it.location().position().y.pt(),"
+    " part:book-part.at(it.location()).name,"
+    " numbered:book-part.at(it.location()).number != none,"
     " title:plain-text(query(heading.where(level: 1).before(it.location())).last().body))) }",
+    # Each 做法清单 card in reading order: its name and the number the count gives it; and the name
+    # of every card the book prints, numbered or not.
+    "checklists": "query(<checklist>).map(it => (name: it.value.name,"
+    ' number: counter("checklist").at(it.location()).first(), page: it.location().page()))',
+    "card names": "query(<card-name>).map(it => it.value)",
+    # Each practice plan as declared, with its place, and the place of every question.
+    "practice plans": "query(<practice-plan>).map(it => (time: it.value.time,"
+    f" done: it.value.done, place: {PLACE}))",
+    "questions": f'query(metadata.where(value: "question")).map(it => {PLACE})',
     # Each part's title page: the number and name its head carries, and the page it opens on.
     "part openings": "query(<part-opening>).map(it => (number: it.value.number,"
     " name: it.value.name, page: it.location().page()))",

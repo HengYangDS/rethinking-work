@@ -2,6 +2,7 @@
 
 import itertools
 import json
+import operator
 import os
 import re
 import subprocess
@@ -322,6 +323,68 @@ class PublicationInputs(edition.Edition):
             )
         appendices = [chapter for chapter in chapters if chapter.isascii() and chapter.isalpha()]
         self.assertEqual(appendices, [chr(ord("A") + n) for n in range(len(appendices))])
+
+    def test_each_numbered_part_opens_on_its_title_page(self):
+        # A numbered part opens on a page of its own, the page before its first chapter, with no
+        # chapter opening on it; the unnumbered group has no such page.
+        marks = self.fact("chapter marks")
+        openings = {opening["name"]: opening for opening in self.fact("part openings")}
+        chapter_pages = {mark["page"] for mark in marks}
+        first = {}
+        for mark in marks:
+            first.setdefault(mark["part"], mark)
+        for name, mark in first.items():
+            opening = openings.pop(name, None)
+            with self.subTest(part=name):
+                if not mark["numbered"]:
+                    self.assertIsNone(opening, "the unnumbered group opens on no title page")
+                    continue
+                self.assertIsNotNone(opening, "no title page")
+                self.assertEqual(
+                    opening["page"], mark["page"] - 1, "not the page before its first chapter"
+                )
+                self.assertNotIn(
+                    opening["page"], chapter_pages, "a chapter opens on the title page"
+                )
+        self.assertEqual(openings, {}, "title pages of no part")
+
+    def test_checklists_are_numbered_in_reading_order(self):
+        # Every card is a 做法清单 with its number, the numbers run 1, 2, 3… in reading order,
+        # and no two cards share a name.
+        checklists = self.fact("checklists")
+        self.assertTrue(checklists)
+        numbered = [checklist["name"] for checklist in checklists]
+        unnumbered = [name for name in self.fact("card names") if name not in numbered]
+        self.assertEqual(unnumbered, [], "cards without a number")
+        for place, checklist in enumerate(checklists, 1):
+            with self.subTest(card=checklist["name"], page=checklist["page"]):
+                self.assertEqual(checklist["number"], place)
+        shared = sorted({name for name in numbered if numbered.count(name) > 1})
+        self.assertEqual(shared, [], "cards that share a name")
+
+    def test_practice_groups_declare_their_plan_before_the_first_question(self):
+        # Each practice chapter declares its time and its completion mark once, before its first
+        # question; its goal is the chapter's lead. A new practice chapter is held to the same.
+        key = operator.itemgetter("page", "y")
+        marks = sorted(self.fact("chapter marks"), key=key)
+        plans = self.fact("practice plans")
+        questions = self.fact("questions")
+        for index, mark in enumerate(marks):
+            if not mark["chapter"].startswith("练"):
+                continue
+            start = key(mark)
+            end = key(marks[index + 1]) if index + 1 < len(marks) else (float("inf"), 0)
+            inside = [plan for plan in plans if start <= key(plan["place"]) < end]
+            asked = [key(question) for question in questions if start <= key(question) < end]
+            with self.subTest(group=mark["chapter"]):
+                self.assertEqual(len(inside), 1, "declares no plan, or more than one")
+                plan = inside[0]
+                self.assertTrue(plan["time"].strip(), "no time")
+                self.assertTrue(plan["done"].strip(), "no completion mark")
+                if asked:
+                    self.assertLess(
+                        key(plan["place"]), min(asked), "the plan stands after a question"
+                    )
 
     def test_contents_lists_every_chapter_in_reading_order(self):
         # The contents may run over several pages; it ends where the first chapter opens.
