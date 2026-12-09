@@ -65,7 +65,7 @@ The pack's ruler for queries that a model returns SHALL load the case's inputs a
 
 ### Requirement: A returned query is scored as it was returned
 
-The ruler SHALL take the query from the first fenced block of an answer that has one, pass a query only when its output equals the case's expected file line by line and the query printed nothing on standard error, and offer a check that calls no model and succeeds only when a known correct query passes and a known wrong one fails. No repository check SHALL call a model.
+The ruler SHALL score a query against one task of the case, each task with its own expected file written before the run; take the query from the first fenced block of an answer that has one; pass a query only when its output equals that task's expected file line by line and it printed nothing on standard error; and offer a check that calls no model and succeeds only when each task's known correct query passes and its known wrong one fails. No repository check SHALL call a model.
 
 #### Scenario: An answer wraps its query
 
@@ -74,8 +74,8 @@ The ruler SHALL take the query from the first fenced block of an answer that has
 
 #### Scenario: The ruler is tried on known queries
 
-- **WHEN** the ruler's check runs on the pack's known correct query and its known wrong one
-- **THEN** it exits successfully only when the first passes and the second fails, and no model is called.
+- **WHEN** the ruler's check runs on each task's known correct query and its known wrong one
+- **THEN** it exits successfully only when every correct query passes and every wrong one fails, and no model is called.
 
 ### Requirement: Generated inputs have one source
 
@@ -94,3 +94,19 @@ A set of questions in the pack whose reference views stand in a file of their ow
 
 - **WHEN** a `*-cases.zh.md` under `exercises/assessment/` gains a third-level heading that its `*-views.zh.md` lacks, or a views file has no questions file
 - **THEN** a check fails and names the views file.
+
+### Requirement: Each practice group states how it is done and how it is known done
+
+Each practice group SHALL open with a statement of what skill it builds, roughly how long it takes and the mark by
+which a reader knows it is done, before its first question.
+
+#### Scenario: A reader opens a practice group
+
+- **WHEN** a reader opens one of the four practice chapters
+- **THEN** its lead states the goal, and before its first question it declares the time and the completion mark; a
+  check fails and names the group whose declaration is missing or follows a question.
+
+#### Scenario: A group is added
+
+- **WHEN** a practice group is added to the book
+- **THEN** the check requires the same declaration of it without an edit at the check.
