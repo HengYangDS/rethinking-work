@@ -132,7 +132,8 @@ itself claim editorial acceptance.
 
 - A built edition's page report is one module, `publication/diagnostics/page-diagnostics.py`, with the task
   `diagnostics`: one ledger row per chapter, the free body lines a page has left, a page range's paragraph tails, and
-  the five layout rules `test_layout.py` checks, from one evaluation of the book and one read of the PDF. It replaces
+  the five layout rules `test_layout.py` checks, from one evaluation of the book and one read of each of the PDF's
+  page boxes and text. It replaces
   four host scripts that a clone of this repository could not run, and `tests/test_diagnostics.py` holds it to a
   three-chapter fixture built twice.
 - `docs/how-the-repository-is-built.md` states the path from source to a delivered edition, each step with the owner

@@ -1,12 +1,15 @@
 """The page diagnostics on a small built fixture.
 
 The fixture is one three-chapter manuscript built twice (`tests/fixtures/diagnostics`): clean, and
-with a violation of each rule the report checks that a fixture can hold. Each case runs the module
-a contributor runs it — on a built PDF, with its own root, manuscript and layout — and reads the
-lines it prints. See tests/README.md.
+with a violation of each rule the report checks that a fixture can hold. Each case runs the
+module as a contributor runs it — on a built PDF, with its own root, manuscript and layout — and
+reads the lines it prints. The fixture is set in the supply's body face alone, found through
+`TYPST_FONT_PATHS` with system fonts ignored, so its layout does not depend on the host.
+See tests/README.md.
 """
 
 import atexit
+import os
 import shutil
 import subprocess
 import sys
@@ -23,15 +26,19 @@ QUIET = {
     "capture_output": True,
     "text": True,
     "timeout": 120,
+    "env": {**os.environ, "TYPST_IGNORE_SYSTEM_FONTS": "true"},
 }
 
 
 def compile_fixture(pdf, seeded):
-    subprocess.run(
+    """One build of the fixture on one thread; a warning (a face not found) fails it."""
+    built = subprocess.run(
         check=True,
         args=[
             "typst",
             "compile",
+            "--jobs",
+            "1",
             "--root",
             str(FIXTURE),
             "--input",
@@ -41,6 +48,8 @@ def compile_fixture(pdf, seeded):
         ],
         **QUIET,
     )
+    if "warning:" in built.stderr:
+        raise AssertionError(f"the fixture built with a warning:\n{built.stderr}")
 
 
 def report(command, *arguments, root=FIXTURE, style="layout/style.typ", seeded=False):
@@ -89,7 +98,10 @@ class PageDiagnostics(unittest.TestCase):
     def test_a_baseline_names_only_the_changed_row(self):
         baseline = Path(self.folder.name) / "changed.tsv"
         baseline.write_text(
-            "1\t第一章 甲\t1\t1\t1\t3\n2\t第二章 乙\t2\t2\t1\t2\n3\t第三章 丙\t3\t3\t2\t2\n",
+            "\n".join(
+                ("1\t第一章 甲\t1\t1\t1\t3", "2\t第二章 乙\t2\t2\t1\t2", "3\t第三章 丙\t3\t3\t2\t2")
+            )
+            + "\n",
             encoding="utf-8",
         )
         self.assertEqual(
@@ -125,6 +137,32 @@ class PageDiagnostics(unittest.TestCase):
         self.assertRegex(output, r"(?m)^thin: \[\(4, ")
         self.assertRegex(output, r"(?m)^split blocks: \[\(6, ")
         self.assertRegex(output, r"(?m)^short pages \(free lines\): \{8: ")
+
+    def test_every_length_is_read_from_the_layout(self):
+        root = Path(self.folder.name) / "lengths"
+        shutil.copytree(FIXTURE, root)
+        style = root / "layout/style.typ"
+        text = style.read_text(encoding="utf-8")
+        for old, new in (
+            ("#let body-line = 16pt", "#let body-line = 15pt"),
+            ("#let space = 4pt", "#let space = 11pt"),
+            ("#let whole-allowance = 2 * body-line", "#let whole-allowance = 1 * body-line"),
+            ('#let closing-marks = "。', '#let closing-marks = "'),
+        ):
+            self.assertIn(old, text)
+            text = text.replace(old, new)
+        style.write_text(text, encoding="utf-8")
+        ledger = report("ledger", self.clean, root=root)
+        ledger_file = Path(self.folder.name) / "lengths.tsv"
+        ledger_file.write_text(ledger, encoding="utf-8")
+        self.assertRegex(report("slack", self.clean, ledger_file, root=root), r"body line 15\.0 pt")
+        output = report("check", self.seeded, root=root, seeded=True)
+        # split-least is 3 body lines, 45 pt; the bound is 15 + 11 pt, so the least part is 2 lines.
+        self.assertRegex(output, r"(?m)^thin: .* least 2$")
+        self.assertRegex(output, r"(?m)^split blocks: .* least 45 pt$")
+        self.assertRegex(output, r"(?m)^short pages \(free lines\): .* allowed 15 pt$")
+        # Without 。 among the closing marks, the seeded 中。 is no longer a closing mark alone.
+        self.assertIn("alone: []", output)
 
     def test_a_rule_reads_its_number_from_the_layout(self):
         root = Path(self.folder.name) / "declared"

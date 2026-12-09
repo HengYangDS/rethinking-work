@@ -16,10 +16,11 @@ ticket. Not a substitute for tests/test_layout.py.
 `row N` is the ledger's row: the practice chapters, the closing and the appendices count. It is
 not the printed chapter number.
 
-Every invocation reads one evaluation of the book, and one read of the PDF. Every layout number
-comes from the module that `--style` names, `publication/layout/style.typ` by default; the
-manuscript is `--main`, `book/main.typ`; the repository root is `--root`, the module's own
-repository. `--input NAME=VALUE` passes what the build received.
+Every invocation evaluates the book at most once and reads the PDF at most once for its page
+boxes and once for its text. Every layout number comes from the module that `--style` names,
+`publication/layout/style.typ` by default; the manuscript is `--main`, `book/main.typ`; the
+repository root is `--root`, the module's own repository. `--input NAME=VALUE` passes what the
+build received. A tool that fails stops the report with the tool's own message.
 
 The PDF read has limits that the rules inherit: a line is one PDF line, and a page's body is every
 line after the running head with a final all-digit line (the page number) dropped. A two-line
@@ -32,7 +33,6 @@ import re
 import subprocess
 import sys
 import xml.etree.ElementTree as ET
-from collections import Counter
 from itertools import pairwise
 from pathlib import Path
 
@@ -46,7 +46,15 @@ QUIET = {
 
 
 def run(*command, cwd=None):
-    return subprocess.run(command, cwd=cwd, check=True, **QUIET).stdout
+    """A tool's output; a failing tool stops the report with its name and its own message."""
+    try:
+        return subprocess.run(command, cwd=cwd, check=True, **QUIET).stdout
+    except subprocess.CalledProcessError as failed:
+        message = (failed.stderr or "").strip().splitlines()
+        raise SystemExit(
+            f"page-diagnostics: {command[0]} failed (exit {failed.returncode})"
+            + (":\n" + "\n".join(message[-12:]) if message else "")
+        ) from None
 
 
 class Book:
@@ -71,14 +79,12 @@ class Book:
             command += ["--input", f"{name}={value}"]
         if within:
             command += ["--in", str(self.root / within)]
-        return json.loads(
-            subprocess.run([*command, expression], cwd=self.root, check=True, **QUIET).stdout
-        )
+        return json.loads(run(*command, expression, cwd=self.root))
 
     DECLARED = (
         "line: body-line.pt(), bound: (body-line + space).pt(), space: space.pt(),"
         " closing: closing-marks, size: body-size.pt(), open: open-most.em,"
-        " split: split-least.pt(), whole: whole-allowance.pt(), chars: measure-chars"
+        " split: split-least.pt(), whole: whole-allowance.pt()"
     )
 
     def declarations(self):
@@ -172,24 +178,22 @@ class Book:
         return lines[1:] if lines else lines
 
     def feet(self):
-        """The lowest body line's bottom on each page with one, and where the page number stands."""
-        feet = {
+        """The lowest body line's bottom on each page with one."""
+        return {
             number: max(bottom for _, _, bottom in self.body_lines(number))
             for number in range(1, len(self.pages()) + 1)
             if self.body_lines(number)
         }
-        footers = Counter(
-            round(self.bbox_lines(number)[-1][3])
-            for number in range(1, len(self.pages()) + 1)
-            if self.bbox_lines(number)
-        ).most_common(1)[0][0]
-        return feet, footers - 4
 
 
 def ledger_rows(book):
     """One row per chapter: its ledger number, its title as the page opens, its first and last
     page, its pages and the body lines on its last page."""
     marks = book.facts()["chapters"]
+    if not marks:
+        raise SystemExit(
+            f"page-diagnostics: {book.main} has no <chapter-navigation> mark, so no ledger row"
+        )
     total = book.page_total()
     rows = []
     for index, first in enumerate(marks):
@@ -207,11 +211,17 @@ def report_ledger(book, baseline):
         for row in rows:
             print("\t".join(str(cell) for cell in row))
         return
-    known = {
-        line.split("\t")[0]: line.split("\t")
-        for line in Path(baseline).read_text(encoding="utf-8").splitlines()
-        if line and line[0].isdigit()
-    }
+    known = {}
+    for number, line in enumerate(Path(baseline).read_text(encoding="utf-8").splitlines(), 1):
+        if not (line and line[0].isdigit()):
+            continue
+        cells = line.split("\t")
+        if len(cells) != 6 or not (cells[4].isdigit() and cells[5].isdigit()):
+            raise SystemExit(
+                f"page-diagnostics: {baseline} line {number} is not a ledger row"
+                " (row, name, first, last, pages, lines)"
+            )
+        known[cells[0]] = cells
     for row in rows:
         before = known.get(str(row[0]))
         if before and (int(before[4]) != row[4] or int(before[5]) != row[5]):
@@ -229,7 +239,7 @@ def report_slack(book, ledger, each, wanted):
         for line in Path(ledger).read_text(encoding="utf-8").splitlines()
         if line and line[0].isdigit()
     ]
-    feet, _ = book.feet()
+    feet = book.feet()
     floor = max(feet.values())
     for index, first in enumerate(firsts):
         last = (firsts[index + 1] - 1) if index + 1 < len(firsts) else len(book.pages())
@@ -254,7 +264,10 @@ def report_tails(book, first, last, most):
     """Each page's free lines and every multi-line paragraph whose last line is short: removing more
     characters than that line holds gives the paragraph up a line."""
     step = book.declarations()["line"]
-    feet, _ = book.feet()
+    total = book.page_total()
+    if not 1 <= first <= last <= total:
+        raise SystemExit(f"page-diagnostics: pages {first}-{last} are not within 1-{total}")
+    feet = book.feet()
     floor = max(feet.values())
     for number in range(first, last + 1):
         body = book.body_lines(number)
@@ -303,7 +316,7 @@ def report_check(book):
     # A justified line whose gaps open past the declared bound.
     ideographs = re.compile(f"[{IDEOGRAPHS}]+")
     # The class is the book's punctuation, quotation marks included, as the printed line gives it.
-    setting_marks = re.compile(f"[{IDEOGRAPHS}　-〿＀-￯“”‘’]+")  # noqa: RUF001
+    setting_marks = re.compile(f"[{IDEOGRAPHS}\u3000-\u303f\uff00-\uffef\u201c\u201d\u2018\u2019]+")
     opened_found = []
     for number, page in enumerate(pages, 1):
         for line in page.findall(".//pdf:line", NS):
@@ -365,7 +378,12 @@ def report_check(book):
     print("thin:", thin, "least", least)
 
     # Every marked block split below the least part, from each mark to the body edge of its page.
-    feet, _ = book.feet()
+    feet = book.feet()
+    if not facts["breaks"]:
+        raise SystemExit(
+            "page-diagnostics: the evaluation marks no heading, figure, table or block, so the"
+            " body's top edge is unknown"
+        )
     top = min(item["y"] for item in facts["breaks"])
     split = sorted(
         (start["page"], round(part))
@@ -389,6 +407,14 @@ def report_check(book):
         and bottom - feet[number - 1] > allowed
     }
     print("short pages (free lines):", short, "allowed", round(allowed), "pt")
+
+
+def typst_input(text):
+    """One `--input NAME=VALUE`, as Typst takes it."""
+    name, equals, value = text.partition("=")
+    if not (name and equals):
+        raise argparse.ArgumentTypeError(f"{text!r} is not NAME=VALUE")
+    return (name, value)
 
 
 def main(argv=None):
@@ -418,6 +444,7 @@ def main(argv=None):
     shared.add_argument(
         "--input",
         action="append",
+        type=typst_input,
         default=argparse.SUPPRESS,
         metavar="NAME=VALUE",
         help="a Typst input, as the build received it",
@@ -438,6 +465,7 @@ def main(argv=None):
     parser.add_argument(
         "--input",
         action="append",
+        type=typst_input,
         default=[],
         metavar="NAME=VALUE",
         help="a Typst input, as the build received it",
@@ -479,9 +507,12 @@ def main(argv=None):
     everything.add_argument("pdf")
 
     options = parser.parse_args(argv)
+    named = [options.pdf, getattr(options, "baseline", None), getattr(options, "ledger", None)]
+    for path in filter(None, named):
+        if not Path(path).is_file():
+            parser.error(f"{path} is not a file")
     root = options.root or Path(__file__).resolve().parents[2]
-    inputs = [tuple(pair.split("=", 1)) for pair in options.input]
-    book = Book(root, options.main, options.style, inputs, options.pdf)
+    book = Book(root, options.main, options.style, options.input, options.pdf)
 
     if options.command == "ledger":
         report_ledger(book, options.baseline)
@@ -492,8 +523,8 @@ def main(argv=None):
     elif options.command == "check":
         report_check(book)
     else:
-        report_check(book)
         report_ledger(book, None)
+        report_check(book)
 
 
 if __name__ == "__main__":
