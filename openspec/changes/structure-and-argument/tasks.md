@@ -179,13 +179,13 @@ the page budget constrains each later batch, and the sentences come last.
 
 ## 8. Verification
 
-- [ ] 8.1 The edition builds within its ceiling and its layout rules; done when it has at most 200 pages, no compiler
+- [x] 8.1 The edition builds within its ceiling and its layout rules; done when it has at most 200 pages, no compiler
       warning, and `tests/test_layout.py` passes in a host ticket on this head.
 - [x] 8.2 The commands review and the reading of the changed passages are recorded in
       `publication/acceptance/reviews.toml`; done when `tests/test_acceptance.py` passes.
 - [x] 8.3 The new checks for part title pages, checklist numbering and practice fields pass, and each fails on a
       source that lacks its subject; done when both directions are seen in the test output.
-- [ ] 8.4 `just check` passes on the final head; done when format, prose and tests are green in one run.
+- [x] 8.4 `just check` passes on the final head; done when format, prose and tests are green in one run.
 - [x] 8.5 One reviewer who has not seen this Change reviews the whole change before the archive; done when its
       findings are answered in code or in the design. Twelve defects and ten notes on 20128ca; each is answered in
       the commit that follows it, and N4, N6 and N10 as its message says.
