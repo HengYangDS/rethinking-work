@@ -52,6 +52,9 @@ itself claim editorial acceptance.
 - The repository runs ETHOS 0.2.0-beta.14, from the release's own declaration: the `[tools."http:ethos"]` table
   holds its linux-arm64, linux-x64 and macos-arm64 rows, each with its checksum, and the Mise lock pins all three
   (`openspec/changes/rebind-ethos-beta-14/`).
+- `AGENTS.md` opens with the paradigm's declared paragraph, word for word, so the ETHOS 0.2.0-beta.14 audit
+  reports no `agents-entry` gap; the repository's own heading and three paragraphs stay its own, and the paragraph
+  this replaces said the same in other words (`openspec/changes/agents-entry-paragraph/`).
 - The cold read of the 0.2.11 candidate is settled (`openspec/changes/cold-read-revisions/`). Seven readers reported
   163 points; 144 are taken, as proposed or in other words, and 19 are declined with their reason in the Change's
   `design.md`. The book now names a capability reached through MCP 工具 in every chapter, uses 删减 for what RTK does
