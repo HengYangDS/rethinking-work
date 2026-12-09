@@ -57,11 +57,11 @@
 
 #matrix(title: "两个宿主读入的说明文件", tag: <table-instruction-files>, columns: (0.8fr, 1.9fr, 0.9fr), [*宿主*], [*仓库里读入*], [*用户级读入*], [Claude Code], [从启动目录逐层向上读 `CLAUDE.md`、`.claude/CLAUDE.md`、`CLAUDE.local.md`，Git 仓库以外的上层目录也在内；三者一个也没有，才读 `AGENTS.md`；`.claude/rules/` 下的规则一并读入], [`~/.claude/CLAUDE.md`], [Codex], [从仓库根读到启动目录的 `AGENTS.md`，仓库以外的上层目录不读；不读 `.claude/rules/`], [`~/.codex/AGENTS.md`])
 
-有两处要留意。终端会话从主目录之内启动、`~/.claude/CLAUDE.md` 存在时，`AGENTS.md`#idx("AGENTS.md") 不被读取；从主目录之外启动，或改用桌面应用，则不受影响（桌面两份都读入）。仓库里只有一份 `AGENTS.md`、`.claude/rules/` 下没有规则、上层目录也没有那三种文件、会话又在主目录之外启动时，两个宿主读到的就是同一份。规则怎样交给 Codex，见#chapref(<shared>)。
+有两处要留意。终端会话从主目录之内启动、`~/.claude/CLAUDE.md` 存在时，`AGENTS.md`#idx("AGENTS.md") 不被读取；从主目录之外启动，或改用桌面应用，则不受影响（桌面两份都读入）。仓库里只有一份 `AGENTS.md`、`.claude/rules/` 下没有规则、上层目录也没有那三种文件、会话又在主目录之外启动时，两个宿主读到的仓库说明文件就是同一份。规则怎样交给 Codex，见#chapref(<shared>)。
 
 一条约定写在哪里，取决于它对谁成立（#tabref(<table-instruction-scope>)；依据见#chapref(<case-records>)，本章“上手”可重做）：
 
-#matrix(title: "约定写在哪里", tag: <table-instruction-scope>, columns: (0.9fr, 1.25fr, 1.25fr), [*约定的范围*], [*写在哪里*], [*为什么*], [对所有仓库都成立], [两个宿主各自的用户级说明文件], [Codex 不读仓库以外的上层目录], [只属于一个仓库], [这个仓库根目录下的说明文件], [两个宿主在任何一层启动都读得到], [只给 Claude Code], [`CLAUDE.md` 或 `.claude/rules/`], [Codex 不读 `.claude/rules/`])
+#matrix(title: "约定写在哪里", tag: <table-instruction-scope>, columns: (0.9fr, 1.25fr, 1.25fr), [*约定的范围*], [*写在哪里*], [*为什么*], [对所有仓库都成立], [两个宿主各自的用户级说明文件], [Codex 不读仓库以外的上层目录], [只属于一个仓库], [这个仓库根目录下的说明文件], [两个宿主在仓库内任何一层启动都读得到（Claude Code 有用户级例外）], [只给 Claude Code], [`CLAUDE.md` 或 `.claude/rules/`], [Codex 不读 `.claude/rules/`])
 
 练习包里就有一份，位于 `exercises/AGENTS.md`，用英文写成，三十多行，就是照#tabref(<table-agents-md>)的四节写的。
 
@@ -105,7 +105,7 @@ export-regression/export_bug.py:1-2
 
 排在第一的是一份时点查询，其中有“no version available”这样的字眼，与所问的事只是略有关联。检索把你引到相关内容附近，哪一份才是要找的，仍须自己阅读判断。
 
-检索找不到要找的内容，可能是索引没有收录那个文件。semble 默认只检索代码。“空值能不能补成零？”的答案写在 `AGENTS.md` 里，默认检索却找不到它。下面这条命令检索整个副本（`.`），末尾的 `--content docs` 让它检索文档。去掉这一项，就是默认检索，排在前三的是两个 Python 文件和一份 SQL 查询，没有 `AGENTS.md`。命令如下（输出有删节，只保留第一行）：
+检索找不到要找的内容，可能是索引没有收录那个文件。semble 默认只检索代码。关于“空值能不能补成零”的答案写在 `AGENTS.md` 里，默认检索却找不到它。下面这条命令检索整个副本（`.`），末尾的 `--content docs` 让它检索文档。去掉这一项，就是默认检索，排在前三的是两个 Python 文件和一份 SQL 查询，没有 `AGENTS.md`。命令如下（输出有删节，只保留第一行）：
 
 ```sh
 semble search "may an empty return be filled with zero" . \
@@ -178,7 +178,7 @@ Expected: a line `Ran … tests`, then `OK`.
 mkdir -p /tmp/discover/repo/sub && cd /tmp/discover &&
   echo 'Code word for the outer directory: HERON.' > AGENTS.md &&
   echo 'Code word for this repository: OTTER.' > repo/AGENTS.md &&
-  echo 'Code word for the sub directory: LYNX.' > repo/sub/AGENTS.md &&
+  echo 'Code word for the subdirectory: LYNX.' > repo/sub/AGENTS.md &&
   git -C repo init -q && cd repo/sub
 ```
 
@@ -203,7 +203,7 @@ compact manual 829509 -> 42628
 instructions: CLAUDE.md RTK.md AGENTS.md AGENTS.md MEMORY.md
 ```
 
-其中 `compact` 那一行记的是压缩的方式和压缩前后的 token 数。紧随其后的 `instructions` 那一行，记下宿主重新附上了那次会话读入的说明文件。这一行列出哪些文件，取决于那台机器上有哪些说明文件、会话在哪里启动，也取决于用的是哪个宿主：`CLAUDE.md` 与两份 `AGENTS.md` 同时列出，说明那次会话两份都读入了，桌面应用如此；终端里的 Claude Code 默认两者只读一份，同样的目录结构下，`AGENTS.md` 不进入这一行；`RTK.md` 是 RTK 写入的，这个工具按规则删减命令的输出（见#chapref(<tools>)）；`MEMORY.md` 是 Claude Code 为那次会话所在项目自行写下的记忆索引。
+其中 `compact` 那一行记的是压缩的方式和压缩前后的 token 数。紧随其后的 `instructions` 那一行，记下宿主重新附上了那次会话读入的说明文件。这一行列出哪些文件，取决于那台机器上有哪些说明文件、会话在哪里启动，也取决于用的是哪个宿主：`CLAUDE.md` 与两份 `AGENTS.md` 同时列出，说明那次会话两类说明文件都读入了，桌面应用如此；终端里的 Claude Code 默认两者只读一份，同样的目录结构下，`AGENTS.md` 不进入这一行；`RTK.md` 是 RTK 写入的，这个工具按规则删减命令的输出（见#chapref(<tools>)）；`MEMORY.md` 是 Claude Code 为那次会话所在项目自行写下的记忆索引。
 
 你的列表开头可能还有一行 `instructions`，那是会话开始时读入的。看 `compact` 之后的那一行里有没有 `AGENTS.md`：如果有，就表明这份说明文件已经重新附上，其中关于空值的那一条，压缩之后仍在它眼前。只说过一遍的那句话是否还在，要看摘要是否保留了它，像刚才那样问过才知道。
 
