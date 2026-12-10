@@ -6,7 +6,7 @@
       number from the declaration named on the command line (default `publication/layout/style.typ`). Done when, on
       the 0.2.12 release PDF, `ledger`, `slack` and `tails` print the numbers the four driver scripts print for the
       same PDF and pages, `check` prints the same findings, and one invocation runs one evaluation where
-      `layout-early.py` ran six. On `release-4b0ee13.pdf` the ledger (43 rows), the tails of pages 20-24 and `check`
+      `layout-early.py` ran six. On `release-4b0ee13.pdf` the ledger (42 rows), the tails of pages 20-24 and `check`
       match the retired scripts line for line; `slack` matches on 41 of 42 rows and ch#39 reads `free 0.9` where
       `page-slack.py` read 1.0, because the retired script took a page's foot from the line that sorts last rather
       than from the lowest line, and the module takes it as `layout-early.py` and `test_layout.py` do
@@ -50,5 +50,8 @@ diagnostics` prints the candidate's ledger and the five rules in one invocation,
       findings on `a25056f`, each answered in the design's "Independent review"; seven cases pass.
 - [x] 5.3 Make the declared ruff policy one this repository meets: every selected rule passes on every tracked
       Python file, and `target-version` states the interpreter `pyproject.toml` requires. Evidence: all 18 files pass
-      `ruff check` and `ruff format --check` under the policy's own config; the first policy failed both tests, and
-      the record of what it got wrong is in `build/evidence/lane-20261209-page-diagnostics/ruff-policy-finding.md`.
+      `ruff check` and `ruff format --check` under the policy's own config; the first policy failed `ruff check`,
+      and the record of what it got wrong is in `build/evidence/lane-20261209-page-diagnostics/ruff-policy-finding.md`.
+- [x] 5.4 Give the Change after the policy fix to a second reviewer that has not seen it, and answer every finding.
+      Done when each finding is recorded and answered. Eight findings on `4cd9b14`, each answered in the design's
+      second review; every report now reads the page count twice, and eight cases pass.

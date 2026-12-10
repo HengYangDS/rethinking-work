@@ -185,6 +185,23 @@ class Book:
             if self.body_lines(number)
         }
 
+    def foot(self, number):
+        """One page's lowest body line, refusing a page that has none by name: a free-lines figure
+        for such a page would be meaningless, and the retired scripts answered 0 or a traceback."""
+        feet = self.feet()
+        if number not in feet:
+            raise SystemExit(
+                f"page-diagnostics: page {number} of {self.pdf} has no body line, so it has no foot"
+            )
+        return feet[number]
+
+    def lowest(self):
+        """The lowest body line on any page, which is the body's bottom edge."""
+        feet = self.feet()
+        if not feet:
+            raise SystemExit(f"page-diagnostics: {self.pdf} has a body line on no page")
+        return max(feet.values())
+
 
 def ledger_rows(book):
     """One row per chapter: its ledger number, its title as the page opens, its first and last
@@ -233,14 +250,14 @@ def report_ledger(book, baseline):
 
 def report_slack(book, ledger, each, wanted):
     """Free body lines on each chosen chapter's last page, against the lowest line on any page."""
+    book.page_total()
     step = book.declarations()["line"]
     firsts = [
         int(line.split("\t")[2])
         for line in Path(ledger).read_text(encoding="utf-8").splitlines()
         if line and line[0].isdigit()
     ]
-    feet = book.feet()
-    floor = max(feet.values())
+    floor = book.lowest()
     for index, first in enumerate(firsts):
         last = (firsts[index + 1] - 1) if index + 1 < len(firsts) else len(book.pages())
         if wanted and (index + 1) not in wanted:
@@ -249,12 +266,12 @@ def report_slack(book, ledger, each, wanted):
             for number in range(first, last + 1):
                 body = book.body_lines(number)
                 print(
-                    f"  p.{number}\tfree {(floor - feet[number]) / step:.1f} lines"
+                    f"  p.{number}\tfree {(floor - book.foot(number)) / step:.1f} lines"
                     f"\tlast line: {body[-1][0][:28] if body else ''}"
                 )
         body = book.body_lines(last)
         print(
-            f"ch#{index + 1}\tp.{first}-{last}\tfree {(floor - feet[last]) / step:.1f} lines"
+            f"ch#{index + 1}\tp.{first}-{last}\tfree {(floor - book.foot(last)) / step:.1f} lines"
             f"\tlast line: {body[-1][0][:28] if body else ''}"
         )
     print(f"body line {step} pt; text bottom {floor:.1f}")
@@ -267,11 +284,10 @@ def report_tails(book, first, last, most):
     total = book.page_total()
     if not 1 <= first <= last <= total:
         raise SystemExit(f"page-diagnostics: pages {first}-{last} are not within 1-{total}")
-    feet = book.feet()
-    floor = max(feet.values())
+    floor = book.lowest()
     for number in range(first, last + 1):
         body = book.body_lines(number)
-        print(f"p.{number}: {len(body)} lines, free {(floor - feet[number]) / step:.1f}")
+        print(f"p.{number}: {len(body)} lines, free {(floor - book.foot(number)) / step:.1f}")
         start = 0
         for index, (text, top, _) in enumerate(body):
             ends = index + 1 == len(body) or body[index + 1][1] - top > step * 1.15
@@ -287,6 +303,7 @@ def report_tails(book, first, last, most):
 
 def report_check(book):
     """Five rules of tests/test_layout.py, one line each. Not a substitute for the test."""
+    book.page_total()
     facts = book.facts()
     declared = book.declarations()
     bound, closing, size = declared["bound"], declared["closing"], declared["size"]
@@ -389,7 +406,7 @@ def report_check(book):
         (start["page"], round(part))
         for start, end in zip(facts["starts"], facts["ends"], strict=True)
         if start["page"] != end["page"]
-        for part in (feet[start["page"]] - start["y"], end["y"] - top)
+        for part in (book.foot(start["page"]) - start["y"], end["y"] - top)
         if part < least_pt
     )
     print("split blocks:", split, "least", round(least_pt), "pt")
@@ -398,7 +415,7 @@ def report_check(book):
     # end it on purpose.
     allowed, space = declared["whole"], declared["space"]
     opened_pages = {block["page"] for block in facts["blocks"] if block["y"] - top < 1}
-    bottom = max(feet.values())
+    bottom = book.lowest()
     short = {
         number - 1: round((bottom - feet[number - 1]) / (bound - space), 1)
         for number in sorted(opened_pages)

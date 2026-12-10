@@ -138,8 +138,10 @@ itself claim editorial acceptance.
   three-chapter fixture built twice.
 - `docs/how-the-repository-is-built.md` states the path from source to a delivered edition, each step with the owner
   that holds it and the reason it is held there; `docs/README.md` indexes the guides.
-- `.config/checks/ruff/ruff.toml` declares the Python format and lint policy at the first path the check reads, so
-  the module and the tests are held to this repository's own policy instead of a default written for a library.
+- `.config/checks/ruff/ruff.toml` declares the Python format and lint policy at the first path the format check
+  reads, so the module and the tests are formatted to this repository's own policy instead of a default written for
+  a library; the lint rules are what a person running ruff meets, since the proof's static-analysis gate selects its
+  own.
 
 ## [0.2.11] - 2026-12-04
 
