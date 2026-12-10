@@ -46,7 +46,10 @@ Scope: the counted places of the 0.2.12 pre-release sample at `bb54480`
       that build (200 pages, no warning).
 - [x] 5.3 The corrected places are re-read on the built PDF; done when each old wording is gone and no new error is
       found at them (pp. 100, 128, 136, 141, 159, 162, 165 read; the two ruler boxes inspected at 300 dpi).
-- [ ] 5.4 The 50 body pages no sample has read (6-47, 121-123, 175-179) are read at the sample's standard; done when
-      their result is recorded in this Change.
+- [x] 5.4 The 50 body pages no sample has read (6-47, 121-123, 175-179) are read at the sample's standard; done when
+      their result is recorded in this Change (`read-unread-a2815c1`: 62 notes from two families; nine counted places,
+      three at two points and six at 0.1, 6.6 in all; every two-point candidate read by a second blind judge and
+      counted when either found an error; all nine corrected in commit 8e1508b. The reading is not itself a
+      qualifying sample: 50 pages, 98,900 layout characters, not consecutive).
 - [ ] 5.5 A fresh draw of the corrected text is read by the sample stage; done when its result is recorded in this
       Change or a named successor.
