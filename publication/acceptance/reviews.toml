@@ -18,10 +18,10 @@
 
 [[release]]
 version = "0.2.12"
-pdf = "39503214b6b4f945917b8c51dc4e19632ac77c0b9e580d3f09819b031c262a74"
-read = 2026-12-10T22:59:07+08:00
-verdict = "settled"
-settled = 1
+pdf = "0535350090ae80c0c6ee418f5e127d122b3a2f036bfd0fd6ee9f3d2fdd84647d"
+read = 2026-12-11T02:46:32+08:00
+verdict = "no finding"
+settled = 0
 declined = 0
 
 [[commands]]

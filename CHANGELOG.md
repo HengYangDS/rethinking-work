@@ -108,6 +108,17 @@ itself claim editorial acceptance.
   result, a second colon becomes a full stop, the fifth of five questions matches the table it points at, 「九成」 gains
   its base wherever the book states it, and the three abilities are said to decide cognitive density
   (`build/evidence/error-rate-sample/run-35b06ab7624a/`).
+- After those ten places were corrected, the 50 body pages no sample had read (6–47, 121–123 and 175–179) were read
+  to the sample's standard. Nine places count, at 6.6 points, and each is corrected with its kind searched across the
+  book: chapter 1's reader compared 数据, not 行情; the invented number and the computed one, not the two answers, are
+  what cannot be told apart; chapter 31 points back to its own earlier section for 担得起; and six commas replace
+  missing pauses or 顿号 between clauses (`build/evidence/error-rate-sample/read-unread-a2815c1/`). The commands
+  review then found that page 61 printed the 0.2.11 pack's graph counts; it now prints this head's, 27 files,
+  122 nodes and 383 edges. A sample drawn from the whole body, pages 47–97, counted two places at 0.2 points over
+  100,878 layout characters (0.02 per 10,000 against a bar of 1.0), and the edition qualifies
+  (`build/evidence/error-rate-sample/run-ea121de/`). The two are the questions after 用途 on p.94, which end without
+  a question mark; one judge counted them, and they stay as written because the acceptance reading accepts a field
+  label's questions in that form.
 - The error-rate sample of the frozen candidate is settled, and its three counted errors are corrected
   (`build/evidence/freeze-candidate-20261205/sample/`). Ten readers in two families read 100,878 layout characters
   and reported 136 points; twelve judges and a third family answered 397 verdicts, 13 yes. Three places count, each

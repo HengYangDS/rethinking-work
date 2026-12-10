@@ -7,6 +7,9 @@ printed one. Asked on 2026-12-11, the owner chose to date the release the day th
 ## What Changes
 
 - The Changelog's `[0.2.12]` section is dated 2026-12-11.
+- The section records the last round of this release: the reading of the pages no sample had read, its nine
+  corrections, the printed graph counts and the final sample's result, which the archived Changes recorded but the
+  Changelog did not.
 - The release PDF built with the tag's date is read again, and that reading replaces the `[[release]]` entry.
 
 ## Capabilities
