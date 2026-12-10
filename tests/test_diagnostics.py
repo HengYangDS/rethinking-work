@@ -131,6 +131,11 @@ class PageDiagnostics(unittest.TestCase):
             "short pages (free lines): {} allowed 32 pt\n",
         )
 
+    def test_all_prints_the_ledger_before_the_five_rules(self):
+        together = report("all", self.clean)
+        self.assertEqual(together, report("ledger", self.clean) + report("check", self.clean))
+        self.assertTrue(together.startswith("total pages 3\n"))
+
     def test_each_rule_names_its_page(self):
         output = report("check", self.seeded, seeded=True)
         self.assertIn("alone: [(2, '中。')]", output)

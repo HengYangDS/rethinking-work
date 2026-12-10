@@ -28,8 +28,10 @@ the owners table in `README.md` and nothing more (benchmark of 2026-12-01, gap 6
 - `docs/how-the-repository-is-built.md` states the path from source to a delivered edition, each step with the
   owner that holds it and the reason it is held there; `docs/README.md` indexes the two guides, as the repository's
   own registry check asks of a `docs/` folder that holds more than one.
-- `.config/checks/ruff/ruff.toml` declares the Python format and lint policy at the first path the check reads, so
-  the module and the tests are held to this repository's policy rather than to a default written for a library.
+- `.config/checks/ruff/ruff.toml` declares the Python format and lint policy at the first path the format check reads,
+  so the module and the tests are formatted to this repository's policy rather than to a default written for a
+  library; the lint selection is what a person running ruff directly meets, because the proof's static-analysis gate
+  selects its own rules.
 - `publication/README.md` gains a section that names the task; `CHANGELOG.md` records all of the above under
   `Unreleased`.
 - The four driver scripts are retired from the host's driver folder; `scratch-build.sh` calls the module.

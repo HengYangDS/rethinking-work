@@ -36,9 +36,10 @@ yields.
 `page-diagnostics.py` asks one `typst eval` for every fact it needs — chapter marks, the places of the blocks and
 breaks the rules read, the split marks, the page turns, and the layout's declarations, imported inside the book's own
 evaluation — and reads the PDF twice, `-bbox-layout` for the page boxes and `-layout` for the lines of text one rule
-compares. The six separate layouts `layout-early.py` runs become one. Measured 2026-12-09 on the 0.2.12 release PDF:
-`check` takes 17.0 s of CPU against 58.2 s for `layout-early.py`, and the task that prints the ledger and the rules
-takes 8.3 s of wall time against the 9.4 s compile. One one-thread compile of the book is 9.42 s wall, 8.98 s CPU.
+compares. The six separate layouts `layout-early.py` runs become one. Measured 2026-12-09 on the 0.2.12 release PDF
+(`build/evidence/diagnostics-compare-20261209/README.md`): `check` costs 27.4 s of CPU (14.62 s real, 22.72 s user,
+4.70 s sys) against 104.3 s (83.58 s real, 99.28 s user, 5.00 s sys) for `layout-early.py`, and `all`, the ledger and
+the five rules, runs in 7.86 s of real time where the four scripts in sequence took 53.20 s.
 
 The declarations come from the layout module named on the command line, defaulting to
 `publication/layout/style.typ`; the manuscript defaults to `book/main.typ` and the repository root to the module's own
@@ -96,11 +97,11 @@ an accepted edition). No number is copied that a task computes.
   into the repository and does not merge the two; one implementation that `test_layout.py` calls is the next step,
   owned by this repository's layout capability, and the duplicate is retired when the test calls the module's rule
   functions.
-- A report is only as fresh as the PDF it reads, and the module cannot tell a stale PDF from a fresh one. It reads
-  the page count twice, from the text and from the page boxes, and refuses when the two disagree, because a short read
-  shifts every row after it; a PDF built for other inputs still reports its own pages without a word. The caller
-  states the PDF it reads: the task prints the candidate's path, and `scratch-build.sh` names the module and the PDF it
-  built.
+- A report is only as fresh as the PDF it reads, and the module cannot tell a stale PDF from a fresh one. Every
+  report reads the page count twice, from the text and from the page boxes, and refuses when the two disagree,
+  because a short read shifts every row after it; a PDF built for other inputs still reports its own pages without a
+  word. The caller states the PDF it reads: the task prints the candidate's path, and `scratch-build.sh` names the
+  module and the PDF it built.
 - The fixture's own layout may differ from the book's as the layout changes; it asserts the module's behaviour, not
   the book's pages, so a layout change does not reach it.
 
@@ -130,3 +131,21 @@ or in the code of the commit that closes task 5.2.
 11. The fixture's faces depended on the host. It names the supply's body face alone and is built with system fonts
     ignored; a compile warning fails the build.
 12. A word was missing from the test's docstring. Restored.
+
+### Second review, after the policy fix
+
+One reviewer that had not seen the Change read `4cd9b14` against `3f359b1` on 2026-12-10 and reported eight findings
+(`build/evidence/lane-20261209-page-diagnostics/review-4cd9b14.md` in the canonical checkout). Each is answered here
+or in the code of the commit that closes this review.
+
+1. `check` and `slack` skipped the two-read guard. Both now read the page count twice before printing a line, as
+   `ledger` and `tails` do; the design's statement holds of every report.
+2. Task 5.3 said the first policy failed "both tests". It failed `ruff check`; the task now says so.
+3. The proposal and the changelog said the policy is "held to" as a whole. They now scope that to the format policy
+   the format gate reads, and say the lint selection is what a person running ruff directly meets.
+4. Decision 1 cited cost figures no record held. It now cites the comparison record's measured figures.
+5. Task 1.1 said the ledger has 43 rows. It has 42, on 43 lines with the header.
+6. The comparison record cited a `f-ledger.txt` that does not exist. It now cites `f-all.txt` lines 1-43.
+7. No test ran `all`. A seventh case now requires the ledger's rows before the five rule lines on the fixture.
+8. A page with no body line raised `KeyError` from `feet[number]`. `Book.foot` and `Book.lowest` now refuse such a
+   page, and a PDF with no body page at all, by name.
