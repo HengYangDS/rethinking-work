@@ -51,5 +51,6 @@ Scope: the counted places of the 0.2.12 pre-release sample at `bb54480`
       three at two points and six at 0.1, 6.6 in all; every two-point candidate read by a second blind judge and
       counted when either found an error; all nine corrected in commit 8e1508b. The reading is not itself a
       qualifying sample: 50 pages, 98,900 layout characters, not consecutive).
-- [ ] 5.5 A fresh draw of the corrected text is read by the sample stage; done when its result is recorded in this
-      Change or a named successor.
+- [x] 5.5 A fresh draw of the corrected text is read by the sample stage; done when its result is recorded in this
+      Change or a named successor (`run-ea121de`: 51 pages 47-97, 100,878 layout characters, two counted places at
+      0.2 points, 0.02 per 10,000 against the bar of 1.0 — qualifying; cover and contents read besides).
