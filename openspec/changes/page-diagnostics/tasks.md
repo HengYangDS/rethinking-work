@@ -48,3 +48,7 @@ diagnostics` prints the candidate's ledger and the five rules in one invocation,
 - [x] 5.2 Give the whole change to one independent review by a reviewer that has not seen it, and answer each finding
       in code or in this Change's design. Done when the review's findings are recorded and each is answered. Twelve
       findings on `a25056f`, each answered in the design's "Independent review"; seven cases pass.
+- [x] 5.3 Make the declared ruff policy one this repository meets: every selected rule passes on every tracked
+      Python file, and `target-version` states the interpreter `pyproject.toml` requires. Evidence: all 18 files pass
+      `ruff check` and `ruff format --check` under the policy's own config; the first policy failed both tests, and
+      the record of what it got wrong is in `build/evidence/lane-20261209-page-diagnostics/ruff-policy-finding.md`.
