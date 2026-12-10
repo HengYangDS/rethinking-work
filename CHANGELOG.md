@@ -14,7 +14,7 @@ itself claim editorial acceptance.
 
 ## [Unreleased]
 
-## [0.2.12] - 2026-12-10
+## [0.2.12] - 2026-12-11
 
 ### Changed
 
