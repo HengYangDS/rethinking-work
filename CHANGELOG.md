@@ -101,6 +101,13 @@ itself claim editorial acceptance.
   condition wherever the book states it, 「每组只改一处」 states the two further differences, the printed `cd` line
   drops the quotes that stop the tilde expanding, and 「（告诉谁见下文）」 takes its comma
   (`build/evidence/error-rate-sample/run-9c0070d5a8fc/`).
+- A fresh sample of the final text counted ten places at 13.3 points over 100,878 layout characters (1.32 per 10,000
+  against a bar of 1.0), and the edition does not qualify. Ten places are corrected: two boxes of the ruler figure set
+  their titles and last lines inside their frames, the part's reading hint names chapter 26, 「分担」 becomes 「承担」,
+  the six-question sentence no longer lists four of them, one review sentence stops making a count the floor of a
+  result, a second colon becomes a full stop, the fifth of five questions matches the table it points at, 「九成」 gains
+  its base wherever the book states it, and the three abilities are said to decide cognitive density
+  (`build/evidence/error-rate-sample/run-35b06ab7624a/`).
 - The error-rate sample of the frozen candidate is settled, and its three counted errors are corrected
   (`build/evidence/freeze-candidate-20261205/sample/`). Ten readers in two families read 100,878 layout characters
   and reported 136 points; twelve judges and a third family answered 397 verdicts, 13 yes. Three places count, each
