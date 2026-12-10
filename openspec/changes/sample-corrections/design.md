@@ -98,3 +98,33 @@ therefore rests on the two model families. Each counted place is corrected here:
 - p.106: the printed `cd` line drops the quotes around the pack path, so the tilde expands when a reader copies it
   (1-10).
 - p.111: the parenthetical 「（告诉谁见下文）」 takes the comma between its two clauses (2-1).
+
+## Round 4: the counted places of the sample at `35b06ab`
+
+The sample of the final text (run `build/evidence/error-rate-sample/run-35b06ab7624a/`, pages 124-174, 100,878 layout
+characters) counted ten places at 13.3 points, 1.32 per 10,000, and the edition does not qualify. The third judge is
+still not evidence, under the same instrument rule. Each counted place is corrected here, and its kind searched across
+the book:
+
+- p.128: two boxes of the ruler figure (「比较」 and 「留出的几道题」) set their title on the frame line and their last
+  line below it, because a box is measured before its text wraps; each detail line now breaks by hand before its last
+  clause, so the box measures what it sets (3-4, 文字编排格式不一致).
+- p.136: the part's reading hint names chapters 22-25, which excludes chapter 26 that 练四's fourth exercise rests on;
+  it now names 22-26 (1-11).
+- p.141: 「工作由一个智能体分担」 says two parties each take a share of work one agent does whole; it now says 承担
+  (1-5).
+- p.159: the sentence names the six questions and then lists four. It now says the six questions each have an answer,
+  which neither drops nor misstates one. Listing all six in full pushed the edition to 201 pages past its ceiling, so
+  the shorter form is taken; the two passages that do list them all stand unchanged (1-11).
+- p.159: 「低于这条线的结果不进下游」 makes a review count the floor of a result; it now reads 「达不到审阅要求的结果
+  不进下游」 (1-11).
+- p.159: one sentence carried two colons; the second becomes a full stop (2-1).
+- p.162: the fifth of the five questions was 「实际效果如何」, which table 42's 正式采用 row does not answer; it now reads
+  「怎样运行、何时退出」 (1-11).
+- p.165: 「不足九成」 states no base; it now reads 「不足应比对的九成」, the form chapter 7 gives it. The same statement
+  in the verification chapter (p.100) takes the base too, as its kind (1-11).
+- p.165: the paragraph calls the three abilities 认知密度 and the next says the density depends on two points; it now
+  says they 决定 the density (1-11).
+
+The sample also leaves 50 body pages unread by any sample (6-47, 121-123, 175-179); task 5.4 reads them at the sample's
+standard before task 5.5 draws from the whole body, as the acceptance document requires.

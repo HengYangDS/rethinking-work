@@ -32,7 +32,21 @@ Scope: the counted places of the 0.2.12 pre-release sample at `bb54480`
 
 - [x] 4.1 The four counted places of the `9c0070d` sample are corrected as the design lists them; done when every
       replacement applies exactly once (`run-9c0070d5a8fc`'s replacements, applied as `corrections-round3.py`).
-- [ ] 4.2 The lane head builds a 200-page-or-shorter PDF; done when `pdfinfo` and the compiler's stderr are read from
-      that build.
-- [ ] 4.3 The corrected places are re-read on the built PDF; done when each old wording is gone and no new error is
-      found at them.
+- [x] 4.2 The lane head builds a 200-page-or-shorter PDF; done when `pdfinfo` and the compiler's stderr are read from
+      that build (200 pages, no warning).
+- [x] 4.3 The corrected places are re-read on the built PDF; done when each old wording is gone and no new error is
+      found at them (pp. 74, 75, 81, 106, 111 read).
+
+## 5. Round 4
+
+- [x] 5.1 The ten counted places of the `35b06ab` sample are corrected as the design lists them, and the kind of each is
+      searched across the book; done when every replacement applies exactly once
+      (`build/evidence/release-0-2-12/corrections-final*.py`, `run-35b06ab7624a/errors.tsv`).
+- [x] 5.2 The lane head builds a 200-page-or-shorter PDF; done when `pdfinfo` and the compiler's stderr are read from
+      that build (200 pages, no warning).
+- [x] 5.3 The corrected places are re-read on the built PDF; done when each old wording is gone and no new error is
+      found at them (pp. 100, 128, 136, 141, 159, 162, 165 read; the two ruler boxes inspected at 300 dpi).
+- [ ] 5.4 The 50 body pages no sample has read (6-47, 121-123, 175-179) are read at the sample's standard; done when
+      their result is recorded in this Change.
+- [ ] 5.5 A fresh draw of the corrected text is read by the sample stage; done when its result is recorded in this
+      Change or a named successor.
