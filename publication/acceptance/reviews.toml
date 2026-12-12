@@ -17,32 +17,9 @@
 #   PDF's SHA-256: version, pdf, read, verdict, settled and declined. The release procedure reads it.
 
 [[release]]
-version = "0.2.12"
-pdf = "0535350090ae80c0c6ee418f5e127d122b3a2f036bfd0fd6ee9f3d2fdd84647d"
-read = 2026-12-11T02:46:32+08:00
-verdict = "no finding"
-settled = 0
-declined = 0
-
-[[commands]]
-book = "5d3e8ae02cf1ca19304ea5add461a89c79649944"
-exercises = "4bbcf3d4488542a542fd083f9581088a612c7124"
-notes = "f34009994f179a3c98b5c66abc4a0551fc277dad"
-python = "3.14"
-subject = "013beab990e725058caca28bfebb7dbc0d0b63d9"
-blocks_against = "v0.2.11"
-prose_against = "98d7895"
-pdf = "none"
-read = 2026-12-10T22:59:07+08:00
-verdict = "settled"
-settled = 1
-declined = 0
-
-[[reading]]
-book = "5d3e8ae02cf1ca19304ea5add461a89c79649944"
-subject = "013beab990e725058caca28bfebb7dbc0d0b63d9"
-against = "98d7895"
-read = 2026-12-10T22:59:07+08:00
+version = "0.2.13"
+pdf = "c00455a83a4449135d8991488969a1f4de5287adc91b0c0e90fa99d6f15b5df3"
+read = 2026-12-12T12:36:32+08:00
 verdict = "no finding"
 settled = 0
 declined = 0
