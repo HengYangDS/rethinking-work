@@ -27,13 +27,16 @@ step joined by commas); both are old text on the chapter this group edits, and e
 
 1. **Endings and openings each take their own form (文3, 构2).** 构2 asks each part to open on the previous part's
    conclusion and to end on the next part's question; 文3 counts a repeated sentence pattern once per use. The five
-   endings keep the next part's question in its own words and vary the frame: a question the next part starts from
-   (part one), 「由第三部回答」 (two), 「第四部接着问」 (three), 「怎样做到，第五部来讲」 (four), 「第六部回到一个人」
-   (five). The first chapters of parts two to six state the previous part's conclusion in their own words and drop
-   「这一部讲……」, which the part title page already asks: part one's conclusion with its citation (two), the work
-   left to a person by part two's five questions (three), part three's two points (four), what one person with an
-   agent can finish (five), the people a group's practice rests on (six). Parts two, three and four keep both sides of
-   the tension in one paragraph (意3).
+   endings ask the next part's question in other words than its title page and vary the frame: 「第二部便从这里问起」
+   (part one), 「由第三部回答」 (two), 「……？第四部从委托讲起」 (three), 「……，第五部来讲」 (four), 「第六部回到一个人」
+   (five). Part four's ending no longer says that what exceeds one person's bandwidth must be understood by several
+   people: chapter 3 also answers it with checks, or a stated gap. The first chapters of parts two to six state the
+   previous part's conclusion in their own words and drop 「这一部讲……」, which the part title page already asks: part
+   one's conclusion with its citation (two), the work left to a person by part two's five questions (three), part
+   three's two points and 「动手交得出去，弄明白交不出去」 (four), parts three and four as the way one person with an
+   agent finishes a task, which the lead line above states (five), what a group's visibility to one another supplies
+   (six). 「又快又省」 stays in chapter 4's opening only. Parts two, three and four keep both sides of the tension in
+   one paragraph (意3).
 2. **Page 43 derives (意1, 文1).** Each point names the condition whose added fact it uses — 「“分寸”一条所补的事实」,
    「“显性”一条所补的事实」, chapter 3's own phrase for a fact (「各补充一件事实」) — and takes the step: an agent's
    doing is a doing, so its result is checked; handing work to it is a passing, so what it cannot look up is written
@@ -44,18 +47,25 @@ step joined by commas); both are old text on the chapter this group edits, and e
    chapter 23 for who accepts.
 4. **The closing composes the answers (构6 ①).** The paragraph that listed six questions now states each part's
    answer in the words the book uses for it — four conditions; five questions before acting; what must hold is moved
-   to checks the model does not judge; a delegation out, a check against the record back; division by problem domain,
-   review, records and checks; one step in every task done in person — and calls them together the reshaped work.
-5. **Small clarifications (文1).** Page 15 says 「本章开头那四个棘手的问题」; page 16 puts a semicolon between its two
-   kinds of step; page 93's hint names the part it follows like the others; page 178 says 「没有人过问的地方」, the
+   to checks the model does not judge; a delegation out, a check against the record back; division, review, and what
+   was found settled into records and checks (part five's title page); what stays with a person: understanding,
+   answering for the result, and making others understand (chapter 31) — and calls the six answers together the
+   reshaped work. The paragraph ends at the sixth answer: its former last sentence restated the closing's first
+   paragraph. The step done in person is said once, in the paragraph on the fourth reason, and the next step points
+   back to it.
+5. **Small clarifications (文1).** Page 15 names the section 「“两个速度”一节的四个棘手问题」 (in chapter 3
+   「开头」 is the opening scenario); page 16 puts a semicolon between its two kinds of step and a full stop before
+   their summary; page 43 says 「应对的办法」, as page 45 does; page 93's hint names the part it follows like the
+   others; page 178 says 「没有人过问的地方」, the
    sense the sentence had before the next-step sentence was placed in front of it, and 「近年一项调查报告，对……」, which
    a reader took first as a noun, reads 「近年一项调查显示，知识工作者对……」.
 6. **Pages.** Chapter 3's last text page and practice two's last page are full; the edits there keep their length.
    The closing fits one page only with its own lines: the second draft built at 201 pages, the closing two lines over.
    The composed paragraph was cut to three lines (part five's answer in the three words practice four's last paragraph
    uses for it: 分工、评审、沉淀), and the paragraph on the bottleneck gives back a line by words that add nothing
-   (「这一环」「可以」「为它」). The build of the third draft has 200 pages, no compiler warning, every chapter its page
-   count, and the closing one line under its base.
+   (「这一环」「可以」「为它」). The fourth draft gives the composed paragraph its fourth line back for the answers of
+   parts five and six; page 15 keeps its one line by 「的四个棘手问题」 and 「先把」. Its build has 200 pages, no compiler
+   warning, every chapter its page count, and the closing at its base line count, on its page.
 
 The replacements are kept as exact old/new pairs in the measuring session's evidence and applied with the repository
 family's existing all-or-nothing replacement driver; no new tool is involved.
@@ -64,8 +74,8 @@ family's existing all-or-nothing replacement driver; no new tool is involved.
 
 - [The varied frames may still be read as one pattern] → each frame is a different construction (a question, an
   agent, a verb of answering), and the openings no longer restate the endings; the retest's sample reader counts them.
-- [The closing has about two lines to spare] → the composed paragraph keeps each answer to a clause; the build checks
-  that the closing stays on one page.
+- [The closing has no line to spare at its base count] → the composed paragraph keeps each answer to a clause; the
+  build checks that the closing stays on one page.
 - [构6 and 意4 move between readings] → spec section 8 item 3: a disagreement on an unstable item is first traced to
   the instrument or the edit before it counts as a miss.
 - [A second miss stops all nine groups] → spec section 8 item 4; the author decides what follows.
