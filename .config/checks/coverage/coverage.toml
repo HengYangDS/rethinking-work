@@ -1,6 +1,8 @@
 [tool.coverage.run]
 branch = true
-source = ["tests", "exercises"]
+# The product Python the tests run, not only their own code: `publication` is the diagnostics module,
+# which the tests start as a subprocess and `patch` therefore traces (2026-12-12).
+source = ["tests", "exercises", "publication"]
 # The evaluation example under templates/ is run by readers with their own tools; no test runs it.
 omit = ["exercises/templates/*"]
 patch = ["subprocess"]
