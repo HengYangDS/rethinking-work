@@ -55,17 +55,25 @@ are measured again.
    that making is now fast and cheap or can be handed over, and that understanding still takes time, no longer comes
    with the making, or stays with a person. The wording differs in each so that the page turn does not repeat itself.
 5. **Part three's answer leads back to chapter 3 (意1).** The paragraph that sums the six properties into two points
-   names each point's fact in chapter 3: it errs and errs plausibly (分寸: the work can go wrong, and the error may
-   not show); it knows only what is sent (显性: meaning may be lost each time it passes, and handing work to it is a
+   names, for each point, the fact in chapter 3 from which a condition is derived, as chapter 3 derives each condition
+   from a fact: it errs and errs plausibly (the fact behind 分寸: the work can go wrong, and the error may not show); it
+   knows only what is sent (the fact behind 显性: meaning may be lost each time it passes, and handing work to it is a
    passing). The rule that moves what must hold to the side the model does not judge is tied to the four conditions,
    which do not relax because the doer is a model. The chain then runs from page 12–13 through the properties to the
    arrangement, every step written.
 6. **The convention stands before its conclusion (构4).** In chapter 3's section on responsibility the convention
    「谁决定，谁负责」 closes the paragraph on permissions, and the conclusion 「所以，工作可以交给它，责任却交不出去」
    opens the paragraph that names its two grounds. No sentence is added; one moves and one shortens.
-7. **The closing gives the reader a next step (构6).** One sentence in the second person, the register the hands-on
-   chapters use: before acting, settle the matter with the five questions; keep one step to do oneself; leave a reason
-   and a check. Each comes from chapters 4 and 31, and the closing's last sentence still ends the book.
+7. **The closing gives the reader a next step (构6).** One sentence in the second person: before acting, settle the
+   matter at hand with the five questions; do in person the step kept for oneself; leave a reason and a check. Each
+   comes from chapters 4 and 31, and the closing's last sentence still ends the book. The `chinese-prose` scenario
+   「The reader is told what to do」 lets a hands-on passage address the reader when it names the actor, the
+   prerequisites, the action and the observable result, while the rest of the book describes rather than instructs.
+   This sentence is written as such a passage: the reader is the actor, the matter at hand is the prerequisite, the
+   three steps are the action, and the reason and the check left behind are the result. It is the one place outside
+   the hands-on chapters that addresses the reader, because the criterion asks the closing to tell the reader what to
+   do next. The reader of 14b9d36 proposed dropping 你; that would leave an instruction with no actor named, which the
+   same scenario does not allow either.
 8. **Pages.** The first build of these edits had 202 pages: chapter 3 and practice four each spilled their new closing
    onto a page of its own. Each gives the lines back within itself by shortening paragraphs whose last line held three
    to ten characters, by words that add nothing to the meaning: two paragraphs on chapter 3's last page (表 3's lead-in
