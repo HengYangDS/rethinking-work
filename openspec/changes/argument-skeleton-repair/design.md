@@ -28,19 +28,19 @@ step joined by commas); both are old text on the chapter this group edits, and e
 1. **Endings and openings each take their own form (文3, 构2).** 构2 asks each part to open on the previous part's
    conclusion and to end on the next part's question; 文3 counts a repeated sentence pattern once per use. The five
    endings ask the next part's question in other words than its title page and vary the frame: 「第二部便从这里问起」
-   (part one), 「由第三部回答」 (two), 「……？第四部从委托讲起」 (three), 「……，第五部来讲」 (four), 「第六部回到一个人」
-   (five). Part four's ending no longer says that what exceeds one person's bandwidth must be understood by several
-   people: chapter 3 also answers it with checks, or a stated gap. The first chapters of parts two to six state the
-   previous part's conclusion in their own words and drop 「这一部讲……」, which the part title page already asks: part
-   one's conclusion with its citation (two), the work left to a person by part two's five questions (three), part
-   three's two points and 「动手交得出去，弄明白交不出去」 (four), parts three and four as the way one person with an
-   agent finishes a task, which the lead line above states (five), what a group's visibility to one another supplies
-   (six). 「又快又省」 stays in chapter 4's opening only. Parts two, three and four keep both sides of the tension in
-   one paragraph (意3).
-2. **Page 43 derives (意1, 文1).** Each point names the condition whose added fact it uses — 「“分寸”一条所补的事实」,
-   「“显性”一条所补的事实」, chapter 3's own phrase for a fact (「各补充一件事实」) — and takes the step: an agent's
-   doing is a doing, so its result is checked; handing work to it is a passing, so what it cannot look up is written
-   out for it.
+   (part one), 「由第三部回答」 (two), 「……？第四部从委托讲起」 (three), 「第五部要回答的，是……」 (four),
+   「第六部回到一个人：……」 (five). Part four's ending no longer says that what exceeds one person's bandwidth must be
+   understood by several people: chapter 3 also answers it with checks, or a stated gap. The first chapters of parts two
+   to six state the previous part's conclusion in their own words and drop 「这一部讲……」, which the part title page
+   already asks: part one's conclusion with its citation (two), the work left to a person by part two's five questions
+   (three), part three's two points and 「动手交得出去，弄明白交不出去」 (four), parts three and four as the way one
+   person with an agent finishes a task, which the lead line above states (five), what a group's visibility to one
+   another supplies and what no one supplies for a person (six). No opening says where its chapter starts. 「又快又省」
+   stays in chapter 4's opening only. Parts two, three and four keep both sides of the tension in one paragraph (意3).
+2. **Page 43 derives (意1, 文1).** Each point names the fact its condition rests on — 「“分寸”一条所依据的事实」,
+   「“显性”一条所依据的事实」, the facts chapter 3 says the parts of the definition add (「各补充一件事实」) — and takes
+   the step: an agent's doing is a doing, so its result is checked; handing work to it is a passing, so what it cannot
+   look up is written out for it.
 3. **Grounds before conclusions (构4).** Page 45 states 「第六条既然随事先给的规则而变」 — page 43 says the sixth
    tendency depends on the rules given beforehand — and calls chapter 17's run an example, the role page 43 gives to
    every run cited. Page 113 grounds acceptance in chapter 3's 着落 (someone understands and answers for it) and names
