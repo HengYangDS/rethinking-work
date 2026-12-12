@@ -121,3 +121,5 @@ EXPORT_MODULE=export_fixed python3 -B -m unittest -v test_export.py
 - 每个猜想配一句“如果是它，应该看到什么”。
 - 没有新证据，就不重试同一个动作。
 ]
+
+一个人交出、收回、核验，能弄明白的仍以自己的带宽为限。一群人怎样一起弄明白，而不只是各自把事情做完，是#partref("一群人")的问题。
