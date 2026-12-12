@@ -28,6 +28,15 @@ itself claim editorial acceptance.
   a library; the lint rules are what a person running ruff meets, since the proof's static-analysis gate selects its
   own.
 
+## [0.2.13] - 2026-12-12
+
+### Changed
+
+- The callout that gives the five lines of a cycle's goal is titled 「目标模板」, not 「目标卡」: the
+  card-noun construction the earlier edition removed is gone from the callout too, while the other uses of
+  「卡」 keep naming the tools' own objects, a kanban board's cards and a gate that stops a release
+  (`openspec/changes/editorial-wording/`).
+
 ## [0.2.12] - 2026-12-11
 
 ### Changed
