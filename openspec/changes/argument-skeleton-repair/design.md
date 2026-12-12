@@ -35,8 +35,9 @@ step joined by commas); both are old text on the chapter this group edits, and e
    already asks: part one's conclusion with its citation (two), the work left to a person by part two's five questions
    (three), part three's two points and 「动手交得出去，弄明白交不出去」 (four), parts three and four as the way one
    person with an agent finishes a task, which the lead line above states (five), what a group's visibility to one
-   another supplies and what no one supplies for a person (six). No opening says where its chapter starts. 「又快又省」
-   stays in chapter 4's opening only. Parts two, three and four keep both sides of the tension in one paragraph (意3).
+   another supplies and what no one supplies for a person (six). Only chapter 4's opening names its chapter's subject,
+   as the step that follows from part one's conclusion (「这件工作的第一步，是问对问题」). 「又快又省」 stays in chapter
+   4's opening only. Parts two, three and four keep both sides of the tension in one paragraph (意3).
 2. **Page 43 derives (意1, 文1).** Each point names the fact its condition rests on — 「“分寸”一条所依据的事实」,
    「“显性”一条所依据的事实」, the facts chapter 3 says the parts of the definition add (「各补充一件事实」) — and takes
    the step: an agent's doing is a doing, so its result is checked; handing work to it is a passing, so what it cannot
