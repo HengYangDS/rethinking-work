@@ -30,7 +30,7 @@
     "parts/diagnose", "parts/orchestrate", "parts/evaluate", "parts/practice-doing"),
     asks: [把事交出去、把结果收回来，怎样凭这一交一收仍能弄明白？],
     span: chapspan(<delegate>, <evaluate>),
-    hint: [这一部接#partref("智能体")：交出去的是那一部所讲的那类工作，先要能照#chapref(<first>)完成一次会话。读完并做过#chapref(<practice-doing>)，能把一句话写成一份委托，找准结论的要害去核验，把长任务做完，出了错能排查，并用评测判断是否真的变好了。]),
+    hint: [#partref("交出去以后")接#partref("智能体")，先要能照#chapref(<first>)完成一次会话。读完并做过#chapref(<practice-doing>)，能把一句话写成一份委托，找准结论的要害去核验，把长任务做完，出了错能排查，并用评测判断是否真的变好了。]),
   (name: "一群人", files: ("parts/team", "parts/roles", "parts/writing", "parts/review", "parts/standing",
     "parts/shared", "parts/improve", "parts/talent", "parts/leading", "parts/practice-collaborating"),
     asks: [一群人怎样一起弄明白，而不只是各自把事情做完？],
