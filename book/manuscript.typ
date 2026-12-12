@@ -16,7 +16,7 @@
     "parts/memory", "parts/practice-agent"),
     asks: [承接工作的智能体，能力与缺陷各从何而来？怎样安排，才能让它可靠地接手？],
     span: chapspan(<agent>, <memory>),
-    hint: [#partref("智能体")接#partref("一个人")：那一部讲人怎样弄明白，这一部讲替人动手的智能体；先读过#partref("根")就可以读这一部。读完#chapref(<agent>)，就能照#chapref(<first>)完成第一次会话；读完这一部，能安排它的上下文、工具、边界和记忆，并对照会话记录核对它的报告。],
+    hint: [#partref("智能体")接#partref("一个人")；只读过#partref("根")，也可以读这一部。读完#chapref(<agent>)，就能照#chapref(<first>)完成第一次会话；读完这一部，能为智能体安排上下文、工具、边界和记忆，并对照会话记录核对它的报告。],
     // 智能体一章列出的六个性质各有作答的一章；把它们排在部首页上，读者不必先读那一章再去找。
     map: (
       ([一　没有送进去的，它不知道], chaprun(<context>, <memory>)),
@@ -35,11 +35,11 @@
     "parts/shared", "parts/improve", "parts/talent", "parts/leading", "parts/practice-collaborating"),
     asks: [一群人怎样一起弄明白，而不只是各自把事情做完？],
     span: chapspan(<team>, <leading>),
-    hint: [这一部接#partref("智能体", "交出去以后")，先要会那两部所讲的一个人与智能体配合的做法。读完这一部，能按问题域分工，写出人和智能体都能照做的文字，评审并分析分歧，把查明的事沉淀为记录和检查。带团队的读者可以先读#chapspan(<team>, <standing>)，再把#chapref(<practice-collaborating>)与练习包中 `assessment/leading-cases.zh.md` 的三道题一并做完。]),
+    hint: [这一部接#partref("智能体", "交出去以后")，先要掌握那两部所讲的一个人与智能体配合的做法。读完这一部，能按问题域分工，写出人和智能体都能照做的文字，评审并分析分歧，把查明的事沉淀为记录和检查。带团队的读者可以先读#chapspan(<team>, <standing>)，再把#chapref(<practice-collaborating>)与练习包中 `assessment/leading-cases.zh.md` 的三道题一并做完。]),
   (name: "人本身", files: ("parts/growth",),
     asks: [一个人的能力从何而来，又怎样在做事方式改变以后继续积累？],
     span: chapspan(<growth>, <growth>),
-    hint: [#partref("人本身")接#partref("一群人")，从团队落到读者自己。这一部只有一章，无须先读前面各部；读完，能为自己的每项工作留出一个亲自完成的步骤，并用预测、亲手核对、讲理由、换条件来练。]),
+    hint: [#partref("人本身")接#partref("一群人")。这一部只有一章，无须先读前面各部；读完，能为自己的每项工作留出一个亲自完成的步骤，并用预测、亲手核对、讲理由、换条件这几种练法积累能力。]),
   (name: "结语、后记、附录与索引", numbered: false, files: ("parts/closing", "back-matter")),
 )
 #include "front-matter.typ"
