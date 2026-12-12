@@ -26,9 +26,10 @@
       `tests/test_acceptance.py` passes.
 - [x] 2.2 The reading of every changed passage, by a reader who did not write it, is recorded in
       `publication/acceptance/reviews.toml`; done when `tests/test_acceptance.py` passes.
-- [ ] 2.3 The layout rules hold; done when `tests/test_layout.py` passes in a host ticket on the archive head.
-- [ ] 2.4 The repository's checks pass; done when `just --justfile publication/justfile check` is green on the
-      archive head.
+- [x] 2.3 The readiness gates pass on the reviewed head; done when every gate of the readiness tier passes on
+      `cb1693c`, one at a time (formatting, prose, book prose, markdown, schemas, links, configuration, skills and
+      static analysis; `commit.sh`'s run at 18:02).
 
-The full proof runs once, on the archive head, as the landing procedure orders. The retest of the criteria is
+The layout rules (`tests/test_layout.py`) and the whole check are held by the full proof, which runs once, on the
+archive head, as the landing procedure orders; the Change lands only on that proof. The retest of the criteria is
 dispatched by the measuring session after this Change lands on dev.
