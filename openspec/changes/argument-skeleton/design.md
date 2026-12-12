@@ -70,9 +70,9 @@ are measured again.
    「The reader is told what to do」 lets a hands-on passage address the reader when it names the actor, the
    prerequisites, the action and the observable result, while the rest of the book describes rather than instructs.
    This sentence is written as such a passage: the reader is the actor, the matter at hand is the prerequisite, the
-   three steps are the action, and the reason and the check left behind are the result. It is the one place outside
-   the hands-on chapters that addresses the reader, because the criterion asks the closing to tell the reader what to
-   do next. The reader of 14b9d36 proposed dropping 你; that would leave an instruction with no actor named, which the
+   three steps are the action, and the reason and the check left behind are the result. The chapters that teach
+   operating an agent already address the reader; the closing does so in this one sentence, because the criterion asks
+   it to tell the reader what to do next. The reader of 14b9d36 proposed dropping 你; that would leave an instruction with no actor named, which the
    same scenario does not allow either.
 8. **Pages.** The first build of these edits had 202 pages: chapter 3 and practice four each spilled their new closing
    onto a page of its own. Each gives the lines back within itself by shortening paragraphs whose last line held three

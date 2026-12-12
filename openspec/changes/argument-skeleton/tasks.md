@@ -22,9 +22,9 @@
 
 ## 2. Verification
 
-- [ ] 2.1 The commands review of this head is recorded in `publication/acceptance/reviews.toml`; done when
+- [x] 2.1 The commands review of this head is recorded in `publication/acceptance/reviews.toml`; done when
       `tests/test_acceptance.py` passes.
-- [ ] 2.2 The reading of every changed passage, by a reader who did not write it, is recorded in
+- [x] 2.2 The reading of every changed passage, by a reader who did not write it, is recorded in
       `publication/acceptance/reviews.toml`; done when `tests/test_acceptance.py` passes.
 - [ ] 2.3 The layout rules hold; done when `tests/test_layout.py` passes in a host ticket on the archive head.
 - [ ] 2.4 The repository's checks pass; done when `just --justfile publication/justfile check` is green on the
