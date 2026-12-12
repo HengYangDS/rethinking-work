@@ -28,6 +28,12 @@ itself claim editorial acceptance.
   a library; the lint rules are what a person running ruff meets, since the proof's static-analysis gate selects its
   own.
 
+### Fixed
+
+- The coverage policy measures `publication`, the folder the diagnostics module lives in: the behavior gate
+  runs the module through its tests as a subprocess, and the proof had left it unclaimed, so the quality
+  obligation for behavior could not be proven.
+
 ## [0.2.13] - 2026-12-12
 
 ### Changed
