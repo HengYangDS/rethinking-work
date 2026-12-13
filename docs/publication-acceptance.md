@@ -63,8 +63,11 @@ A head that changes `book/`, `exercises/` or the reader notes in `publication/no
 prose beside them against the run records with no open point, and, for its `book/` tree, a reading of every changed
 passage by a reader who did not write it. The reviewers change nothing in the repository. The lane's editor records
 each review with its declared fields only: what was read, against what, when, the verdict, and how many points were
-settled and how many declined. The findings stay in the reviewer's local evidence folder and are neither named nor
-copied; the record itself is the evidence that the proof and CI read. A point ends settled or declined with its reason;
+settled and how many declined. `just --justfile publication/justfile record-review <fields>` appends a reviewer's
+fields as written and keeps them only when `tests/test_acceptance.py` then passes, so one fields file carries every
+entry that the checked-out head still lacks. The findings stay in
+the reviewer's local evidence folder and are neither named nor copied; the record itself is the evidence that the
+proof and CI read. A point ends settled or declined with its reason;
 a review with an open point is not recorded. The record keeps the last release's reading, the reviews that cover that
 release's trees and every review read after them; Git keeps the rest. A declined point whose reason holds beyond its
 passage becomes a rule: a judgement below, a term in the skill, or a Vale rule.
@@ -246,14 +249,15 @@ releases need the owner's word each time; landing a proved lane on `dev` does no
    `publication/acceptance/reviews.toml`, complete the release Change's tasks and archive it.
 2. Read the release PDF built at that head: the cover and its edition line, the colophon and the printed blocks; record
    the reading as the `[[release]]` entry in place of the previous release's, and remove the reviews read before the
-   reviews of this release's trees.
+   reviews of this release's trees; the `record-release` task does both.
 3. Prove the head with the full proof, land it on `dev`, and publish `dev` and then `main` to both peers, one receipt
    each.
 4. Tag it with `ethos land --release`, a signed `v<VERSION>` on that head. A clean checkout of the tag builds the
    release edition (`edition_inputs`); the tag event's publication jobs build it on both peers.
 5. Build the edition archive from the tagged head, create the release on both forges with two attachments, the
    archive, which holds the PDF, and a `SHA256SUMS` file listing the archive's SHA-256, and read both attachments back
-   from each forge by SHA-256. The release notes state how the edition was qualified: which reviews it passed and that
+   from each forge by SHA-256. On a checkout of the tag, `release-assets` builds the edition and puts the two attachments in
+   `build/artifacts/release/` and prints the release's title, the book's title and its version. The release notes state how the edition was qualified: which reviews it passed and that
    they are self-tests, not a publisher's check.
 6. On both forges, put the note given after these steps at the top of the previous release's notes, then one blank
    line and the notes as they were (without the blank line, Markdown takes the notes' first line into the quote); no

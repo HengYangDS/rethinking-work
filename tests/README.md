@@ -52,6 +52,11 @@ the layout and need no check.
 [test_acceptance.py](test_acceptance.py) fails a head whose book text,
 exercises or reader notes no recorded review covers; the records and their format are in
 [reviews.toml](../publication/acceptance/reviews.toml).
+[test_record.py](test_record.py) holds that record's writer
+(`publication/acceptance/record.py`) on a scratch Git repository: a review is appended
+as written, a release replaces the last and keeps the reviews read from the earliest
+review of its `book/` tree on, compared as times, and each refusal leaves the record
+unchanged.
 
 [test_diagnostics.py](test_diagnostics.py) holds the page report
 (`publication/diagnostics/page-diagnostics.py`) to a three-chapter fixture built
