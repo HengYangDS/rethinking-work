@@ -92,3 +92,26 @@ read = 2026-12-13T00:47:40+08:00
 verdict = "settled"
 settled = 22
 declined = 0
+
+[[commands]]
+book = "152567acbf74dddd662ee16b00ba321030643111"
+exercises = "4bbcf3d4488542a542fd083f9581088a612c7124"
+notes = "f34009994f179a3c98b5c66abc4a0551fc277dad"
+python = "3.14"
+subject = "7412bdf77163acb273ec1461cf469feceee10ecf"
+blocks_against = "v0.2.13"
+prose_against = "24b16f85"
+pdf = "none"
+read = 2026-12-13T10:51:22+08:00
+verdict = "no finding"
+settled = 0
+declined = 0
+
+[[reading]]
+book = "152567acbf74dddd662ee16b00ba321030643111"
+subject = "7412bdf77163acb273ec1461cf469feceee10ecf"
+against = "24b16f85"
+read = 2026-12-13T10:51:22+08:00
+verdict = "settled"
+settled = 4
+declined = 0
