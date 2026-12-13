@@ -37,8 +37,8 @@ zero-fill run at `book/parts/agent.typ:47` (page 44).
 
 Each point is expanded in one place only. A later place that needs it cites that place and keeps the one thing
 only it adds. Here the added things are: the probe's use as one of the cheap checks, and its two errors showing on
-the probe's own row (page 98); the fact this section's conclusion rests on — no run judged the direction, whichever
-branch it was in (page 146).
+the probe's own record (page 98); the fact this section's conclusion rests on — no run judged the direction,
+whichever branch it was in (page 146).
 
 ### D2 Page 98: the probe
 
@@ -47,10 +47,10 @@ securities whose correction was not yet available disappear; and the probe as �
 before the correction, which must return the old value.
 
 What this section adds and keeps: the probe is one of the checks available without a model of the matter, and both
-errors show on its own row. New text:
+errors show on the probe's record. Final text:
 
     设一个探针（做法见#chapref(<practice-thinking>)的时点查询清单）：取一条答案已知的记录，与查回来的结果对照。
-    查询若写反了先后顺序，或者漏掉时间条件，这一行上会先显露出来。
+    查询若写反了先后顺序，或者漏掉时间条件，这条探针记录上就会显露出来。
 
 The probe's definition, the enumeration of the two steps and the reason rows vanish leave; the citation carries
 them. 「先后顺序」 names what is reversed without enumerating the steps, so the sentence no longer needs page 35's
@@ -70,24 +70,30 @@ place can keep its full form. The trade-off is recorded under Risks: GPT counts 
 ### D4 Page 146: the zero-fill run
 
 Page 44 reports the run in full: both branches, three runs each, what the reminder said. This section needs the
-fact that no run judged the direction, and that scope covers both branches. New text:
+fact that no run judged the direction, and that scope covers both branches. Final text:
 
-    #chapref(<agent>)那一组补零的运行里，有与方案相抵触的测试时，它指出冲突，没有照做；没有测试时，它照做，
-    只在事后提醒一句。无论哪种情形，它都没有判断方向不对。
+    #chapref(<agent>)记过一组运行，委托提出的方案是把空值补成零：有与方案相抵触的测试时，智能体指出冲突，没有
+    照做；没有测试时，它照做，只在事后提了一句。无论哪种情形，它都没有判断方向对不对。
 
 The counts and the report's quoted wording stay at page 44. Both branches stay because 「没有一次」 would otherwise
 read as covering only the tested runs; 「无论哪种情形」 makes the scope explicit.
 
-### D5 The first unseen reading and its revisions
+### D5 The two unseen readings and their revisions
 
-A reader who did not write the change read the three passages as first drafted (page 98, 151, 146). Its findings:
+The first reader read the three passages as first drafted (pages 98, 151, 146) and raised three findings: page 98's
+「两步」 had no antecedent once the two-step account left, and 「这一行」/「交回」 read awkwardly; page 151's item
+lost the reason it is wrong when the consequence left; page 146's deletion of the no-test branch narrowed 「没有
+一次」 to the tested runs, and the 顿号 parallel read as three items. Answered by D2's final text (its own purchase
+on the antecedent and its wording), by D3 (the page is not edited), and by D4 (both branches, 「无论哪种情形」).
 
-- Page 98: 「两步」 had no antecedent once the two-step account left, and 「这一行」/「交回」 read awkwardly. D2's
-  text answers all three: 「先后顺序」 is self-explaining, and 「查回来的结果」/「显露出来」 are the reader's own
-  alternatives.
-- Page 151: dropping the consequence left the item without its reason. D3 restores it by not editing the page.
-- Page 146: the deletion of the no-test branch narrowed 「没有一次」 to the tested runs, and the 顿号 parallel read
-  as three items. D4 states both branches in separate clauses and adds 「无论哪种情形」.
+The second reader read the revised passages and raised four more points: page 98's 「这一行」 still had no
+antecedent and 「先」 no comparator, and the word order was stiff; page 146's 「它」 read as the run rather than the
+agent, 「补零的运行」 was unexplained without the earlier chapter, 「没有判断方向不对」 could be read two ways, and
+「提醒一句」 did not say what was reminded. Its re-read of the final text found all of these closed. Four points it
+judged acceptable are declined, with their reasons: 「探针便宜」 is not said outright (the section's title and the
+paragraph after it carry the cost); the step that «显露» has a reason (the comparison with the known answer is named
+in the same sentence); 「写反了先后顺序」 stays loose (the parenthetical citation names the two steps); and 「照做」
+appears twice with different objects (each clause names its own, and the context separates them).
 
 ### D6 The sweep for the same pair pattern
 
