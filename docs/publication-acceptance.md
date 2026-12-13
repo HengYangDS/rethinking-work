@@ -248,8 +248,25 @@ releases need the owner's word each time; landing a proved lane on `dev` does no
    archive, which holds the PDF, and a `SHA256SUMS` file listing the archive's SHA-256, and read both attachments back
    from each forge by SHA-256. The release notes state how the edition was qualified: which reviews it passed and that
    they are self-tests, not a publisher's check.
-6. Note on the previous release's pages that this edition supersedes it, deliver the archive beside the earlier
-   editions, and retire the lane once both peers' jobs are green.
+6. On both forges, put the note given after these steps at the top of the previous release's notes, then one blank
+   line and the notes as they were (without the blank line, Markdown takes the notes' first line into the quote); no
+   other release page changes. Deliver the archive beside the earlier editions, and retire the lane once both peers'
+   jobs are green.
+
+The note of step 6:
+
+```markdown
+> 本版已由 <version>（<year> 年 <month> 月 <day> 日版）取代，最新版见：<latest>
+>
+> This edition is superseded by <version> (<YYYY-MM-DD>); the latest edition is at <latest>
+```
+
+「本版」 and "This edition" are the page's own, superseded edition. `<version>` and the date name the edition this
+release publishes: its `VERSION`, and the date of its tag `v<VERSION>`, which its cover prints; the Chinese month and
+day are written without leading zeros. `<latest>` is the latest-release address of the forge the page is on,
+`/releases/latest` under the GitHub repository and `/-/releases/permalink/latest` under the GitLab project. It opens
+whichever edition is newest when the reader follows it, so the note stays true as later editions follow and is never
+rewritten. Each line ends at the address, without a full stop.
 
 ## Accept and deliver within scope
 
