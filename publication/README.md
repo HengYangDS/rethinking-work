@@ -1,17 +1,26 @@
 # Publication design and execution
 
-This directory owns the book's presentation, its build and check tasks, their supply, the reader notes of the edition
-archive, the review records and the rights notices. It does not own manuscript claims or the edition's identity
-(`book/metadata.typ`).
+**When to use:** You are changing how a page is set, how the edition is built or checked, what a runner supplies,
+the reader notes, the review records or the rights notices.
+
+The route: the list below names the owner of each part of this directory; [Tasks](#tasks) names each recipe;
+[Source CI](#source-ci) names what both peers run; the sections on [reader spacing](#reader-spacing-rhythm) and
+[page diagnostics](#page-diagnostics) carry their own rules.
+
+This directory owns the book's presentation, its build and check tasks, their supply, the reader notes of the
+edition archive, the review records and the rights notices. It does not own manuscript claims or the edition's
+identity (`book/metadata.typ`).
 
 - [layout/style.typ](layout/style.typ): the `publication-design` show rule, the faces, the type sizes by role, the
   language, the measure and spacing, tables, notes and reader figures, over the unchanged publisher package, and the
   rules the checks read.
 - [layout/front.typ](layout/front.typ): the cover and the contents, set from those faces and sizes; the front matter
-  gives the cover's words and the contents' heading, and the entries come from the chapters and parts.
+  gives the cover's words and the contents' heading, and the entries come from the chapters and parts, each part
+  numbered except the closing one.
 - [layout/figures.typ](layout/figures.typ) and [layout/palette.typ](layout/palette.typ): the look of every figure drawn
   with fletcher, and the colours the figures share with the text.
 - [layout/packages.typ](layout/packages.typ): the Typst packages the edition imports, each at one version.
+- [diagnostics/](diagnostics/page-diagnostics.py): the page ledger and the five layout rules of a built candidate.
 - [justfile](justfile): the native tasks; `just --justfile publication/justfile` lists them.
 - [brewfile](brewfile): the Homebrew-owned PDF inspection supply.
 - [supply/](supply/): the checksums of the Typst packages, and for each font archive its address, its checksum and
@@ -130,3 +139,9 @@ its page numbers are those of an earlier pass. The ledger's `row N` is the ledge
 closing and the appendices count — not the printed chapter number. The report is a reading aid; it is not a substitute
 for `test`. How the repository builds and delivers the edition, and where each step is held, is
 [one page](../docs/how-the-repository-is-built.md).
+
+**Terms**
+
+- **Supply** means what a build or check reads from outside the checkout: the tools Mise binds at the versions of
+  `config.toml`, the Typst packages, the faces and the PDF tools; the packages and faces are pinned by checksum,
+  the PDF tools are not, and [Source CI](#source-ci) says how a runner gets it.
