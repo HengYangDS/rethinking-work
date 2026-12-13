@@ -41,8 +41,8 @@ evidence under its own `build/`. The light gates are light work; the full proof 
 
 ## 3. Qualification
 
-- [ ] 3.1 The light gates pass on the committed head under 0.2.0-beta.15; done when each gate's own reading is
-      recorded.
+- [x] 3.1 The light gates pass on the committed head under 0.2.0-beta.15; done when each gate's own reading is
+      recorded. Done 2026-12-13 12:55:27 on `d132c00`, all twelve pass (`check-d132c00.txt`).
 - [x] 3.2 One reviewer that has not seen the change reviews its whole diff; done when each finding is answered in the
       change or declined here with its reason. Reviewed twice (`review-4e87ad0.md`, `review-097ce8e.md`); declined:
       a task for the release age, since landing is a lifecycle effect and not a task; and the justfile's recipe
