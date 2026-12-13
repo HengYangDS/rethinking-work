@@ -69,15 +69,17 @@ serve reusable work materials and transfer practice respectively.
 Keep these distinctions when adding material. The manuscript follows one line: the root, then understanding at three scales (one person; the Agent and what happens after handing over; several people), then the person; a practice module closes each part from the second to the fifth. A tool is named only
 as an example of a role it plays. A new medium should
 consume the same manuscript and identity rather than introduce another editable
-edition. Do not add a generic `scripts/`, raw conversation dump or mirrored
-source tree when the native task interface and topic owners already suffice.
+edition.
 
 ## Build a candidate
 
 Use the tools that [.config/mise/config.toml](.config/mise/config.toml) declares and its lock binds. The build requires
 the pinned Typst packages and the declared fonts; the figures are drawn in the same compile. See
 [supply](publication/README.md#supply) before running it on a new machine; `mise install --locked` installs the
-declared tools, and these commands do not.
+declared tools, and these commands do not. The same verbs are `mise run bootstrap|build|check|fix` tasks in that
+file, and `mise run ci-supply` supplies a CI runner's account. The faces are declared in
+[publication/layout/style.typ](publication/layout/style.typ) (`declared-faces`), and the supply guide names the
+casks.
 
 ```sh
 just --justfile publication/justfile bootstrap

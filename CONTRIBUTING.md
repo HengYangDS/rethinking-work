@@ -39,18 +39,19 @@ here once.
 
 ## How to read a rule
 
-The rules are the requirements in [`openspec/specs/`](openspec/specs/): each states what must hold as SHALL or
-MUST with a scenario that can falsify it, and the proof runs the checks beside it. A guide explains how to meet a
-requirement and cites it; it does not restate it.
+The requirements in [`openspec/specs/`](openspec/specs/) are this repository's promises: each states what must
+hold as SHALL or MUST with a scenario that can falsify it, and the proof runs the checks beside it. A guide
+states the procedure that keeps a promise and cites the promise; the guide's **must** is where the procedure
+binds, and the specification stays the promise's owner.
 
 A guide's steps are procedure. In a guide's body, **must** and **must not** allow no departure; **should** and
 **should not** set the default, from which a stated reason allows departure; **may** leaves a choice to the
 responsible person. A rule stated as fact in a guide's body binds as procedure unless it continues a should or a
 may.
 
-The same words bind every contributor a page names: this guide and the other guides bind every contributor, and a
-subject README binds those working in its directory. A rule that binds only a role names that role, such as "the
-lane's editor records each review".
+A page's **Applies to** names whom its duties bind: this guide and the other guides bind every contributor, a
+subject README binds those working in its directory, and a rule that binds only a role names that role, such as
+"the lane's editor records each review". The **Applies to** line states the scope; it states no duty of its own.
 
 What is not a rule: a page's opening (When to use, Applies to, the route, the purpose), a [Terms](#terms) block,
 an example labelled as such with all of its paragraphs, a list of links, and a section that only points
@@ -67,6 +68,8 @@ inherits it from ETHOS instead and replaces the citation.
 
 - **Candidate** means the PDF and artifacts one build produces from one commit; a candidate is not, by itself, a
   version's release edition.
+- **Release edition** means the build from a clean checkout at the signed tag `v<VERSION>`; it names the version.
+  Any other build, and a release-edition build not yet qualified, is a candidate.
 - **Delivered edition** means one version's edition that passed qualification and was released on both peers.
 - **Qualification** means the judgement that a candidate meets [edition acceptance](docs/publication-acceptance.md)'s
   conditions, made from the artifact's own bytes and not from a passing build.
@@ -90,6 +93,8 @@ introduces.
   actual use, or a failed trial into a success story.
 - Carry unresolved limitations through any prose revision.
 - Examples are scenarios in the stated business context; prose does not claim that they happened.
+- Do not add a generic `scripts/`, a raw conversation dump or a mirrored source tree when the native task
+  interface and the topic owners already suffice.
 
 ## Select one responsibility
 
@@ -100,8 +105,9 @@ A wrong relationship belongs in the figure's source in `diagrams/` and its nearb
 figures belongs in `publication/layout/figures.typ`. A teaching failure belongs in the case, fixture or instructions
 that produced it. Title and author belong only in `book/metadata.typ`; the edition and its date come from git
 (`edition_inputs` in `publication/justfile`), never from a written date. The parts, their chapters and the reading
-order are declared once in `book/manuscript.typ`. The file that declaration names for a chapter is where its
-sentences live; a specific sentence is found by searching that file for its words, not by a global search.
+order are declared once in `book/manuscript.typ`, whose part list names each chapter's file; a chapter's first
+heading names it. When the chapter is unknown, search `book/parts/` for a distinctive phrase of the sentence; when
+it is known, search that chapter's file for its words, not the whole repository.
 
 | Change                              | Find the owner                                                            | Check the consumer                                        |
 | ----------------------------------- | ------------------------------------------------------------------------- | --------------------------------------------------------- |
@@ -113,10 +119,10 @@ sentences live; a specific sentence is found by searching that file for its word
 
 ## Edit through the current owners
 
-1. Run the installed `ethos status --root . --json` and read its version-matched guidance. Reuse the owned lane;
-   preserve foreign or unknown edits.
-2. Read the selected official Change, including its capability requirements and tasks. Obtain an exact passing
-   `lane prewrite` admission before source edits.
+1. Run the installed `ethos status --json` in the worktree and read its version-matched guidance. Reuse the owned
+   lane; preserve foreign or unknown edits.
+2. Every tracked edit runs under a selected official Change; open one when none covers it. Read it, including its
+   capability requirements and tasks. Obtain an exact passing `lane prewrite` admission before source edits.
 3. Derive before drafting. Whenever you write a text that states facts (the book, a Change's proposal or design, a
    `CHANGELOG.md` entry, release notes), first list each fact beside the place that records it: a run record, a
    primary source, the reviews in `publication/acceptance/reviews.toml`, the changelog,
