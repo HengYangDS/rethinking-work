@@ -7,14 +7,22 @@ relations: {}
 
 # Edition acceptance
 
-A candidate becomes a delivered edition only after its meaning, rendered pages
-and target bytes have been checked. The observable requirements belong to the
-[OpenSpec specifications](../openspec/specs/), one per capability; qualifying an
-edition is in `editorial-acceptance` and releasing it in `edition-delivery`. This
-guide explains their execution; it is not another acceptance or progress register.
+**When to use:** A candidate is to be judged, qualified, delivered or released, and you need what it must pass,
+who reads it and how a release is made.
+
+**Applies to:** the reviewers and the lane's editor who qualify an edition, narrower than
+[Contributing](../CONTRIBUTING.md)'s every contributor.
+
+The route: the observable requirements belong to the [OpenSpec specifications](../openspec/specs/), one per
+capability — qualifying an edition is in `editorial-acceptance` and releasing it in `edition-delivery`. The states
+a build passes through are in [how the repository is
+built](how-the-repository-is-built.md#a-build-is-not-an-acceptance), and the terms this guide uses are in
+[Contributing's terms](../CONTRIBUTING.md#terms). This guide explains their execution; it is not another
+acceptance or progress register.
 
 ## Before a judgement
 
+A candidate becomes a delivered edition only after its meaning, rendered pages and target bytes have been checked.
 A score and a threshold are an instrument, and the instrument is checked before
 it is used. The four rules below come from a review instrument that set a
 90-point line above its own 88-point ceiling and then reported the book as

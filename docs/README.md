@@ -7,7 +7,8 @@ relations: {}
 
 # Guides
 
-Two guides state how the repository is run; each owns one procedure and neither is a progress record.
+Two guides state how the repository is run; each owns one procedure and neither is a progress record. The guide
+layers, and how to read a rule here, are stated once in [Contributing](../CONTRIBUTING.md#the-guide-layers).
 
 | Guide                                                         | Owns                                                                                                                    |
 | ------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
