@@ -1,8 +1,9 @@
 """Hold the writer of the review record to what the acceptance guide asks of it.
 
-`publication/acceptance/record.py` appends a reviewer's fields as written and puts a release reading in place of the
-last one, removing the reviews read before the head's `book/` tree was first reviewed; a refusal writes nothing. The
-cases run it as a subprocess on a scratch Git repository, as the proof's tests run the diagnostics module.
+`publication/acceptance/record.py` appends a reviewer's fields as written and puts a release
+reading in place of the last one, removing the reviews read before the head's `book/` tree was
+first reviewed; a refusal writes nothing. The cases run it as a subprocess on a scratch Git
+repository, as the proof's tests run the diagnostics module.
 """
 
 import subprocess
@@ -71,7 +72,7 @@ class RecordWriter(unittest.TestCase):
             settled=0,
             declined=0,
         )
-        # Read later than `ours` though its local date is earlier: the bound compares times, not text.
+        # Read later than `ours` though its local date is earlier: the bound compares times.
         self.west = entry(
             "reading",
             book="2" * 40,

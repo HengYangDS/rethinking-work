@@ -64,4 +64,5 @@ Light checks run as light work; the full proof runs as the child of one host tic
       comment, the tests index, the design's clock time); 11 is answered in 3.1; 14 (`just --fmt --check` fails on the
       justfile, as it did before this change) and 15 (`test -nt` compares whole seconds, in the design's risks) need
       no change here.
-- [ ] 5.3 Prove the archived head with the full proof in one host ticket.
+- [ ] 5.3 Run the readiness gates one at a time on the committed head; done when each passes and its full proof plan
+      has no other gap. The full proof of the archived head runs after the archive, in one host ticket.
