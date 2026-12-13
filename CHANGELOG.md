@@ -37,9 +37,12 @@ itself claim editorial acceptance.
 
 - The repository runs ETHOS 0.2.0-beta.15, whose root catalog admits `CITATION.cff`, bound from the release's own
   declaration: the `[tools."http:ethos"]` table holds its rows for linux-arm64, linux-x64 and macos-arm64 with
-  their checksums, and the lock moves ETHOS alone (`openspec/changes/citation-file/`). ETHOS's own releases are
-  admitted once published, as the owner's standing constraint for the repositories ETHOS governs asks; every other
-  tool and package keeps the 24-hour release age.
+  their checksums (`openspec/changes/citation-file/`). ETHOS's own releases are admitted once published, as the
+  owner's standing constraint for the repositories ETHOS governs asks; every other tool and package keeps the
+  24-hour release age.
+- The guides and `CONTRIBUTING.md` write their front matter in ETHOS 0.2.0-beta.15's vocabulary: `state: canonical`
+  in place of `active`, and no `canonical_for` relation, which that release retires
+  (`openspec/changes/citation-file-follow-ups/`).
 - The release procedure gives the note that opens a superseded release's notes one form, in Chinese and English:
   the edition that superseded it, with its date, and the forge's own address of its latest release, which stays
   true as later editions follow. The pages of 0.1.0 to 0.2.12 on both forges were rewritten to it; they had
@@ -53,6 +56,10 @@ itself claim editorial acceptance.
 
 ### Fixed
 
+- The four script tasks of `publication/justfile` run under `/bin/bash`, as their first lines meant: just ran a
+  `[script]` recipe with `sh -eu`, its default `script-interpreter`, and read the shebang as a comment, so the tasks
+  ran under `/bin/sh`, which is bash only on macOS. `just --list` shows each task's whole summary, where five showed
+  half a sentence and `ci-supply` its second sentence (`openspec/changes/citation-file-follow-ups/`).
 - The coverage policy measures `publication`, the folder the diagnostics module lives in: the behavior gate
   runs the module through its tests as a subprocess, and the proof had left it unclaimed, so the quality
   obligation for behavior could not be proven.

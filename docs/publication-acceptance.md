@@ -1,9 +1,8 @@
 ---
 subject: rethinking-work:edition-acceptance
 role: how-to
-state: active
-relations:
-  canonical_for: publication qualification procedure
+state: canonical
+relations: {}
 ---
 
 # Edition acceptance

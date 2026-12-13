@@ -1,9 +1,8 @@
 ---
 subject: rethinking-work:repository-build
 role: how-to
-state: active
-relations:
-  canonical_for: how the repository builds and delivers its edition
+state: canonical
+relations: {}
 ---
 
 # How this repository is built

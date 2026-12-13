@@ -2,6 +2,9 @@ set working-directory := ".."
 # A recipe evaluates only the variables it uses, so a task that needs no edition, Python or output name runs
 # without them.
 set lazy
+# A `[script]` task runs under /bin/bash, the same bash on a laptop and on a hosted runner, with errors, unset variables
+# and failed pipelines fatal; a shebang line in it would be read as a comment.
+set script-interpreter := ['/bin/bash', '-euo', 'pipefail']
 
 # The edition's identity comes from git, read once here for every compile, test and archive: a checkout at the
 # commit that the signed tag v<VERSION> names, with no tracked file changed, is that version's edition dated by its
@@ -68,9 +71,10 @@ render:
     mkdir -p build/artifacts/pages
     typst compile --root . --format png --ppi 144 book/main.typ build/artifacts/pages/page-{0p}.png
 
-# The candidate's page ledger and its five early layout rules, from one evaluation of the book and one read of each of
-# the PDF's page boxes and text. A report for a person, not a substitute for `test`. `row N` in the ledger is the ledger's row: the practice
-# chapters, the closing and the appendices count, so it is not the printed chapter number.
+# The page report comes from one evaluation of the book and one read of each of the PDF's page boxes and text.
+# `row N` in the ledger is the ledger's row: the practice chapters, the closing and the appendices count, so it is not
+# the printed chapter number.
+[doc("The candidate's page ledger and five early layout rules: a report for a person, not a substitute for `test`.")]
 diagnostics: pdf-tools-check
     test -f "{{pdf}}" || { echo "No candidate PDF at {{pdf}}: run \`just --justfile publication/justfile build\` first." >&2; exit 1; }
     {{python}} -I publication/diagnostics/page-diagnostics.py all "{{pdf}}" {{edition_inputs}}
@@ -84,24 +88,20 @@ test-proof output: pdf-tools-check
     mkdir -p "{{output}}"
     env COVERAGE_FILE="{{output}}/.coverage" {{pytest}} --junitxml="{{output}}/tests.xml" --report-log="{{output}}/pytest.jsonl" --cov --cov-config .config/checks/coverage/coverage.toml --cov-report="xml:{{output}}/coverage.xml"
 
-# Run only the synthetic companion contracts, by the command that the book and the pack's note print (`book-check` in
-# book/metadata.typ); no PDF is required.
+# The task runs the command that the book and the pack's note print (`book-check` in book/metadata.typ).
+[doc("Run only the synthetic companion contracts; no PDF is required.")]
 [script]
 exercises:
-    #!/usr/bin/env bash
-    set -euo pipefail
     command=$(typst eval --root . 'import "/book/metadata.typ": book-check; book-check' --format json | {{python}} -c 'import json, sys; print(json.load(sys.stdin))')
     eval "$command"
 
-# One edition archive: the PDF, the licence's text, the tracked teaching inputs and a checksum list, in one folder
-# whose names and reader notes are filled from the edition's declared facts (book/metadata.typ), its commit and the
-# number of exercise checks. A gzipped tar, the format of the owner's other repositories: entries sorted, dated to the
-# edition, owned by no host user, without extended attributes, and names beyond ASCII in pax headers as UTF-8, so
-# a rebuild of one commit gives the same bytes.
+# The archive's files lie in one folder, whose names and reader notes are filled from the edition's declared facts
+# (book/metadata.typ), its commit and the number of exercise checks. A gzipped tar, the format of the owner's other
+# repositories: entries sorted, dated to the edition, owned by no host user, without extended attributes, and names
+# beyond ASCII in pax headers as UTF-8, so a rebuild of one commit gives the same bytes.
+[doc("One edition archive: the PDF, the licence's text, the tracked teaching inputs and a checksum list.")]
 [script]
 edition-archive:
-    #!/usr/bin/env bash
-    set -euo pipefail
     export TZ=UTC
     pdf="{{pdf}}"
     test -f "$pdf" || { echo "No PDF at $pdf: build it first." >&2; exit 1; }
@@ -136,16 +136,14 @@ edition-archive:
     rm -f "{{parent_directory(archive)}}"/*.tgz
     (cd "$work" && find "$title" | LC_ALL=C sort) | COPYFILE_DISABLE=1 tar --create --gzip --file "$archive" --directory "$work" --no-recursion --files-from - --uid 0 --gid 0 --uname '' --gname '' --no-xattrs --no-acls --no-fflags --no-mac-metadata --options gzip:!timestamp
 
-# CITATION.cff, the citation GitHub offers: its form, publication/citation.cff, filled with the edition's declared
-# title, subtitle, author and address (book/metadata.typ), the version in VERSION, the date of that version's section
-# of CHANGELOG.md and the licence pyproject.toml names, without the `LicenseRef-` prefix of an SPDX identifier written
-# as a reference. Each value is escaped as a YAML double-quoted string, and a form that names anything else, or a
-# version without exactly one dated section, writes nothing. A release runs it once the section is dated; the
-# front-door test fails while the committed file differs from what it writes.
+# CITATION.cff is its form, publication/citation.cff, filled with the edition's declared title, subtitle, author and
+# address (book/metadata.typ), the version in VERSION, the date of that version's section of CHANGELOG.md and the
+# licence pyproject.toml names. Each value is escaped as a YAML double-quoted string, and a form that names anything
+# else, or a version without exactly one dated section, writes nothing. A release runs the task once the section is
+# dated; the front-door test fails while the committed file differs from what the task writes.
+[doc("Write CITATION.cff, the citation GitHub offers.")]
 [script]
 citation output="CITATION.cff":
-    #!/usr/bin/env bash
-    set -euo pipefail
     typst eval --root . 'import "/book/metadata.typ": *; (TITLE: book-title, SUBTITLE: book-subtitle, AUTHOR: book-author, HOME: book-home)' --format json | {{python}} -I -c '
     import json, re, sys, tomllib
     values = json.load(sys.stdin.buffer)
@@ -156,7 +154,7 @@ citation output="CITATION.cff":
         sys.exit("CHANGELOG.md has %d dated sections for %s, not one" % (len(dates), version))
     values["DATE"] = dates[0]
     with open("pyproject.toml", "rb") as project:
-        values["LICENSE"] = tomllib.load(project)["project"]["license"].removeprefix("LicenseRef-")
+        values["LICENSE"] = tomllib.load(project)["project"]["license"]
     form = open("publication/citation.cff", encoding="utf-8").read()
     unknown = sorted(set(re.findall(r"@([A-Z_]+)@", form)) - set(values))
     if unknown:
@@ -175,8 +173,8 @@ format-check:
 format:
     {{prettier}} --write .
 
-# The book's decided wording and decidable punctuation (the book style in .config/checks/vale):
-# the rules' own cases first, then the rules over book/. A host's own Vale configuration is not loaded.
+# The rules' own cases run first, then the rules over book/; a host's own Vale configuration is not loaded.
+[doc("The book's decided wording and decidable punctuation, by the book style in .config/checks/vale.")]
 prose-check:
     vale --no-global --config .config/checks/vale/vale.ini test .config/checks/vale --coverage
     vale --no-global --config .config/checks/vale/vale.ini book/
@@ -202,12 +200,10 @@ export TYPST_FONT_PATHS := if env("TYPST_FONT_PATHS", "") == "" { supply_fonts }
 # connection opens within 15 seconds; each download sets how long it may take.
 fetch := "curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --connect-timeout 15"
 
-# Supply a CI runner's account with fonts, Typst packages, tests and PDF tools.
 # Present supply that matches the manifests is kept; only missing or changed supply is fetched.
+[doc("Supply a CI runner's account with fonts, Typst packages, the test environment and PDF tools.")]
 [script]
 ci-supply:
-    #!/usr/bin/env bash
-    set -euo pipefail
     export HOMEBREW_NO_AUTO_UPDATE=1
     manifests="$PWD/publication/supply"
     work=build/runtime/work/ci-supply

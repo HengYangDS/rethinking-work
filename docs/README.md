@@ -1,9 +1,8 @@
 ---
 subject: rethinking-work:guides
 role: index
-state: active
-relations:
-  canonical_for: the index of repository guides
+state: canonical
+relations: {}
 ---
 
 # Guides
