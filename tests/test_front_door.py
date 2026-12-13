@@ -13,6 +13,9 @@ file among them. Links are read in their inline form, and README.md may use no o
 address printed in the section is held like a link. The other appendix title it quotes is not a
 declaration; that title and the rest of the prose are read, not tested.
 
+The errata form the section's route names is held to the two fields it promises: a required edition
+version and page.
+
 CITATION.cff is the citation GitHub offers beside the front page. The `citation` task of
 `publication/justfile` writes it from publication/citation.cff and the declarations that file
 names; this test holds the committed file to what the task writes now, so a release or a changed
@@ -97,6 +100,19 @@ def archive_name():
     return name.split(version)
 
 
+def errata_fields():
+    """The errata issue form's fields by their id, each with whether it is required."""
+    text = (ROOT / ".github/ISSUE_TEMPLATE/errata.yml").read_text(encoding="utf-8")
+    fields = {}
+    for block in re.split(r"(?m)^(?=\s*- type: )", text):
+        identifier = re.search(r"(?m)^\s+id: (\S+)\s*$", block)
+        if identifier:
+            fields[identifier.group(1)] = (
+                re.search(r"(?m)^\s+required: true\s*$", block) is not None
+            )
+    return fields
+
+
 @functools.cache
 def tracked():
     """Every file Git tracks in the repository, by its exact name."""
@@ -147,6 +163,11 @@ class ReaderSection(unittest.TestCase):
 
     def test_every_link_is_inline(self):
         self.assertNotRegex(readme(), r"(?m)^ {0,3}\[[^\]]+\]:")
+
+    def test_the_errata_form_requires_the_edition_version_and_page(self):
+        fields = errata_fields()
+        for name in ("version", "page"):
+            self.assertTrue(fields.get(name), f"the errata form's {name} field is not required")
 
 
 class CitationFile(unittest.TestCase):

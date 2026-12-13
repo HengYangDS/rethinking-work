@@ -1,0 +1,39 @@
+name: Erratum
+description: Report an error in a released edition of the book.
+title: "[Erratum] "
+labels: []
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Report one error per issue. A security problem does not go here: SECURITY.md in the repository names its route.
+  - type: input
+    id: version
+    attributes:
+      label: Edition version
+      description: The version printed on the cover and in the PDF's file name.
+      placeholder: "0.2.13"
+    validations:
+      required: true
+  - type: input
+    id: page
+    attributes:
+      label: Page
+      description: The page number as printed on the page.
+      placeholder: "123"
+    validations:
+      required: true
+  - type: textarea
+    id: printed
+    attributes:
+      label: The text as printed
+      description: Quote the passage that is wrong.
+    validations:
+      required: true
+  - type: textarea
+    id: correction
+    attributes:
+      label: What is wrong, and the correction
+      description: Name the fact, figure, name or command that is wrong and what it should be.
+    validations:
+      required: true

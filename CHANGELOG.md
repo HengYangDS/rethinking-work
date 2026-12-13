@@ -16,6 +16,11 @@ itself claim editorial acceptance.
 
 ### Added
 
+- `.github/ISSUE_TEMPLATE/errata.yml` gives a reader one form for an error in a released edition, whose
+  required fields are the edition's version and the page; `SECURITY.md` names GitHub's private vulnerability
+  reporting as the route for a security problem, with what to report and the one-maintainer limits. The front
+  page's errata row names the form, and `tests/test_front_door.py` holds the form to the two fields the row
+  promises.
 - `CITATION.cff` gives the citation GitHub offers as "Cite this repository": the book, its author, the released
   version with its date and release page; the file also names the repository and the licence. The `citation` task
   writes it from its form, `publication/citation.cff`, and the declarations of `book/metadata.typ`, `VERSION`, the
