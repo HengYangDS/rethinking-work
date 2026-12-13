@@ -16,8 +16,8 @@ These are documented limits, not vulnerabilities:
 - The jobs are granted `contents: read` and no secret; a pull request from a fork runs with the same read-only token.
 - The edition's tools and packages are pinned by exact version and checksum; a defect inside one of them is its
   publisher's to fix, though a way to make this build use an unpinned one is a report.
-- The PDF, the archive and the practice pack are static files on the release page. A reader's viewer, machine or
-  exercise environment is outside this policy unless a file of this repository causes the problem.
+- The release page's archive, and the PDF and practice pack it holds, are static files. A reader's viewer, machine
+  or exercise environment is outside this policy unless a file of this repository causes the problem.
 
 This repository has one maintainer, so a report is handled on a best-effort basis with no fixed response time. A fix
 ships in a new version whose notes name it; earlier versions are not patched.

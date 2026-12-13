@@ -37,7 +37,7 @@ at its root and a template under `.github/ISSUE_TEMPLATE/`.
 ## Risks / Trade-offs
 
 - GitHub, not this repository, parses the form's YAML; a key outside the documented schema fails at the forge. The form
-  uses documented keys only, and the first workflow run and the public new-issue page are that acceptance.
+  uses documented keys only, and the public new-issue page is that acceptance.
 - The check pins two ids. Renaming one field alone fails it; renaming the route deliberately changes the requirement
   too.
 - A security route on a repository whose main artefact is a book is proportionate to hosted jobs and published files,
