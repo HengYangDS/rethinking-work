@@ -43,7 +43,8 @@ require no new test environment or model service, and import only what
 `book/metadata.typ`: the release and issue pages of the declared address, linked or printed, the declared
 title, subtitle, author, companion appendix title and the names of the archive's note and practice pack,
 the archive's name as `publication/justfile` builds it, inline links only, and every repository path the
-section links to, tracked under its exact name. It also holds `CITATION.cff` to what the `citation` task of
+section links to, tracked under its exact name. It also holds the errata form that route names to the two fields it
+promises, a required edition version and page, and `CITATION.cff` to what the `citation` task of
 `publication/justfile` writes.
 
 [test_references.py](test_references.py) holds the relative chapter references,
