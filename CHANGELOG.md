@@ -44,11 +44,12 @@ itself claim editorial acceptance.
   the edition that superseded it, with its date, and the forge's own address of its latest release, which stays
   true as later editions follow. The pages of 0.1.0 to 0.2.12 on both forges were rewritten to it; they had
   carried three wordings, and the first sent readers to 0.2.3 as the latest edition.
-- The repository runs ETHOS 0.2.0-beta.15: `.config/mise/config.toml` declares it in place of 0.2.0-beta.14, and
-  `mise lock` holds it. `pyproject.toml` declares `license = "CC-BY-4.0"` in place of
-  `"LicenseRef-CC-BY-4.0"`: 0.2.0-beta.15 reads one declared SPDX expression without restricting the licence's
-  kind — the licence-agnostic check the 2026-12-04 licence Change waited for — so the standard identifier
-  replaces the private reference. No book, publication, supply or test file changes.
+- `mise lock` now carries a `linux-arm64` checksum and URL beside each declared tool's linux-x64 and macos-arm64
+  rows, and `pyproject.toml` declares `license = "CC-BY-4.0"` in place of `"LicenseRef-CC-BY-4.0"`:
+  0.2.0-beta.15 reads one declared SPDX expression without restricting the licence's kind — the licence-agnostic
+  check the 2026-12-04 licence Change waited for — so the standard identifier replaces the private reference. The
+  0.2.0-beta.15 declaration itself arrived with `openspec/changes/citation-file/`, whose entry above states it;
+  this entry moves no pin. No book, publication, supply or test file changes.
 
 ### Fixed
 
