@@ -64,5 +64,7 @@ Light checks run as light work; the full proof runs as the child of one host tic
       comment, the tests index, the design's clock time); 11 is answered in 3.1; 14 (`just --fmt --check` fails on the
       justfile, as it did before this change) and 15 (`test -nt` compares whole seconds, in the design's risks) need
       no change here.
-- [ ] 5.3 Run the readiness gates one at a time on the committed head; done when each passes and its full proof plan
-      has no other gap. The full proof of the archived head runs after the archive, in one host ticket.
+- [x] 5.3 Run the readiness gates one at a time on the committed head; done when each passes and its full proof plan
+      has no other gap. Done 2026-12-13 16:56:30 on `9727730` (`check-9727730.out`): the 12 gates pass, the
+      static-analysis providers among them at the proof's 100 columns, which `8bd4660` had exceeded; the whole check
+      64.8 s at 1.12 cores. The full proof of the archived head runs after the archive, in one host ticket.
