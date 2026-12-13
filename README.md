@@ -31,16 +31,16 @@ from `VERSION`, so the cover, the PDF's file name and both reader notes of the
 edition archive state the version that the release tag names. A version is not
 evidence of editorial acceptance.
 
-| Task                                   | Source owner                                                                          |
-| -------------------------------------- | ------------------------------------------------------------------------------------- |
-| Follow the argument and reading order  | [Book](book/README.md)                                                                |
-| Change one subject or teaching case    | [Manuscript parts](book/parts/README.md)                                              |
-| Change page design or build settings   | [Publication](publication/README.md)                                                  |
-| Explain a relationship visually        | [Editable diagrams](diagrams/README.md)                                               |
-| Practice with public synthetic inputs  | [Companion exercises](exercises/README.md)                                            |
-| Maintain and qualify an edition        | [Contributing](CONTRIBUTING.md), [edition acceptance](docs/publication-acceptance.md) |
-| Understand the accepted requirements   | [OpenSpec specifications](openspec/specs/), one per capability                        |
-| Understand how the repository is built | [How the repository is built](docs/how-the-repository-is-built.md)                    |
+| Task                                                      | Source owner                                                                                                     |
+| --------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Follow the argument and reading order                     | [Book](book/README.md)                                                                                           |
+| Change one subject, teaching case or a sentence's wording | [Manuscript parts](book/parts/README.md), then the chapter file [book/manuscript.typ](book/manuscript.typ) names |
+| Change page design or build settings                      | [Publication](publication/README.md)                                                                             |
+| Explain a relationship visually                           | [Editable diagrams](diagrams/README.md)                                                                          |
+| Practice with public synthetic inputs                     | [Companion exercises](exercises/README.md)                                                                       |
+| Maintain and qualify an edition                           | [Contributing](CONTRIBUTING.md), [edition acceptance](docs/publication-acceptance.md)                            |
+| Understand the accepted requirements                      | [OpenSpec specifications](openspec/specs/), one per capability                                                   |
+| Understand how the repository is built                    | [How the repository is built](docs/how-the-repository-is-built.md)                                               |
 
 The companion-exercise index and the statement of run conditions and limits belong in
 [book/back-matter.typ](book/back-matter.typ). Examples are scenarios set in a
@@ -76,7 +76,8 @@ source tree when the native task interface and topic owners already suffice.
 
 Use the tools that [.config/mise/config.toml](.config/mise/config.toml) declares and its lock binds. The build requires
 the pinned Typst packages and the declared fonts; the figures are drawn in the same compile. See
-[supply](publication/README.md#supply) before running it on a new machine; these commands do not install tools.
+[supply](publication/README.md#supply) before running it on a new machine; `mise install --locked` installs the
+declared tools, and these commands do not.
 
 ```sh
 just --justfile publication/justfile bootstrap
@@ -85,8 +86,9 @@ just --justfile publication/justfile check
 just --justfile publication/justfile render
 ```
 
-The candidate is written to `build/artifacts/pdf/`, under the name the task file
-gives as `pdf`; page previews go to `build/artifacts/pages/`. These are generated, ignored outputs.
+The candidate is written to `build/artifacts/pdf/`, under the name
+[publication/justfile](publication/justfile) gives as `pdf`; page previews go to `build/artifacts/pages/`. These are
+generated, ignored outputs.
 A successful build is not reader approval or publication. See
 [edition acceptance](docs/publication-acceptance.md) for the remaining boundary.
 

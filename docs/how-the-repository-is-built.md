@@ -10,7 +10,8 @@ relations: {}
 **When to use:** You need the path from a source change to a delivered edition, or the reason a step is held
 where it is.
 
-**Applies to:** readers who want the pattern rather than the book.
+**Applies to:** readers who want the pattern rather than the book; this page's rules read as procedure under
+[Contributing's rule-reading section](../CONTRIBUTING.md#how-to-read-a-rule).
 
 The route: [README.md](../README.md) owns where each kind of source lives, [CONTRIBUTING.md](../CONTRIBUTING.md)
 the editing journey and the shared terms, and [edition acceptance](publication-acceptance.md) what a candidate
@@ -37,9 +38,14 @@ The native task interface is `publication/justfile`; it is the one place the bui
 
 ## The toolchain is declared once
 
-`.config/mise/config.toml` declares the tools and its lock binds their releases, including the Typst that compiles the
-book and the Python line the tests and the practice pack run on. Homebrew owns what the tasks must inspect rather than
-declare: Poppler, through `publication/brewfile`, whose exact version is deliberately not locked.
+`.config/mise/config.toml` declares the tools and `.config/mise/mise.lock` binds their releases, including the Typst
+that compiles the book and the Python line the tests and the practice pack run on. Homebrew owns what the tasks must
+inspect rather than declare: Poppler, through `publication/brewfile`, whose exact version is deliberately not
+locked.
+
+To change one, edit the declaration, run `mise lock`, and commit the declaration, the lock and any pipeline
+declaration in one change, as [source-verification](../openspec/specs/source-verification/spec.md) requires;
+ETHOS's own releases are admitted once published.
 
 Everything that can change a page's bytes is pinned by checksum: the Typst packages the layout imports
 (`publication/supply/typst-packages.sha256`) and the faces the body, headings and code are set in
