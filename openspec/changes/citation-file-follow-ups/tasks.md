@@ -35,7 +35,10 @@ gates are light work; the full proof runs as the child of one host ticket.
 
 ## 4. Qualification
 
-- [ ] 4.1 The light gates pass on the committed head; done when each gate's own reading is recorded.
+- [x] 4.1 The light gates pass on the committed head; done when each gate's own reading is recorded. Done
+      2026-12-13 13:58:43: all 12 readiness gates pass on the tree committed as `e685bf0`, each gate's wall time,
+      CPU time and peak sample recorded, and its full proof plan has no other gap; the whole check 64.8 s at 1.15
+      cores (`check-e685bf0.txt`).
 - [x] 4.2 One reviewer that has not seen the change reviews its whole diff; done when each finding is answered in the
       change or declined here with its reason. Reviewed 2026-12-13 on a scratch copy of the same change on `82c8795`
       (`review-0a69035.md`); answered: the interpreter is `/bin/bash`, so a laptop whose `PATH` finds bash 5.3 runs
