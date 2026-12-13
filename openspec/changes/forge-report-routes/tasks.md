@@ -39,8 +39,18 @@ runs as the child of one host ticket.
 ## 4. Qualification
 
 - [x] 4.1 The light gates pass on the committed head; done when each gate's own reading is recorded. Done
-      2026-12-13 20:38: all 12 readiness gates pass on `96b0bc7`, each gate's wall time, CPU time and peak
-      sample recorded, and its full proof plan has no other gap; the whole check 52.5 s at 1.14 cores
-      (`check-96b0bc7.txt`).
-- [ ] 4.2 One reviewer that has not seen the change reviews its whole diff; done when each finding is answered in the
-      change or declined here with its reason.
+      2026-12-13 20:38 at `96b0bc7`: of the 12 readiness gates, 11 run there and pass, and
+      `source-static-analysis` is refused alone by ETHOS (`quality_obligation_unproven:behavior`), its
+      profile-declared providers passing when called directly; each gate's wall time, CPU time and peak sample is
+      recorded, the committed head's full proof plan has no other gap, and the whole check took 52.5 s at 1.14
+      cores (`check-96b0bc7.txt`).
+- [x] 4.2 One reviewer that has not seen the change reviews its whole diff; done when each finding is answered in the
+      change or declined here with its reason. Done 2026-12-13 22:43: five findings, each answered in the change,
+      none declined. (1) `SECURITY.md` placed the PDF and the practice pack on the release page; the page carries
+      the archive and `SHA256SUMS`, so the sentence now says the archive and what it holds. (2) `CHANGELOG.md`,
+      `tests/README.md` and the test's docstring named only two required fields where the form requires four; they
+      now name the four, and version and page stay the two the requirement pins. (3) `design.md` counted the first
+      workflow run as the form's acceptance, which no job reads; only the public new-issue page is named.
+      (4) This checklist's 4.1 claimed all 12 gates run, where the evidence records one refused alone and its
+      providers called directly; corrected above. (5) The test failed on a missing form with a bare path; it now
+      asserts the file exists first and names the errata route.

@@ -13,8 +13,8 @@ file among them. Links are read in their inline form, and README.md may use no o
 address printed in the section is held like a link. The other appendix title it quotes is not a
 declaration; that title and the rest of the prose are read, not tested.
 
-The errata form the section's route names is held to the two fields it promises: a required edition
-version and page.
+The errata form the section's route names is held to the two fields its requirement pins: a required
+edition version and page.
 
 CITATION.cff is the citation GitHub offers beside the front page. The `citation` task of
 `publication/justfile` writes it from publication/citation.cff and the declarations that file
@@ -165,6 +165,11 @@ class ReaderSection(unittest.TestCase):
         self.assertNotRegex(readme(), r"(?m)^ {0,3}\[[^\]]+\]:")
 
     def test_the_errata_form_requires_the_edition_version_and_page(self):
+        form = ROOT / ".github/ISSUE_TEMPLATE/errata.yml"
+        self.assertTrue(
+            form.is_file(),
+            f"the errata form the front page's errata route names is missing: {form}",
+        )
         fields = errata_fields()
         for name in ("version", "page"):
             self.assertTrue(fields.get(name), f"the errata form's {name} field is not required")
