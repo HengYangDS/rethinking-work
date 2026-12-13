@@ -28,6 +28,13 @@ itself claim editorial acceptance.
   a library; the lint rules are what a person running ruff meets, since the proof's static-analysis gate selects its
   own.
 
+### Changed
+
+- The release procedure gives the note that opens a superseded release's notes one form, in Chinese and English:
+  the edition that superseded it, with its date, and the forge's own address of its latest release, which stays
+  true as later editions follow. The pages of 0.1.0 to 0.2.12 on both forges were rewritten to it; they had
+  carried three wordings, and the first sent readers to 0.2.3 as the latest edition.
+
 ### Fixed
 
 - The coverage policy measures `publication`, the folder the diagnostics module lives in: the behavior gate
