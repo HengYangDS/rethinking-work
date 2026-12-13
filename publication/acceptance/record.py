@@ -1,17 +1,20 @@
 """Write a review or a release reading into publication/acceptance/reviews.toml.
 
-    record.py review FIELDS    append the [[commands]] and [[reading]] tables that FIELDS holds, as written
-    record.py release FIELDS   put the one [[release]] table that FIELDS holds in place of the record's,
-                               and remove every review read before the earliest review of the head's book/ tree
+    record.py review FIELDS
+        append the [[commands]] and [[reading]] tables that FIELDS holds, as written
+    record.py release FIELDS
+        put the one [[release]] table that FIELDS holds in place of the record's, and remove
+        every review read before the earliest review of the head's book/ tree
 
-What an entry holds and what covers a head are tests/test_acceptance.py's to say: the justfile's
-record-review and record-release run that test after this writer and restore the record when it fails
-(docs/publication-acceptance.md). The writer refuses what the test cannot see: a fields file with a
-comment, which TOML readers drop; a fields file that holds another kind of table; a release that is not
-one table of the version in VERSION; and a release of a head whose book/ tree has no review in the record,
-since that review bounds what the release keeps. Every review that covers the release's trees carries its
-book/ tree, so the earliest review of that tree is the bound; an earlier-read commands review of the same
-book/ tree with other exercises is kept with it. A refusal writes nothing and exits 2. --root names the
+What an entry holds and what covers a head are tests/test_acceptance.py's to say: the
+justfile's record-review and record-release run that test after this writer and restore the
+record when it fails (docs/publication-acceptance.md). The writer refuses what the test cannot
+see: a fields file with a comment, which TOML readers drop; a fields file that holds another
+kind of table; a release that is not one table of the version in VERSION; and a release of a
+head whose book/ tree has no review in the record, since that review bounds what the release
+keeps. Every review that covers the release's trees carries its book/ tree, so the earliest
+review of that tree is the bound; an earlier-read commands review of the same book/ tree with
+other exercises is kept with it. A refusal writes nothing and exits 2. --root names the
 repository, by default this module's.
 """
 
@@ -43,7 +46,7 @@ def tables(text, kinds):
 
 
 def entries(text):
-    """The record's header and its entries, each as its text from its `[[` line to the next entry."""
+    """The record's header and its entries, each as its text from its `[[` line to the next."""
     header, *blocks = ENTRY.split(text)
     found = []
     for block in blocks:
@@ -85,9 +88,8 @@ def release(root, fields):
         refuse(f"no review in the record reads the head's book/ tree {book}")
     kept = [block for block, entry in reviews if entry["read"] >= first]
     write(record, header, [fields.strip("\n"), *kept])
-    print(
-        f"recorded the reading of {version}; removed {len(reviews) - len(kept)} reviews read before {first}"
-    )
+    removed = len(reviews) - len(kept)
+    print(f"recorded the reading of {version}; removed {removed} reviews read before {first}")
 
 
 def main(argv=None):
