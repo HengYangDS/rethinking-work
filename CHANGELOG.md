@@ -17,9 +17,10 @@ itself claim editorial acceptance.
 ### Added
 
 - `CITATION.cff` gives the citation GitHub offers as "Cite this repository": the book, its author, the released
-  version with its date and release page, and the licence. `tests/test_front_door.py` holds it to `book/metadata.typ`,
-  `VERSION`, the version's Changelog section and `pyproject.toml`, and a release sets its version and date with the
-  Changelog's.
+  version with its date and release page; the file also names the repository and the licence. The `citation` task
+  writes it from `publication/notes/citation.cff` and the declarations of `book/metadata.typ`, `VERSION`, the
+  version's Changelog section and `pyproject.toml`; a release runs the task, and `tests/test_front_door.py` fails
+  while the committed file differs from what the task writes.
 - A built edition's page report is one module, `publication/diagnostics/page-diagnostics.py`, with the task
   `diagnostics`: one ledger row per chapter, the free body lines a page has left, a page range's paragraph tails, and
   the five layout rules `test_layout.py` checks, from one evaluation of the book and one read of each of the PDF's
@@ -34,8 +35,8 @@ itself claim editorial acceptance.
 
 ### Changed
 
-- The repository runs ETHOS 0.2.0-beta.15, from the release's own declaration, whose root catalog admits
-  `CITATION.cff`: the `[tools."http:ethos"]` table holds its rows for linux-arm64, linux-x64 and macos-arm64 with
+- The repository runs ETHOS 0.2.0-beta.15, whose root catalog admits `CITATION.cff`, bound from the release's own
+  declaration: the `[tools."http:ethos"]` table holds its rows for linux-arm64, linux-x64 and macos-arm64 with
   their checksums, and the lock moves ETHOS alone (`openspec/changes/citation-file/`).
 - The release procedure gives the note that opens a superseded release's notes one form, in Chinese and English:
   the edition that superseded it, with its date, and the forge's own address of its latest release, which stays
