@@ -38,8 +38,9 @@
 ## 5. The checks and the outside reader
 
 - [x] 5.1 On the lane head, `just --justfile publication/justfile format-check` passes, the guide-only checks
-      `CONTRIBUTING.md` names pass, and every changed link resolves; evidence: `format-check` passes on
-      `c4fe1db0`, `ethos status --json` passes, and `rg` finds no reference to a removed section.
-- [ ] 5.2 A reader from outside the department answers the five questions in `design.md` from the entry alone;
+      `CONTRIBUTING.md` names pass, and every changed link resolves; evidence: the format check and the status
+      check pass on `8742947`, and `rg` finds no reference to a removed section.
+- [x] 5.2 A reader from outside the department answers the five questions in `design.md` from the entry alone;
       each answer names the section it came from, and the walk with its false starts is recorded in
-      `build/evidence/content-pattern-trial/`; evidence: the recorded walk.
+      `build/evidence/content-pattern-trial/`; evidence: the walk by a fresh reader dispatched by ETHOS 仓库纳管
+      at `c8f9dc22`, recorded there, and every route finding it made repaired in `8742947`.
