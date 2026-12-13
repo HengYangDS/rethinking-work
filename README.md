@@ -95,7 +95,8 @@ A successful build is not reader approval or publication. See
 Start at [CONTRIBUTING.md](CONTRIBUTING.md). ETHOS governs source change; official
 OpenSpec owns intent and task progress. Git retains committed source history.
 Unique evidence and recovery originals stay with their declared consumers until
-released, rather than being copied into a second archive here.
+released, rather than being copied into a second archive here. The guide layers
+and how to read a rule here are stated once in that guide.
 
 ## Continuous verification
 

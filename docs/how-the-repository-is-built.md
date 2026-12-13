@@ -7,10 +7,16 @@ relations: {}
 
 # How this repository is built
 
-This page states the path from source to a delivered edition, and why each step is held where it is. It is written for
-a reader who wants the pattern rather than the book. [README.md](../README.md) owns where each kind of source lives,
-[CONTRIBUTING.md](../CONTRIBUTING.md) the editing journey, and [edition acceptance](publication-acceptance.md) what a
-candidate must pass; this page joins them and adds nothing they do not already require.
+**When to use:** You need the path from a source change to a delivered edition, or the reason a step is held
+where it is.
+
+**Applies to:** readers who want the pattern rather than the book.
+
+The route: [README.md](../README.md) owns where each kind of source lives, [CONTRIBUTING.md](../CONTRIBUTING.md)
+the editing journey and the shared terms, and [edition acceptance](publication-acceptance.md) what a candidate
+must pass and how a release is made; this page joins them and adds nothing they require.
+
+This page states the path from source to a delivered edition, and why each step is held where it is.
 
 ## One publication, one path
 
@@ -68,7 +74,9 @@ accepted edition, and a published release.
 - **Delivery.** A release is published, archived and sent, in that order, and each step is checked against the remote
   by the receipt or the checksum it produced.
 
-The separation is what keeps a green pipeline from standing in for a read page.
+The separation is what keeps a green pipeline from standing in for a read page. The words candidate and
+delivered edition are defined once in [Contributing's terms](../CONTRIBUTING.md#terms); this section states what
+establishes each state.
 
 ## What the tests hold, and how they read
 
@@ -91,20 +99,11 @@ only. That is how a review becomes a fact the proof can read instead of a messag
 
 ## Release
 
-The steps are in [edition acceptance](publication-acceptance.md#release); this is the shape they take.
-
-1. In a lane: set `VERSION`, give it a dated section in `CHANGELOG.md`, write `CITATION.cff` with the `citation`
-   task, record the reviews, complete the release Change's tasks and archive the Change.
-2. Read the release PDF at that head and record the reading; it replaces the previous release's entry.
-3. Prove the head, land it on `dev`, publish `dev` and then `main` to both peers.
-4. Tag it: `ethos land --release` writes the signed `v<VERSION>`; a clean checkout of that tag builds the release
-   edition.
-5. Build the edition archive from the tag and create the release on both forges; read both attachments back by their
-   SHA-256.
-6. Note on the previous release's pages that this edition supersedes it, deliver the archive beside the earlier
-   editions, and retire the lane once both peers' jobs are green.
-
-Publishing `main`, a tag and a release need the owner's word each time; landing a proved lane on `dev` does not.
+The steps are in [edition acceptance](publication-acceptance.md#release); this is the shape they take. A release
+begins in a lane with a version's own declarations — `VERSION`, its dated Changelog section, `CITATION.cff` and
+the reviews — and the release PDF is read at that head. The head is then proved, landed and published to both
+peers, and the signed tag is written after that. The edition archive is built from the tag and attached on both
+forges, and the previous edition's pages are marked as superseded.
 
 ## Reading pages while revising
 

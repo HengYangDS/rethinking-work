@@ -35,6 +35,12 @@ itself claim editorial acceptance.
 
 ### Changed
 
+- The contributor guidance follows the content pattern that the Data Department Work Guidelines state: the four
+  guide layers are declared once with one owner each, the three guides that carry rules open in one grammar,
+  `CONTRIBUTING.md` states how to read a rule here and cites that text by link without copying a sentence, the
+  cross-page terms are held once, and the release steps, build commands and retention rules are each stated once.
+  The trial is the second repository the pattern's request waits for; the pattern's owner after it is ETHOS, and
+  this repository then inherits it from there.
 - The repository runs ETHOS 0.2.0-beta.15, whose root catalog admits `CITATION.cff`, bound from the release's own
   declaration: the `[tools."http:ethos"]` table holds its rows for linux-arm64, linux-x64 and macos-arm64 with
   their checksums (`openspec/changes/citation-file/`). ETHOS's own releases are admitted once published, as the

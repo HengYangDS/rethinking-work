@@ -7,16 +7,84 @@ relations: {}
 
 # Contributing
 
-This repository maintains one Chinese publication. A contribution improves its argument, teaching cases, figures,
-exercises, presentation or verification; it does not configure a reader's workstation or grant operational authority.
-Keep the manuscript Chinese and contributor guidance English. Public examples stay synthetic or explicitly licensed.
-Preserve facts, source roles, qualifications and old editions; a smoother sentence cannot erase an unknown. An author's
-name in a PDF is attribution, not a certificate-based signature.
+**When to use:** You are about to change the book, its figures, its exercises, its presentation, its verification
+or its contributor guidance, and you need to know which source owns the change, which check it needs, and what
+binds you while you make it.
 
-Change the source that owns the reader's difficulty, then verify its consumers. Start with the
-[source map](README.md#read-and-edit), not a global search-and-replace or another publishing framework.
-[Edition acceptance](docs/publication-acceptance.md) says what must be checked before a candidate becomes a delivered
-edition, and how a release is made.
+The route: find the owner in the [source map](README.md#read-and-edit), edit through this page's steps, verify the
+change as [Verify the change](#verify-the-change) says, and when the change reaches the book qualify it with
+[edition acceptance](docs/publication-acceptance.md). [The guide layers](#the-guide-layers) say which page owns
+which rule, and [How to read a rule](#how-to-read-a-rule) says what binds.
+
+This repository maintains one Chinese publication. A contribution improves its argument, teaching cases, figures,
+exercises, presentation or verification; it does not configure a reader's workstation or grant operational
+authority.
+
+## The guide layers
+
+The repository's guidance has four layers. A page links upward and adds only what its owner does not state; two
+pages never define the same term and never list the same steps.
+
+| Layer        | Owner                                                                                                                                                           | What it states                                                                                                   |
+| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Requirements | `openspec/specs/`, one specification per capability                                                                                                             | what must hold, as SHALL or MUST requirements with a scenario that can falsify them; the proof runs their checks |
+| Guides       | This page, [docs/](docs/README.md), [how the repository is built](docs/how-the-repository-is-built.md) and [edition acceptance](docs/publication-acceptance.md) | how the work is done; each guide owns one procedure and cites a requirement rather than restating it             |
+| Entries      | [README.md](README.md) and [AGENTS.md](AGENTS.md)                                                                                                               | where each kind of source lives, and where to go; they state no rule                                             |
+| Subjects     | [book/](book/README.md), [publication/](publication/README.md), [exercises/](exercises/README.md) and [diagrams/](diagrams/README.md)                           | each directory's own facts, and the terms local to it                                                            |
+
+This page is the shared guide: the editing rules every other guide rests on, and the terms it uses, are stated
+here once.
+
+## How to read a rule
+
+The rules are the requirements in [`openspec/specs/`](openspec/specs/): each states what must hold as SHALL or
+MUST with a scenario that can falsify it, and the proof runs the checks beside it. A guide explains how to meet a
+requirement and cites it; it does not restate it.
+
+A guide's steps are procedure. In a guide's body, **must** and **must not** allow no departure; **should** and
+**should not** set the default, from which a stated reason allows departure; **may** leaves a choice to the
+responsible person. A rule stated as fact in a guide's body binds as procedure unless it continues a should or a
+may.
+
+The same words bind every contributor a page names; a rule that binds only a role names that role, such as "the
+lane's editor records each review".
+
+What is not a rule: a page's opening (When to use, Applies to, the route, the purpose), a [Terms](#terms) block,
+an example labelled as such with all of its paragraphs, a list of links, and a section that only points
+elsewhere.
+
+This page applies the content pattern that the Data Department Work Guidelines state as ["how to read a
+rule"](https://github.com/HengYangDS/data-department-work-guidelines/blob/dev/docs/charter.md#how-to-read-a-rule)
+and divide into layers in ["from principle to
+action"](https://github.com/HengYangDS/data-department-work-guidelines/blob/dev/docs/charter.md#from-principle-to-action).
+The rules above are written here in this repository's words. When ETHOS states the pattern, this repository
+inherits it from ETHOS instead and replaces the citation.
+
+## Terms
+
+- **Candidate** means the PDF and artifacts one build produces from one commit; a candidate is not an edition.
+- **Delivered edition** means one version's edition that passed qualification and was released on both peers.
+- **Qualification** means the judgement that a candidate meets [edition acceptance](docs/publication-acceptance.md)'s
+  conditions, made from the artifact's own bytes and not from a passing build.
+- **Edition archive** means the versioned `.tgz` holding the PDF and the practice pack with their checksums,
+  attached to a release.
+- **Release** means one version's publication: its signed tag `v<VERSION>`, its edition archive on both peers, and
+  the release pages that name them.
+
+Each guide links a term instead of defining it again; a guide adds a local terms block only for a term it
+introduces.
+
+## Write within the repository's register
+
+- Keep the manuscript Chinese and contributor guidance English.
+- Public examples stay synthetic or explicitly licensed.
+- Preserve facts, source roles, qualifications and old editions; a smoother sentence cannot erase an unknown.
+- An author's name in a PDF is attribution, not a certificate-based signature.
+- Keep the transferable mechanism in the argument, and state a case's limit once.
+- Rewrite any internal detail before it enters the manuscript; never convert package metadata into a claim of
+  actual use, or a failed trial into a success story.
+- Carry unresolved limitations through any prose revision.
+- Examples are scenarios in the stated business context; prose does not claim that they happened.
 
 ## Select one responsibility
 
@@ -28,10 +96,6 @@ figures belongs in `publication/layout/figures.typ`. A teaching failure belongs 
 that produced it. Title and author belong only in `book/metadata.typ`; the edition and its date come from git
 (`edition_inputs` in `publication/justfile`), never from a written date. The parts, their chapters and the reading
 order are declared once in `book/manuscript.typ`.
-
-When revising, keep the transferable mechanism in the argument and state a case's limit once. Rewrite any internal
-detail before it enters the manuscript. Never convert package metadata into a claim of actual use, or a failed trial
-into a success story.
 
 | Change                              | Find the owner                                                      | Check the consumer                                        |
 | ----------------------------------- | ------------------------------------------------------------------- | --------------------------------------------------------- |
@@ -57,9 +121,7 @@ into a success story.
    `ethos lane project` writes, changes only at the source that [Source CI](publication/README.md#source-ci) names.
 4. Make the smallest coherent change. Update links, captions and source qualifications in the same change when their
    meaning is affected.
-5. For publication inputs, run `just --justfile publication/justfile check`; it includes `prose-check`, the book's
-   decided wording and punctuation. `build` compiles a candidate PDF, figures included. For guide-only edits, run
-   `format-check` and the OpenSpec validation; do not rebuild unchanged inputs.
+5. Run the check the edit needs, as [Verify the change](#verify-the-change) says.
 6. For a new edition, run `render` and look at every affected page, then qualify the complete candidate before
    delivery, as [edition acceptance](docs/publication-acceptance.md) describes.
 7. Commit and follow the native proof and landing result. A Change that changes code has one independent review of
@@ -67,27 +129,26 @@ into a success story.
    service the owner has agreed to for this repository (the owner's rule since 2026-11-23). Source integration,
    artifact promotion and remote publication are separate, and a passing test grants no landing permission.
 
-## Verify source behavior
+## Verify the change
 
-The full proof, run locally through the host's admission as the ETHOS guidance describes, is the same one that the
-hosted jobs and integration run ([source CI](publication/README.md#source-ci)). For a quick check without the PDF
-supply, `exercises` runs the synthetic exercise contracts and `format-check` the formatting. After editing
-`.config/ci/`, write the pipelines with `ethos lane project` while the Change is active (preview, then its printed
-apply) and check them with `ethos lane project --check`. `edition-archive` packages the PDF and the tracked exercises as one versioned `.tgz`;
-`tests/test_practice_pack.py` checks the extracted archive. How the proof and the local tasks run the tests, and what
-the tests hold themselves to, is in [the test notes](tests/README.md).
+Choose the check from the edit's effect. Each recipe is declared once in `publication/justfile`;
+[Build a candidate](README.md#build-a-candidate) shows the four you need first.
 
-`.config/mise/config.toml` declares the Python line and the Mise lock pins its release; `VERSION` owns the edition's
-version. Install the locked test environment on that line with `just --justfile publication/justfile test-env`.
+- Guide text: `format-check` and the OpenSpec validation; do not rebuild unchanged inputs.
+- Publication inputs: the `check` recipe, which includes `prose-check`, the book's decided wording and punctuation;
+  `build` compiles a candidate, figures included.
+- Exercise input: the `exercises` recipe runs the synthetic exercise contracts; `edition-archive` packages the PDF
+  and the tracked exercises as one versioned `.tgz`, and `tests/test_practice_pack.py` checks the extracted archive.
+- Pipeline declarations: after editing `.config/ci/`, write the pipelines with `ethos lane project` while the
+  Change is active (preview, then its printed apply) and check them with `ethos lane project --check`.
+- Source behavior: the full proof, run locally through the host's admission as the ETHOS guidance describes; it is
+  the same proof the hosted jobs and integration run ([source CI](publication/README.md#source-ci)).
+
+[tests/README.md](tests/README.md) states what the proof's tests hold themselves to. `.config/mise/config.toml`
+declares the Python line and the Mise lock pins its release; `VERSION` owns the edition's version. Install the
+locked test environment on that line with `test-env`.
 
 ## Format only authored inputs
 
 The installed Prettier owns Markdown, JSON and YAML formatting with preserved prose wrapping; its inputs and exclusions
 live in the Just task and `.config/checks/prettier/`. Typst and Python keep their native syntax.
-
-## Keep source and retention separate
-
-Commit the manuscript, figure sources, fixtures, configuration and necessary guidance. Keep reproducible PDFs and
-previews in ignored `build/artifacts/`, and local diagnostic output in `build/evidence/` or `build/ethos/` under its
-native producer, with an exact source binding and consumer. A unique original or recovery preimage is not disposable
-because a successor compiled; keep it with its evidence owner until its consumer releases it.
