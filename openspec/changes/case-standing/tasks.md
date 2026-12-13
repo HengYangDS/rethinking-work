@@ -12,6 +12,6 @@
 
 ## 2. Verification
 
-- [ ] 2.1 The commands review and the reading of the changed passages are recorded in
+- [x] 2.1 The commands review and the reading of the changed passages are recorded in
       `publication/acceptance/reviews.toml`; done when `tests/test_acceptance.py` passes.
 - [ ] 2.2 The full proof passes on the archive head.
