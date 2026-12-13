@@ -22,6 +22,8 @@ evidence under its own `build/`. The light gates are light work; the full proof 
       `CITATION.cff`; `document-state-departed` and `document-relation-departed` report, without blocking, on
       `docs/README.md`, `docs/how-the-repository-is-built.md` and `docs/publication-acceptance.md`. This lane's session
       offers the owner a Change for them once this lane is retired, by 2026-12-16.
+- [x] 1.5 State in the `source-verification` delta that a release of ETHOS is admitted once it is published; done when
+      `openspec validate citation-file --strict` passes. Done 2026-12-13 12:52:38 (`validate-exemption.txt`).
 
 ## 2. Citation
 
@@ -39,11 +41,10 @@ evidence under its own `build/`. The light gates are light work; the full proof 
 
 ## 3. Qualification
 
-- [x] 3.1 The light gates pass on the committed head under 0.2.0-beta.15; done when each gate's own reading is
-      recorded. Done 2026-12-13 12:03:36 on `37083b8`, all twelve pass (`check-37083b8.txt`).
+- [ ] 3.1 The light gates pass on the committed head under 0.2.0-beta.15; done when each gate's own reading is
+      recorded.
 - [x] 3.2 One reviewer that has not seen the change reviews its whole diff; done when each finding is answered in the
       change or declined here with its reason. Reviewed twice (`review-4e87ad0.md`, `review-097ce8e.md`); declined:
-      a task for the release age, since landing is a lifecycle effect and not a task (the design holds it); a
-      `source-verification` scenario for it, since the owner's constraint C-16 exempts ETHOS's own releases and its
-      mechanism restates that requirement (design); and the justfile's recipe documentation and `[script]`
-      interpreter, which concern every script task, so this lane's session offers them with 1.4's Change.
+      a task for the release age, since landing is a lifecycle effect and not a task; and the justfile's recipe
+      documentation and `[script]` interpreter, which concern every script task, so this lane's session offers them
+      with 1.4's Change.

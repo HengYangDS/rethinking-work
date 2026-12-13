@@ -37,7 +37,9 @@ itself claim editorial acceptance.
 
 - The repository runs ETHOS 0.2.0-beta.15, whose root catalog admits `CITATION.cff`, bound from the release's own
   declaration: the `[tools."http:ethos"]` table holds its rows for linux-arm64, linux-x64 and macos-arm64 with
-  their checksums, and the lock moves ETHOS alone (`openspec/changes/citation-file/`).
+  their checksums, and the lock moves ETHOS alone (`openspec/changes/citation-file/`). ETHOS's own releases are
+  admitted once published, as the owner's standing constraint for the repositories ETHOS governs asks; every other
+  tool and package keeps the 24-hour release age.
 - The release procedure gives the note that opens a superseded release's notes one form, in Chinese and English:
   the edition that superseded it, with its date, and the forge's own address of its latest release, which stays
   true as later editions follow. The pages of 0.1.0 to 0.2.12 on both forges were rewritten to it; they had
