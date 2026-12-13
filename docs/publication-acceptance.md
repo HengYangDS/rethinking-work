@@ -234,9 +234,9 @@ distinct results; none silently stands in for another.
 A release is made in a lane and ends with its edition published on both peers. Publishing `main`, the tag and the
 releases need the owner's word each time; landing a proved lane on `dev` does not.
 
-1. In the lane, set `VERSION`, give the version a dated section in `CHANGELOG.md`, record the reviews of the final
-   `book/` and `exercises/` trees and reader notes in `publication/acceptance/reviews.toml`, complete the release Change's tasks and
-   archive it.
+1. In the lane, set `VERSION`, give the version a dated section in `CHANGELOG.md` and `CITATION.cff` the same version
+   and date, record the reviews of the final `book/` and `exercises/` trees and reader notes in
+   `publication/acceptance/reviews.toml`, complete the release Change's tasks and archive it.
 2. Read the release PDF built at that head: the cover and its edition line, the colophon and the printed blocks; record
    the reading as the `[[release]]` entry in place of the previous release's, and remove the reviews read before the
    reviews of this release's trees.

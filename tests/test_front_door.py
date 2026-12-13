@@ -12,12 +12,18 @@ appendix are named in quotation marks by their declared names; and the archive i
 file among them. Links are read in their inline form, and README.md may use no other; a forge
 address printed in the section is held like a link. The other appendix title it quotes is not a
 declaration; that title and the rest of the prose are read, not tested.
+
+CITATION.cff is the citation GitHub offers beside the front page. It repeats the declared title and
+subtitle, the author and the address, the version in VERSION, the date of that version's Changelog
+section and the licence pyproject.toml names, at the top and in the book it prefers to be cited as;
+this test holds those, and leaves its message to be read.
 """
 
 import functools
 import posixpath
 import re
 import subprocess
+import tomllib
 import unittest
 from pathlib import PurePosixPath
 from urllib.parse import unquote, urlsplit
@@ -104,6 +110,40 @@ def is_tracked(relative):
     return relative in tracked() or any(name.startswith(folder) for name in tracked())
 
 
+def citation():
+    """CITATION.cff as the scalars under each key path, such as `preferred-citation.authors.alias`.
+
+    The file keeps YAML's block style, one key to a line and list items as `- key: value`, so
+    reading it by indentation is enough; a key that occurs twice under one path keeps both values.
+    """
+    values, keys = {}, []
+    for line in (ROOT / "CITATION.cff").read_text(encoding="utf-8").splitlines():
+        body = line.strip()
+        if not body or body.startswith("#"):
+            continue
+        indent = len(line) - len(line.lstrip(" "))
+        if body.startswith("- "):
+            body, indent = body[2:], indent + 2
+        key, _, value = body.partition(":")
+        keys = [(depth, name) for depth, name in keys if depth < indent]
+        if value.strip():
+            path = ".".join([name for _, name in keys] + [key])
+            values.setdefault(path, []).append(value.strip().strip('"'))
+        else:
+            keys.append((indent, key))
+    return values
+
+
+def changelog_date(version):
+    """The date of the Changelog section headed by `version`."""
+    text = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+    dates = re.findall(
+        rf"^## \[{re.escape(version)}\] - (\d{{4}}-\d{{2}}-\d{{2}})$", text, re.MULTILINE
+    )
+    assert len(dates) == 1, f"one dated section for {version}"
+    return dates[0]
+
+
 class ReaderSection(unittest.TestCase):
     def test_the_release_and_issue_pages_are_those_of_the_declared_home(self):
         home = "https://" + identity()["home"]
@@ -141,6 +181,40 @@ class ReaderSection(unittest.TestCase):
 
     def test_every_link_is_inline(self):
         self.assertNotRegex(readme(), r"(?m)^ {0,3}\[[^\]]+\]:")
+
+
+class CitationFile(unittest.TestCase):
+    """CITATION.cff repeats the edition's declarations at its top and in its preferred citation."""
+
+    WORK = ("", "preferred-citation.")
+
+    def test_it_names_the_declared_book_and_author(self):
+        names, values = identity(), citation()
+        self.assertEqual(values.get("cff-version"), ["1.2.0"])
+        self.assertTrue(values.get("message"), "message")
+        self.assertEqual(values.get("preferred-citation.type"), ["book"])
+        for prefix in self.WORK:
+            self.assertEqual(
+                values.get(prefix + "title"), [f"{names['title']}：{names['subtitle']}"], prefix
+            )
+            self.assertEqual(values.get(prefix + "authors.alias"), [names["author"]], prefix)
+
+    def test_it_cites_the_version_in_version_with_its_changelog_date(self):
+        version = (ROOT / "VERSION").read_text(encoding="utf-8").strip()
+        home, values = "https://" + identity()["home"], citation()
+        for prefix in self.WORK:
+            self.assertEqual(values.get(prefix + "version"), [version], prefix)
+            self.assertEqual(
+                values.get(prefix + "date-released"), [changelog_date(version)], prefix
+            )
+        self.assertEqual(values.get("repository-code"), [home])
+        self.assertEqual(values.get("preferred-citation.url"), [f"{home}/releases/tag/v{version}"])
+
+    def test_its_licence_is_the_one_the_project_names(self):
+        project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
+        self.assertEqual(
+            citation().get("license"), [project["license"].removeprefix("LicenseRef-")]
+        )
 
 
 if __name__ == "__main__":
