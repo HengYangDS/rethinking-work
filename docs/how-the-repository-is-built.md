@@ -45,7 +45,11 @@ locked.
 
 To change one, edit the declaration, run `mise lock`, and commit the declaration, the lock and any pipeline
 declaration in one change, as [source-verification](../openspec/specs/source-verification/spec.md) requires;
-ETHOS's own releases are admitted once published.
+ETHOS's own releases are admitted once published. A Python-line change also updates `requires-python` in
+`pyproject.toml` and needs the command review [edition acceptance](publication-acceptance.md) names. The generated
+pipeline files are rewritten with `ethos lane project`; [Contributing](../CONTRIBUTING.md#verify-the-change) says
+when. An upgrade of a Typst package or a face changes its declaration and its checksum in `publication/supply/` in
+one change. `.config/mise/locks/` holds the npm tool's own per-version lock; it is supply, not a declaration.
 
 Everything that can change a page's bytes is pinned by checksum: the Typst packages the layout imports
 (`publication/supply/typst-packages.sha256`) and the faces the body, headings and code are set in
@@ -59,7 +63,8 @@ faces, and a test fails when the compile reads a package file that the manifest 
 edition's identity once, for every compile, test and archive: a checkout at the commit a signed tag `v<VERSION>` names,
 with no tracked file changed, is that version's release edition, dated by the tag; any other build is a draft, named
 and dated by its commit. No date is written by hand, and the cover, the PDF's file name and both reader notes of the
-edition archive therefore state what the tag states.
+edition archive therefore state what the tag states. The identity makes a build the release edition; it does not
+make it an accepted one.
 
 ## A build is not an acceptance
 

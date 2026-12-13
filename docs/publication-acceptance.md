@@ -18,8 +18,9 @@ capability — qualifying an edition is in `editorial-acceptance` and releasing 
 a build passes through are in [how the repository is
 built](how-the-repository-is-built.md#a-build-is-not-an-acceptance), and the terms this guide uses are in
 [Contributing's terms](../CONTRIBUTING.md#terms). The conditions a candidate must pass, and who judges them, are in
-[Check complete meaning](#check-complete-meaning) and [Release](#release). This guide explains their execution; it
-is not another acceptance or progress register.
+[Check complete meaning](#check-complete-meaning), [Check the actual PDF](#check-the-actual-pdf), [Sample the error
+rate](#sample-the-error-rate) and [Release](#release). This guide explains their execution; it is not another
+acceptance or progress register.
 
 ## Before a judgement
 
@@ -241,8 +242,9 @@ distinct results; none silently stands in for another.
 
 ## Release
 
-A release is made in a lane and ends with its edition published on both peers. Publishing `main`, the tag and the
-releases need the owner's word each time; landing a proved lane on `dev` does not.
+A release is made in a lane and ends with its edition published on both peers. The reviewers and the lane's editor
+qualify an edition from the artifact's own bytes; publishing `main`, the tag and the releases need the owner's word
+each time, and landing a proved lane on `dev` does not.
 
 1. In the lane, set `VERSION`, give the version a dated section in `CHANGELOG.md`, write `CITATION.cff` with the
    `citation` task, record the reviews of the final `book/` and `exercises/` trees and reader notes in

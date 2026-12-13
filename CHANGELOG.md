@@ -45,6 +45,13 @@ itself claim editorial acceptance.
 - `pdf` takes the number of threads Typst lays the book out on, removes the previous PDF before it compiles and keeps
   the compiler's messages beside the PDF; `diagnostics` and `ledger` refuse a PDF whose compile warned
   (`openspec/changes/delivery-tasks/`).
+- The guide layer answers the second outside reader's walk: the rule-reading section separates a specification's
+  requirement from a guide's procedure and says what **Applies to** binds; a sentence is located by its words or
+  its chapter, and the status command reads one way; the README names the install step, the `mise run` verbs and
+  the face casks, and `how-built` names the Python line's `requires-python`, the pipeline rewrite, a package or
+  face upgrade and the npm lock; the acceptance guide routes to all four condition sections and says who
+  qualifies and who approves; the guide is called "Edition acceptance" everywhere, and **Release edition** joins
+  the terms.
 - The contributor guidance follows the content pattern that the Data Department Work Guidelines state: the four
   guide layers are declared once with one owner each, the three guides that carry rules open in one grammar,
   `CONTRIBUTING.md` states how to read a rule here and cites that text by link without copying a sentence, the
