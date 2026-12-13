@@ -1,7 +1,13 @@
 # Book
 
-This directory owns what the reader learns, in the order the reader encounters
-it. Presentation lives in [publication](../publication/README.md).
+**When to use:** You are changing what the reader learns — a chapter's argument, a teaching case, its order, or
+the words the edition shows on its cover and contents.
+
+The route: [parts/](parts/README.md) indexes one module per chapter and [manuscript.typ](manuscript.typ) declares
+the reading order; [metadata.typ](metadata.typ) and [front-matter.typ](front-matter.typ) own the edition's words;
+[publication](../publication/README.md) owns how the book is set.
+
+This directory owns what the reader learns, in the order the reader encounters it.
 
 - [main.typ](main.typ) is the sole document entrypoint. It applies the publisher
   package and edition metadata before including the manuscript.
@@ -21,3 +27,9 @@ it. Presentation lives in [publication](../publication/README.md).
 Change a subject in its module. Change the ordering only when the argument
 requires it. Preserve labels used by cross-references and check the complete
 rendered navigation after moving a chapter.
+
+**Terms**
+
+- **Part** means one named group of chapters that `manuscript.typ` declares; the `parts/` folder holds one module
+  per chapter, not one file per part.
+- **Module** means one chapter's Typst file under `parts/`, named in the `files` of the part that groups it.
