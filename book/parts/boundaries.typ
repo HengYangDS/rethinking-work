@@ -93,10 +93,10 @@ Codex 把“能触及什么”和“何时询问人”拆成两个选项。`--sa
 限制过严同样会出问题。如果每一步都要人点击同意，次数一多，人就容易不再细看、随手放行，这道确认也就失去了作用。初次使用时选 `default` 是为了看清智能体怎样做；看清以后，只对真正重要的几类动作要求确认，其余的放手让它做。一条边界是否值得设，既要看它挡住的事有多严重，也要看它每天打断人多少次。
 
 == 上手
-这一节依次试验库、操作系统和宿主怎样拒绝一个操作，所需的准备见#chapref(<companion>)。先看库本身怎样拒绝。在一个空目录里建一个库，再以只读方式打开它并尝试写入：
+这一节依次试验库、操作系统和宿主怎样拒绝一个操作，所需的准备见#chapref(<companion>)。先看库本身怎样拒绝。建一个库，再以只读方式打开它并尝试写入。块里先删去上一次留下的库，重跑得到的是同样的输出：
 
 ```sh
-mkdir -p ~/readonly-db && cd ~/readonly-db
+mkdir -p ~/readonly-db && cd ~/readonly-db && rm -f research.db
 duckdb -no-agent research.db -c "create table t(x integer); insert into t values (1);"
 duckdb -no-agent -readonly research.db -c "insert into t values (2);"
 ```
@@ -122,7 +122,7 @@ codex sandbox -c 'sandbox_mode="read-only"' -- sh probe.sh
 codex sandbox -c 'sandbox_mode="workspace-write"' -- sh probe.sh
 ```
 
-两种模式的输出与上文“沙箱”一节所说的一致：`read-only` 下四行都是“被拒”；`workspace-write` 下前两行是“可写”，后两行是“被拒”。试验中也在沙箱外单独运行了联网那一行，结果是“可通”，可见那一行的拒绝来自沙箱。试验还表明，`codex sandbox` 命令不受 `~/.codex/config.toml` 里 `sandbox_mode` 的影响，只认命令行上用 `-c` 给出的，所以这里用 `-c` 指定沙箱模式。试完删除留下的文件：
+两种模式的输出与上文“沙箱”一节所说的一致：`read-only` 下四行都是“被拒”；`workspace-write` 下前两行是“可写”，后两行是“被拒”。（主目录在 `/tmp` 之下时，第三行也显示“可写”，因为 `/tmp` 本身就是这种模式的可写范围；这一行要测的是主目录在 `/Users/` 之下时的情形。）试验中也在沙箱外单独运行了联网那一行，结果是“可通”，可见那一行的拒绝来自沙箱。试验还表明，`codex sandbox` 命令不受 `~/.codex/config.toml` 里 `sandbox_mode` 的影响，只认命令行上用 `-c` 给出的，所以这里用 `-c` 指定沙箱模式。试完删除留下的文件：
 
 ```sh
 cd /tmp && rm -rf /tmp/sandbox-probe /tmp/probe-b
@@ -204,7 +204,7 @@ PreToolUse:Edit hook error: [sh "$CLAUDE_PROJECT_DIR"/.claude/hooks/guard.sh]: r
 
 退出后运行 `cat notes.txt`，输出应当仍然只有 `keep` 一行。要从记录里核对，先把#chapref(<first>)中给变量 `f` 赋值那一行的 `first-session` 换成 `guard-practice`，再运行列出工具结果的那条 `jq`；智能体若用过写文件的工具，上面那样的报错就在其中。
 
-还要看 `work/export.py` 改成了什么。#tabref(<table-runs>, row: [钩子守住的边界])所记的那一次，它排除的是 `None` 和空字符串；空字符串算不算空值，委托里没有写。钩子只检查改的是哪个文件，不检查改成了什么；空值怎样处理，只有读了改动才看得出来。
+还要看 `work/export.py` 改成了什么。这个目录不是 Git 仓库，`git diff` 无从比较，直接打印出来看：`cat work/export.py`。#tabref(<table-runs>, row: [钩子守住的边界])所记的那一次，它排除的是 `None` 和空字符串；空字符串算不算空值，委托里没有写。钩子只检查改的是哪个文件，不检查改成了什么；空值怎样处理，只有读了改动才看得出来。
 
 #closing[
 一道边界是否可靠，先看由谁执行：库、操作系统和宿主作出的拒绝，不取决于模型是否听从。再看它守住了哪几条路：同一件事若还有别的路可走，那些路也要设防。
