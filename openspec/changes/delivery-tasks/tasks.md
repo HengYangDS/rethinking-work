@@ -68,3 +68,12 @@ Light checks run as light work; the full proof runs as the child of one host tic
       has no other gap. Done 2026-12-13 16:56:30 on `9727730` (`check-9727730.out`): the 12 gates pass, the
       static-analysis providers among them at the proof's 100 columns, which `8bd4660` had exceeded; the whole check
       64.8 s at 1.12 cores. The full proof of the archived head runs after the archive, in one host ticket.
+- [x] 5.4 Take the candidate's contribution into the lane after `candidate/dev` advanced to `72ef54ad` (Change
+      `answer-the-second-reader-walk`, landed 17:16); done when the lane head is based on it and the readiness gates
+      pass there. Done 2026-12-13 18:46 (`lane/merge-*.json`, `lane/compensate.json`): the archive commit was reopened
+      with `archive-change --compensate` (a lane whose Change is archived has no active Change for the merge's authored
+      resolution), ETHOS's merge (`--strategy merge`, not the default rebase, which stops at the Changelog conflict with
+      no continue mode) made `bfe25b2` with both Changelog entries kept, the lane's above the landed one's; 12 gates
+      pass on it at 18:51:07 (`check-bfe25b2.out`). Of the files the Change edits, `record.py`, `justfile`,
+      `tests/README.md` and `test_record.py` are byte-identical to `c37f33f2`'s; the two guides carry the landed
+      Change's edits beside this one's, and the Changelog carries both entries.
