@@ -1,9 +1,8 @@
 ---
 subject: rethinking-work:editing
 role: how-to
-state: active
-relations:
-  canonical_for: publication editing procedure
+state: canonical
+relations: {}
 ---
 
 # Contributing
