@@ -1,7 +1,7 @@
-# This repository's Python is its tests and one command, publication/diagnostics/page-diagnostics.py. Its format and
-# lint policy is declared here, at the path a native consumer reads first, instead of inheriting a default written for
-# a library product. A rule is selected when this repository's code can meet it without contortion: every rule below
-# passes on all tracked Python files, which the diagnostic run of 2026-12-10 recorded.
+# This repository's Python is its tests, the exercises' code and templates, and two commands under publication/, the
+# page diagnostics and the writer of the review record. Its format and lint policy is declared here, at the path a
+# native consumer reads first, instead of inheriting a default written for a library product. A rule is selected when
+# this repository's code can meet it without contortion: every rule below passes on all tracked Python files.
 
 cache-dir = "build/runtime/tool-cache/ruff"
 line-length = 100

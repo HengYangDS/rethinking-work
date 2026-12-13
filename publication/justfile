@@ -27,8 +27,10 @@ python := "python" + python_line
 
 # The locked test environment on that line; it never builds a package or downloads a Python.
 uv_environment := "--locked --no-build --no-python-downloads --python " + python
+# The test runner, as the proof runs it; a task names the tests it runs.
+pytest_run := "uv run --offline " + uv_environment + " python -m pytest --config-file .config/checks/pytest/pytest.toml --rootdir ."
 # The tests, as the proof runs them.
-pytest := "uv run --offline " + uv_environment + " python -m pytest --config-file .config/checks/pytest/pytest.toml --rootdir . tests"
+pytest := pytest_run + " tests"
 # The PDF inspection supply, which Homebrew Bundle owns.
 brewfile := "publication/brewfile"
 
@@ -36,6 +38,7 @@ brewfile := "publication/brewfile"
 project := "rethinking-work"
 # The build's outputs, named once; the tests and the Forge jobs read the folders they lie in.
 pdf := "build/artifacts/pdf/" + project + ".pdf"
+compile_log := parent_directory(pdf) + "/compile.log"
 archive := "build/artifacts/edition/" + project + "-" + trim(read("VERSION")) + ".tgz"
 
 default:
@@ -59,10 +62,20 @@ pdf-tool +arguments: _pdf-tools-installed
 
 pdf-tools-check: (pdf-tool "pdfinfo" "-v") (pdf-tool "pdftotext" "-v")
 
-# Build only; this command grants no editorial approval or publication.
-pdf:
+# Build only; this command grants no editorial approval or publication. `jobs` caps the threads Typst lays the book
+# out on, by default one per CPU. The compiler's messages are kept in the compile log beside the PDF, which the page
+# reports read; the log is touched last, so a PDF newer than it was built some other way.
+[doc("Build the candidate PDF, on `jobs` threads if given; no editorial approval or publication.")]
+[script]
+pdf jobs="":
     mkdir -p "{{parent_directory(pdf)}}"
-    typst compile --root . {{edition_inputs}} --deps "{{parent_directory(pdf)}}/inputs.json" book/main.typ "{{pdf}}"
+    # A failed compile leaves no PDF behind, so no page report reads the previous one.
+    rm -f "{{pdf}}"
+    status=0
+    typst compile {{ if jobs == "" { "" } else { "--jobs " + jobs } }} --root . {{edition_inputs}} --deps "{{parent_directory(pdf)}}/inputs.json" book/main.typ "{{pdf}}" 2> "{{compile_log}}" || status=$?
+    cat "{{compile_log}}" >&2
+    touch "{{compile_log}}"
+    exit $status
 
 build: pdf
 
@@ -75,9 +88,20 @@ render:
 # `row N` in the ledger is the ledger's row: the practice chapters, the closing and the appendices count, so it is not
 # the printed chapter number.
 [doc("The candidate's page ledger and five early layout rules: a report for a person, not a substitute for `test`.")]
-diagnostics: pdf-tools-check
-    test -f "{{pdf}}" || { echo "No candidate PDF at {{pdf}}: run \`just --justfile publication/justfile build\` first." >&2; exit 1; }
+diagnostics: pdf-tools-check _settled
     {{python}} -I publication/diagnostics/page-diagnostics.py all "{{pdf}}" {{edition_inputs}}
+
+# An editor saves the ledger of one build as the baseline of the next.
+[doc("Print the candidate's chapter ledger, or only what changed against a baseline ledger.")]
+ledger baseline="": pdf-tools-check _settled
+    {{python}} -I publication/diagnostics/page-diagnostics.py ledger "{{pdf}}" {{edition_inputs}} {{ if baseline == "" { "" } else { "--baseline " + quote(baseline) } }}
+
+# A page report reads a compile without warnings: a layout that did not converge warns, and its page numbers are
+# those of an earlier pass.
+_settled:
+    test -f "{{pdf}}" || { echo "No candidate PDF at {{pdf}}: run \`just --justfile publication/justfile pdf\` first." >&2; exit 1; }
+    test -f "{{compile_log}}" && ! test "{{pdf}}" -nt "{{compile_log}}" || { echo "{{pdf}} is newer than its compile log {{compile_log}}, or the log is missing: build it with the pdf task." >&2; exit 1; }
+    ! grep -q '^warning:' "{{compile_log}}" || { echo "The compile of {{pdf}} warned (see {{compile_log}}); a page report needs a compile without warnings." >&2; exit 3; }
 
 # The tests, run as the proof runs them, without its reports.
 test: pdf-tools-check
@@ -135,6 +159,44 @@ edition-archive:
     archive="{{archive}}"
     rm -f "{{parent_directory(archive)}}"/*.tgz
     (cd "$work" && find "$title" | LC_ALL=C sort) | COPYFILE_DISABLE=1 tar --create --gzip --file "$archive" --directory "$work" --no-recursion --files-from - --uid 0 --gid 0 --uname '' --gname '' --no-xattrs --no-acls --no-fflags --no-mac-metadata --options gzip:!timestamp
+
+# Step 5 of the release (docs/publication-acceptance.md): the edition archive and a SHA256SUMS file listing its SHA-256,
+# for a release edition only. The one line printed is the release's title: the book's declared title and its version.
+[doc("Build a release's two attachments into build/artifacts/release/ and print the release's title.")]
+[script]
+release-assets: _release-edition build edition-archive
+    out=build/artifacts/release
+    rm -rf "$out"
+    mkdir -p "$out"
+    cp "{{archive}}" "$out/"
+    (cd "$out" && shasum --algorithm 256 "{{file_name(archive)}}" > SHA256SUMS)
+    title=$(typst eval --root . {{edition_inputs}} 'import "/book/metadata.typ": book-title; book-title' --format json | {{python}} -c 'import json, sys; print(json.load(sys.stdin))')
+    echo "$title {{trim(read("VERSION"))}}"
+
+# A release edition is the checkout of the tag v<VERSION> with no tracked file changed, as `edition_inputs` reads it.
+_release-edition:
+    case "{{edition_inputs}}" in *edition=release*) ;; *) echo "Not a release edition: check out the tag v{{trim(read("VERSION"))}} with no tracked file changed." >&2; exit 1 ;; esac
+
+# The writer keeps a reviewer's fields as written; tests/test_acceptance.py, the one place that says what covers a head,
+# runs after it, and a failure restores the record as it was (docs/publication-acceptance.md).
+[doc("Record a reviewer's [[commands]] and [[reading]] fields for this head in publication/acceptance/reviews.toml.")]
+record-review fields: (_record "review" fields)
+
+[doc("Record the release reading in place of the last one, and drop the reviews read before this release's trees.")]
+record-release fields: (_record "release" fields)
+
+[script]
+_record kind fields:
+    record=publication/acceptance/reviews.toml
+    kept=$(mktemp)
+    trap 'rm -f "$kept"' EXIT
+    cp "$record" "$kept"
+    {{python}} -I publication/acceptance/record.py {{kind}} {{quote(fields)}}
+    if ! {{pytest_run}} tests/test_acceptance.py; then
+        cp "$kept" "$record"
+        echo "tests/test_acceptance.py failed after the write (see above); the record is restored as it was." >&2
+        exit 1
+    fi
 
 # CITATION.cff is its form, publication/citation.cff, filled with the edition's declared title, subtitle, author and
 # address (book/metadata.typ), the version in VERSION, the date of that version's section of CHANGELOG.md and the

@@ -32,9 +32,19 @@ itself claim editorial acceptance.
   reads, so the module and the tests are formatted to this repository's own policy instead of a default written for
   a library; the lint rules are what a person running ruff meets, since the proof's static-analysis gate selects its
   own.
+- The review record has a writer, `publication/acceptance/record.py`, with the tasks `record-review` and
+  `record-release`: a reviewer's fields are appended as written, and a release reading
+  replaces the last one and drops the reviews read before this release's trees; the record is restored when
+  `tests/test_acceptance.py` then fails. `ledger` prints the chapter ledger, or only what changed against one saved
+  from an earlier build, and `release-assets` builds the edition on a checkout of its tag, puts its archive and
+  `SHA256SUMS` in `build/artifacts/release/` and prints the release's title. They replace scripts outside Git that a clone could not run; `tests/test_record.py` holds the
+  writer (`openspec/changes/delivery-tasks/`).
 
 ### Changed
 
+- `pdf` takes the number of threads Typst lays the book out on, removes the previous PDF before it compiles and keeps
+  the compiler's messages beside the PDF; `diagnostics` and `ledger` refuse a PDF whose compile warned
+  (`openspec/changes/delivery-tasks/`).
 - The contributor guidance follows the content pattern that the Data Department Work Guidelines state: the four
   guide layers are declared once with one owner each, the three guides that carry rules open in one grammar,
   `CONTRIBUTING.md` states how to read a rule here and cites that text by link without copying a sentence, the

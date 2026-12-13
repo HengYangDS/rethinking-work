@@ -38,7 +38,9 @@ packages the PDF and the tracked exercises as one versioned `.tgz`; `citation` w
 and the edition's declarations; `check` runs formatting, the prose rules and the tests; `test-env` installs the locked
 test environment on the declared Python line; `ci-supply` gives a CI account its fonts, Typst packages, test
 environment and PDF tools; `ci-artifacts` builds the PDF and the archive and prints their hashes. `render` writes
-every page as an image for review and does not inspect its own output.
+every page as an image for review and does not inspect its own output. `pdf 2` lays the book out on two threads.
+`record-review` and `record-release` write the review record
+([edition acceptance](../docs/publication-acceptance.md)); `release-assets` builds a release's attachments on a checkout of its tag.
 
 ## Source CI
 
@@ -122,7 +124,9 @@ hand.
 [diagnostics/page-diagnostics.py](diagnostics/page-diagnostics.py) reports a built candidate's pages: one ledger row
 per chapter, the free body lines a page has left, the paragraph tails that would give up a line, and the five layout
 rules `test_layout.py` checks, from one evaluation of the book. `just --justfile publication/justfile diagnostics`
-prints the ledger and the rules together. The ledger's `row N` is the ledger's row — the practice chapters, the
+prints the ledger and the rules together; `ledger` prints the ledger alone, or, given a ledger saved from an earlier
+build, only what changed. Both refuse a PDF whose compile warned, since a layout that did not converge warns and
+its page numbers are those of an earlier pass. The ledger's `row N` is the ledger's row — the practice chapters, the
 closing and the appendices count — not the printed chapter number. The report is a reading aid; it is not a substitute
 for `test`. How the repository builds and delivers the edition, and where each step is held, is
 [one page](../docs/how-the-repository-is-built.md).
