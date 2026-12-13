@@ -13,6 +13,11 @@ committed file differs from what the task writes.
   of that version's Changelog section and its release page on the declared address, the declared address as the
   repository, and the licence the project names.
 
+#### Scenario: The version has no dated section
+
+- **WHEN** `VERSION` names a version with no dated Changelog section, or with more than one
+- **THEN** the task fails naming the Changelog and writes nothing.
+
 #### Scenario: A release moves the version
 
 - **WHEN** a release changes `VERSION` and gives it a dated Changelog section but does not run the task again

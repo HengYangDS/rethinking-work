@@ -136,18 +136,19 @@ edition-archive:
     rm -f "{{parent_directory(archive)}}"/*.tgz
     (cd "$work" && find "$title" | LC_ALL=C sort) | COPYFILE_DISABLE=1 tar --create --gzip --file "$archive" --directory "$work" --no-recursion --files-from - --uid 0 --gid 0 --uname '' --gname '' --no-xattrs --no-acls --no-fflags --no-mac-metadata --options gzip:!timestamp
 
-# CITATION.cff, the citation GitHub offers: publication/notes/citation.cff filled with the edition's declared title,
-# subtitle, author and address (book/metadata.typ), the version in VERSION, the date of that version's section of
-# CHANGELOG.md and the licence pyproject.toml names, without the `LicenseRef-` prefix of an SPDX identifier written as
-# a reference. A release runs it once the section is dated; the front-door test fails while the committed file
-# differs from what it writes.
+# CITATION.cff, the citation GitHub offers: its form, publication/citation.cff, filled with the edition's declared
+# title, subtitle, author and address (book/metadata.typ), the version in VERSION, the date of that version's section
+# of CHANGELOG.md and the licence pyproject.toml names, without the `LicenseRef-` prefix of an SPDX identifier written
+# as a reference. Each value is escaped as a YAML double-quoted string, and a form that names anything else, or a
+# version without exactly one dated section, writes nothing. A release runs it once the section is dated; the
+# front-door test fails while the committed file differs from what it writes.
 [script]
 citation output="CITATION.cff":
     #!/usr/bin/env bash
     set -euo pipefail
     typst eval --root . 'import "/book/metadata.typ": *; (TITLE: book-title, SUBTITLE: book-subtitle, AUTHOR: book-author, HOME: book-home)' --format json | {{python}} -I -c '
     import json, re, sys, tomllib
-    values = json.load(sys.stdin)
+    values = json.load(sys.stdin.buffer)
     version = values["VERSION"] = open("VERSION", encoding="utf-8").read().strip()
     heading = r"^## \[" + re.escape(version) + r"\] - (\d\d\d\d-\d\d-\d\d)$"
     dates = re.findall(heading, open("CHANGELOG.md", encoding="utf-8").read(), re.MULTILINE)
@@ -156,8 +157,12 @@ citation output="CITATION.cff":
     values["DATE"] = dates[0]
     with open("pyproject.toml", "rb") as project:
         values["LICENSE"] = tomllib.load(project)["project"]["license"].removeprefix("LicenseRef-")
-    template = open("publication/notes/citation.cff", encoding="utf-8").read()
-    text = re.sub(r"@([A-Z]+)@", lambda placeholder: values[placeholder.group(1)], template)
+    form = open("publication/citation.cff", encoding="utf-8").read()
+    unknown = sorted(set(re.findall(r"@([A-Z_]+)@", form)) - set(values))
+    if unknown:
+        sys.exit("publication/citation.cff names no declaration for " + ", ".join(unknown))
+    quoted = {name: json.dumps(value, ensure_ascii=False)[1:-1] for name, value in values.items()}
+    text = re.sub(r"@([A-Z_]+)@", lambda placeholder: quoted[placeholder.group(1)], form)
     open(sys.argv[1], "w", encoding="utf-8").write(text)
     ' "{{output}}"
 

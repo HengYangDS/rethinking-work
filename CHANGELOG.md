@@ -18,7 +18,7 @@ itself claim editorial acceptance.
 
 - `CITATION.cff` gives the citation GitHub offers as "Cite this repository": the book, its author, the released
   version with its date and release page; the file also names the repository and the licence. The `citation` task
-  writes it from `publication/notes/citation.cff` and the declarations of `book/metadata.typ`, `VERSION`, the
+  writes it from its form, `publication/citation.cff`, and the declarations of `book/metadata.typ`, `VERSION`, the
   version's Changelog section and `pyproject.toml`; a release runs the task, and `tests/test_front_door.py` fails
   while the committed file differs from what the task writes.
 - A built edition's page report is one module, `publication/diagnostics/page-diagnostics.py`, with the task

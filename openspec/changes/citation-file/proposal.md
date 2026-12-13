@@ -10,9 +10,10 @@ an optional entry document, so this repository moves to that release and adds th
 - Bind ETHOS 0.2.0-beta.15 from the release's own declaration, `ethos-0.2.0-beta.15.mise.toml`, and lock it for
   linux-arm64, linux-x64 and macos-arm64, the other tools' entries unchanged; bind the repository family's runtime to
   it, keeping 0.2.0-beta.14 as the rollback.
-- Add `CITATION.cff` (CFF 1.2.0), written by a new `citation` task from `publication/notes/citation.cff`: the book's
-  title and subtitle, its author, the released version with its date and release page as a `type: book` preferred
-  citation, and at the top the same with the repository's address and the licence.
+- Add `CITATION.cff` (CFF 1.2.0), written by a new `citation` task from its form, `publication/citation.cff`: the
+  book's title and subtitle, its author, the released version with its date and release page as a `type: book`
+  preferred citation, and at the top the title, author, version and date with the repository's address and the
+  licence.
 - Check in `tests/test_front_door.py` that the committed file is what the task writes, and make release step 1 run the
   task after dating the Changelog section.
 
@@ -29,7 +30,8 @@ None.
 ## Impact
 
 `.config/mise/config.toml` and `.config/mise/mise.lock` (ETHOS only), and the repository-wide runtime selection those
-declare; `CITATION.cff`, `publication/notes/citation.cff`, `publication/justfile`, `tests/test_front_door.py`,
-`docs/publication-acceptance.md` (release step 1) and `CHANGELOG.md`. GitHub shows "Cite this repository" from the
+declare; `CITATION.cff`, `publication/citation.cff`, `publication/justfile`, `tests/test_front_door.py`,
+`docs/publication-acceptance.md` (release step 1), the summaries in `publication/README.md`, `tests/README.md` and
+`docs/how-the-repository-is-built.md`, and `CHANGELOG.md`. GitHub shows "Cite this repository" from the
 default branch, `main`, so the citation appears there with the next publication of `main`, which needs the owner's
 word. The lane lands no earlier than 10:52 on 2026-12-14, when the release is a day old.

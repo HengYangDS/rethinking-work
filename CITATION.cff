@@ -1,8 +1,9 @@
-# What GitHub offers as "Cite this repository". `just --justfile publication/justfile citation` writes CITATION.cff from
-# publication/notes/citation.cff with the declared title, subtitle, author and address (book/metadata.typ), the version
-# in VERSION, the date of its section of CHANGELOG.md and the licence pyproject.toml names; edit those, not CITATION.cff.
+# CITATION.cff, what GitHub offers as "Cite this repository", is written by the `citation` task of publication/justfile
+# from publication/citation.cff and the declared title, subtitle, author and address (book/metadata.typ), the version
+# in VERSION, the date of its section of CHANGELOG.md and the licence pyproject.toml names; edit those, never
+# CITATION.cff.
 cff-version: 1.2.0
-message: 引用本书时，请写明作者、书名、所用的版本号和该版本的网址。When citing this book, give its author, title, the version used and that version's release page.
+message: 引用本书时，请使用下列信息。If you cite this book, please cite it as below.
 title: "重新理解工作：智能体时代的工作与团队"
 authors:
   - alias: "衡阳"
