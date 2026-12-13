@@ -14,6 +14,8 @@ itself claim editorial acceptance.
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-14
+
 ### Added
 
 - `.github/ISSUE_TEMPLATE/errata.yml` gives a reader one form for an error in a released edition, requiring the
