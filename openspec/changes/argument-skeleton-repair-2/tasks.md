@@ -15,9 +15,9 @@
 
 ## 2. Verification
 
-- [ ] 2.1 The commands review of this head is recorded in `publication/acceptance/reviews.toml`; done when
+- [x] 2.1 The commands review of this head is recorded in `publication/acceptance/reviews.toml`; done when
       `tests/test_acceptance.py` passes.
-- [ ] 2.2 The reading of every changed passage, by readers who did not write it, is recorded in
+- [x] 2.2 The reading of every changed passage, by readers who did not write it, is recorded in
       `publication/acceptance/reviews.toml`; done when `tests/test_acceptance.py` passes.
 - [ ] 2.3 The readiness gates pass on the reviewed head; done when every gate of the readiness tier passes, one at a
       time.
