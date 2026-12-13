@@ -38,6 +38,9 @@ runs as the child of one host ticket.
 
 ## 4. Qualification
 
-- [ ] 4.1 The light gates pass on the committed head; done when each gate's own reading is recorded.
+- [x] 4.1 The light gates pass on the committed head; done when each gate's own reading is recorded. Done
+      2026-12-13 20:38: all 12 readiness gates pass on `96b0bc7`, each gate's wall time, CPU time and peak
+      sample recorded, and its full proof plan has no other gap; the whole check 52.5 s at 1.14 cores
+      (`check-96b0bc7.txt`).
 - [ ] 4.2 One reviewer that has not seen the change reviews its whole diff; done when each finding is answered in the
       change or declined here with its reason.
