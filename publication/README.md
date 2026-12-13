@@ -71,7 +71,7 @@ holds its own copy of Homebrew's package index; without it, `brew bundle check` 
 
 Configuration and fixtures are trusted source inputs, not credentials or business data. A passing job is the full
 proof, or the built artifacts, at that commit on that platform; it does not certify typography or approve an edition.
-[Publication acceptance](../docs/publication-acceptance.md) is separate. The job records stay with each Forge.
+[Edition acceptance](../docs/publication-acceptance.md) is separate. The job records stay with each Forge.
 
 ## Supply
 
@@ -89,13 +89,13 @@ file it does not pin, and `ci-supply` fetches each package root it lists and che
 
 The faces are declared once in [style.typ](layout/style.typ) (`declared-faces`), and a test holds the PDF to them:
 
-| Family            | Use                                      | Supply                             |
-| ----------------- | ---------------------------------------- | ---------------------------------- |
-| Noto Serif CJK SC | Chinese body text                        | Homebrew font cask, or `ci-supply` |
-| Charis            | Latin body text                          | Homebrew font cask, or `ci-supply` |
-| Noto Sans CJK SC  | Headings, tables, figures, Chinese code  | Homebrew font cask, or `ci-supply` |
-| DejaVu Sans Mono  | Code                                     | Embedded font of the locked Typst  |
-| Libertinus Serif  | Symbols in code that the code faces lack | Embedded font of the locked Typst  |
+| Family            | Use                                      | Supply                                                 |
+| ----------------- | ---------------------------------------- | ------------------------------------------------------ |
+| Noto Serif CJK SC | Chinese body text                        | Homebrew cask `font-noto-serif-cjk-sc`, or `ci-supply` |
+| Charis            | Latin body text                          | Homebrew cask `font-charis`, or `ci-supply`            |
+| Noto Sans CJK SC  | Headings, tables, figures, Chinese code  | Homebrew cask `font-noto-sans-cjk-sc`, or `ci-supply`  |
+| DejaVu Sans Mono  | Code                                     | Embedded font of the locked Typst                      |
+| Libertinus Serif  | Symbols in code that the code faces lack | Embedded font of the locked Typst                      |
 
 The [font notices](rights/third-party-notices.md#authored-publication-fonts) distinguish standalone font files from
 PDF embedding. Every face is pinned: the supply's by their checksums, the code faces by the locked Typst. Another
