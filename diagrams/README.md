@@ -1,11 +1,14 @@
 # Editable diagrams
 
-These Typst sources draw the relationships used by the manuscript with the
-fletcher package. Each source defines `body`, the figure's boxes, labels and
-arrows. Captions and accessible descriptions live with each `reader-figure` call
-in `book/`; the shared look (font, colours, box and arrow styles) lives in
-[publication/layout/figures.typ](../publication/layout/figures.typ), and its
-colours in [palette.typ](../publication/layout/palette.typ).
+**When to use:** You are drawing, changing or reviewing a relationship the manuscript shows as a figure.
+
+The route: captions and alternative descriptions live with each `reader-figure` call in `book/`; the shared look
+(font, colours, box and arrow styles) lives in
+[publication/layout/figures.typ](../publication/layout/figures.typ), and its colours in
+[palette.typ](../publication/layout/palette.typ).
+
+These Typst sources draw the relationships used by the manuscript with the fletcher package. Each source defines
+`body`, the figure's boxes, labels and arrows.
 
 | Source                                 | Relationship                                                           |
 | -------------------------------------- | ---------------------------------------------------------------------- |
