@@ -1,9 +1,22 @@
 # Companion exercises
 
-Synthetic worked examples and working materials for the book 《重新理解工作》. They hold no business data and need no
-credentials or model service, except `templates/eval/model_ruler.py --ask`, which calls a model through a
-signed-in host. Readers start from the book's companion appendix, which lists each exercise with the
-chapter that uses it; this file is the maintainer's reference.
+**When to use:** You are adding or changing a companion exercise, or checking that the examples the book prints
+still show their stated outcomes.
+
+**Applies to:** the maintainer's reference; readers start from the book's companion appendix, which lists each
+exercise with the chapter that uses it.
+
+The route: [Layout](#layout) names what each folder holds, [Check every example](#check-every-example) runs them,
+and [Add or change an example](#add-or-change-an-example) says what a change commits.
+
+These are synthetic worked examples and working materials for the book 《重新理解工作》. They hold no business data
+and need no credentials or model service, except `templates/eval/model_ruler.py --ask`, which calls a model
+through a signed-in host.
+
+**Terms**
+
+- **Case** means one folder under `cases/`: its inputs, its query or code, and its `expected-*` results.
+- **Ruler** means one runnable scoring script under `templates/eval/`; one of the three can call a model.
 
 ## Layout
 
