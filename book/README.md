@@ -30,6 +30,6 @@ rendered navigation after moving a chapter.
 
 **Terms**
 
-- **Part** means one named group of chapters that `manuscript.typ` declares; every part is numbered except the
-  last.
-- **Module** means one chapter's Typst file under `parts/`, listed in `manuscript.typ`'s part list.
+- **Part** means one named group of chapters that `manuscript.typ` declares; the `parts/` folder holds one module
+  per chapter, not one file per part.
+- **Module** means one chapter's Typst file under `parts/`, named in the `files` of the part that groups it.

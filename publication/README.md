@@ -15,10 +15,12 @@ identity (`book/metadata.typ`).
   language, the measure and spacing, tables, notes and reader figures, over the unchanged publisher package, and the
   rules the checks read.
 - [layout/front.typ](layout/front.typ): the cover and the contents, set from those faces and sizes; the front matter
-  gives the cover's words and the contents' heading, and the entries come from the chapters and parts.
+  gives the cover's words and the contents' heading, and the entries come from the chapters and parts, each part
+  numbered except the closing one.
 - [layout/figures.typ](layout/figures.typ) and [layout/palette.typ](layout/palette.typ): the look of every figure drawn
   with fletcher, and the colours the figures share with the text.
 - [layout/packages.typ](layout/packages.typ): the Typst packages the edition imports, each at one version.
+- [diagnostics/](diagnostics/page-diagnostics.py): the page ledger and the five layout rules of a built candidate.
 - [justfile](justfile): the native tasks; `just --justfile publication/justfile` lists them.
 - [brewfile](brewfile): the Homebrew-owned PDF inspection supply.
 - [supply/](supply/): the checksums of the Typst packages, and for each font archive its address, its checksum and
@@ -140,5 +142,6 @@ for `test`. How the repository builds and delivers the edition, and where each s
 
 **Terms**
 
-- **Supply** means the tools, Typst packages, faces and PDF tools a build reads, each pinned by a declaration and
-  its checksum; [Source CI](#source-ci) says how a runner gets it.
+- **Supply** means what a build or check reads from outside the checkout: the tools Mise binds at the versions of
+  `config.toml`, the Typst packages, the faces and the PDF tools; the packages and faces are pinned by checksum,
+  the PDF tools are not, and [Source CI](#source-ci) says how a runner gets it.
