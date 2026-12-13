@@ -25,6 +25,21 @@ acceptance or progress register.
 ## Before a judgement
 
 A candidate becomes a delivered edition only after its meaning, rendered pages and target bytes have been checked.
+
+Who judges, as the owner decided on 2026-12-14 after ten measurement rounds in which language models scored the book
+against 44 items and two model families checked each other without converging:
+
+- The owner reads the result and accepts it or not. A model's verdict, from one model or several, is not an
+  acceptance and does not drive revision; the book is not edited round after round toward a model's count.
+- What can be checked mechanically is checked by the repository's gates on every commit: pages, references, numbers,
+  printed commands, first person, declared internal names. A check that is missing is added there.
+- Judgement work is done once per stage, in order (structure and argument, wording, copyediting, proof), and a
+  finished stage is not measured again. A model may list candidate problems for a stage; the owner or the editor
+  settles each.
+- Readers report problems through the forge's issues, using the [errata form](../.github/ISSUE_TEMPLATE/errata.yml);
+  no reading by colleagues is arranged.
+- Done is the owner's acceptance within the time and budget set, not a threshold of model verdicts.
+
 A score and a threshold are an instrument, and the instrument is checked before
 it is used. The four rules below come from a review instrument that set a
 90-point line above its own 88-point ceiling and then reported the book as
