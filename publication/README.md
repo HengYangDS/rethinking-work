@@ -18,6 +18,8 @@ archive, the review records and the rights notices. It does not own manuscript c
   the checksums of the faces taken from it.
 - [acceptance/reviews.toml](acceptance/reviews.toml): the reviews a head that changes the book's text or exercises
   needs, read by the tests.
+- [citation.cff](citation.cff): the form of `CITATION.cff`, which the `citation` task fills from the edition's
+  declarations.
 - [notes/](notes/): the reader notes of the edition archive, filled from the edition's declared facts
   (`book/metadata.typ`) when it is built; a commands review reads them with the book and the exercises.
 - [rights/](rights/): the publisher's notice and the third-party notices.
@@ -32,11 +34,11 @@ use it without a style of their own. Change a global rule here and look at every
 Run from the repository root as `just --justfile publication/justfile <task>`. `build` compiles the PDF, figures
 included, and grants no editorial approval; `test` runs the publication and exercise checks; `exercises` runs only the
 companion checks, without the PDF (see the [exercises](../exercises/README.md#check-every-example)); `edition-archive`
-packages the PDF and the tracked exercises as one versioned `.tgz`; `check` runs formatting, the prose rules and the
-tests; `test-env` installs the locked test environment on the declared Python line; `ci-supply` gives a CI account its
-fonts, Typst packages, test environment and PDF tools; `ci-artifacts` builds the PDF and the archive and prints their
-hashes. `render` writes every page as an image for review and does not inspect
-its own output.
+packages the PDF and the tracked exercises as one versioned `.tgz`; `citation` writes `CITATION.cff` from its form
+and the edition's declarations; `check` runs formatting, the prose rules and the tests; `test-env` installs the locked
+test environment on the declared Python line; `ci-supply` gives a CI account its fonts, Typst packages, test
+environment and PDF tools; `ci-artifacts` builds the PDF and the archive and prints their hashes. `render` writes
+every page as an image for review and does not inspect its own output.
 
 ## Source CI
 

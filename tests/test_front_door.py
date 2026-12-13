@@ -1,4 +1,4 @@
-"""Hold README.md's reader section to the declarations it repeats.
+"""Hold README.md's reader section, and CITATION.cff, to the declarations they repeat.
 
 README.md's first section is the reader's: the book's title and author, where the latest edition is
 downloaded, how an error is reported, how the book is cited, where the exercises, the conditions of
@@ -14,7 +14,7 @@ address printed in the section is held like a link. The other appendix title it 
 declaration; that title and the rest of the prose are read, not tested.
 
 CITATION.cff is the citation GitHub offers beside the front page. The `citation` task of
-`publication/justfile` writes it from publication/notes/citation.cff and the declarations that file
+`publication/justfile` writes it from publication/citation.cff and the declarations that file
 names; this test holds the committed file to what the task writes now, so a release or a changed
 declaration that leaves it behind fails here.
 """
@@ -150,6 +150,8 @@ class ReaderSection(unittest.TestCase):
 
 
 class CitationFile(unittest.TestCase):
+    maxDiff = None
+
     def test_it_is_what_the_citation_task_writes(self):
         with tempfile.TemporaryDirectory() as folder:
             written = Path(folder) / "CITATION.cff"

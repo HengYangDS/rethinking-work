@@ -1,0 +1,21 @@
+# CITATION.cff, what GitHub offers as "Cite this repository", is written by the `citation` task of publication/justfile
+# from publication/citation.cff and the declared title, subtitle, author and address (book/metadata.typ), the version
+# in VERSION, the date of its section of CHANGELOG.md and the licence pyproject.toml names; edit those, never
+# CITATION.cff.
+cff-version: 1.2.0
+message: 引用本书时，请使用下列信息。If you cite this book, please cite it as below.
+title: "@TITLE@：@SUBTITLE@"
+authors:
+  - alias: "@AUTHOR@"
+version: "@VERSION@"
+date-released: "@DATE@"
+license: "@LICENSE@"
+repository-code: "https://@HOME@"
+preferred-citation:
+  type: book
+  title: "@TITLE@：@SUBTITLE@"
+  authors:
+    - alias: "@AUTHOR@"
+  version: "@VERSION@"
+  date-released: "@DATE@"
+  url: "https://@HOME@/releases/tag/v@VERSION@"

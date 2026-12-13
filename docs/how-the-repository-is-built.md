@@ -94,8 +94,8 @@ only. That is how a review becomes a fact the proof can read instead of a messag
 
 The steps are in [edition acceptance](publication-acceptance.md#release); this is the shape they take.
 
-1. In a lane: set `VERSION`, give it a dated section in `CHANGELOG.md`, record the reviews, complete the release
-   Change's tasks and archive the Change.
+1. In a lane: set `VERSION`, give it a dated section in `CHANGELOG.md`, write `CITATION.cff` with the `citation`
+   task, record the reviews, complete the release Change's tasks and archive the Change.
 2. Read the release PDF at that head and record the reading; it replaces the previous release's entry.
 3. Prove the head, land it on `dev`, publish `dev` and then `main` to both peers.
 4. Tag it: `ethos land --release` writes the signed `v<VERSION>`; a clean checkout of that tag builds the release
