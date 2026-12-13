@@ -16,6 +16,8 @@ an optional entry document, so this repository moves to that release and adds th
   licence.
 - Check in `tests/test_front_door.py` that the committed file is what the task writes, and make release step 1 run the
   task after dating the Changelog section.
+- Exempt ETHOS's own releases from the declared release age in `source-verification`, as the owner's standing
+  constraint for the repositories ETHOS governs asks.
 
 ## Capabilities
 
@@ -26,6 +28,7 @@ None.
 ### Modified Capabilities
 
 - `edition-delivery`: the citation file is filled from what the edition declares, and a check holds it to the task.
+- `source-verification`: a release of ETHOS is admitted once it is published; other supply keeps the release age.
 
 ## Impact
 
@@ -34,4 +37,4 @@ declare; `CITATION.cff`, `publication/citation.cff`, `publication/justfile`, `te
 `docs/publication-acceptance.md` (release step 1), the summaries in `publication/README.md`, `tests/README.md` and
 `docs/how-the-repository-is-built.md`, and `CHANGELOG.md`. GitHub shows "Cite this repository" from the
 default branch, `main`, so the citation appears there with the next publication of `main`, which needs the owner's
-word. The lane lands no earlier than 10:52 on 2026-12-14, when the release is a day old.
+word.

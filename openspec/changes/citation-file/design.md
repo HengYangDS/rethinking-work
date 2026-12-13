@@ -56,13 +56,13 @@ rebind follows the lane order of the 0.2.0-beta.14 bind (`openspec/changes/archi
   checking each checksum against `SHA256SUMS` and the asset digest, lock ETHOS alone for the three platforms, and
   run the release's own console `hook install --runtime <its runtime> --reason <text>`, which keeps the replaced
   runtime as `ROLLBACK`.
-- The declared release age holds at landing. 0.2.0-beta.15 was published at 10:51 on 2026-12-13 (UTC+8), and Mise
-  does not refuse an exact `http:` version that is younger than `minimum_release_age`, so the resolver does not hold
-  the age here; the lane holds it by landing on `dev` no earlier than 10:52 on 2026-12-14, as the owner accepted for
-  this lane on 2026-12-13. ETHOS is the only tool this repository declares by address, and the owner's standing
-  constraint exempts repositories ETHOS governs from the release age of ETHOS's own releases (ETHOS's owner record,
-  item C-16, 2026-11-28); its mechanism belongs to ETHOS and has not been delivered. `source-verification` is
-  restated when it is, so this Change does not add a rule for that case.
+- ETHOS's own releases are exempt from the declared release age. The owner's standing constraint exempts the
+  repositories ETHOS governs from the release age of ETHOS's own releases (ETHOS's owner record, item C-16,
+  2026-11-28), and on 2026-12-13 the owner decided that this lane land under it rather than wait a day for
+  0.2.0-beta.15 (published 10:51 that day, UTC+8). `source-verification` states the exemption; Mise does not check
+  the age of an exact `http:` version, so nothing in its configuration changes. ETHOS's own mechanism for the
+  exemption (its Change `release-age-readers`) is not delivered; when it is, it reads the same rule. Every other tool
+  and package keeps the 24-hour age its resolver holds.
 
 ## Risks / Trade-offs
 
@@ -77,10 +77,6 @@ rebind follows the lane order of the 0.2.0-beta.14 bind (`openspec/changes/archi
   version appears only in the release page's address, and its citation key keeps only ASCII characters (`bibtex.rb`,
   `util.rb` `parameterize`, read 2026-12-13), so the key is `2026` and can collide with another 2026 entry in a
   reader's library; the APA form carries the version.
-- [`source-verification`'s scenario says the resolver refuses a younger release, which Mise does not for ETHOS] →
-  ETHOS's exemption for its own releases answers it (owner's constraint C-16; ETHOS's Change `release-age-readers`,
-  owned by the session 「ETHOS 设计构建」); until it is delivered, a lane that moves ETHOS lands a day after the
-  release.
 - [`main` names a release page that does not exist yet] → Between a release's publication of `main` (step 3) and its
   release pages (step 5) the citation points to a page still to be created; both steps need the owner's word, and the
   page exists once step 5 is done.
@@ -88,6 +84,5 @@ rebind follows the lane order of the 0.2.0-beta.14 bind (`openspec/changes/archi
 ## Migration Plan
 
 Bind and lock in the lane, add the form, the task, the file and its check and the release step, run the light
-gates, review, archive, and from 10:52 on 2026-12-14 prove, land and publish `dev`. Rollback: remove the file, its
-form, task and check, restore the 0.2.0-beta.14 declaration and lock in a new Change, and bind the retained
-runtime from a Work Lane.
+gates, review, archive, prove, land and publish `dev`. Rollback: remove the file, its form, task and check, restore
+the 0.2.0-beta.14 declaration and lock in a new Change, and bind the retained runtime from a Work Lane.
