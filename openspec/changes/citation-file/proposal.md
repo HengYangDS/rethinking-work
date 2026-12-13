@@ -1,6 +1,6 @@
 ## Why
 
-The owner asked on 2026-11-26 for a `CITATION.cff`, and on 2026-11-26 chose the recommended form: a book cited through
+The owner asked on 2026-11-26 for a `CITATION.cff`, and the same day chose the recommended form: a book cited through
 `preferred-citation`, with the version and date the release sets. The file could not be added while ETHOS's root
 catalog refused any root entry it does not list. ETHOS 0.2.0-beta.15, released on 2026-12-13, lists `CITATION.cff` as
 an optional entry document, so this repository moves to that release and adds the file.
@@ -10,10 +10,11 @@ an optional entry document, so this repository moves to that release and adds th
 - Bind ETHOS 0.2.0-beta.15 from the release's own declaration, `ethos-0.2.0-beta.15.mise.toml`, and lock it for
   linux-arm64, linux-x64 and macos-arm64, the other tools' entries unchanged; bind the repository family's runtime to
   it, keeping 0.2.0-beta.14 as the rollback.
-- Add `CITATION.cff` (CFF 1.2.0): the book's title and subtitle, its author, the released version with its date and
-  release page, the repository's address and the licence, at the top and as a `type: book` preferred citation.
-- Hold the file to the declarations it repeats in `tests/test_front_door.py`, and make release step 1 set its version
-  and date with the Changelog's.
+- Add `CITATION.cff` (CFF 1.2.0), written by a new `citation` task from `publication/notes/citation.cff`: the book's
+  title and subtitle, its author, the released version with its date and release page as a `type: book` preferred
+  citation, and at the top the same with the repository's address and the licence.
+- Check in `tests/test_front_door.py` that the committed file is what the task writes, and make release step 1 run the
+  task after dating the Changelog section.
 
 ## Capabilities
 
@@ -23,11 +24,12 @@ None.
 
 ### Modified Capabilities
 
-- `edition-delivery`: the citation file repeats what the edition declares, and a check holds it.
+- `edition-delivery`: the citation file is filled from what the edition declares, and a check holds it to the task.
 
 ## Impact
 
-`.config/mise/config.toml` and `.config/mise/mise.lock` (ETHOS only), `CITATION.cff`, `tests/test_front_door.py`,
+`.config/mise/config.toml` and `.config/mise/mise.lock` (ETHOS only), and the repository-wide runtime selection those
+declare; `CITATION.cff`, `publication/notes/citation.cff`, `publication/justfile`, `tests/test_front_door.py`,
 `docs/publication-acceptance.md` (release step 1) and `CHANGELOG.md`. GitHub shows "Cite this repository" from the
 default branch, `main`, so the citation appears there with the next publication of `main`, which needs the owner's
-word.
+word. The lane lands no earlier than 10:52 on 2026-12-14, when the release is a day old.
