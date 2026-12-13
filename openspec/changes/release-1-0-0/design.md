@@ -31,6 +31,14 @@ previous release Change is `openspec/changes/archive/2026-12-12-release-0-2-13/`
 - **The release PDF is read before the tag**, built at this head with the release inputs the tag will give it (edition
   `release`, the tag's date); after the tag, the tag event's build is compared with it by hash.
 
+## The sample of this head
+
+`tools/sample.py draw` on the build of `070a1a60` (200 pages; the body runs pages 6-179, 43 characters by 46 lines =
+1,978 layout characters a page): **51 pages, 107 to 157, 100,878 layout characters**, the first page drawn from the
+commit hash; besides the sample, page 1 (the cover) and the contents pages 3 and 4. The 0.2.12 sample read pages 47-97
+of a text the 90 commits since have rewritten, so it is not reused and no page-level exclusion carries over; this
+edition's body has not been sampled before.
+
 ## Risks / Trade-offs
 
 - A 1.0 version promises a settled edition. The route closed with 构4, 准1 and 准3 last read as not met (O303); the owner
