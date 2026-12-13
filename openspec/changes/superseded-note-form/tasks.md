@@ -23,4 +23,8 @@ gates are light work; the full proof runs as the child of one host ticket.
 
 ## 3. Qualification
 
-- [ ] 3.1 The light gates pass on the committed head; done when each gate's own reading is recorded.
+- [x] 3.1 The light gates pass on the committed head; done when each gate's own reading is recorded. Done
+      2026-12-13 08:2x: all 12 readiness gates pass on `c6f5df6` and its full proof plan has no other gap, the whole
+      check 52.1 s at 1.14 cores (`check-c6f5df6.txt`). The note's form stands after the steps, not inside step 6:
+      inside a list item, the repository's Prettier wants a blank line before the code fence and ETHOS's
+      `markdown_list_spacing` refuses one (`commit-1.log`, `commit-1b.log`).
