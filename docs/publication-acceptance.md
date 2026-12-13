@@ -17,8 +17,9 @@ The route: the observable requirements belong to the [OpenSpec specifications](.
 capability — qualifying an edition is in `editorial-acceptance` and releasing it in `edition-delivery`. The states
 a build passes through are in [how the repository is
 built](how-the-repository-is-built.md#a-build-is-not-an-acceptance), and the terms this guide uses are in
-[Contributing's terms](../CONTRIBUTING.md#terms). This guide explains their execution; it is not another
-acceptance or progress register.
+[Contributing's terms](../CONTRIBUTING.md#terms). The conditions a candidate must pass, and who judges them, are in
+[Check complete meaning](#check-complete-meaning) and [Release](#release). This guide explains their execution; it
+is not another acceptance or progress register.
 
 ## Before a judgement
 
@@ -80,8 +81,7 @@ relationship from the source. Then express that meaning in idiomatic Chinese,
 without inheriting English sentence structure. Compare the revision with its
 source for numbers, dates, negation, conditions, attribution and uncertainty.
 Cold-read the paragraph for continuity, natural phrasing and a clear referent
-for each compressed term. In an instruction, the reader must be able to identify
-who acts, the prerequisites, the action and the observable result.
+for each compressed term. An instruction must let its reader identify who acts, the prerequisites, the action and the observable result.
 
 Review evidence must show the passage and the resolved meaning, not merely a reviewer score, agreement or a list of
 banned words.
