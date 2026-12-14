@@ -51,7 +51,7 @@ FAILED (failures=1)
 claude --permission-mode default
 ```
 
-启动时所在的目录，就是它的工作目录；它能读写哪些位置，另由权限设置决定，见#chapref(<boundaries>)。若你从未在这台机器上运行过 Claude Code，启动后先出现两个画面：一个请你选择与终端相配的显示主题（深色、浅色等），以后可以用 `/theme` 更改；另一个是安全提示，按回车继续。此后启动不再出现这两个画面。
+启动时所在的目录，就是它的工作目录；它能读写哪些位置，另由权限设置决定，见#chapref(<boundaries>)。若你从未在这台机器上运行过 Claude Code，启动后先出现两个画面：一个请你选择与终端相配的显示主题（深色、浅色等），以后可以用 `/theme` 更改；另一个是安全提示，按回车继续。
 
 此后，第一次在一个目录里启动时，它会问你是否信任这个目录，提示以“Quick safety check: Is this a project you created or one you trust?”开头。这个目录是你刚建的，选择 `Yes, I trust this folder`；别人交给你的目录，先看过其中的文件再决定：目录里的设置可以预先放行一些操作，也可以带有#chapref(<tools>)讲的钩子。这一选择记在 `~/.claude.json` 中，以后在这个目录里启动不再询问。
 
@@ -66,7 +66,7 @@ claude --permission-mode default
 == 看清了再放行
 停下来询问你的是宿主，不是模型。是否放行，由你决定；#chapref(<boundaries>)要讲的边界，在这里第一次用到。先读它要执行的操作：是哪条命令，修改哪个文件的哪一行。
 
-同意的选项不止一种：`Yes` 只同意这一次；其余以 `Yes, and` 开头的几项，同意之外还各附带一项改变。询问命令时，其中一项多写作 `Yes, and don't ask again for:`，后面是命令中的一段：有的整条照录，本章的测试命令就是如此；有的只取开头、末尾再加 `*`，智能体自己运行时用 `python3 … -c …` 的命令，这一项写作 `python3 *`。有的提示还在后面带上 `commands in <目录>`，本章列目录的那一条即是。选了带 `*` 的一项，此后在这个目录里，凡以 `*` 之前那段文字开头的命令都不再询问（禁止规则与须询问的规则仍然优先）。这一项也有别的写法：在#chapref(<boundaries>)的练习中，询问一条把输出追加进文件的命令时，它显示为 `Yes, and always allow access to <目录> from this project`。询问修改文件时，这一项是 `Yes, and switch to accept edits`，本次会话在这个目录里余下的修改和常见的文件命令都不再询问；有的提示里还有一项 `Yes, and switch to auto mode`，把档位换成 `auto`。
+同意的选项不止一种：`Yes` 只同意这一次；其余以 `Yes, and` 开头的几项，同意之外还各附带一项改变。询问命令时，其中一项多写作 `Yes, and don't ask again for:`，后面是命令中的一段：有的整条照录，本章的测试命令就是如此；有的只取开头、末尾再加 `*`。选了带 `*` 的一项，此后在这个目录里，凡以 `*` 之前那段文字开头的命令都不再询问（禁止规则与须询问的规则仍然优先）。这一项也有别的写法：在#chapref(<boundaries>)的练习中，询问一条把输出追加进文件的命令时，它显示为 `Yes, and always allow access to <目录> from this project`。询问修改文件时，这一项是 `Yes, and switch to accept edits`，本次会话在这个目录里余下的修改和常见的文件命令都不再询问；有的提示里还有一项 `Yes, and switch to auto mode`，把档位换成 `auto`。
 
 这几项附带的改变，此后会在这个目录或本次会话中持续生效，所以本章一律只选 `Yes`。看不懂的不要同意：选以 `No` 开头的那一项，可以在对话中问它为什么要这样做，或者告诉它换一种做法。
 

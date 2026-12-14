@@ -159,7 +159,7 @@ mkdir ~/tools-practice && cp -R ~/first-session/. ~/tools-practice/ &&
   cp "$A/SKILL.md" .claude/skills/check-export/SKILL.md
 ```)
 
-`~/first-session` 里已有上一章写的 `AGENTS.md`，副本因此也有它；没有做那一章的读者，这一项会找不到，技能的报告会注明。
+`~/first-session` 里已有上一章写的 `AGENTS.md`，副本因此也有它；没有做那一章的读者，这份文件会找不到，技能的报告会注明。
 
 钩子就是“钩子”一节印出的那一条。脚本 `check.sh` 运行#chapref(<first>)的那两项测试，在 `.claude/hook.log` 中记一行；不通过时把末尾几行写到标准错误，以 2 退出。把下面整段粘贴进终端：
 
