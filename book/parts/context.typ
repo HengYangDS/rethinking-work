@@ -210,7 +210,8 @@ instructions: CLAUDE.md RTK.md AGENTS.md AGENTS.md MEMORY.md
 看 `compact` 之后的那一行里有没有 `AGENTS.md`：有，就表明这份说明文件已经重新附上，其中关于空值的那一条，压缩之后仍在它眼前。只说过一遍的那句话是否还在，要另外核对：打印标着 `isCompactSummary` 的那条消息，逐句对照；它答得出，证明不了摘要里留着它。
 
 ```sh
-jq -r 'select(.isCompactSummary).message.content | if type=="array" then map(.text? // "")|join("") else . end' "$f"
+jq -r 'select(.isCompactSummary).message.content
+  | if type=="array" then map(.text? // "")|join("") else . end' "$f"
 ```
 
 #closing[
