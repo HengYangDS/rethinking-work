@@ -145,7 +145,7 @@ claude --permission-mode default --strict-mcp-config --mcp-config /tmp/mcp-sembl
 f=$(/bin/ls -t ~/.claude/projects/*search-practice*/*.jsonl | head -1)
 ```
 
-#tabref(<table-runs>, row: [一个 MCP 服务])记录了一次 `claude -p` 试验：会话开始时，智能体先调用 `mcp__semble__search`，随后按委托用 `grep` 和 `cat` 读了代码确认。
+#tabref(<table-runs>, row: [一个 MCP 服务])记录了一次 `claude -p` 试验：会话开始时，智能体先调用 `mcp__semble__search`，随后按委托用 `grep` 等读取工具核对了代码。
 
 接着装一条钩子和一份技能。两样都在 `~/first-session` 的副本里做，因为后面几章还要用原来的目录。设置和技能都在练习包里，复制过去：
 
@@ -153,6 +153,7 @@ f=$(/bin/ls -t ~/.claude/projects/*search-practice*/*.jsonl | head -1)
 PACK=@PACK_PATH@
 A="$PACK/exercises/cases/export-regression/agent"
 mkdir ~/tools-practice && cp -R ~/first-session/. ~/tools-practice/ &&
+  cp "$PACK/exercises/AGENTS.md" ~/tools-practice/AGENTS.md &&
   cd ~/tools-practice &&
   mkdir -p .claude/hooks .claude/skills/check-export &&
   cp "$A/settings.json" .claude/settings.json &&

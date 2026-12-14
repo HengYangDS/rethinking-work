@@ -51,7 +51,7 @@ FAILED (failures=1)
 claude --permission-mode default
 ```
 
-启动时所在的目录，就是它的工作目录；它能读写哪些位置，另由权限设置决定，见#chapref(<boundaries>)。第一次使用 Claude Code 时，启动后先出现两个画面：一个请你选择与终端相配的显示主题（深色、浅色等），以后可以用 `/theme` 更改；另一个是安全提示，按回车继续。
+启动时所在的目录，就是它的工作目录；它能读写哪些位置，另由权限设置决定，见#chapref(<boundaries>)。若你从未在这台机器上运行过 Claude Code，启动后先出现两个画面：一个请你选择与终端相配的显示主题（深色、浅色等），以后可以用 `/theme` 更改；另一个是安全提示，按回车继续。此后启动不再出现这两个画面。
 
 此后，第一次在一个目录里启动时，它会问你是否信任这个目录，提示以“Quick safety check: Is this a project you created or one you trust?”开头。这个目录是你刚建的，选择 `Yes, I trust this folder`；别人交给你的目录，先看过其中的文件再决定：目录里的设置可以预先放行一些操作，也可以带有#chapref(<tools>)讲的钩子。这一选择记在 `~/.claude.json` 中，以后在这个目录里启动不再询问。
 
@@ -66,7 +66,7 @@ claude --permission-mode default
 == 看清了再放行
 停下来询问你的是宿主，不是模型。是否放行，由你决定；#chapref(<boundaries>)要讲的边界，在这里第一次用到。先读它要执行的操作：是哪条命令，修改哪个文件的哪一行。
 
-同意的选项不止一种：`Yes` 只同意这一次；其余以 `Yes, and` 开头的几项，同意之外还各附带一项改变。询问命令时，其中一项多写作 `Yes, and don't ask again for:`，后面是命令中的一段，有的原样照录，有的只写出开头、再加 `*`。询问本章的测试命令时，这一项是 `Yes, and don't ask again for: EXPORT_MODULE=export python3 *`。选了带 `*` 的一项，此后在这个目录里，凡以 `*` 之前那段文字开头的命令都不再询问（禁止规则与须询问的规则仍然优先）。这一项也有别的写法：在#chapref(<boundaries>)的练习中，询问一条把输出追加进文件的命令时，它显示为 `Yes, and always allow access to <目录> from this project`。询问修改文件时，这一项是 `Yes, and switch to accept edits`，本次会话在这个目录里余下的修改和常见的文件命令都不再询问；有的提示里还有一项 `Yes, and switch to auto mode`，把档位换成 `auto`。
+同意的选项不止一种：`Yes` 只同意这一次；其余以 `Yes, and` 开头的几项，同意之外还各附带一项改变。询问命令时，其中一项多写作 `Yes, and don't ask again for:`，后面是命令中的一段：短的命令整条照录，带 `*` 的是另一条更长命令的开头，提示里还会带上 `commands in <目录>`。询问本章的测试命令时，这一项照录整条：`Yes, and don't ask again for: EXPORT_MODULE=export python3 -B -m unittest -v test_export.py`；而询问运行核对的那条 `python3 -B -c …` 命令时，它写作 `python3 *`。选了带 `*` 的一项，此后在这个目录里，凡以 `*` 之前那段文字开头的命令都不再询问（禁止规则与须询问的规则仍然优先）。这一项也有别的写法：在#chapref(<boundaries>)的练习中，询问一条把输出追加进文件的命令时，它显示为 `Yes, and always allow access to <目录> from this project`。询问修改文件时，这一项是 `Yes, and switch to accept edits`，本次会话在这个目录里余下的修改和常见的文件命令都不再询问；有的提示里还有一项 `Yes, and switch to auto mode`，把档位换成 `auto`。
 
 这几项附带的改变，此后会在这个目录或本次会话中持续生效，所以本章一律只选 `Yes`。看不懂的不要同意：选以 `No` 开头的那一项，可以在对话中问它为什么要这样做，或者告诉它换一种做法。
 
@@ -99,7 +99,7 @@ jq -r 'select(.type=="assistant") | .message.content[]?
 
 第一行从目录名含 `first-session` 的那些目录里，取最近修改的一个会话文件，通常就是刚结束的那次会话；下面列出的工具调用若与委托对不上，就是取错了文件。确认之后，请把 `echo` 打印出的路径记下来：后面几章还会在这个目录里开启新的会话，届时要靠它找回这一次。
 
-`jq` 打印的每一行是一次工具调用：先是工具的名称，再是它运行的命令、涉及的文件或搜索的词，后一项只取前 64 个字符。那三次运行中的一次，列出的是下面三行，文件路径有删节：
+`jq` 打印的每一行是一次工具调用：先是工具的名称，再是它运行的命令、涉及的文件或搜索的词，后一项只取前 64 个字符。工具的名称和参数的写法随版本与模型而变；`Skill`、`Read` 这类没有命令或路径的调用，第二列为空，`mcp__…` 一类把参数放在 `query`、`repo` 里的调用也是如此。那三次运行中的一次，列出的是下面三行，文件路径有删节：
 
 ```
 Bash	ls; cat export.py; cat test_export.py
@@ -127,13 +127,13 @@ jq -r 'select(.type=="assistant") | .message.content[]?
 
 报告说做过的每件事、给出的每个结果，都要在两份列表中找到依据：做过的事，看有无对应的工具调用；给出的结果，看工具带回了什么。“两个测试都通过了”，对应最后一次测试运行；结果列表看不到输出末尾的 `OK`，这一项以你自己刚才运行的测试为准。找不到依据的，先把做过的事当作没有做，给出的结果当作未经核实（#chapref(<agent>)有一例）。
 
-确认改动可以接受之后提交，在提交说明中写明理由和排除的做法（即#link(<agent>)[上一章]第六条那份委托提出的空值补零）；再给这次提交加一个名为 `fix` 的标签，后面几章还要用到它：
+确认改动可以接受之后提交，在提交说明中写明理由和排除的做法（即#link(<agent>)[上一章]第六条那份委托提出的空值补零）；再给这次提交加一个名为 `fix` 的标签，后面几章还要用到它。三件事用 `&&` 串起来：提交失败时——比如这台机器还没设 git 身份，上一节提醒过这种情形——后面的命令不执行，标签不会落到别处的提交上。
 
 ```sh
-git add -A
+git add -A &&
 git commit -q -m "fix: keep zero returns" \
   -m "Zero is a value (the price did not move); None means unknown.
-Rejected: filling None with 0, which would hide missing data."
+Rejected: filling None with 0, which would hide missing data." &&
 git tag fix
 ```
 

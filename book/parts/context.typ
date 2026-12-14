@@ -55,7 +55,7 @@
 
 两个宿主各读哪几份说明文件，见#tabref(<table-instruction-files>)。
 
-#matrix(title: "两个宿主读入的说明文件", tag: <table-instruction-files>, columns: (0.8fr, 1.9fr, 0.9fr), [*宿主*], [*仓库里读入*], [*用户级读入*], [Claude Code], [从启动目录逐层向上读 `CLAUDE.md`、`.claude/CLAUDE.md`、`CLAUDE.local.md`，Git 仓库以外的上层目录也在内；三者一个也没有，才读 `AGENTS.md`；`.claude/rules/` 下的规则一并读入], [`~/.claude/CLAUDE.md`], [Codex], [从仓库根读到启动目录的 `AGENTS.md`，仓库以外的上层目录不读；不读 `.claude/rules/`], [`~/.codex/AGENTS.md`])
+#matrix(title: "两个宿主读入的说明文件", tag: <table-instruction-files>, columns: (0.8fr, 1.9fr, 0.9fr), [*宿主*], [*仓库里读入*], [*用户级读入*], [Claude Code], [从启动目录逐层向上读 `CLAUDE.md`、`.claude/CLAUDE.md`、`CLAUDE.local.md`，Git 仓库以外的上层目录也在内；三者一个也没有，才读 `AGENTS.md`；`.claude/rules/` 下的规则一并读入], [`~/.claude/CLAUDE.md`（只在从主目录之内启动时读入）], [Codex], [从仓库根读到启动目录的 `AGENTS.md`，仓库以外的上层目录不读；不读 `.claude/rules/`], [`~/.codex/AGENTS.md`])
 
 有两处要留意。终端会话从主目录之内启动，`~/.claude/CLAUDE.md` 存在时，`AGENTS.md`#idx("AGENTS.md") 不被读取；从主目录之外启动，或改用桌面应用，则不受影响（桌面两份都读入）。仓库里只有一份 `AGENTS.md`、`.claude/rules/` 下没有规则、上层目录也没有那三种文件、会话又在主目录之外启动时，两个宿主读到的仓库说明文件就是同一份。规则怎样交给 Codex，见#chapref(<shared>)。
 
@@ -113,7 +113,7 @@ semble search "may an empty return be filled with zero" . \
 ```
 
 ```
-AGENTS.md:1-19
+AGENTS.md:14-30
 ```
 
 这一次，`AGENTS.md` 的前 19 行排在第一，“Never fill an empty cell”就在其中。检索的范围是查询的一部分：没有找到时，先查明检索覆盖了哪些文件。
@@ -170,7 +170,7 @@ Expected: a line `Ran … tests`, then `OK`.
 
 保存后提交（`git add AGENTS.md && git commit -q -m "docs: agent instructions"`），然后在这个目录里启动一个新会话（`claude --permission-mode default`），只问：“这个目录里，收益是空的行怎么处理？检查用哪条命令？”
 
-用户级 `~/.claude/CLAUDE.md` 存在的，从主目录之内启动不读 `AGENTS.md`（见上文“每次都读的说明文件”一节），问同一句话只会答 NONE；这类读者改用桌面应用在此目录中开启，或把目录复制到主目录之外再启动。
+用户级 `~/.claude/CLAUDE.md` 存在的，从主目录之内启动不读 `AGENTS.md`（见上文“每次都读的说明文件”一节）：问这句话，它要靠自己读文件才答得出，查工具调用能看到那次读取；要把约定放进启动上下文，改用桌面应用在此目录中开启，或把目录复制到主目录之外再启动——后一条路同时失去用户级的那条规则。
 
 它若答出你写的空值处理和检查命令，这些信息可能来自启动时读入的说明文件，也可能来自它在会话中用工具读过的文件，包括说明文件本身，以及修复后的代码和测试。要分清是哪一种，就输入 `/exit` 退出，重新运行#chapref(<first>)中取 `f` 的那一行，再用列出工具调用的那条 `jq` 查看。如果列表中没有任何一次读文件的调用，答案就来自启动时读入的说明文件。
 
@@ -205,7 +205,7 @@ compact manual 829509 -> 42628
 instructions: CLAUDE.md RTK.md AGENTS.md AGENTS.md MEMORY.md
 ```
 
-其中 `compact` 那一行记的是压缩的方式和压缩前后的 token 数；`instructions` 那一行，记下宿主重新附上了那次会话读入的说明文件。列出哪些文件，取决于那台机器上有哪些说明文件、会话在哪里启动、用的是哪个宿主：终端里的 Claude Code 默认只读一份，`AGENTS.md` 因而不在其中。
+其中 `compact` 那一行记的是压缩的方式和压缩前后的 token 数；`instructions` 那一行，记下宿主重新附上了那次会话读入的说明文件，每个附件各记一条：启动时一行，此后每次压缩各一行。列出哪些文件，取决于那台机器上有哪些说明文件、会话在哪里启动、用的是哪个宿主：从主目录之内启动的终端会话，Claude Code 只读一份，是用户级的 `CLAUDE.md`，`AGENTS.md` 因而不在其中；从主目录之外启动，读到的那一份恰是 `AGENTS.md`。
 
 看 `compact` 之后的那一行里有没有 `AGENTS.md`：有，就表明这份说明文件已经重新附上，其中关于空值的那一条，压缩之后仍在它眼前。只说过一遍的那句话是否还在，要另外核对：打印标着 `isCompactSummary` 的那条消息，逐句对照；它答得出，证明不了摘要里留着它。
 
