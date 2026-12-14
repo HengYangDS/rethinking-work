@@ -21,3 +21,4 @@ The owner asked for this on 2026-12-14: 「aigw 的行为，锚定最新版吧�
 
 - [x] 3.1 Check every version the tool map names against the host's latest stable release, and repair each stale cell; done when each cell names the release checked on 2026-12-14, and the versions the prose header names are those of the releases the passages were read against.
 - [x] 3.2 Re-read every passage that quotes a tool's output, and repair each excerpt the release no longer produces; done when the `aigw status` excerpt, the `aigw use --dry-run` excerpt and the `hermes cron runs` block each reproduce what the release printed on that run, and their reading prose says what the excerpt shows.
+- [x] 3.3 Keep the added text inside the page ceiling: the added passages carried two chapters onto an extra page each (202 pages against the declared 200); done when the build is back at the ceiling with no chapter's first page moved, and every cut is taken inside a passage this Change touches.

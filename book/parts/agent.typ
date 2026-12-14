@@ -95,56 +95,40 @@
 == 上手
 下面在自己的机器上查看每个宿主接入了哪个模型，再预览一次更换。所用的 AIGW 是一个配置工具，改写的是宿主自己的设置文件；凭据#idx("凭据")本身存放在系统的钥匙串里，不写进设置文件。机器上需要装有 AIGW，并且已经用 `aigw setup` 配置过服务商和模型；只安装、没有配置时，第一条命令输出 `Not configured`，并提示先运行 `aigw setup`。最后一步需要装有 Ollama。
 
-先看每个宿主当前接入的模型：
+先看每个宿主当前接入的模型，下面是一次运行的输出（有删节，服务商的名称以 `<服务商>` 代替）：
 
 ```sh
 aigw status
 ```
 
-下面是一次运行的输出，有删节，服务商的名称以 `<服务商>` 代替：
-
 ```
 AIGW  Configuration status
-  Each client's model and readiness, and the smallest next action.
 
 Clients
-  · Claude             <服务商>/claude-opus-5-5 · Configured
   · Claude Desktop     <服务商>/claude-fable-5-2 · Configured · Qualified: Chat, Cowork, Code · macOS
   ! Codex              <服务商>/gpt-6.2-sol-cdx · Invalid · Codex's program changed after it produced Codex's model table
-  · Hermes             <服务商>/claude-opus-5-5 · Configured
-
-Auxiliary models
-  · Claude             <服务商>/claude-haiku-5-5
-  …
-
-Next
-  aigw sync
 ```
 
-`Clients` 是主要的，每个宿主一行。行末的 `Configured` 只表示配置已经写好，不表示宿主能正常使用；这个标记要在启用过这个宿主之后才出现。启用用 `aigw client enable <宿主>`，`aigw setup` 选用一个宿主时也会一并启用，而启用之前要先保存服务商的令牌。行首的 `!` 标出需要处理的一项，这一行末句写明原因：上面 Codex 一行是 `Invalid`，表示这套配置已经不能安全使用，原因是 Codex 的程序在给出模型表之后换过。`Claude Desktop` 一行末尾的 `Qualified` 列出这个宿主验过的用途和平台。
+`Clients` 一节每个宿主一行。行末的 `Configured` 只表示配置已经写好，不表示宿主能正常使用：该宿主启用之后才出现这个标记，启用用 `aigw client enable <宿主>`。`Qualified` 列出该宿主验过的用途和平台。行首的 `!` 标出需要处理的一项，末句写明原因：上面 Codex 一行是 `Invalid`，表示这套配置已经不能安全使用，因为 Codex 的程序在给出模型表之后换过。其余几节列出辅助模型、传输和可选诊断，`Next` 给出下一步该运行的命令。再运行一次 `aigw check`；只查本机、不发请求的是 `aigw check --depth local`。
 
-其余几节次要：`Auxiliary models` 列出每个宿主用的轻量模型；`Transport` 说明宿主怎样连到地址，例如 Codex 经本机的回环端口；`Optional diagnostics` 列出服务商的可选项，例如余额还能不能查。末尾的 `Next` 给出下一步该运行的命令。
-
-接着运行一次 `aigw check`，只查本机、不发请求的是 `aigw check --depth local`。
-
-再预览一次更换：把一个宿主指向另一个模型。`aigw use` 改写的是宿主的个人设置文件，不是某一个目录里的设置，此后在任何目录中启动的会话都会读到它。所以先加 `--dry-run`，看它要改什么。下面以一个名为 `example` 的服务商为例，它只为演示而设。在你的机器上，把 `example/claude-haiku-5-5` 换成 `aigw model list` 里标着 `Anthropic Messages` 的一个：服务商没有这一协议的地址时，`aigw use` 直接报错，加 `--dry-run` 也一样：
+再预览一次更换：把一个宿主指向另一个模型。`aigw use` 改写的是宿主的个人设置文件，此后在任何目录中启动的会话都会读到它，所以先加 `--dry-run`，看它要改什么。下面以一个只为演示而设的 `example` 服务商为例；在你的机器上，换成 `aigw model list` 里标着 `Anthropic Messages` 的一个——服务商没有这一协议的地址时，`aigw use` 直接报错：
 
 ```sh
 aigw use claude example/claude-haiku-5-5 --dry-run
 ```
 
-输出如下，有删节，只留 `Client files` 一节的两行；它上面还有摘要：选中哪个宿主和模型、走哪种协议、连哪个地址。
+输出如下，有删节，只留 `Client files` 一节的两行；上面还有摘要：宿主、模型、协议和地址。
 
 ```
   Claude ~/.claude/settings.json  project
   ✓ Nothing was written: configuration, credentials and client files are unchanged
 ```
 
-先核对它要改写哪个文件：这里是 `~/.claude/settings.json`，行末的 `project` 是要对这个文件做的动作；第二行说明这一次什么也没有写入。凭据还没有保存时，输出中还有 `Token` 和 `Credential reader` 两处，也要核对。改错了可以运行 `aigw config rollback` 恢复原状。
+先核对它要改写哪个文件：这里是 `~/.claude/settings.json`，行末的 `project` 是对这个文件做的动作；第二行说明这一次什么也没有写入。凭据还没有保存时，还有 `Token` 和 `Credential reader` 两处要核对。改错了运行 `aigw config rollback`。
 
-要查看 `client` 这一级检查在 Claude Code 里实际查了什么，运行 `aigw check claude --depth client`（可能消耗额度），看输出中的 `session.scope`。
+要看 `client` 检查在 Claude Code 里实际查了什么，运行 `aigw check claude --depth client`（可能消耗额度），看 `session.scope`。
 
-最后看本机的模型。`ollama list` 列出已经下载到本机的模型，`ollama ps` 列出已经载入、正在运行的模型：
+最后看本机的模型：`ollama list` 列出已下载的模型，`ollama ps` 列出已经载入、正在运行的：
 
 ```sh
 ollama list
@@ -160,7 +144,7 @@ NAME               ID              SIZE     PROCESSOR    CONTEXT    RUNNER    UN
 qwen3.8:27b-mlx    5642e97495e1    29 GB    100% GPU     32768      mlx       4 minutes from now
 ```
 
-同一个模型，在磁盘上占 18 GB，载入内存后占 29 GB，全部在本机的图形处理器上运行。磁盘上的占用随量化版本而变；载入内存的占用还随上下文长度和推理程序（RUNNER 一列）而变，换一个量化版本（标签如 `q4_K_M`）或改上下文，这个数就不同。
+同一个模型，在磁盘上占 18 GB，载入内存后占 29 GB，全部在本机的图形处理器上运行；前者随量化版本（标签如 `q4_K_M`）而变，后者还随上下文长度和 `RUNNER` 一列。
 
 #closing[
 智能体由三层组成：往下写的模型、负责执行的宿主、接触现实的工具。三层都在换代；关于你交给它的这件事，没有送进去的，它不知道。
