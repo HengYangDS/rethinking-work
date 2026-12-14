@@ -111,7 +111,7 @@ Clients
 
 行末的 `Configured` 只表示配置已经写好，不表示宿主能正常使用；输出的末尾也建议接着运行一次 `aigw check`。只查本机、不发请求的是 `aigw check --depth local`。
 
-再预览一次更换：把一个宿主指向另一个模型。`aigw use` 改写的是宿主的个人设置文件，不是某一个目录里的设置，此后在任何目录中启动的会话都会读到它。所以先加 `--dry-run`，看它要改什么。下面以一个名为 `example` 的服务商为例，它只为演示而设。在你的机器上，把 `example/claude-haiku-5-5` 换成一个服务商为 Claude 备好了接口的模型。`aigw model list` 列出的是这台机器上有的模型，并不说明每个宿主都能用：每行末尾写着模型用的协议，换给 Claude 用时选标着 `Anthropic Messages` 的那几行，服务商也要有这一协议的地址，否则 `aigw use` 直接报错，加 `--dry-run` 也一样（报错为 `Claude cannot use …: it speaks Anthropic Messages, and provider … has no endpoint for any of them`）：
+再预览一次更换：把一个宿主指向另一个模型。`aigw use` 改写的是宿主的个人设置文件，不是某一个目录里的设置，此后在任何目录中启动的会话都会读到它。所以先加 `--dry-run`，看它要改什么。下面以一个名为 `example` 的服务商为例，它只为演示而设。在你的机器上，把 `example/claude-haiku-5-5` 换成 `aigw model list` 里标着 `Anthropic Messages` 的一个：列表里的模型不都能给每个宿主用，服务商没有这一协议的地址时，`aigw use` 直接报错，加 `--dry-run` 也一样（`Claude cannot use …: it speaks Anthropic Messages, and provider … has no endpoint for any of them`）：
 
 ```sh
 aigw use claude example/claude-haiku-5-5 --dry-run
@@ -144,7 +144,7 @@ NAME               ID              SIZE     PROCESSOR    CONTEXT    RUNNER    UN
 qwen3.8:27b-mlx    5642e97495e1    29 GB    100% GPU     32768      mlx       4 minutes from now
 ```
 
-同一个模型，在磁盘上占 18 GB，载入内存后占 29 GB，全部在本机的图形处理器上运行。两个数随量化版本而变，同一模型的另一种量化，占用并不相同。
+同一个模型，在磁盘上占 18 GB，载入内存后占 29 GB，全部在本机的图形处理器上运行；两个数随量化版本而变。
 
 #closing[
 智能体由三层组成：往下写的模型、负责执行的宿主、接触现实的工具。三层都在换代；关于你交给它的这件事，没有送进去的，它不知道。
