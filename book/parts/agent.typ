@@ -83,7 +83,7 @@
 
 模型也可以运行在自己的机器上，Ollama#idx("Ollama") 就是做这件事的工具。要让 Codex 改用本机 Ollama 上的模型，启动时加上 `--oss --local-provider ollama`。好处是数据不出本机，但只限于在本机运行的模型：用 `ollama signin` 登录 `ollama.com` 之后，Ollama 也能使用名称以 `:cloud` 结尾的云端模型，那时数据就离开了本机。
 
-本地运行受内存限制，一个模型载入后占用多少，章末“上手”可以看到。上下文也受限：“上手”中那个模型载入后，上下文的长度上限是 32,768 个 token（token 是模型处理文字时切分出的小片段，见#chapref(<context>)），而 Ollama 的文档建议给 Codex 至少 64,000 个；在 Ollama 应用的设置里，或启动服务时用环境变量 `OLLAMA_CONTEXT_LENGTH`，可以调大，占用的内存随之增加。哪些任务放在本地，既要看数据能否外传（#chapref(<boundaries>)），也要看本地的模型是否够用。
+本地运行受内存限制，一个模型载入后占用多少，章末“上手”可以看到。上下文也受限：“上手”中那个模型按当时的设置载入，上下文长度是 32,768 个 token（token 是模型处理文字时切分出的小片段，见#chapref(<context>)）——这是载入时的设置，不是模型自身的上限（那个模型支持 262,144）；同一台机器上，另一个模型可能按 8,192 载入。Ollama 的文档建议给 Codex 至少 64,000 个；在 Ollama 应用的设置里，或启动服务时用环境变量 `OLLAMA_CONTEXT_LENGTH`，可以调大，占用的内存随之增加。哪些任务放在本地，既要看数据能否外传（#chapref(<boundaries>)），也要看本地的模型是否够用。
 
 == 整套系统的层次
 模型、宿主、工具这三层之外，整套系统还有几层#idx("智能体系统的各层")，#tabref(<table-layers>)从最底层算起。这一部讲前六层。
@@ -109,7 +109,7 @@ Clients
   · Codex              <服务商>/gpt-6.2-sol-cdx · Configured
 ```
 
-行末的 `Configured` 只表示配置已经写好，不表示宿主能正常使用；接着运行一次 `aigw check`，只查本机、不发请求的是 `aigw check --depth local`。
+行末的 `Configured` 只表示配置已经写好，不表示宿主能正常使用。要出现带 `Configured` 的宿主行，得先启用宿主；启用要保存服务商的令牌，用 `aigw setup` 配上服务商与模型、存入令牌——干净机器上没有这一步，走不到这一行。本机也曾有一行写作 `! Codex … Invalid`，后面写明原因（Codex 的程序在自己生成的模型表之后变了）；`Invalid` 正是「`Configured` 不表示能正常使用」的现成一例。接着运行一次 `aigw check`，只查本机、不发请求的是 `aigw check --depth local`。
 
 再预览一次更换：把一个宿主指向另一个模型。`aigw use` 改写的是宿主的个人设置文件，不是某一个目录里的设置，此后在任何目录中启动的会话都会读到它。所以先加 `--dry-run`，看它要改什么。下面以一个名为 `example` 的服务商为例，它只为演示而设。在你的机器上，把 `example/claude-haiku-5-5` 换成 `aigw model list` 里标着 `Anthropic Messages` 的一个：服务商没有这一协议的地址时，`aigw use` 直接报错，加 `--dry-run` 也一样：
 
@@ -124,9 +124,9 @@ aigw use claude example/claude-haiku-5-5 --dry-run
   ✓ Nothing was written: configuration, credentials and client files are unchanged
 ```
 
-先核对它要改写哪个文件：这里是 `~/.claude/settings.json`，行末的 `project` 是要对这个文件做的动作；第二行说明这一次什么也没有写入。凭据还没有保存时，输出中还有 `Token` 和 `Credential reader` 两处，也要核对。改错了可以运行 `aigw config rollback` 恢复原状。
+先核对它要改写哪个文件：这里是 `~/.claude/settings.json`，行末的 `project` 是要对这个文件做的动作；第二行说明这一次什么也没有写入。凭据还没有保存时，输出中还有 `Token` 和 `Credential reader` 两处，也要核对。改错了可以运行 `aigw config rollback` 恢复：它从最近一次完整校验过的快照、或没有快照时从上一份备份恢复整份配置；只撤回上一份改动的是 `--last-change`。
 
-要查看 `client` 这一级检查在 Claude Code 里实际查了什么，运行 `aigw check claude --depth client`（可能消耗额度），看输出中的 `session.scope`。
+要查看 `client` 这一级检查在 Claude Code 里实际查了什么，运行 `aigw check claude --depth client --json`（可能消耗额度），看输出里的 `session.scope`；不带 `--json` 时，同一句话以普通文字印出，没有这个标签。
 
 最后看本机的模型。`ollama list` 列出已经下载到本机的模型，`ollama ps` 列出已经载入、正在运行的模型：
 
@@ -144,7 +144,7 @@ NAME               ID              SIZE     PROCESSOR    CONTEXT    RUNNER    UN
 qwen3.8:27b-mlx    5642e97495e1    29 GB    100% GPU     32768      mlx       4 minutes from now
 ```
 
-同一个模型，在磁盘上占 18 GB，载入内存后占 29 GB，全部在本机的图形处理器上运行。
+上面两行是同一个 tag（`-mlx`，量化 `nvfp4`）：磁盘上 18 GB，载入后 `ollama ps` 报 29 GB，全部在本机的图形处理器上运行。换一个量化，两个数都会变：同为 27B 的 `-q4_K_M`，磁盘 17 GB、载入约 15 GB。`ollama ps` 的 `SIZE` 是它报的占用，不等于进程实际占用的内存；`MODIFIED` 一栏是相对时间，随下载的日子推移。
 
 #closing[
 智能体由三层组成：往下写的模型、负责执行的宿主、接触现实的工具。三层都在换代；关于你交给它的这件事，没有送进去的，它不知道。
