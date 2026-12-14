@@ -174,38 +174,30 @@ hermes cron create "30 7 * * 1-5" --name check-output --no-agent \
   --script check-output.sh --deliver local
 ```
 
-输出的第一行是 `Created job: 60a058afaf63`，编号就在行末，下面用 `<编号>` 代替。不必等到预定的时刻，用 `hermes cron run <编号>` 让它现在就运行，再看送达的内容（`cat ~/.hermes/cron/output/<编号>/*.md`）：
+输出的第一行是 `Created job: 60a058afaf63`，下面用 `<编号>` 代替它。不必等到预定的时刻，用 `hermes cron run <编号>` 让它现在就运行，再看送达的内容（`cat ~/.hermes/cron/output/<编号>/*.md`）：
 
 ```
   Ran now: succeeded.
 no output 2026-11-18
 ```
 
-这一次记为成功——脚本的退出码是 0。没有写 `exit` 时，退出码取自最后一条命令：`test` 不成立，随后的 `echo` 成功了。在脚本末尾保留 `f=` 那一行，把第一版脚本最后那一行换成下面第一行，其下再加一行，没有产出就以 1 退出：
+这一次记为成功：脚本的退出码是 0。脚本没有写 `exit` 时，退出码取自最后一条命令——`test` 不成立，其后的 `echo` 成功了。保留脚本末尾的 `f=` 那一行，把最后一行换成下面第一行，其下再加一行，没有产出就以 1 退出：
 
 ```sh
 test -s "$f" || { echo "no output $(date +%F)"; exit 1; }
 echo "ok $(date +%F)"
 ```
 
-再用 `hermes cron run <编号>` 运行一次，这次输出 `Ran now: failed.`，送达的文件中注明 `**Status:** script failed`。再放入一份产出文件：
-
-```sh
-echo '{}' > ~/unattended/runs/today.json
-```
-
-运行第三次，列 `hermes cron runs <编号>`（只列其结果）：
+再运行一次，输出 `Ran now: failed.`，送达的文件中注明 `**Status:** script failed`。再放入一份产出文件（`echo '{}' > ~/unattended/runs/today.json`），运行第三次，列 `hermes cron runs <编号>`（只列其结果，有删节）：
 
 ```
 eac5b564…  completed  delivery=nothing sent  job=418c8ad5cc0b  source=direct  2026-12-14T22:12:59.221074+08:00
 ab75b67c…  failed     delivery=nothing sent  job=418c8ad5cc0b  source=direct  2026-12-14T22:12:49.923800+08:00
     Script exited with code 1
-stdout:
-no output 2026-12-14
 cc112eff…  completed  delivery=nothing sent  job=418c8ad5cc0b  source=direct  2026-12-14T22:12:48.324545+08:00
 ```
 
-第三次送达的是 `ok` 加日期。列表自下而上依次是：第一次没有产出却记为完成，第二次如实记为失败，并附上脚本的标准输出，第三次有了产出才完成。`delivery=` 一栏说明这一次的消息最后怎样了：用 `--deliver local`，消息不往外发，只写进本机的文件，所以是 `nothing sent`。试完以后，用 `hermes cron remove <编号>` 删掉这项任务。
+第三次送达的是 `ok` 加日期。列表自下而上：第一次没有产出却记为完成，第二次记为失败并附上脚本的标准输出，第三次有了产出才完成。`delivery=` 一栏说明消息去了哪里：`--deliver local` 不往外发，只写进本机的文件，所以是 `nothing sent`。试完用 `hermes cron remove <编号>` 删掉这项任务。
 
 #closing[
 做完一个长任务，靠的是随时记下做到了哪里，定期对照开头定下的目标。没有等到回报，不等于操作已经停止；应有产出而没有时，要有人知道。
