@@ -18,4 +18,3 @@
 
 - [x] 3.1 `just check` passes on the Change commit: formatting, structure, specification and the synthetic exercise contracts.
 - [x] 3.2 The PDF is rebuilt on that commit and every changed page is read against the finding it answers; the page ceiling still holds.
-- [ ] 3.3 The Change is archived and its lane retired after the owner reads the result.
