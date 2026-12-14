@@ -205,7 +205,7 @@ compact manual 829509 -> 42628
 instructions: CLAUDE.md RTK.md AGENTS.md AGENTS.md MEMORY.md
 ```
 
-其中 `compact` 那一行记的是压缩的方式和压缩前后的 token 数；`instructions` 那一行，记下宿主重新附上了那次会话读入的说明文件。列出哪些文件，取决于那台机器上有哪些说明文件、会话在哪里启动、用的是哪个宿主：桌面应用两类都读入，终端里的 Claude Code 默认只读一份，`AGENTS.md` 因而不在这一行；`RTK.md` 是 RTK 写入的，这个工具按规则删减命令的输出（见#chapref(<tools>)）；`MEMORY.md` 是 Claude Code 为这个项目自行写下的记忆索引。
+其中 `compact` 那一行记的是压缩的方式和压缩前后的 token 数；`instructions` 那一行，记下宿主重新附上了那次会话读入的说明文件。列出哪些文件，取决于那台机器上有哪些说明文件、会话在哪里启动、用的是哪个宿主：桌面应用两类都读入，终端里的 Claude Code 默认只读一份，`AGENTS.md` 因而不在其中；`RTK.md` 是 RTK 写入的，`MEMORY.md` 是 Claude Code 为这个项目自行写下的记忆索引。
 
 你的列表开头可能还有一行 `instructions`，那是会话开始时读入的。看 `compact` 之后的那一行里有没有 `AGENTS.md`：有，就表明这份说明文件已经重新附上，其中关于空值的那一条，压缩之后仍在它眼前。只说过一遍的那句话是否还在，要另外核对：摘要是标着 `isCompactSummary` 的一条消息，把它打印出来逐句对照；它答得出这句话，证明不了摘要里留着它。
 
