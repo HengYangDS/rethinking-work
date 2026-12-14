@@ -128,9 +128,9 @@ duckdb -no-agent -csv none.duckdb -c "show tables"
 接入的工具也有代价，就是维护：上游改版时要随之修改，失败时要有人处理。做得越频繁的事，接入越划算；偶尔做一次的，手工处理更省事。
 
 == 上手
-本章的“上手”有两部分：给一次会话接入一个服务；在一份副本里安装一条钩子和一份技能，再检查这份技能。
+本章的“上手”分两部分：给一次会话接入一个服务；在副本里装一条钩子和一份技能，再检查这份技能。
 
-先给一次会话接入一个服务。这一项需要#chapref(<context>)的 semble 和 `~/search-practice` 目录。把服务的启动配置写进一个文件，放在 `/tmp` 下，练习目录里就不会多出文件：
+先接入一个服务。这一项需要#chapref(<context>)的 semble 和 `~/search-practice`。把启动配置写进 `/tmp` 下的一个文件，练习目录里就不会多出文件：
 
 ```sh
 cd ~/search-practice
@@ -147,9 +147,7 @@ f=$(/bin/ls -t ~/.claude/projects/*search-practice*/*.jsonl | head -1)
 
 #tabref(<table-runs>, row: [一个 MCP 服务])记录了一次 `claude -p` 试验：会话开始时，智能体先调用 `mcp__semble__search`，随后按委托用 `grep` 和 `cat` 读了代码确认。
 
-接着安装一条钩子和一份技能。
-
-这两项在 `~/first-session` 的一份副本里做，因为后面几章还要使用原来的目录，那里不应有钩子和技能。钩子的设置和技能都在练习包中，复制到副本里：
+接着装一条钩子和一份技能。两样都在 `~/first-session` 的副本里做，因为后面几章还要用原来的目录。设置和技能都在练习包里，复制过去：
 
 #pack-code(```sh
 PACK=@PACK_PATH@
@@ -161,7 +159,7 @@ mkdir ~/tools-practice && cp -R ~/first-session/. ~/tools-practice/ &&
   cp "$A/SKILL.md" .claude/skills/check-export/SKILL.md
 ```)
 
-钩子就是“钩子”一节印出的那一条。脚本 `check.sh` 运行#chapref(<first>)的那两项测试，在 `.claude/hook.log` 中记录一行；测试不通过时，把输出的末尾几行写到标准错误，并以 2 退出。这个脚本要自己创建，把下面整段粘贴进终端即可：
+钩子就是“钩子”一节印出的那一条。脚本 `check.sh` 运行#chapref(<first>)的那两项测试，在 `.claude/hook.log` 中记一行；不通过时把末尾几行写到标准错误，以 2 退出。把下面整段粘贴进终端：
 
 ```sh
 cat > .claude/hooks/check.sh <<'EOF'
@@ -184,7 +182,7 @@ EOF
 
 还要试第三种情形：停用。把 `.claude/settings.json` 的 `hooks` 一项删去（留成 `{}`），再启动一个会话改一句文档字符串；退出后 `.claude/hook.log` 没有增加，说明钩子已不再运行。试完复原。
 
-#tabref(<table-runs>, row: [钩子])与紧接的一行记录了六次运行（两次 `claude -p` 用较早版的委托，四次交互运行）。六次的日志都是三行，`exit=` 依次为 0、1、0，报错都在第二次修改之后送达；报告多称反馈来自钩子，但交互的四次中有一次说钩子似乎没有触发，所以报告的说法仍须对照钩子日志核实。
+#tabref(<table-runs>, row: [钩子])与紧接的一行记录了六次运行。六次的日志都是三行，`exit=` 依次 0、1、0，报错都在第二次修改之后送达；交互的四次中有一次说钩子似乎没有触发，报告的说法仍须对照钩子日志核实。
 
 技能是下面这一份，写下了“检查一处改动”的做法：
 
