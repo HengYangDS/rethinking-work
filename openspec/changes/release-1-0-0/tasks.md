@@ -1,7 +1,7 @@
 # Tasks
 
-Scope: release 1.0.0, the final edition, from the head that carries the closed criteria route. Landing, publication,
-the tag and the release pages are the release procedure's lifecycle steps, not tasks here.
+Scope: release 1.0.0, the final edition, from the head that carries the closed criteria route. The full proof, landing, publication,
+the tag and the release pages are the release procedure's own steps, not tasks here.
 
 ## 1. Version
 
@@ -19,4 +19,3 @@ the tag and the release pages are the release procedure's lifecycle steps, not t
 - [x] 2.1 The commands review of the release PDF built at this head with the release inputs (cover, edition line,
       colophon, printed blocks) is recorded, and the owner's reading of that PDF replaces the `[[release]]` entry;
       done when `record-release` has written it and `tests/test_acceptance.py` passes.
-- [ ] 2.2 The archive head passes the full proof; done when `ethos prove --full` reports no required gap.
