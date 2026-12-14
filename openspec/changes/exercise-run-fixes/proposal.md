@@ -29,7 +29,7 @@ None.
 
 ### Modified Capabilities
 
-- `publication-source`: a new requirement makes a hands-on instruction reproducible — its prerequisite stated, its command printed, the wording it asks the reader to write printed, a printed result true of that wording, and a block that resets what a first run left.
+- `reader-exercises`: a new requirement makes a hands-on instruction reproducible — its prerequisite stated, its command printed, the wording it asks the reader to write printed, a printed result true of that wording, and a block that resets what a first run left.
 
 ## Impact
 
