@@ -77,7 +77,7 @@
 
 三是它与宿主是否匹配。一个模型的接口能调用成功，它在这个宿主里也未必能使用工具。检查是否匹配，可以用配置工具 AIGW#idx("AIGW")（章末“上手”介绍）的 `aigw check`。它用 `--depth` 指定检查的深度，每一级都包含前面各级：`local` 只看本机的配置、凭据和设置文件，不发请求；`endpoint` 向服务商发一次不指定模型的请求；`model` 是默认的深度，请模型回答一次；`client` 在宿主里实际运行一次会话。后两级可能消耗额度。
 
-即使是最深的 `client`，查的也未必是你要用的那部分：输出中每个宿主有一项 `session.scope`，写明实际查了什么。在一次 `client` 检查中，两个宿主都通过了，Claude Code 那一项却是 `Native text response; tools and continuation are not probed`：只查了在宿主里能否得到文字回答，工具和接续会话都没有查。检查通过，只说明查过的那几项没有问题。一个模型是否合用，要在实际使用的宿主里，配上所需的工具，从头到尾完成一项任务才能判断。
+即使是最深的 `client`，查的也未必是你要用的那部分：`--json` 的输出中每个宿主有一项 `session.scope`，写明实际查了什么。在一次 `client` 检查中，两个宿主都通过了，Claude Code 那一项却是 `Native text response; tools and continuation are not probed`：只查了在宿主里能否得到文字回答，工具和接续会话都没有查。检查通过，只说明查过的那几项没有问题。一个模型是否合用，要在实际使用的宿主里，配上所需的工具，从头到尾完成一项任务才能判断。
 
 同一件事中，也可以搭配使用几个模型，比如强模型制定方案，轻量模型按方案执行；轻量模型交回的结果，验收时要像#chapref(<walkthrough>, link: false)那样逐项重算。
 
@@ -109,7 +109,7 @@ Clients
   · Codex              <服务商>/gpt-6.2-sol-cdx · Configured
 ```
 
-行末的 `Configured` 只表示配置已经写好，不表示宿主能正常使用。要出现带 `Configured` 的宿主行，得先启用宿主；启用要保存服务商的令牌，用 `aigw setup` 配上服务商与模型、存入令牌——干净机器上没有这一步，走不到这一行。本机也曾有一行写作 `! Codex … Invalid`，后面写明原因（Codex 的程序在自己生成的模型表之后变了）；`Invalid` 正是「`Configured` 不表示能正常使用」的现成一例。接着运行一次 `aigw check`，只查本机、不发请求的是 `aigw check --depth local`。
+行末的 `Configured` 只表示配置已经写好，不表示宿主能正常使用。带 `Configured` 的宿主行，前提是已经用 `aigw setup` 配上服务商与模型、存入令牌；干净的机器上没有令牌，不会出现这一行。本机另有一行写作 `! Codex … Invalid`，后面写明原因（Codex 的程序在生成自己的模型表之后变了）；`Invalid` 正是“`Configured` 不表示能正常使用”的现成一例。接着运行一次 `aigw check`，只查本机、不发请求的是 `aigw check --depth local`。
 
 再预览一次更换：把一个宿主指向另一个模型。`aigw use` 改写的是宿主的个人设置文件，不是某一个目录里的设置，此后在任何目录中启动的会话都会读到它。所以先加 `--dry-run`，看它要改什么。下面以一个名为 `example` 的服务商为例，它只为演示而设。在你的机器上，把 `example/claude-haiku-5-5` 换成 `aigw model list` 里标着 `Anthropic Messages` 的一个：服务商没有这一协议的地址时，`aigw use` 直接报错，加 `--dry-run` 也一样：
 
@@ -124,7 +124,7 @@ aigw use claude example/claude-haiku-5-5 --dry-run
   ✓ Nothing was written: configuration, credentials and client files are unchanged
 ```
 
-先核对它要改写哪个文件：这里是 `~/.claude/settings.json`，行末的 `project` 是要对这个文件做的动作；第二行说明这一次什么也没有写入。凭据还没有保存时，输出中还有 `Token` 和 `Credential reader` 两处，也要核对。改错了可以运行 `aigw config rollback` 恢复：它从最近一次完整校验过的快照、或没有快照时从上一份备份恢复整份配置；只撤回上一份改动的是 `--last-change`。
+先核对它要改写哪个文件：这里是 `~/.claude/settings.json`，行末的 `project` 是要对这个文件做的动作；第二行说明这一次什么也没有写入。凭据还没有保存时，输出中还有 `Token` 和 `Credential reader` 两处，也要核对。改错了，先运行 `aigw config rollback --dry-run`，看它要点名恢复哪些文件。它恢复整份配置：取最近一次完整校验过的快照；还没有快照时，取上一份备份。只撤上一份改动，用 `--last-change`。
 
 要查看 `client` 这一级检查在 Claude Code 里实际查了什么，运行 `aigw check claude --depth client --json`（可能消耗额度），看输出里的 `session.scope`；不带 `--json` 时，同一句话以普通文字印出，没有这个标签。
 
@@ -144,7 +144,7 @@ NAME               ID              SIZE     PROCESSOR    CONTEXT    RUNNER    UN
 qwen3.8:27b-mlx    5642e97495e1    29 GB    100% GPU     32768      mlx       4 minutes from now
 ```
 
-上面两行是同一个 tag（`-mlx`，量化 `nvfp4`）：磁盘上 18 GB，载入后 `ollama ps` 报 29 GB，全部在本机的图形处理器上运行。换一个量化，两个数都会变：同为 27B 的 `-q4_K_M`，磁盘 17 GB、载入约 15 GB。`ollama ps` 的 `SIZE` 是它报的占用，不等于进程实际占用的内存；`MODIFIED` 一栏是相对时间，随下载的日子推移。
+`ollama list` 和 `ollama ps` 里是同一个 tag（tag 是 `qwen3.8:27b-mlx`，`ollama show` 显示量化 `nvfp4`）：磁盘上 18 GB，载入后 `ollama ps` 报 29 GB，全部在本机的图形处理器上运行。换一个量化，两个数都会变：同为 27B 的 `-q4_K_M`，磁盘 17 GB、载入约 15 GB。`ollama ps` 的 `SIZE` 是它报的占用，未必等于进程实际占用的内存；`MODIFIED` 一栏是从下载到查看时的相对时间，以后再看会更久。
 
 #closing[
 智能体由三层组成：往下写的模型、负责执行的宿主、接触现实的工具。三层都在换代；关于你交给它的这件事，没有送进去的，它不知道。
