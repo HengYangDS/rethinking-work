@@ -122,7 +122,7 @@ codex sandbox -c 'sandbox_mode="read-only"' -- sh probe.sh
 codex sandbox -c 'sandbox_mode="workspace-write"' -- sh probe.sh
 ```
 
-两种模式的输出与上文“沙箱”一节所说的一致：`read-only` 下四行都是“被拒”；`workspace-write` 下前两行是“可写”，后两行是“被拒”。（主目录在 `/tmp` 之下时，第三行也显示“可写”，因为 `/tmp` 本身就是这种模式的可写范围；这一行要测的是主目录在 `/Users/` 之下时的情形。）试验中也在沙箱外单独运行了联网那一行，结果是“可通”，可见那一行的拒绝来自沙箱。试验还表明，`codex sandbox` 命令不受 `~/.codex/config.toml` 里 `sandbox_mode` 的影响，只认命令行上用 `-c` 给出的，所以这里用 `-c` 指定沙箱模式。试完删除留下的文件：
+两种模式的输出与上文“沙箱”一节所说的一致：`read-only` 下四行都是“被拒”；`workspace-write` 下前两行是“可写”，后两行是“被拒”。（主目录在 `/tmp` 之下时，第三行也显示“可写”，因为 `/tmp` 本身就是这种模式的可写范围；这一行要测的是主目录在 `/Users` 之下时的情形。）试验中也在沙箱外单独运行了联网那一行，结果是“可通”，可见那一行的拒绝来自沙箱。试验还表明，`codex sandbox` 命令不受 `~/.codex/config.toml` 里 `sandbox_mode` 的影响，只认命令行上用 `-c` 给出的，所以这里用 `-c` 指定沙箱模式。试完删除留下的文件：
 
 ```sh
 cd /tmp && rm -rf /tmp/sandbox-probe /tmp/probe-b
