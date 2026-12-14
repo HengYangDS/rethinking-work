@@ -205,15 +205,13 @@ compact manual 829509 -> 42628
 instructions: CLAUDE.md RTK.md AGENTS.md AGENTS.md MEMORY.md
 ```
 
-其中 `compact` 那一行记的是压缩的方式和压缩前后的 token 数；`instructions` 那一行，记下宿主重新附上了那次会话读入的说明文件。列出哪些文件，取决于那台机器上有哪些说明文件、会话在哪里启动、用的是哪个宿主：桌面应用两类都读入，终端里的 Claude Code 默认只读一份，`AGENTS.md` 因而不在其中。
+其中 `compact` 那一行记的是压缩的方式和压缩前后的 token 数；`instructions` 那一行，记下宿主重新附上了那次会话读入的说明文件。列出哪些文件，取决于那台机器上有哪些说明文件、会话在哪里启动、用的是哪个宿主：终端里的 Claude Code 默认只读一份，`AGENTS.md` 因而不在其中。
 
 看 `compact` 之后的那一行里有没有 `AGENTS.md`：有，就表明这份说明文件已经重新附上，其中关于空值的那一条，压缩之后仍在它眼前。只说过一遍的那句话是否还在，要另外核对：打印标着 `isCompactSummary` 的那条消息，逐句对照；它答得出，证明不了摘要里留着它。
 
 ```sh
 jq -r 'select(.isCompactSummary).message.content | if type=="array" then map(.text? // "")|join("") else . end' "$f"
 ```
-
-摘要开头是“This session is being continued …”，其后是转述；不要用原文去 `grep`，命中的是压缩以前的那条消息。
 
 #closing[
 模型每走一步，都要把送给它的全部文字从头读一遍，宿主换成哪一家都一样。压缩得到的摘要是一次转述，可能漏掉只说过一遍的限制；能给原件的，就少给转述。
