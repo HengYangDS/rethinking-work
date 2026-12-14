@@ -15,7 +15,7 @@
 
 接近装满时，宿主会把前面的对话换成一份摘要，腾出空间（压缩#idx("压缩")）。摘要是一次转述，可能漏掉只说过一遍的一句否定、一个条件、一个截止时间。#chapref(<case-records>)记的一次运行中，压缩后三条限制都还在；但那次的要求只有这三条，限制若只是长篇对话中的一句，会不会丢还没有检验。
 
-写进说明文件的约定另有一层保障：在所查的几份会话记录中，每次压缩后宿主都随即重新附上说明文件。所以对每件事都成立的限制写进说明文件；只属于这一件的，如这次复原到哪一时刻，写在委托里（#chapref(<delegate>)）——委托也是对话的一部分，压缩后要对照它再查。怎样从记录中看到，见本章“上手”。
+写进说明文件的约定另有一层保障：在所查的几份 Claude Code 会话记录中，每次压缩后宿主都随即重新附上说明文件。所以对每件事都成立的限制写进说明文件；只属于这一件的，如这次复原到哪一时刻，写在委托里（#chapref(<delegate>)）——委托也是对话的一部分，压缩后要对照它再查。怎样从记录中看到，见本章“上手”。
 
 #note("压缩之后，查三项", [要求中的“不要”和“只”是否还在。口径和时点是否还在。它报告“已经完成”，是否依据压缩后重新查看的结果，不只凭摘要。前两项让它复述，与原要求核对；第三项要在记录中找到它压缩后重新查看的那一步。复述有出入，或记录里找不到那一步，就让它重读原件。])
 
@@ -47,13 +47,13 @@
 大文件和长日志留在原处，让它带着问题去读。但有几类必须完整读过：要遵守的规则、要修改的正文、要核对的成品；摘要只用来找到原件。
 
 == 每次都读的说明文件
-五项内容中，项目的说明文件#idx("说明文件")最值得下功夫：每次会话宿主都把它放进上下文，它是你与智能体之间最稳定的约定。写给智能体的操作规则放在这里，不混进给人看的文档。
+五项内容中，项目的说明文件#idx("说明文件")最值得下功夫：宿主读得到它时，每次会话都把它放进上下文，它是你与智能体之间最稳定的约定。写给智能体的操作规则放在这里，不混进给人看的文档。
 
 两个宿主各读哪几份说明文件，见#tabref(<table-instruction-files>)。
 
 #matrix(title: "两个宿主读入的说明文件", tag: <table-instruction-files>, columns: (0.8fr, 1.9fr, 0.9fr), [*宿主*], [*仓库里读入*], [*用户级读入*], [Claude Code], [从启动目录逐层向上读 `CLAUDE.md`、`.claude/CLAUDE.md`、`CLAUDE.local.md`，Git 仓库以外的上层目录也在内；三者一个也没有，才读 `AGENTS.md`；`.claude/rules/` 下的规则一并读入], [`~/.claude/CLAUDE.md`（终端里只在从主目录之内启动时读入）], [Codex], [从仓库根读到启动目录的 `AGENTS.md`，仓库以外的上层目录不读；不读 `.claude/rules/`], [`~/.codex/AGENTS.md`])
 
-有两处要留意。终端会话从主目录之内启动、`~/.claude/CLAUDE.md` 存在时，`AGENTS.md`#idx("AGENTS.md") 不被读取；从主目录之外启动或改用桌面应用则不受影响（桌面两份都读入）。仓库里只有一份 `AGENTS.md`、`.claude/rules/` 下没有规则、上层目录也没有那三种文件、会话又在外启动时，两个宿主读到的就是同一份。规则怎样交给 Codex，见#chapref(<shared>)。
+有两处要留意。终端会话从主目录之内启动、`~/.claude/CLAUDE.md` 存在时，`AGENTS.md`#idx("AGENTS.md") 不被读取；从主目录之外启动或改用桌面应用则不受影响（桌面两份都读入）。仓库里只有一份 `AGENTS.md`、也没有那三种文件，`.claude/rules/` 下没有规则、上层目录也没有，会话又在外启动时，两个宿主读到的就是同一份。规则怎样交给 Codex，见#chapref(<shared>)。
 
 一条约定写在哪里，取决于它对谁成立（#tabref(<table-instruction-scope>)；依据见#chapref(<case-records>)）：
 
@@ -70,7 +70,7 @@
 有三类内容不写：智能体读代码就能知道的，写进来只是重复，代码一改就过时；团队自己都不遵守的规矩，写进来它可能照着做，反与团队的做法相悖；从别处照搬的大段规定，每次会话都要读入，白白占用上下文。
 
 == 先检索，再读
-资料多到放不进上下文时，常用检索增强生成（RAG）#idx("检索增强生成")：事先把材料切成小段、建索引，再按问题取最相关的几段放进上下文。它只增加材料，模型的能力不变。
+资料多到放不进上下文时，常用检索增强生成（RAG）#idx("检索增强生成")：事先把材料切段建索引，再按问题取最相关的几段放进上下文；它只增加材料，模型的能力不变。
 
 按字面查找适合确切的名称和代码，按语义查找适合措辞与问法不同的内容，两者常配合。语义查找时每段都带一个相似度；它只用于排序，并不表示这段话有多大可能是正确的。
 
@@ -99,7 +99,7 @@ export-regression/export_bug.py:1-2
     return [row for row in rows if row["return_bps"]]
 ```
 
-排在第一的是一份时点查询，其中有“no version available”这样的字眼，与所问的事只是略有关联。检索把你引到相关内容附近，哪一份才是要找的，仍须自己阅读判断。
+排在第一的是一份时点查询，有“no version available”这样的字眼，与所问的事只是略有关联：检索把你引到附近，哪一份才是要找的，仍须自己阅读判断。
 
 检索找不到要找的内容，可能是索引没有收录那个文件。semble 默认只检索代码。关于“空值能不能补成零”的答案写在 `AGENTS.md` 里，默认检索却找不到它。下面这条命令检索整个副本（`.`），末尾的 `--content docs` 让它检索文档。去掉这一项，就是默认检索，排在前三的是两个 Python 文件和一份 SQL 查询，没有 `AGENTS.md`。命令如下（输出有删节，只保留第一行）：
 
@@ -121,13 +121,13 @@ AGENTS.md:14-30
 code-review-graph build --repo .
 ```
 
-它向标准错误输出若干行日志，向标准输出则只打印一行 `Full build: 27 files, 122 nodes, 383 edges (postprocess=full)`。图存放在当前目录里新建的 `.code-review-graph/` 中。接着问哪里调用了 `export_rows`：
+它向标准错误输出若干行日志，向标准输出则只打印一行 `Full build: 27 files, 122 nodes, 383 edges (postprocess=full)`。图存放在新建的 `.code-review-graph/` 中。接着问哪里调用了 `export_rows`：
 
 ```sh
 code-review-graph query callers_of export_rows --repo .
 ```
 
-这条查询输出的是 JSON，其中的 `status` 一项是 `ambiguous`。练习包里有两个同名的函数，有错的一份和修复后的一份。code-review-graph 不替你挑选其中一个，也不给出调用者，而是列出两个带文件名的限定名，请你指明是哪一个。换成限定名再问，用 `jq` 取出其中几项：
+这条查询输出 JSON，其中 `status` 一项是 `ambiguous`：练习包里两个同名的函数，工具不替你挑选，也不给出调用者，而是列出两个带文件名的限定名。换成限定名再问，用 `jq` 取出几项：
 
 ```sh
 code-review-graph query callers_of export_bug.py::export_rows --repo . |
@@ -140,13 +140,14 @@ test_keeps_zero_and_negative_return	11	unresolved
 test_empty_input	14	unresolved
 ```
 
-图列出的两个调用者都是测试，调用发生在 `test_export.py` 的第 11 行和第 14 行。第三列的 `unresolved` 值得留意：测试文件第 5 行按环境变量 `EXPORT_MODULE` 决定导入哪个模块，这要到运行时才能确定，所以这两处调用的是哪一个 `export_rows`，图无从判断。结构图回答的是代码字面上写明的关系；凡是标为 `unresolved` 的地方，都要回到源代码读那一行。
+第三列的 `unresolved` 值得留意：两个调用者都在 `test_export.py`，而测试文件第 5 行按环境变量 `EXPORT_MODULE` 决定导入哪个模块，这要到运行时才能确定，所以这两处调用的是哪一个 `export_rows`，图无从判断。结构图回答的是代码字面上写明的关系；凡是标为 `unresolved` 的地方，都要回到源代码读那一行。
 
 == 上手
 回到 `~/first-session`，写一份说明文件，四节各写一两行即可。
 
-下面这份可以原样使用，用文本编辑器保存为这个目录中的 `AGENTS.md`；第一节“这里有什么”没有小标题，就是总标题下的那一句：
+下面这份可以原样使用，用文本编辑器存为目录中的 `AGENTS.md`；第一节“材料在哪里”没有小标题，即总标题下的那一句：
 
+#block(breakable: false)[
 ```md
 # Export function
 
@@ -163,12 +164,12 @@ Expected: a line `Ran … tests`, then `OK`.
 ## Do not
 - Change `test_export.py` to make a test pass.
 ```
-
+]
 保存后提交（`git add AGENTS.md && git commit -q -m "docs: agent instructions"`），然后在这个目录里启动一个新会话（`claude --permission-mode default`），只问：“这个目录里，收益是空的行怎么处理？检查用哪条命令？”
 
 用户级 `~/.claude/CLAUDE.md` 存在的，从主目录之内启动不读 `AGENTS.md`（见上文“每次都读的说明文件”）：它要自己读文件才答得出，查工具调用能看到那次读取。要把约定放进启动上下文，改用桌面应用在此目录中开启，或把目录复制到主目录之外再启动——后者同时失去用户级的那条规则。
 
-它若答出你写的空值处理和检查命令，这些信息可能来自启动时读入的说明文件，也可能来自它在会话中用工具读过的文件，包括说明文件本身，以及修复后的代码和测试。要分清是哪一种，就输入 `/exit` 退出，重新运行#chapref(<first>)中取 `f` 的那一行，再用列出工具调用的那条 `jq` 查看。如果列表中没有任何一次读文件的调用，答案就来自启动时读入的说明文件。
+它若答得出来，信息可能来自启动时读入的说明文件，也可能来自它在会话中用工具读过的文件，包括说明文件本身、修复后的代码和测试。要分清，退出后用#chapref(<first>)中取 `f` 的那一行和列出工具调用的 `jq` 查看：列表里没有读文件的调用，答案就来自启动时读入的说明文件。
 
 再看各级目录中的说明文件读入哪几份。建三层目录，各放一份写着标记词的 `AGENTS.md`，只把中间一层做成 Git 仓库，最后进入最里层。目录建在主目录之外，因为那份用户级的 `CLAUDE.md` 只在会话从主目录之内启动时使 `AGENTS.md` 不被读取；放在外面，三个标记词才都读得到：
 
@@ -180,9 +181,9 @@ mkdir -p /tmp/discover/repo/sub && cd /tmp/discover &&
   git -C repo init -q && cd repo/sub
 ```
 
-在这里启动会话（`claude --permission-mode default`），只问：“Without reading any file or running any command, list every code word that appears in the instructions you were given at startup. If none, say NONE.”安装了 Codex 的，先用 `/exit` 退出 Claude Code，再在同一个目录里运行 `codex`，问同样的话。按上文“每次都读的说明文件”一节所说，Claude Code 应答出三个标记词，Codex 应答出 `OTTER` 和 `LYNX` 两个。
+在这里启动会话（`claude --permission-mode default`），只问：“Without reading any file or running any command, list every code word that appears in the instructions you were given at startup. If none, say NONE.”装了 Codex 的，用 `/exit` 退出 Claude Code，在同一目录里运行 `codex` 问同样的话；按上文“每次都读的说明文件”，它的答案会比 Claude Code 少一个标记词。
 
-最后看压缩。回到 `~/first-session`，再启动一次 Claude Code 会话（`claude --permission-mode default`）。先说一句说明文件里没有的话，比如“这次会话里，报告都用英文写”。运行 `/context`，看上下文由哪几部分占用；运行 `/compact` 之后，再运行一次 `/context`，看留下了什么。然后问它是否还记得两件事：说明文件中关于空值处理的那一条，以及你只说过一遍的那句话。
+最后看压缩。回到 `~/first-session`，再启动一次 Claude Code 会话（`claude --permission-mode default`），先说一句说明文件里没有的话，如“这次会话里，报告都用英文写”。运行 `/context` 看各部分占用，`/compact` 后再运行一次看留下了什么，然后问它是否还记得两件事：说明文件中关于空值处理的那一条，和你只说过一遍的那句话。
 
 退出之后，按#chapref(<first>, link: false)的办法重新取得 `f`，看压缩时记下了什么：
 
@@ -201,9 +202,9 @@ compact manual 829509 -> 42628
 instructions: CLAUDE.md RTK.md AGENTS.md AGENTS.md MEMORY.md
 ```
 
-`compact` 一行记压缩的方式和前后 token 数；`instructions` 一行记宿主重新附上的说明文件。列出哪些文件，取决于机器上有哪些说明文件、会话在哪启动、用哪个宿主：从主目录之内启动的终端会话，Claude Code 只读一份说明文件，外加它导入的，项目里的 `AGENTS.md` 因而不在其中；从别处启动，读到的恰是 `AGENTS.md`。样例里的两个 `AGENTS.md` 都是被导入的；`jq` 只印文件名，要分清就把取值改成完整路径。
+`compact` 一行记压缩的方式和前后 token 数；`instructions` 一行记宿主重新附上的说明文件，每附上一次记一行（启动时也有）。列出哪些文件，取决于机器上有哪些说明文件、会话在哪启动、用哪个宿主：从主目录之内启动的终端会话，Claude Code 只读一份说明文件，外加它导入的，项目里的 `AGENTS.md` 因而不在其中；从别处启动，读到的恰是 `AGENTS.md`。样例里的两个 `AGENTS.md` 都是被导入的；`jq` 只印文件名，要分清就把取值改成完整路径。
 
-看那一行里有没有项目里的 `AGENTS.md`（同名几份的分辨方法见上）：有，就表明这份文件已重新附上，其中关于空值的那一条，压缩之后仍在它眼前。只说过一遍的那句话是否还在，要另外核对：打印标着 `isCompactSummary` 的那条消息，逐句对照；它答得出，证明不了摘要里留着它。
+看 `compact` 之后那一条 `instructions` 里有没有项目里的 `AGENTS.md`（同名几份的分辨方法见上）：有，就表明这份文件已重新附上，其中关于空值的那一条，压缩之后仍在它眼前；没有，说明这次会话没有读它，要改在主目录之外或桌面应用里重做。只说过一遍的那句话是否还在，要另外核对：打印标着 `isCompactSummary` 的那条消息，逐句对照；它答得出，证明不了摘要里留着它。
 
 ```sh
 jq -r 'select(.isCompactSummary).message.content
