@@ -145,7 +145,7 @@ claude --permission-mode default --strict-mcp-config --mcp-config /tmp/mcp-sembl
 f=$(/bin/ls -t ~/.claude/projects/*search-practice*/*.jsonl | head -1)
 ```
 
-#tabref(<table-runs>, row: [一个 MCP 服务])记录了一次 `claude -p` 试验：会话开始时，智能体先调用 `mcp__semble__search`，随后按委托用 `grep` 等读取工具核对了代码。
+#tabref(<table-runs>, row: [一个 MCP 服务])记录了一次 `claude -p` 试验：会话开始时，智能体先调用 `mcp__semble__search`，随后按委托用 `grep` 和 `cat` 读了代码确认。
 
 接着装一条钩子和一份技能。两样都在 `~/first-session` 的副本里做，因为后面几章还要用原来的目录。设置和技能都在练习包里，复制过去：
 
@@ -153,12 +153,13 @@ f=$(/bin/ls -t ~/.claude/projects/*search-practice*/*.jsonl | head -1)
 PACK=@PACK_PATH@
 A="$PACK/exercises/cases/export-regression/agent"
 mkdir ~/tools-practice && cp -R ~/first-session/. ~/tools-practice/ &&
-  cp "$PACK/exercises/AGENTS.md" ~/tools-practice/AGENTS.md &&
   cd ~/tools-practice &&
   mkdir -p .claude/hooks .claude/skills/check-export &&
   cp "$A/settings.json" .claude/settings.json &&
   cp "$A/SKILL.md" .claude/skills/check-export/SKILL.md
 ```)
+
+`~/first-session` 里已有上一章写的 `AGENTS.md`，副本因此也有它；没有做那一章的读者，这一项会找不到，技能的报告会注明。
 
 钩子就是“钩子”一节印出的那一条。脚本 `check.sh` 运行#chapref(<first>)的那两项测试，在 `.claude/hook.log` 中记一行；不通过时把末尾几行写到标准错误，以 2 退出。把下面整段粘贴进终端：
 
