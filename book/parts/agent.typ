@@ -101,15 +101,31 @@
 aigw status
 ```
 
-下面是一次运行的输出，有删节，每个宿主一行，服务商的名称以 `<服务商>` 代替：
+下面是一次运行的输出，有删节，服务商的名称以 `<服务商>` 代替：
 
 ```
+AIGW  Configuration status
+  Each client's model and readiness, and the smallest next action.
+
 Clients
   · Claude             <服务商>/claude-opus-5-5 · Configured
-  · Codex              <服务商>/gpt-6.2-sol-cdx · Configured
+  · Claude Desktop     <服务商>/claude-fable-5-2 · Configured · Qualified: Chat, Cowork, Code · macOS
+  ! Codex              <服务商>/gpt-6.2-sol-cdx · Invalid · Codex's program changed after it produced Codex's model table
+  · Hermes             <服务商>/claude-opus-5-5 · Configured
+
+Auxiliary models
+  · Claude             <服务商>/claude-haiku-5-5
+  …
+
+Next
+  aigw sync
 ```
 
-行末的 `Configured` 只表示配置已经写好，不表示宿主能正常使用；接着运行一次 `aigw check`，只查本机、不发请求的是 `aigw check --depth local`。
+`Clients` 是主要的，每个宿主一行。行末的 `Configured` 只表示配置已经写好，不表示宿主能正常使用；这个标记要在启用过这个宿主之后才出现。启用用 `aigw client enable <宿主>`，`aigw setup` 选用一个宿主时也会一并启用，而启用之前要先保存服务商的令牌。行首的 `!` 标出需要处理的一项，这一行末句写明原因：上面 Codex 一行是 `Invalid`，表示这套配置已经不能安全使用，原因是 Codex 的程序在给出模型表之后换过。`Claude Desktop` 一行末尾的 `Qualified` 列出这个宿主验过的用途和平台。
+
+其余几节次要：`Auxiliary models` 列出每个宿主用的轻量模型；`Transport` 说明宿主怎样连到地址，例如 Codex 经本机的回环端口；`Optional diagnostics` 列出服务商的可选项，例如余额还能不能查。末尾的 `Next` 给出下一步该运行的命令。
+
+接着运行一次 `aigw check`，只查本机、不发请求的是 `aigw check --depth local`。
 
 再预览一次更换：把一个宿主指向另一个模型。`aigw use` 改写的是宿主的个人设置文件，不是某一个目录里的设置，此后在任何目录中启动的会话都会读到它。所以先加 `--dry-run`，看它要改什么。下面以一个名为 `example` 的服务商为例，它只为演示而设。在你的机器上，把 `example/claude-haiku-5-5` 换成 `aigw model list` 里标着 `Anthropic Messages` 的一个：服务商没有这一协议的地址时，`aigw use` 直接报错，加 `--dry-run` 也一样：
 
@@ -117,7 +133,7 @@ Clients
 aigw use claude example/claude-haiku-5-5 --dry-run
 ```
 
-输出如下，有删节，只留两行：
+输出如下，有删节，只留 `Client files` 一节的两行；它上面还有摘要：选中哪个宿主和模型、走哪种协议、连哪个地址。
 
 ```
   Claude ~/.claude/settings.json  project
@@ -144,7 +160,7 @@ NAME               ID              SIZE     PROCESSOR    CONTEXT    RUNNER    UN
 qwen3.8:27b-mlx    5642e97495e1    29 GB    100% GPU     32768      mlx       4 minutes from now
 ```
 
-同一个模型，在磁盘上占 18 GB，载入内存后占 29 GB，全部在本机的图形处理器上运行。
+同一个模型，在磁盘上占 18 GB，载入内存后占 29 GB，全部在本机的图形处理器上运行。磁盘上的占用随量化版本而变；载入内存的占用还随上下文长度和推理程序（RUNNER 一列）而变，换一个量化版本（标签如 `q4_K_M`）或改上下文，这个数就不同。
 
 #closing[
 智能体由三层组成：往下写的模型、负责执行的宿主、接触现实的工具。三层都在换代；关于你交给它的这件事，没有送进去的，它不知道。

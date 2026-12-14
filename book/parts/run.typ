@@ -197,13 +197,15 @@ echo '{}' > ~/unattended/runs/today.json
 运行第三次，列 `hermes cron runs <编号>`（只列其结果）：
 
 ```
-35241474…  completed  job=60a058afaf63  source=direct  2026-11-18T15:46:40.594597+08:00
-adb646d9…  failed     job=60a058afaf63  source=direct  2026-11-18T15:46:38.763279+08:00
+eac5b564…  completed  delivery=nothing sent  job=418c8ad5cc0b  source=direct  2026-12-14T22:12:59.221074+08:00
+ab75b67c…  failed     delivery=nothing sent  job=418c8ad5cc0b  source=direct  2026-12-14T22:12:49.923800+08:00
     Script exited with code 1
-57c0341f…  completed  job=60a058afaf63  source=direct  2026-11-18T15:46:26.273121+08:00
+stdout:
+no output 2026-12-14
+cc112eff…  completed  delivery=nothing sent  job=418c8ad5cc0b  source=direct  2026-12-14T22:12:48.324545+08:00
 ```
 
-第三次送达的是 `ok` 加日期。列表自下而上依次是：第一次没有产出却记为完成，第二次如实记为失败，第三次有了产出才完成。试完以后，用 `hermes cron remove <编号>` 删掉这项任务。
+第三次送达的是 `ok` 加日期。列表自下而上依次是：第一次没有产出却记为完成，第二次如实记为失败，并附上脚本的标准输出，第三次有了产出才完成。`delivery=` 一栏说明这一次的消息最后怎样了：用 `--deliver local`，消息不往外发，只写进本机的文件，所以是 `nothing sent`。试完以后，用 `hermes cron remove <编号>` 删掉这项任务。
 
 #closing[
 做完一个长任务，靠的是随时记下做到了哪里，定期对照开头定下的目标。没有等到回报，不等于操作已经停止；应有产出而没有时，要有人知道。
