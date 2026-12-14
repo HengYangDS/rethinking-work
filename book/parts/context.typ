@@ -170,7 +170,7 @@ Expected: a line `Ran … tests`, then `OK`.
 
 保存后提交（`git add AGENTS.md && git commit -q -m "docs: agent instructions"`），然后在这个目录里启动一个新会话（`claude --permission-mode default`），只问：“这个目录里，收益是空的行怎么处理？检查用哪条命令？”
 
-用户级 `~/.claude/CLAUDE.md` 存在的，这一步要换个走法。终端会话从主目录之内启动时，`AGENTS.md` 不被读取（见上文“每次都读的说明文件”一节），问同一句话，它只会答 NONE。这类读者改用桌面应用在此目录中开启，使两份说明文件都读入；或者把目录复制到主目录之外再启动。
+用户级 `~/.claude/CLAUDE.md` 存在的，这一步要换个走法：从主目录之内启动，`AGENTS.md` 不被读取（见上文“每次都读的说明文件”一节），问同一句话只会答 NONE。这类读者改用桌面应用在此目录中开启，使两份说明文件都读入，或把目录复制到主目录之外再启动。
 
 它若答出你写的空值处理和检查命令，这些信息可能来自启动时读入的说明文件，也可能来自它在会话中用工具读过的文件，包括说明文件本身，以及修复后的代码和测试。要分清是哪一种，就输入 `/exit` 退出，重新运行#chapref(<first>)中取 `f` 的那一行，再用列出工具调用的那条 `jq` 查看。如果列表中没有任何一次读文件的调用，答案就来自启动时读入的说明文件。
 
@@ -210,11 +210,11 @@ instructions: CLAUDE.md RTK.md AGENTS.md AGENTS.md MEMORY.md
 你的列表开头可能还有一行 `instructions`，那是会话开始时读入的。看 `compact` 之后的那一行里有没有 `AGENTS.md`：如果有，就表明这份说明文件已经重新附上，其中关于空值的那一条，压缩之后仍在它眼前。只说过一遍的那句话是否还在，要打开摘要核对；它能否答出这句话，证明不了摘要里还留着它。摘要是一条单独记下的消息，标着 `isCompactSummary`，把它的正文打印出来，逐句对照说过的话：
 
 ```sh
-jq -r 'select(.isCompactSummary) | .message.content
-  | if type == "array" then (map(.text? // "") | join("")) else . end' "$f"
+jq -r 'select(.isCompactSummary).message.content
+  | if type=="array" then map(.text? // "")|join("") else . end' "$f"
 ```
 
-摘要的开头是“This session is being continued from a previous conversation …”，其后是压缩时留下的转述。不要改用那句话的原文去 `grep` 记录：原文命中的是压缩以前的那条消息，它一直留在磁盘上，看上去倒像摘要里留住了这句话。
+摘要开头是“This session is being continued …”，其后是压缩时的转述。不要用原文去 `grep`：命中的是压缩以前的那条消息，它一直在磁盘上，看上去倒像摘要留住了这句话。
 
 #closing[
 模型每走一步，都要把送给它的全部文字从头读一遍，宿主换成哪一家都一样。压缩得到的摘要是一次转述，可能漏掉只说过一遍的限制；能给原件的，就少给转述。
