@@ -105,7 +105,7 @@ cd job
 duckdb -no-agent data.duckdb -c "select count(*) from prices;"
 ```
 
-最后一条命令报错，第一行是 `Catalog Error: Table with name prices does not exist!`。原文说的是表不存在。说得通的解释至少有两个：表被删了；这一次打开的不是那个库。区分两者的一项观察，是这条命令实际打开了哪个文件：
+最后一条命令报错，第一行是 `Catalog Error: Table with name prices does not exist!` 原文说的是表不存在。说得通的解释至少有两个：表被删了；这一次打开的不是那个库。区分两者的一项观察，是这条命令实际打开了哪个文件：
 
 ```sh
 duckdb -no-agent -list data.duckdb -c "pragma database_list;"
