@@ -109,7 +109,7 @@ Clients
   · Codex              <服务商>/gpt-6.2-sol-cdx · Configured
 ```
 
-行末的 `Configured` 只表示配置已经写好，不表示宿主能正常使用。带 `Configured` 的宿主行，前提是已经用 `aigw setup` 配上服务商与模型、存入令牌；干净的机器上没有令牌，不会出现这一行。本机另有一行写作 `! Codex … Invalid`，后面写明原因（Codex 的程序在生成自己的模型表之后变了）；`Invalid` 正是“`Configured` 不表示能正常使用”的现成一例。接着运行一次 `aigw check`，只查本机、不发请求的是 `aigw check --depth local`。
+行末的 `Configured` 只表示配置已经写好，不表示宿主能正常使用。带 `Configured` 的宿主行，前提是已经用 `aigw setup` 配上服务商与模型、存入令牌；干净的机器上没有令牌，不会出现这一行。上面代码块里的两行出自另一台机器；作者的机器上，Codex 一行是 `! Codex … Invalid`，后面写明原因（Codex 的程序在生成自己的模型表之后变了）；`Invalid` 正是“`Configured` 不表示能正常使用”的现成一例。接着运行一次 `aigw check`，只查本机、不发请求的是 `aigw check --depth local`。
 
 再预览一次更换：把一个宿主指向另一个模型。`aigw use` 改写的是宿主的个人设置文件，不是某一个目录里的设置，此后在任何目录中启动的会话都会读到它。所以先加 `--dry-run`，看它要改什么。下面以一个名为 `example` 的服务商为例，它只为演示而设。在你的机器上，把 `example/claude-haiku-5-5` 换成 `aigw model list` 里标着 `Anthropic Messages` 的一个：服务商没有这一协议的地址时，`aigw use` 直接报错，加 `--dry-run` 也一样：
 
@@ -144,7 +144,7 @@ NAME               ID              SIZE     PROCESSOR    CONTEXT    RUNNER    UN
 qwen3.8:27b-mlx    5642e97495e1    29 GB    100% GPU     32768      mlx       4 minutes from now
 ```
 
-`ollama list` 和 `ollama ps` 里是同一个 tag（tag 是 `qwen3.8:27b-mlx`，`ollama show` 显示量化 `nvfp4`）：磁盘上 18 GB，载入后 `ollama ps` 报 29 GB，全部在本机的图形处理器上运行。换一个量化，两个数都会变：同为 27B 的 `-q4_K_M`，磁盘 17 GB、载入约 15 GB。`ollama ps` 的 `SIZE` 是它报的占用，未必等于进程实际占用的内存；`MODIFIED` 一栏是从下载到查看时的相对时间，以后再看会更久。
+`ollama list` 和 `ollama ps` 里是同一个 tag `qwen3.8:27b-mlx`（`ollama show` 显示量化 `nvfp4`）：磁盘上 18 GB，载入后 `ollama ps` 报 29 GB，全部在本机的图形处理器上运行。换一个量化，两个数都会变：同为 27B 的 `-q4_K_M`，磁盘 17 GB、载入约 15 GB。`ollama ps` 的 `SIZE` 是它报的占用，未必等于进程实际占用的内存；`MODIFIED` 一栏是从下载到查看时的相对时间，以后再看会更久。
 
 #closing[
 智能体由三层组成：往下写的模型、负责执行的宿主、接触现实的工具。三层都在换代；关于你交给它的这件事，没有送进去的，它不知道。
