@@ -68,6 +68,7 @@ class Book:
         self.pdf = pdf if pdf is None else Path(pdf).resolve()
         self._declarations = None
         self._facts = None
+        self._feet = None
         self._pages = None
         self._text = None
 
@@ -178,12 +179,15 @@ class Book:
         return lines[1:] if lines else lines
 
     def feet(self):
-        """The lowest body line's bottom on each page with one."""
-        return {
-            number: max(bottom for _, _, bottom in self.body_lines(number))
-            for number in range(1, len(self.pages()) + 1)
-            if self.body_lines(number)
-        }
+        """The lowest body line's bottom on each page with one, computed once: one invocation
+        reads the page boxes once, however many pages and chapters it reports."""
+        if self._feet is None:
+            self._feet = {
+                number: max(bottom for _, _, bottom in self.body_lines(number))
+                for number in range(1, len(self.pages()) + 1)
+                if self.body_lines(number)
+            }
+        return self._feet
 
     def foot(self, number):
         """One page's lowest body line, refusing a page that has none by name: a free-lines figure
@@ -221,6 +225,23 @@ def ledger_rows(book):
     return total, rows
 
 
+def read_rows(path):
+    """A ledger file's rows, every one checked to be a ledger row and a bad one refused by name: a
+    row read wrongly would be reported as a change in pages."""
+    rows = []
+    for number, line in enumerate(Path(path).read_text(encoding="utf-8").splitlines(), 1):
+        if not (line and line[0].isdigit()):
+            continue
+        cells = line.split("\t")
+        if len(cells) != 6 or not all(cells[at].isdigit() for at in (0, 2, 3, 4, 5)):
+            raise SystemExit(
+                f"page-diagnostics: {path} line {number} is not a ledger row"
+                " (row, name, first, last, pages, lines)"
+            )
+        rows.append(cells)
+    return rows
+
+
 def report_ledger(book, baseline):
     total, rows = ledger_rows(book)
     print(f"total pages {total}")
@@ -228,17 +249,7 @@ def report_ledger(book, baseline):
         for row in rows:
             print("\t".join(str(cell) for cell in row))
         return
-    known = {}
-    for number, line in enumerate(Path(baseline).read_text(encoding="utf-8").splitlines(), 1):
-        if not (line and line[0].isdigit()):
-            continue
-        cells = line.split("\t")
-        if len(cells) != 6 or not (cells[4].isdigit() and cells[5].isdigit()):
-            raise SystemExit(
-                f"page-diagnostics: {baseline} line {number} is not a ledger row"
-                " (row, name, first, last, pages, lines)"
-            )
-        known[cells[0]] = cells
+    known = {cells[0]: cells for cells in read_rows(baseline)}
     for row in rows:
         before = known.get(str(row[0]))
         if before and (int(before[4]) != row[4] or int(before[5]) != row[5]):
@@ -249,18 +260,16 @@ def report_ledger(book, baseline):
 
 
 def report_slack(book, ledger, each, wanted):
-    """Free body lines on each chosen chapter's last page, against the lowest line on any page."""
+    """Free body lines on each chosen chapter's last page, against the lowest line on any page.
+    A chapter is numbered by the ledger row's own number, not by its place in the file: a
+    baseline holds only the rows whose pages changed, and counting those would renumber every
+    chapter after a missing one."""
     book.page_total()
     step = book.declarations()["line"]
-    firsts = [
-        int(line.split("\t")[2])
-        for line in Path(ledger).read_text(encoding="utf-8").splitlines()
-        if line and line[0].isdigit()
-    ]
+    rows = [(int(cells[0]), int(cells[2]), int(cells[3])) for cells in read_rows(ledger)]
     floor = book.lowest()
-    for index, first in enumerate(firsts):
-        last = (firsts[index + 1] - 1) if index + 1 < len(firsts) else len(book.pages())
-        if wanted and (index + 1) not in wanted:
+    for chapter, first, last in rows:
+        if wanted and chapter not in wanted:
             continue
         if each:
             for number in range(first, last + 1):
@@ -271,7 +280,7 @@ def report_slack(book, ledger, each, wanted):
                 )
         body = book.body_lines(last)
         print(
-            f"ch#{index + 1}\tp.{first}-{last}\tfree {(floor - book.foot(last)) / step:.1f} lines"
+            f"ch#{chapter}\tp.{first}-{last}\tfree {(floor - book.foot(last)) / step:.1f} lines"
             f"\tlast line: {body[-1][0][:28] if body else ''}"
         )
     print(f"body line {step} pt; text bottom {floor:.1f}")
@@ -435,13 +444,9 @@ def typst_input(text):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(
-        prog="page-diagnostics.py",
-        description="The pages of a built edition: chapter pages, free lines, tails, layout rules.",
-        formatter_class=argparse.RawDescriptionHelpFormatter,
-    )
-    # A global option may stand before or after the command. Each subcommand repeats the options
-    # with no default, so a value given before the command keeps it.
+    # A global option may stand before or after the command: the same declaration serves both, with
+    # no default, and the defaults are filled after parsing, so a value given before the command
+    # survives the subcommand's own parse.
     shared = argparse.ArgumentParser(add_help=False)
     shared.add_argument(
         "--root",
@@ -466,26 +471,11 @@ def main(argv=None):
         metavar="NAME=VALUE",
         help="a Typst input, as the build received it",
     )
-    parser.add_argument(
-        "--root",
-        default=None,
-        help="the repository root (default: this module's repository)",
-    )
-    parser.add_argument(
-        "--main", default="book/main.typ", help="the manuscript the book is built from"
-    )
-    parser.add_argument(
-        "--style",
-        default="publication/layout/style.typ",
-        help="the module declaring the layout",
-    )
-    parser.add_argument(
-        "--input",
-        action="append",
-        type=typst_input,
-        default=[],
-        metavar="NAME=VALUE",
-        help="a Typst input, as the build received it",
+    parser = argparse.ArgumentParser(
+        prog="page-diagnostics.py",
+        description="The pages of a built edition: chapter pages, free lines, tails, layout rules.",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        parents=[shared],
     )
     commands = parser.add_subparsers(dest="command", required=True)
 
@@ -524,6 +514,14 @@ def main(argv=None):
     everything.add_argument("pdf")
 
     options = parser.parse_args(argv)
+    for name, value in (
+        ("root", None),
+        ("main", "book/main.typ"),
+        ("style", "publication/layout/style.typ"),
+        ("input", []),
+    ):
+        if not hasattr(options, name):
+            setattr(options, name, value)
     named = [options.pdf, getattr(options, "baseline", None), getattr(options, "ledger", None)]
     for path in filter(None, named):
         if not Path(path).is_file():

@@ -52,9 +52,9 @@ def compile_fixture(pdf, seeded):
         raise AssertionError(f"the fixture built with a warning:\n{built.stderr}")
 
 
-def report(command, *arguments, root=FIXTURE, style="layout/style.typ", seeded=False):
-    """One report, as the module runs for a contributor."""
-    command = [
+def command_line(command, arguments, root, style, seeded):
+    """The module's own command line, as a contributor runs it."""
+    return [
         sys.executable,
         "-I",
         str(MODULE),
@@ -69,7 +69,21 @@ def report(command, *arguments, root=FIXTURE, style="layout/style.typ", seeded=F
         "--input",
         f"seeded={'true' if seeded else 'false'}",
     ]
-    return subprocess.run(command, check=True, **QUIET).stdout
+
+
+def report(command, *arguments, root=FIXTURE, style="layout/style.typ", seeded=False):
+    """One report, as the module runs for a contributor."""
+    return subprocess.run(
+        command_line(command, arguments, root, style, seeded), check=True, **QUIET
+    ).stdout
+
+
+def fails(command, *arguments, root=FIXTURE, style="layout/style.typ", seeded=False):
+    """One report that must fail, as the module runs for a contributor: its status and stderr."""
+    built = subprocess.run(
+        command_line(command, arguments, root, style, seeded), check=False, **QUIET
+    )
+    return built.returncode, built.stderr
 
 
 class PageDiagnostics(unittest.TestCase):
@@ -168,6 +182,66 @@ class PageDiagnostics(unittest.TestCase):
         self.assertRegex(output, r"(?m)^short pages \(free lines\): .* allowed 15 pt$")
         # Without 。 among the closing marks, the seeded 中。 is no longer a closing mark alone.
         self.assertIn("alone: []", output)
+
+    def test_a_malformed_row_is_refused_by_name(self):
+        broken = Path(self.folder.name) / "broken.tsv"
+        broken.write_text("1\t第一章 甲\t1\tone\t1\t3\n", encoding="utf-8")
+        for arguments in (
+            ("ledger", self.clean, "--baseline", broken),
+            ("slack", self.clean, broken),
+        ):
+            status, stderr = fails(*arguments)
+            self.assertNotEqual(status, 0)
+            self.assertIn(f"page-diagnostics: {broken} line 1 is not a ledger row", stderr)
+
+    def test_a_ledger_missing_a_chapter_numbers_by_the_book(self):
+        missing = Path(self.folder.name) / "missing.tsv"
+        missing.write_text("1\t第一章 甲\t1\t1\t1\t3\n3\t第三章 丙\t3\t3\t1\t2\n", encoding="utf-8")
+        slack = report("slack", self.clean, missing)
+        self.assertIn("ch#1\tp.1-1\tfree 0.0 lines", slack)
+        self.assertIn("ch#3\tp.3-3\tfree ", slack)
+        self.assertNotIn("ch#2", slack)
+
+    def test_a_global_option_works_before_and_after_the_command(self):
+        before = subprocess.run(
+            [
+                sys.executable,
+                "-I",
+                str(MODULE),
+                "--root",
+                str(FIXTURE),
+                "--main",
+                "book.typ",
+                "--style",
+                "layout/style.typ",
+                "--input",
+                "seeded=false",
+                "ledger",
+                str(self.clean),
+            ],
+            check=True,
+            **QUIET,
+        ).stdout
+        self.assertEqual(before, report("ledger", self.clean))
+
+    def test_one_invocation_reads_the_page_boxes_once(self):
+        folder = Path(self.folder.name) / "boxes"
+        folder.mkdir()
+        log = folder / "calls.txt"
+        wrapper = folder / "pdftotext"
+        wrapper.write_text(
+            f'#!/bin/sh\necho "$@" >> "{log}"\nexec "{shutil.which("pdftotext")}" "$@"\n',
+            encoding="utf-8",
+        )
+        wrapper.chmod(0o755)
+        output = subprocess.run(
+            command_line("all", (self.clean,), FIXTURE, "layout/style.typ", False),
+            check=True,
+            **{**QUIET, "env": {**QUIET["env"], "PATH": f"{folder}:{QUIET['env']['PATH']}"}},
+        ).stdout
+        self.assertEqual(output, report("all", self.clean))
+        calls = log.read_text(encoding="utf-8").splitlines()
+        self.assertEqual(len([call for call in calls if "-bbox-layout" in call]), 1)
 
     def test_a_rule_reads_its_number_from_the_layout(self):
         root = Path(self.folder.name) / "declared"

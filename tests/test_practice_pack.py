@@ -113,9 +113,14 @@ class EditionArchive(unittest.TestCase):
             pdf = named["pdf"]
             pdf.parent.mkdir(parents=True)
             pdf.write_bytes(b"%PDF-1.7 stand-in for the built edition\n")
+            # An earlier release's archive, built here and never attached: this build leaves it.
+            earlier = named["archive"].parent / "rethinking-work-0.0.0.tgz"
+            earlier.parent.mkdir(parents=True, exist_ok=True)
+            earlier.write_bytes(b"an earlier release's archive\n")
 
             built = run(["just", *JUSTFILE, "edition-archive"], root)
             self.assertEqual(built.returncode, 0, built.stderr)
+            self.assertEqual(earlier.read_bytes(), b"an earlier release's archive\n")
             version = (root / "VERSION").read_text().strip()
             archive = named["archive"]
             first = archive.read_bytes()
