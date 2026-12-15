@@ -5,7 +5,7 @@ publication, the tag and the release pages are the release procedure's own steps
 
 ## 1. Version
 
-- [ ] 1.1 Set `VERSION` to 1.0.1, give the Changelog a dated `[1.0.1]` section stating what reached readers since
+- [x] 1.1 Set `VERSION` to 1.0.1, give the Changelog a dated `[1.0.1]` section stating what reached readers since
       1.0.0, and write `CITATION.cff` with the `citation` task; done when the light gates pass.
 
 ## 2. Verification

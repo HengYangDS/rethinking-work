@@ -37,11 +37,11 @@ itself claim editorial acceptance.
   (`openspec/changes/archive/2026-12-14-exercise-run-fixes/`).
 - The corrections the same run's remaining steps owed: the saved provider token is named as the prerequisite of the
   host's `aigw status` row, the host's memory figures are qualified by quantization, and the twenty-three steps that
-  need a host session or a model call were run again, each difference from the book's printed result recorded and
-  repaired in the passage that showed it (`openspec/changes/archive/2026-12-14-release-1-0-1-corrections/`).
-- The passages two independent readings of 2026-12-15 found against the book's evidence, or long-winded where a
-  sentence could say it once, were rewritten across chapters 1, 2, 5-9 and 12-13; the points declined are recorded
-  with their reasons in `publication/acceptance/reviews.toml`.
+  need a host session or a model call were run on the book's commands, each difference from the book's printed result
+  recorded and repaired in the passage that showed it (`openspec/changes/archive/2026-12-14-release-1-0-1-corrections/`).
+- The passages two independent readings of 2026-12-15 found against the book's evidence, or long-winded where one
+  sentence would do, were rewritten in chapters 9-13 and 18 and in the tool map;
+  `publication/acceptance/reviews.toml` states how many points each reading settled and declined.
 
 ## [1.0.0] - 2026-12-14
 
