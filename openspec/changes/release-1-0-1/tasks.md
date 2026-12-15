@@ -19,3 +19,11 @@ publication, the tag and the release pages are the release procedure's own steps
       read and recorded with `record-release`; done when the `[[release]]` entry names that PDF's SHA-256 and
       `tests/test_acceptance.py` passes.
 - [ ] 2.2 The release Change validates strictly and its tasks are complete before the archive.
+
+## 3. The fifteen corrections
+
+- [x] 3.1 Each of the fifteen items the evidence names is repaired in this head or kept with its reason, and the design
+      names what carries each; done when every item has a decision and none is left open. Result: the four sampled
+      errors are repaired in `e085c19`; the seven defects of the 2026-12-14 exercise run were already repaired by
+      `a00026e`, its reader having worked from a copy that predated it; premises 8-11 are recorded in the design as
+      stated text, version notes or a non-defect.
