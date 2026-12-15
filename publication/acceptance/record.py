@@ -10,9 +10,10 @@ What an entry holds and what covers a head are tests/test_acceptance.py's to say
 justfile's record-review and record-release run that test after this writer and restore the
 record when it fails (docs/publication-acceptance.md). The writer refuses what the test cannot
 see: a fields file with a comment, which TOML readers drop; a fields file that holds another
-kind of table; a release that is not one table of the version in VERSION; and a release of a
+kind of table; a release that is not one table of the version in VERSION; a release of a
 head whose book/ tree has no review in the record, since that review bounds what the release
-keeps. Every review that covers the release's trees carries its book/ tree, so the earliest
+keeps; and a record whose review carries no time of reading, which that bound is computed
+from. Every review that covers the release's trees carries its book/ tree, so the earliest
 review of that tree is the bound; an earlier-read commands review of the same book/ tree with
 other exercises is kept with it. A refusal writes nothing and exits 2. --root names the
 repository, by default this module's.
@@ -83,6 +84,10 @@ def release(root, fields):
     record = root / RECORD
     header, found = entries(record.read_text(encoding="utf-8"))
     reviews = [(block, entry) for block, kind, entry in found if kind in REVIEWS]
+    if any("read" not in entry for _, entry in reviews):
+        refuse(
+            "a review in the record has no read, and a release keeps reviews by when they were read"
+        )
     first = min((entry["read"] for _, entry in reviews if entry.get("book") == book), default=None)
     if run.returncode or first is None:
         refuse(f"no review in the record reads the head's book/ tree {book}")

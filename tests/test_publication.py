@@ -302,12 +302,15 @@ class PublicationInputs(edition.Edition):
                 self.assertGreaterEqual(found[0]["page"], back)
 
     def test_portable_publication_inputs(self):
+        # Bytes, not text: a figure or a font is an input like any other, and a decode error
+        # would report an encoding where the rule asks about a host path.
         roots = [ROOT / n for n in ("book", "publication", "diagrams", "exercises")]
         for root in roots:
             for path in root.rglob("*"):
                 if path.is_file():
-                    text = path.read_text()
-                    self.assertNotRegex(text, r"/Users/[^/]+/|/private/tmp/", str(path))
+                    self.assertNotRegex(
+                        path.read_bytes(), rb"/Users/[^/]+/|/private/tmp/", str(path)
+                    )
 
     def test_chapters_follow_the_declared_parts(self):
         # The parts in `book/manuscript.typ` give the reading order, and the order the numbers
