@@ -30,9 +30,17 @@ repair round over both, and because a text change reopens the acceptance records
   repository's 500, and the check for the new cleanup would have taken it past. The ruler is the one exercise that calls
   a model, so it is the part that can be held apart without splitting the case contracts the practice pack ships; the
   pack keeps that file, and its note counts the checks the file now holds.
-- **The book is repaired where the evidence is at hand.** Each edited sentence names the record it follows — a run
-  record, the book's own tables, or a chapter that states the same fact — and a sentence whose point is already made is
-  cut rather than shortened in place.
+- **The book's scope is the fifteen items the evidence names (2026-12-15).** The decision is the owner's, relayed to
+  this session by the session 「重新思考工作」; this session did not hear it from the owner directly. The reason given:
+  two reading rounds and the release's 51-page sample already cover the book, and no defect list supports a third full
+  read. The fifteen are the four the release sample counted, the seven the exercise run found, and four premises or
+  version statements. Task 5.2 closes on what was checked rather than edited (the reference-call space is the layout's
+  own separation), and 5.3 stands.
+- **The book's fifteen items are edited where the evidence is, and that is presently the release lane.** Its working
+  tree already holds fixes for the sample's four counted errors and a set of wording repairs; the two lanes therefore
+  touch the same files, and one of them must land first. This Change's repository repairs do not depend on that choice,
+  so the Change is left ready to prove and land without the book edits, and task 5.1 keeps the disposition open until
+  the reconciliation is made.
 
 ## Risks / Trade-offs
 
