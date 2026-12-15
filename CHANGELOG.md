@@ -27,6 +27,8 @@ itself claim editorial acceptance.
   prerequisite it assumes, the command or step that produces the result it prints, the wording it asks the reader to
   write printed verbatim, and a block that leaves the state its printed output depends on
   (`openspec/changes/archive/2026-12-14-exercise-run-fixes/`).
+- Twelve passages the error-rate sample's readers flagged as risking a misreading are reworded, and a table or figure
+  reference is no longer parted from its number across a line.
 
 ### Fixed
 
@@ -42,6 +44,10 @@ itself claim editorial acceptance.
 - The passages two independent readings of 2026-12-15 found against the book's evidence, or long-winded where one
   sentence would do, were rewritten in chapters 9-13 and 18 and in the tool map;
   `publication/acceptance/reviews.toml` states how many points each reading settled and declined.
+- The four errors the edition's error-rate sample counted: two faults in the model chapter — a promise that the
+  end-of-chapter run shows a local model's memory use, which the book's own figure says the number need not equal, and
+  a passive whose agent was a list — and two sentences that carried two colons each. The sample is a model's
+  self-test, not a publisher's check; its pages, characters and rate are in the Change's design.
 
 ## [1.0.0] - 2026-12-14
 

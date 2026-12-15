@@ -551,7 +551,7 @@
   let opening(at) = query(selector(<chapter-navigation>).before(at)).last()
   let home = opening(marked.first().location())
   let named = if place and home.location() != opening(here()).location() { chapter-name(chapter-label(home)) }
-  let number = link(tag)[#(named)表 #table-number.at(tag).first()]
+  let number = link(tag)[#(named)表~#table-number.at(tag).first()]
   if row == none { return number }
   let cells = query(selector(table).after(tag)).first().children
     .map(c => if c.func() == table.header { c.children } else { (c,) }).flatten()
@@ -569,7 +569,7 @@
   let opening(at) = query(selector(<chapter-navigation>).before(at)).last()
   let home = opening(marked.first().location())
   let named = if place and home.location() != opening(here()).location() { chapter-name(chapter-label(home)) }
-  link(tag)[#(named)图 #counter(figure.where(kind: image)).at(tag).first()]
+  link(tag)[#(named)图~#counter(figure.where(kind: image)).at(tag).first()]
 }
 // The index: each entry once, in the order of the sort key declared for it (Hanyu Pinyin with tone numbers for a
 // Chinese entry, the name for a Latin one), under the initial letter of its key, with the pages of its marks, each page
