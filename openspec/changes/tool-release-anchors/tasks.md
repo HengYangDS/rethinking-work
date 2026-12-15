@@ -9,5 +9,5 @@
 ## 2. Ceiling, records and proof
 
 - [x] 2.1 The build stays at no more than 200 pages with no chapter's first page moved; done when the build reports no layout warning, the page count is 200 or fewer, and the page diagnostics show the chapter openings the 1.0.0 release PDF has. Evidence: `build/evidence/lane-merge-20261215/chapter-openings-81ed5ac.txt`, `build-81ed5ac.log` (200 pages, no warning).
-- [ ] 2.2 The merged book tree's records are in `publication/acceptance/reviews.toml`; done when `tests/test_acceptance.py` accepts a commands record and a reading record keyed to that tree.
+- [x] 2.2 The merged book tree's records are in `publication/acceptance/reviews.toml`; done when `tests/test_acceptance.py` accepts a commands record and a reading record keyed to that tree. Evidence: `book/` 58ccb73b at d1e49cf, read 2026-12-15T18:23:33+08:00; `tests/test_acceptance.py` 8 passed.
 - [ ] 2.3 The full proof passes on the merged head; done when the proof reports pass.
