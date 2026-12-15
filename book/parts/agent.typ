@@ -115,7 +115,7 @@ Clients
 aigw use claude example/claude-haiku-5-5 --dry-run
 ```
 
-输出如下，有删节，只留 `Client files` 一节的两行；上面还有摘要：宿主、模型、辅助模型、协议和地址。
+输出有删节，只留 `Client files` 两行；上面还有摘要：宿主、模型、辅助模型、协议和地址。
 
 ```
   Claude ~/.claude/settings.json  project
@@ -124,7 +124,7 @@ aigw use claude example/claude-haiku-5-5 --dry-run
 
 先核对它要改写哪个文件：这里是 `~/.claude/settings.json`，行末的 `project` 是对这个文件做的动作；第二行说明这一次什么也没有写入。凭据还没保存时，输出中还有 `Token` 和 `Credential reader` 两处要核对。改错了，先运行 `aigw config rollback --dry-run`，看它要点名恢复哪些文件：它恢复整份配置，取最近一次完整校验过的快照，没有快照时取上一份备份；只撤上一份改动，用 `--last-change`。
 
-要查看 `client` 这一级检查在 Claude Code 里实际查了什么，给 `aigw check claude` 加上 `--depth client` 与 `--json` 两项再运行（可能消耗额度），看输出里的 `session.scope`；不带 `--json` 印出的是普通文字，没有这个标签。
+要查看 `client` 这一级实际查了什么，给 `aigw check claude` 加上 `--depth client` 与 `--json` 两项再运行（可能消耗额度），看 `session.scope`；不带 `--json` 时只有普通文字，没有这个标签。
 
 最后看本机的模型：`ollama list` 列出已下载的，`ollama ps` 列出已载入的：
 
