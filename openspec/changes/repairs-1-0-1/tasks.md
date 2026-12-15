@@ -31,7 +31,7 @@ owns the 1.0.1 book and its pages; this Change ends with `dev` carrying the repa
 
 ## 5. The book
 
-- [x] 5.2 The typography the gates do not hold is corrected where it is wrong. The space after a reference call is not
-      wrong: read against the built 1.0.1 PDF, `附录 D 有` and `Ollama 就是` print one space, which is the separation the
-      layout sets between Chinese and Latin. The repeated blank lines were collapsed in `book/parts/growth.typ` and
-      `book/parts/model.typ` (33d107a).
+- [x] 5.2 The typography the gates do not hold is corrected where it is wrong. Nothing is wrong: read against the
+      built 1.0.1 PDF, `附录 D 有` and `Ollama 就是` print one space, which is the separation the layout sets between
+      Chinese and Latin, and the repeated blank lines in `book/parts/growth.typ` and `book/parts/model.typ` are runs
+      of empty lines that Typst folds, so they change no output and stay as they are.
