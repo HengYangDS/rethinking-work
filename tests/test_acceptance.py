@@ -78,9 +78,10 @@ def head_python_line():
     return tomllib.loads(declared)["tools"]["python"]
 
 
-def releases():
-    """The release tags, newest first: names `v<major>.<minor>.<patch>` that carry a signature, with
-    the time each was made. The CIs fetch every tag (`GIT_FETCH_EXTRA_FLAGS` on GitLab)."""
+def release_tags():
+    """Every tag named like a release, newest first: its tag date (None for a tag that carries
+    none) and whether it carries a signature. The CIs fetch every tag (`GIT_FETCH_EXTRA_FLAGS`
+    on GitLab)."""
     signed = "%(if)%(contents:signature)%(then)signed%(else)unsigned%(end)"
     tags = git(
         "for-each-ref",
@@ -92,9 +93,24 @@ def releases():
     found = []
     for line in filter(None, tags):
         made, name, state = line.rsplit(" ", 2)
-        if made and state == "signed" and re.fullmatch(r"v\d+\.\d+\.\d+", name):
-            found.append((int(made), name))
+        if re.fullmatch(r"v\d+\.\d+\.\d+", name):
+            found.append((int(made) if made else None, name, state))
     return found
+
+
+def releases():
+    """The tags that are releases: the ones that carry a signature and a tag date."""
+    return [(made, name) for made, name, state in release_tags() if made and state == "signed"]
+
+
+def unreadable_releases():
+    """Release-named tags no check can read as a release. Skipping one would let a head pass
+    against an older release's baseline, so the check that reads the baseline names it."""
+    return [
+        f"{name} ({'no signature' if state != 'signed' else 'no tag date'})"
+        for made, name, state in release_tags()
+        if not made or state != "signed"
+    ]
 
 
 def last_release(read, tags):
@@ -178,6 +194,11 @@ class RecordedReviews(unittest.TestCase):
             review["blocks_against"], names, "not a release in this clone; fetch the tags"
         )
         self.assertEqual(review["blocks_against"], last_release(review["read"], tags))
+
+    def test_every_release_tag_carries_a_signature_and_a_date(self):
+        # A lightness or unsigned tag named like a release is invisible to `releases()`, so a head
+        # recording it as its baseline would silently pass against an older release's.
+        self.assertEqual(unreadable_releases(), [], "release-named tags no check can read")
 
     def test_the_head_has_a_reading_of_its_text(self):
         covered = [
