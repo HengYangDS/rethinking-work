@@ -174,14 +174,14 @@ hermes cron create "30 7 * * 1-5" --name check-output --no-agent \
   --script check-output.sh --deliver local
 ```
 
-输出的第一行是 `Created job: 60a058afaf63`，下面用 `<编号>` 代替它。不必等到预定的时刻，用 `hermes cron run <编号>` 让它现在就运行，再看送达的内容（`cat ~/.hermes/cron/output/<编号>/*.md`）：
+输出的第一行是 `Created job: 418c8ad5cc0b`；下面命令和路径里的 `<编号>` 都指它。不必等到预定的时刻，用 `hermes cron run <编号>` 让它现在就运行，再看送达的内容（`cat ~/.hermes/cron/output/<编号>/*.md`）：
 
 ```
   Ran now: succeeded.
-no output 2026-11-18
+no output 2026-12-14
 ```
 
-这一次记为成功：脚本的退出码是 0。脚本没有写 `exit` 时，退出码取自最后一条命令——`test` 不成立，其后的 `echo` 成功了。保留脚本末尾的 `f=` 那一行，把最后一行换成下面第一行，其下再加一行，没有产出就以 1 退出：
+这一次记为成功：脚本的退出码是 0。脚本没有写 `exit` 时，退出码取自最后一条命令——`test` 不成立，其后的 `echo` 成功了。保留脚本里 `f=` 那一行，把最后一行换成下面第一行，其下再加一行，没有产出就以 1 退出：
 
 ```sh
 test -s "$f" || { echo "no output $(date +%F)"; exit 1; }
@@ -197,7 +197,7 @@ ab75b67c…  failed     delivery=nothing sent  job=418c8ad5cc0b  source=direct  
 cc112eff…  completed  delivery=nothing sent  job=418c8ad5cc0b  source=direct  2026-12-14T22:12:48.324545+08:00
 ```
 
-第三次送达的是 `ok` 加日期。列表自下而上：第一次没有产出却记为完成，第二次记为失败并附上脚本的标准输出，第三次有了产出才完成。`delivery=` 一栏说明消息去了哪里：`--deliver local` 不往外发，只写进本机的文件，所以是 `nothing sent`。试完用 `hermes cron remove <编号>` 删掉这项任务。
+第三次送达的是 `ok` 加日期。列表自下而上：第一次没有产出却记为完成，第二次记为失败，下一行写明 `Script exited with code 1`，第三次有了产出才完成。`delivery=` 一栏说明消息去了哪里：`--deliver local` 不往外发，只写进本机的文件，所以是 `nothing sent`。试完用 `hermes cron remove <编号>` 删掉这项任务。
 
 #closing[
 做完一个长任务，靠的是随时记下做到了哪里，定期对照开头定下的目标。没有等到回报，不等于操作已经停止；应有产出而没有时，要有人知道。
