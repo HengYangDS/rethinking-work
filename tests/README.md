@@ -95,12 +95,6 @@ itself because it ships alone in the practice pack.
 Passing these known cases demonstrates repeatability of the teaching examples,
 not independent reader learning, production root cause or investment validity.
 
-[test_model_ruler.py](test_model_ruler.py) holds the one template that calls a
-model: its three tasks' known queries, the query inside an answer, the tables a
-returned query may see, and a stand-in host on PATH wherever a call is needed,
-so no case reaches a real model or spends money. It is a module of its own
-because the exercises file had reached the repository's ceiling on module size.
-
 ## Standard library only
 
 [test_standard_library.py](test_standard_library.py) reads the imports of every
