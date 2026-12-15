@@ -7,4 +7,4 @@
 
 ## 2. Proof
 
-- [ ] 2.1 The full proof passes on the lane's head; done when the proof reports pass and its behaviour gate ran the whole suite.
+- [x] 2.1 The full proof passes on the lane's head; done when the proof reports pass and its behaviour gate ran the whole suite. Evidence: `build/evidence/check-robustness-20261215/proof-9d13e70.out` — verdict pass at 9d13e70, every gate passing, the behaviour gate exiting 0 in 28.6 s.
