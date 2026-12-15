@@ -42,7 +42,7 @@ itself claim editorial acceptance.
   need a host session or a model call were run on the book's commands, each difference from the book's printed result
   recorded and repaired in the passage that showed it (`openspec/changes/archive/2026-12-14-release-1-0-1-corrections/`).
 - The passages two independent readings of 2026-12-15 found against the book's evidence, or long-winded where one
-  sentence would do, were rewritten in chapters 9-13 and 18 and in the tool map;
+  sentence would do, were rewritten in chapters 9, 11, 12 and 13;
   `publication/acceptance/reviews.toml` states how many points each reading settled and declined.
 - The four errors the edition's error-rate sample counted: two faults in the model chapter — a promise that the
   end-of-chapter run shows a local model's memory use, which the book's own figure says the number need not equal, and
