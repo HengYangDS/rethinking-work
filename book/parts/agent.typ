@@ -81,7 +81,7 @@
 
 模型也可以运行在自己的机器上，Ollama#idx("Ollama") 就是做这件事的工具。要让 Codex 改用本机 Ollama 上的模型，启动时加上 `--oss --local-provider ollama`。好处是数据不出本机，但只限于在本机运行的模型：用 `ollama signin` 登录 `ollama.com` 之后，Ollama 也能使用名称以 `:cloud` 结尾的云端模型，那时数据就离开了本机。
 
-本地运行受内存限制，载入后占用多少，章末“上手”可以看到。上下文也受限：“上手”那个模型按当时的设置载入，长度是 32,768 个 token（token 是模型处理文字时切分出的小片段，见#chapref(<context>)）——这是载入时的设置，不是模型的上限（它支持 262,144，同一台机器上另一个模型可能按 8,192 载入）。Ollama 建议给 Codex 至少 64,000 个，可在设置里或启动服务时用 `OLLAMA_CONTEXT_LENGTH` 调大，占用的内存随之增加。哪些任务放在本地，既要看数据能否外传（#chapref(<boundaries>)），也要看本地的模型是否够用。
+本地运行受内存限制，载入后占多少内存，章末“上手”的 `ollama ps` 给一个数。上下文也受限：“上手”那个模型按当时的设置载入，长度是 32,768 个 token（token 是模型处理文字时切分出的小片段，见#chapref(<context>)）——这是载入时的设置，不是模型的上限（它支持 262,144，同一台机器上另一个模型可能按 8,192 载入）。Ollama 建议给 Codex 至少 64,000 个，可在设置里或启动服务时用 `OLLAMA_CONTEXT_LENGTH` 调大，占用的内存随之增加。哪些任务放在本地，既要看数据能否外传（#chapref(<boundaries>)），也要看本地的模型是否够用。
 
 == 整套系统的层次
 模型、宿主、工具这三层之外，整套系统还有几层#idx("智能体系统的各层")，#tabref(<table-layers>)从最底层算起。这一部讲前六层。
@@ -109,7 +109,7 @@ Clients
 
 `Clients` 一节每个宿主一行。模型名后面的 `Configured` 只表示配置已经写好，不表示宿主可用：这个标记在该宿主启用之后才出现，启用用 `aigw client enable <宿主>`。`Qualified` 列出验过的用途和平台。行首的 `!` 标出要处理的一项，末句写明原因或补救办法：上面 Codex 一行是 `Invalid`，配置已经失效，因为 Codex 的程序在给出模型表之后换过。其余几节列出辅助模型、传输和可选诊断，`Next` 给出下一步该运行的命令。再运行 `aigw check`（可能消耗额度）；只查本机、不发请求的是 `aigw check --depth local`。
 
-再预览一次更换：把一个宿主指向另一个模型。`aigw use` 改写宿主的个人设置文件，此后在任何目录中启动的会话都会读到它，所以先加 `--dry-run` 看它要改什么。下面以只为演示而设的服务商 `example` 为例；在你的机器上，把 `example/claude-haiku-5-5` 换成 `aigw model list` 里标着 `Anthropic Messages` 的一个：服务商没有这一协议的地址时，`aigw use` 直接报错，加 `--dry-run` 也一样：
+再预览一次更换：把一个宿主指向另一个模型。`aigw use` 改写宿主的个人设置文件，此后在任何目录中启动的会话都会读到它，所以先加 `--dry-run` 看它要改什么。下面以只为演示而设的服务商 `example` 为例；在你的机器上，把 `example/claude-haiku-5-5` 换成 `aigw model list` 里标着 `Anthropic Messages` 的一个。服务商没有这一协议的地址时，`aigw use` 直接报错，加 `--dry-run` 也一样：
 
 ```sh
 aigw use claude example/claude-haiku-5-5 --dry-run
@@ -126,7 +126,7 @@ aigw use claude example/claude-haiku-5-5 --dry-run
 
 要查看 `client` 这一级实际查了什么，给 `aigw check claude` 加上 `--depth client` 与 `--json` 两项再运行（可能消耗额度），看 `session.scope`；不带 `--json` 时只有普通文字，没有这个标签。
 
-最后看本机的模型：`ollama list` 列出已下载的，`ollama ps` 列出已载入的：
+最后看本机的模型。`ollama list` 列出已下载的，`ollama ps` 列出已载入的：
 
 ```sh
 ollama list

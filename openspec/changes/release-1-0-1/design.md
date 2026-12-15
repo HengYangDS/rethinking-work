@@ -11,8 +11,8 @@ previous release Change is `openspec/changes/archive/2026-12-14-release-1-0-0/`.
 
 **Non-Goals:**
 
-- Any text change: the book tree is `58ccb73b`, the one the commands review and the reading recorded on 2026-12-15
-  cover.
+- Any text change beyond the errors the sample finds and the passages they belong to: the book is the tree the
+  readings of 2026-12-15 cover, with those repairs applied.
 - Re-opening the criteria route or measuring the book again (O302, O303).
 
 ## Decisions
@@ -26,6 +26,17 @@ previous release Change is `openspec/changes/archive/2026-12-14-release-1-0-0/`.
   `release`, the tag's date); after the tag, the tag event's build is compared with it by hash.
 - **Who judges.** The owner reads the result and is the gate (O305, O306); the commands review is mechanical, and
   the record states what it read — this head's is text-only, `pdf = "none"`.
+
+## The sample of this head
+
+`tools/sample.py draw` on the release PDF of `f5d8f8e` (200 pages, A4): **51 pages, 45 to 95, 100,878 layout
+characters**, the first page drawn from the commit hash; the 1.0.0 sample read pages 107-157, so this run does not
+reuse them and reads pages this body has not carried before. Five readers read ten pages each from the PDF's images and
+the sources of the same commit; the session judged every item, and recorded the counted ones in `errors.tsv`. Result:
+**four errors, 4.2 points, 0.42 per 10,000 (pass, the bar allows 10.09)**; `build/evidence/release-1-0-1/sample/`.
+Every counted error is repaired with the passages its kind belongs to, and the rebuilt PDF is checked at those places.
+The readers are one model family and the session judges them: the sample is a model's self-test, and the release notes
+say so.
 
 ## Risks / Trade-offs
 
