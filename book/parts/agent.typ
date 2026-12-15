@@ -107,7 +107,7 @@ Clients
   ! Codex              <服务商>/gpt-6.2-sol-cdx · Invalid · Codex's program changed after it produced Codex's model table
 ```
 
-`Clients` 一节每个宿主一行。模型名后面的 `Configured` 只表示配置已经写好，不表示宿主可用：该宿主启用之后才出现，启用用 `aigw client enable <宿主>`。`Qualified` 列出验过的用途和平台。行首的 `!` 标出要处理的一项，末句写明原因或补救办法：上面 Codex 一行是 `Invalid`，配置已经失效，因为 Codex 在给出模型表之后换了程序。其余几节列出辅助模型、传输和可选诊断，`Next` 给出下一步该运行的命令。再运行一次 `aigw check`（可能消耗额度）；只查本机、不发请求的是 `aigw check --depth local`。
+`Clients` 一节每个宿主一行。模型名后面的 `Configured` 只表示配置已经写好，不表示宿主可用：该宿主启用之后才出现，启用用 `aigw client enable <宿主>`。`Qualified` 列出验过的用途和平台。行首的 `!` 标出要处理的一项，末句写明原因或补救办法：上面 Codex 一行是 `Invalid`，配置已经失效，因为 Codex 的程序在给出模型表之后换过。其余几节列出辅助模型、传输和可选诊断，`Next` 给出下一步该运行的命令。再运行一次 `aigw check`（可能消耗额度）；只查本机、不发请求的是 `aigw check --depth local`。
 
 再预览一次更换：把一个宿主指向另一个模型。`aigw use` 改写宿主的个人设置文件，此后在任何目录中启动的会话都会读到它，所以先加 `--dry-run` 看它要改什么。下面以只为演示而设的服务商 `example` 为例；在你的机器上，把 `example/claude-haiku-5-5` 换成 `aigw model list` 里标着 `Anthropic Messages` 的一个：服务商没有这一协议的地址时，`aigw use` 直接报错，加 `--dry-run` 也一样：
 
