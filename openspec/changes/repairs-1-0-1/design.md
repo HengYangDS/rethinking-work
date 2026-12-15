@@ -47,3 +47,12 @@ repair round over both, and because a text change reopens the acceptance records
 - A stricter tag check can fail a head whose release tag was made unsigned; that is the defect it is meant to name, and
   the repair is to re-tag.
 - Book edits move pages; the ceiling and the page-end rule are re-measured after the last edit, not per edit.
+
+## The book's fifteen items moved to the release Change
+
+The owner narrowed the book's part to fifteen evidenced items on 2026-12-15. That work went to `release-1-0-1`, which
+already carried the 1.0.1 book, because one artifact has one owner: its task 3.1 and its design's table name each of
+the fifteen and where the head stands. Tasks 5.1 and 5.3 were removed here with that move; 5.2 stays, because the blank
+lines it collapsed in `33d107a` are this change's own. Checked against the book of `20261215-release-1-0-1` at
+`e085c19`, seven of the fifteen were already repaired by `a00026e` on 2026-12-14, because the exercise run read a copy
+that predated it; the premises were already stated; the four sampled errors are that lane's.
