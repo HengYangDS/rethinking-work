@@ -82,3 +82,8 @@ Each entry of the review record SHALL hold exactly the fields its kind declares;
 
 - **WHEN** an entry of the review record holds a field its kind does not declare, such as the path of its findings or a point in the reviewer's words
 - **THEN** a check fails and names the entry, because the record carries the review's facts, not its text.
+
+#### Scenario: A review has no time of reading
+
+- **WHEN** a review in the record carries no time of reading and the writer records a release
+- **THEN** the writer refuses, prints that a review has no time of reading, exits with code 2 and writes nothing, because the reviews a release keeps are bounded by the earliest review read for the head's `book/` tree.
