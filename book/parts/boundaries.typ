@@ -41,7 +41,7 @@ Codex 把“能触及什么”和“何时询问人”拆成两个选项。`--sa
 初次使用时，最好选询问频繁的 `default`，便于看清智能体每一步在做什么。命令中未指定档位，初始档位取决于启动方式、版本和个人设置文件 `~/.claude/settings.json` 中的 `permissions.defaultMode`（#chapref(<first>)），所以启动时应明确指定。
 
 == 沙箱
-档位和清单都由宿主执行。另有一层由操作系统执行，就是沙箱#idx("沙箱")：在沙箱里运行的命令，要写入允许范围以外的文件，或者建立不允许的网络连接，系统都会拒绝，与模型怎样判断无关。按章末“上手”中试验所用的设置，Codex 在 `read-only` 模式下，当前工作目录、`/tmp` 和主目录都写不进，联网被拒绝；在 `workspace-write` 模式下，当前工作目录和 `/tmp` 可写，主目录中工作目录以外的部分不可写，联网默认被拒绝，设了 `sandbox_workspace_write.network_access` 才允许联网。要另外允许写入某个目录，用 `--add-dir` 加上。Claude Code 的沙箱在会话中用 `/sandbox` 查看和开启，也可以在设置文件中把 `sandbox.enabled` 设为 `true`。
+档位和清单都由宿主执行。另有一层由操作系统执行，就是沙箱#idx("沙箱")：在沙箱里运行的命令，要写入允许范围以外的文件，或者建立不允许的网络连接，系统都会拒绝，与模型怎样判断无关。按章末“上手”中试验所用的设置，Codex 在 `read-only` 模式下，当前工作目录、`/tmp` 和主目录都写不进，联网被拒绝；在 `workspace-write` 模式下，当前工作目录和 `/tmp` 可写，主目录中工作目录以外的部分不可写，联网默认被拒绝，设了 `sandbox_workspace_write.network_access` 才允许联网。要另外允许写入某个目录，在启动 Codex 时加 `--add-dir`。Claude Code 的沙箱在会话中用 `/sandbox` 查看和开启，也可以在设置文件中把 `sandbox.enabled` 设为 `true`。
 
 沙箱可靠，是因为在它里面运行的命令本身越不出范围。但宿主可以留一个出口：沙箱拒绝一条命令之后，智能体请求到沙箱外重新运行，人一旦同意，命令就在沙箱外运行。Codex 在 `on-request` 下由模型决定何时提出这类请求，`never` 下则从不提出；Claude Code 的命令工具也带有一个请求在沙箱外运行的参数。要让沙箱真正起约束作用，就要关闭这条出口，或者对这类请求一律不同意。不在沙箱里运行的途径，比如 Claude Code 自带的写文件工具和接入的 MCP 服务，沙箱管不到，要另用放行清单或钩子把守。难以撤回的操作较多时，首先靠沙箱，其次才靠档位。
 
@@ -123,7 +123,7 @@ codex sandbox -c 'sandbox_mode="workspace-write"' \
   -c 'sandbox_workspace_write.network_access=false' -- sh probe.sh
 ```
 
-两种模式的输出与上文“沙箱”一节一致：`read-only` 下四行都是“被拒”；`workspace-write` 下前两行是“可写”，后两行是“被拒”（主目录在 `/tmp` 之下时，第三行也显示“可写”，`/tmp` 属这种模式的可写范围；这一行测的是主目录在 `/Users` 之下的情形）。联网那一行由 `sandbox_workspace_write.network_access` 决定：默认 `false` 显示“被拒”，在 `-c` 里设成 `true` 显示“可通”。第二条命令在 `-c` 里写明 `false`，不随 `~/.codex/config.toml` 的设置而变；在沙箱外单独运行联网那一行，结果是“可通”，可见拒绝来自沙箱。`codex sandbox` 的沙箱模式也不受 `~/.codex/config.toml` 里 `sandbox_mode` 的影响，只认命令行上用 `-c` 给出的，所以这里用 `-c` 指定。试完删除留下的文件：
+两种模式的输出与上文“沙箱”一节一致：`read-only` 下四行都是“被拒”；`workspace-write` 下前两行是“可写”，后两行是“被拒”（主目录在 `/tmp` 之下时，第三行也显示“可写”，`/tmp` 属这种模式的可写范围；这一行测的是主目录在 `/Users` 之下的情形）。联网那一行由 `sandbox_workspace_write.network_access` 决定：默认 `false` 显示“被拒”，在 `-c` 里设成 `true` 显示“可通”。第二条命令在 `-c` 里写明 `false`，不随 `~/.codex/config.toml` 的设置而变；在沙箱外单独运行联网那一行，结果是“可通”，可见拒绝来自沙箱。`codex sandbox` 的沙箱模式不受 `~/.codex/config.toml` 里 `sandbox_mode` 的影响，在命令行上指定；这里用 `-c` 给出（另有 `--profile` 等选项，新版帮助已把 `-c` 标为弃用）。试完删除留下的文件：
 
 ```sh
 cd /tmp && rm -rf /tmp/sandbox-probe /tmp/probe-b
