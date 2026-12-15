@@ -26,10 +26,12 @@ repair round over both, and because a text change reopens the acceptance records
   refused by name, as `report_ledger` already refuses it.
 - **Cleanup names the archive of the version being built.** A release's archive is rebuilt from its tag; an earlier
   release's archive is not this run's to delete.
-- **The model ruler's cases move to a module of their own.** `tests/test_exercises.py` stood at 496 effective lines of the
-  repository's 500, and the check for the new cleanup would have taken it past. The ruler is the one exercise that calls
-  a model, so it is the part that can be held apart without splitting the case contracts the practice pack ships; the
-  pack keeps that file, and its note counts the checks the file now holds.
+- **The model ruler's fix rides the release Change.** Its four lines clear the previous run's kept queries, and its
+  check moves the ruler's cases to a module of their own, because `tests/test_exercises.py` stood at 496 effective lines
+  of the repository's 500. Both stay together and land in `release-1-0-1`, not here: `tests/test_acceptance.py` asks for
+  a `[[commands]]` record whose book, exercises and notes trees match the head, so any change under `exercises/` owes a
+  commands review, and that Change records one for 1.0.1's final trees. A second review for four lines is the cost this
+  avoids; `dev` keeps the stale-query defect only until that lane lands, which is this release's next step.
 - **The book's scope is the fifteen items the evidence names (2026-12-15).** The decision is the owner's, relayed to
   this session by the session 「重新思考工作」; this session did not hear it from the owner directly. The reason given:
   two reading rounds and the release's 51-page sample already cover the book, and no defect list supports a third full

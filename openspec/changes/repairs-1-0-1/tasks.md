@@ -1,7 +1,8 @@
 # Tasks
 
-Scope: the six defects the audit found. The fifteen book items went to the release Change `release-1-0-1`, which
-owns the 1.0.1 book and its pages; this Change ends with `dev` carrying the repairs and the gates green.
+Scope: the five defects the audit found that stay here. The model ruler's stale-query fix rides
+`release-1-0-1` (the design says why), as do the fifteen book items, because that Change owns the 1.0.1 book, its pages
+and the commands review of its final trees; this Change ends with `dev` carrying the repairs and the gates green.
 
 ## 1. Acceptance tags
 
@@ -21,8 +22,9 @@ owns the 1.0.1 book and its pages; this Change ends with `dev` carrying the repa
 
 ## 3. Exercise tooling
 
-- [x] 3.1 `model_ruler --ask` clears the previous run's kept queries before writing the new ones; done when a second run
-      leaves only its own `runs/*.sql`.
+The ruler's fix is not here. `publication/acceptance/reviews.toml` records a commands review per tree, so a change
+under `exercises/` owes one, and `release-1-0-1` records one for 1.0.1's final trees; the fix and its check land
+there. This Change leaves `exercises/` exactly as `dev` has it.
 
 ## 4. Edition archive
 
