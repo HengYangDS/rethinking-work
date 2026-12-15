@@ -1,6 +1,6 @@
 // Task, action, tool result, correction and stopping: the loop runs down the middle, its exits to the left.
 #import "/publication/layout/figures.typ": figure-diagram, figure-node as n, figure-edge as e, figure-label as l
-#let w = 26mm
+#let w = 30mm
 #let body = figure-diagram(spacing: (22mm, 6mm),
   n((1, 0), <h>, [人定目标], width: w),
   n((0, 1), <end>, [运行结束], width: w, quiet: true),
