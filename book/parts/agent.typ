@@ -91,9 +91,9 @@
 每一层都有许多产品，名称更替很快；认识新工具，先问它在哪一层、解决什么问题，名称再变也不至于无所适从（工具各属哪一层见#chapref(<toolmap>)）。人和宿主的分工也在变：宿主已能派出帮手（#chapref(<orchestrate>)）、保存和接续会话（#chapref(<first>)）；人还要照看什么，取决于它实际接过了什么。
 
 == 上手
-下面在自己的机器上查看每个宿主接入了哪个模型，再预览一次更换。AIGW 是配置工具，改写宿主自己的设置文件；凭据#idx("凭据")存放在系统钥匙串里，不写进设置文件。机器上要装有 AIGW，并已用 `aigw setup` 配置过；只装未配时，第一条命令输出 `Not configured`。最后一步要装有 Ollama。
+下面查看每个宿主接入了哪个模型，再预览一次更换。AIGW 是配置工具，改写宿主的设置文件；凭据#idx("凭据")存放在系统钥匙串里，不写进设置文件。机器上要装有 AIGW，并已用 `aigw setup` 配置过；只装未配时，第一条命令输出 `Not configured`。最后一步要装有 Ollama。
 
-先看每个宿主当前接入的模型，下面是一次运行的输出（有删节，服务商的名称以 `<服务商>` 代替）：
+先看每个宿主当前接入的模型；下面是一次运行的输出（有删节，服务商名称以 `<服务商>` 代替）：
 
 ```sh
 aigw status
@@ -107,7 +107,7 @@ Clients
   ! Codex              <服务商>/gpt-6.2-sol-cdx · Invalid · Codex's program changed after it produced Codex's model table
 ```
 
-`Clients` 一节每个宿主一行。模型名后面的 `Configured` 只表示配置已经写好，不表示宿主能正常使用：该宿主启用之后才出现这个标记，启用用 `aigw client enable <宿主>`。`Qualified` 列出该宿主验过的用途和平台。行首的 `!` 标出需要处理的一项，末句写明原因或补救办法：上面 Codex 一行是 `Invalid`，表示这份配置已经失效，因为 Codex 的程序在给出模型表之后换过。其余几节列出辅助模型、传输和可选诊断，`Next` 给出下一步该运行的命令。再运行一次 `aigw check`（可能消耗额度）；只查本机、不发请求的是 `aigw check --depth local`。
+`Clients` 一节每个宿主一行。模型名后面的 `Configured` 只表示配置已经写好，不表示宿主可用：该宿主启用之后才出现，启用用 `aigw client enable <宿主>`。`Qualified` 列出验过的用途和平台。行首的 `!` 标出要处理的一项，末句写明原因或补救办法：上面 Codex 一行是 `Invalid`，配置已经失效，因为 Codex 在给出模型表之后换了程序。其余几节列出辅助模型、传输和可选诊断，`Next` 给出下一步该运行的命令。再运行一次 `aigw check`（可能消耗额度）；只查本机、不发请求的是 `aigw check --depth local`。
 
 再预览一次更换：把一个宿主指向另一个模型。`aigw use` 改写宿主的个人设置文件，此后在任何目录中启动的会话都会读到它，所以先加 `--dry-run` 看它要改什么。下面以只为演示而设的服务商 `example` 为例；在你的机器上，把 `example/claude-haiku-5-5` 换成 `aigw model list` 里标着 `Anthropic Messages` 的一个：服务商没有这一协议的地址时，`aigw use` 直接报错，加 `--dry-run` 也一样：
 
