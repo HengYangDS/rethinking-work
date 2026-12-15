@@ -14,6 +14,35 @@ itself claim editorial acceptance.
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-15
+
+### Changed
+
+- The passages that quote a tool follow the releases the host ran on 2026-12-14: the tool map's version cells and
+  header, the `aigw status` excerpt of AIGW 0.18.2 with the paragraph that reads its marks, the boundaries chapter's
+  account of Codex's network row in `workspace-write`, and the `hermes cron runs` block, which quotes a run of that
+  day. The map's header names the day the versions were read, and the runs' records name each case's versions
+  (`openspec/changes/archive/2026-12-15-tool-release-anchors/`).
+- `openspec/specs/reader-exercises/spec.md` states one requirement for a hands-on instruction: it gives the
+  prerequisite it assumes, the command or step that produces the result it prints, the wording it asks the reader to
+  write printed verbatim, and a block that leaves the state its printed output depends on
+  (`openspec/changes/archive/2026-12-14-exercise-run-fixes/`).
+
+### Fixed
+
+- The seven places a reader run found where the printed text could not give the printed result: the condition that
+  hides `AGENTS.md` from a session started inside the home directory, the command that opens the compaction summary,
+  the credential sentence the scanner judges safe, the hook's disabled state, the command that shows what
+  `work/export.py` became, the database block's second run, and the models a host can use
+  (`openspec/changes/archive/2026-12-14-exercise-run-fixes/`).
+- The corrections the same run's remaining steps owed: the saved provider token is named as the prerequisite of the
+  host's `aigw status` row, the host's memory figures are qualified by quantization, and the twenty-three steps that
+  need a host session or a model call were run again, each difference from the book's printed result recorded and
+  repaired in the passage that showed it (`openspec/changes/archive/2026-12-14-release-1-0-1-corrections/`).
+- The passages two independent readings of 2026-12-15 found against the book's evidence, or long-winded where a
+  sentence could say it once, were rewritten across chapters 1, 2, 5-9 and 12-13; the points declined are recorded
+  with their reasons in `publication/acceptance/reviews.toml`.
+
 ## [1.0.0] - 2026-12-14
 
 ### Added
