@@ -1,7 +1,7 @@
 # Tasks
 
-Scope: the six defects the audit found, and the fifteen book items named in 5.1. The release, its tag and its pages
-belong to the release Change; this Change ends with `dev` carrying the repairs and the gates green.
+Scope: the six defects the audit found. The fifteen book items went to the release Change `release-1-0-1`, which
+owns the 1.0.1 book and its pages; this Change ends with `dev` carrying the repairs and the gates green.
 
 ## 1. Acceptance tags
 
@@ -31,14 +31,7 @@ belong to the release Change; this Change ends with `dev` carrying the repairs a
 
 ## 5. The book
 
-- [ ] 5.1 The fifteen items the evidence names are each handled, repaired or kept with its reason in the change's
-      design: the four the release sample counted (its `sample/errors.tsv`, AW1, AW2, AW3, CW1), the seven the exercise
-      run of 2026-12-14 found (its `findings.md`, the table 「书要改（7）」), and the four premises or version statements
-      (items 8-11 of the same file). Two of the last four are environment or version differences rather than errors, so
-      their handling is a sentence or a recorded reason, not an edit.
 - [x] 5.2 The typography the gates do not hold is corrected where it is wrong. The space after a reference call is not
       wrong: read against the built 1.0.1 PDF, `附录 D 有` and `Ollama 就是` print one space, which is the separation the
       layout sets between Chinese and Latin. The repeated blank lines were collapsed in `book/parts/growth.typ` and
       `book/parts/model.typ` (33d107a).
-- [ ] 5.3 The book stays within its page ceiling and every chapter's first page keeps its place; done when the page
-      report and the layout tests pass on the head.
