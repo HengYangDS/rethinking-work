@@ -180,6 +180,21 @@ class RecordWriter(unittest.TestCase):
         self.assertEqual(refused.returncode, 2, refused.stderr)
         self.assertEqual(self.record.read_text(), before)
 
+    def test_a_record_review_without_a_read_is_refused(self):
+        self.record.write_text(
+            HEADER
+            + "\n"
+            + entry("reading", book=self.book, subject="ddddddd", settled=0, declined=0)
+            + "\n"
+        )
+        before = self.record.read_text()
+        reading = entry(
+            "release", version="1.2.3", read="2026-04-01T00:00:00+08:00", settled=0, declined=0
+        )
+        refused = self.run_writer("release", reading)
+        self.assertEqual(refused.returncode, 2, refused.stderr)
+        self.assertEqual(self.record.read_text(), before)
+
 
 if __name__ == "__main__":
     unittest.main()
