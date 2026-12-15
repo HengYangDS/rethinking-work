@@ -1,0 +1,13 @@
+# Tasks
+
+## 1. One text for each of the four passages
+
+- [ ] 1.1 Chapter 9's 上手: keep the AIGW 0.18 excerpt with the paragraph that reads its marks, and `dev`'s later sentences on rollback, `check --depth client` and the two Ollama figures; done when `book/parts/agent.typ` holds one text and every sentence under the excerpt names something `aigw status` of AIGW 0.18.2 prints or a command the passage gives.
+- [ ] 1.2 The tool map's cells and header, the Codex network sentence with its probe paragraph, and the `hermes cron runs` block survive the merge; done when each cell names the release the host reports, the header dates the check, and the block's ids and times are the run kept in `build/evidence/release-1-0-1/probes/`.
+- [ ] 1.3 Read the changed pages again as one text, by a reader who did not write them; done when every sentence the reading finds against its evidence is repaired, or recorded in the reading's notes with the reason it stands.
+
+## 2. Ceiling, records and proof
+
+- [ ] 2.1 The build stays at no more than 200 pages with no chapter's first page moved; done when the build reports no layout warning, the page count is 200 or fewer, and the page diagnostics show the chapter openings the 1.0.0 release PDF has.
+- [ ] 2.2 The merged book tree's records are in `publication/acceptance/reviews.toml`; done when `tests/test_acceptance.py` accepts a commands record and a reading record keyed to that tree.
+- [ ] 2.3 The full proof passes on the merged head; done when the proof reports pass.
