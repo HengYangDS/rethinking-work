@@ -1,4 +1,5 @@
-"""Hold README.md's reader section, and CITATION.cff, to the declarations they repeat.
+"""Hold README.md's reader section and CITATION.cff to the declarations they repeat, and
+CHANGELOG.md's citations to what a clone holds.
 
 README.md's first section is the reader's: the book's title and author, where the latest edition is
 downloaded, how an error is reported, how the book is cited, where the exercises, the conditions of
@@ -21,9 +22,11 @@ CITATION.cff is the citation GitHub offers beside the front page. The `citation`
 names; this test holds the committed file to what the task writes now, so a release or a changed
 declaration that leaves it behind fails here.
 
-CHANGELOG.md cites Changes a reader can open in a clone: each at a tracked path, or at the archive
-path of a Change this tree still holds active; and it cites no record under `build/evidence/`, which
-a clone does not hold. A file an older entry names and a later change removed is history, not
+A citation in CHANGELOG.md is an inline code span that begins with `openspec/changes/` or
+`build/evidence/`. Each cited Change is at a tracked path, or is the archive folder of a Change this
+tree still holds active; no citation is under `build/evidence/`, which a clone does not hold. A path
+check cannot tell two archives of one name apart, so a citation of the wrong date passes. A file
+outside `openspec/changes/` that an older entry names and a later change removed is history, not
 checked.
 """
 
@@ -148,7 +151,7 @@ class ReaderSection(unittest.TestCase):
     def test_the_names_are_the_declared_ones(self):
         names = identity()
         section = reader_section()
-        heading, _, rest = section.partition("\n")
+        _, _, rest = section.partition("\n")
         first = rest.strip().split("\n\n", 1)[0]
         self.assertIn(f"《{names['title']}：{names['subtitle']}》", first, "title and subtitle")
         self.assertIn(names["author"], first, "author")
