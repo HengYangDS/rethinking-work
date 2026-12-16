@@ -19,8 +19,6 @@ SOURCE_SELECTION = CASES / "source-selection"
 RECONCILIATION = CASES / "keyed-reconciliation"
 MAPPING = CASES / "effective-date-mapping"
 TWO_SOURCES = CASES / "two-source-differences"
-MODEL_RULER = EXERCISES / "templates" / "eval" / "model_ruler.py"
-QUERIES = MODEL_RULER.parent / "queries"
 
 
 def run(case, *arguments, input=None, env=None):

@@ -41,8 +41,6 @@
 #let open-most = 0.05em
 // The most pages the edition holds, cover and back matter included (owner, 2026-11-22).
 #let page-ceiling = 200
-// The text a piece of content shows, as far as it can be read without layout: enough to see how a
-// paragraph ends.
 // The pieces of some content that carry its text, in order: strings and elements with a `text` field.
 #let text-pieces(c) = {
   if type(c) == str { (c,) }
@@ -53,12 +51,14 @@
   else { () }
 }
 #let joined(pieces) = pieces.map(piece => if type(piece) == str { piece } else { piece.text }).join("") + ""
+// The text a piece of content shows, as far as it can be read without layout: enough to see how a
+// paragraph ends.
 #let plain-text(c) = joined(text-pieces(c))
-// The face of commands and outputs; a paragraph set in it is a line of code.
 // The faces the edition uses, each declared once: the body's Chinese and Latin faces, the sans face of headings,
 // tables and figures, and the code faces. The PDF embeds no other (tests/test_publication.py).
 #let body-faces = (chinese: "Noto Serif CJK SC", latin: "Charis")
 #let sans-face = "Noto Sans CJK SC"
+// The face of commands and outputs; a paragraph set in it is a line of code.
 #let code-face = ("DejaVu Sans Mono", sans-face, "Libertinus Serif")
 #let declared-faces = (body-faces.chinese, body-faces.latin, sans-face, ..code-face).dedup()
 // The type sizes, by the role a reader sees; the body's is `body-size`. Texts that stand together as one kind share a

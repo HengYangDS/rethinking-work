@@ -18,3 +18,6 @@
 
 // A block that opens the next page: the page before it may not be left short.
 #let lead-in(body) = [#metadata("lead-in")<lead-in>#body]
+
+// A page outside every chapter, as a part's title page or the colophon is: no ledger row counts it.
+#let part-page(body) = [#pagebreak()#metadata(none)<part-opening>#body]

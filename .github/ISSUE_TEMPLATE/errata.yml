@@ -12,7 +12,7 @@ body:
     attributes:
       label: Edition version
       description: The version printed on the cover and in the PDF's file name.
-      placeholder: "0.2.13"
+      placeholder: "1.0.1"
     validations:
       required: true
   - type: input

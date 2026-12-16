@@ -55,6 +55,8 @@ PLACE = (
 # The document facts the rules and the reports read, by name, from one evaluation of the book.
 FACTS = {
     "chapter pages": "query(<chapter-navigation>).map(it => it.location().page())",
+    # The pages that stand outside every chapter: a part's title page and the colophon.
+    "own pages": "(query(<part-opening>) + query(<colophon>)).map(it => it.location().page())",
     "raws": "query(raw).map(it => (text:it.text, lang:it.lang, block:it.block,"
     " page:it.location().page()))",
     # Whatever stands at the top of a page when a page opens with it; the highest is the body's top.
@@ -416,16 +418,19 @@ def split_blocks(facts, feet, declared):
 
 def ledger_rows(book):
     """One row per chapter: its ledger number, its title as the page opens, its first and last
-    page, its pages and the body lines on its last page."""
-    marks = book.facts()["chapter pages"]
+    page, its pages and the body lines on its last page. A chapter ends before the next chapter,
+    part title page or colophon begins, so those pages count in no row."""
+    facts = book.facts()
+    marks = facts["chapter pages"]
     if not marks:
         raise SystemExit(
             f"page_diagnostics: {book.main} has no <chapter-navigation> mark, so no ledger row"
         )
     total = book.page_total()
+    starts = sorted({*marks, *facts["own pages"]})
     rows = []
     for index, first in enumerate(marks):
-        last = (marks[index + 1] - 1) if index + 1 < len(marks) else total
+        last = next((start for start in starts if start > first), total + 1) - 1
         opening = book.text_lines(first)
         name = (opening[0].strip() if opening else "?")[:16]
         rows.append((index + 1, name, first, last, last - first + 1, len(book.text_lines(last))))
@@ -459,6 +464,12 @@ def report_ledger(book, baseline):
     known = {cells[0]: cells for cells in read_rows(baseline)}
     for row in rows:
         before = known.get(str(row[0]))
+        if before and before[1] != row[1]:
+            # A row is found by its number; after a chapter moves, that number names another.
+            raise SystemExit(
+                f"page_diagnostics: {baseline} row {row[0]} is {before[1]}, which this build sets"
+                f" as {row[1]}; save a new baseline after chapters move"
+            )
         if before and (int(before[4]) != row[4] or int(before[5]) != row[5]):
             print(
                 f"  row {row[0]} {row[1]}: pages {before[4]} -> {row[4]},"

@@ -47,7 +47,8 @@ packages the PDF and the tracked exercises as one versioned `.tgz`; `citation` w
 and the edition's declarations; `check` runs formatting, the prose rules and the tests; `test-env` installs the locked
 test environment on the declared Python line; `ci-supply` gives a CI account its fonts, Typst packages, test
 environment and PDF tools; `ci-artifacts` builds the PDF and the archive and prints their hashes. `render` writes
-every page as an image for review and does not inspect its own output. `pdf 2` lays the book out on two threads.
+every page as an image for review, the edition `pdf` builds at the same checkout, after removing the previous
+render's images, and does not inspect its own output. `pdf 2` lays the book out on two threads.
 `record-review` and `record-release` write the review record
 ([edition acceptance](../docs/publication-acceptance.md)); `release-assets` builds a release's attachments on a checkout of its tag.
 

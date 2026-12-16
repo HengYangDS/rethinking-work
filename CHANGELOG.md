@@ -38,6 +38,12 @@ not by itself claim editorial acceptance.
   own build. The report no longer skips a page ended by a `<page-turn>` label, which no source sets, and a page's foot
   is found in one way; the report prints what it printed before
   (`openspec/changes/archive/2026-12-16-layout-rules-once/`).
+- The page ledger ends a chapter before the next part's title page or the colophon, which it had counted as the
+  chapter's last page, and refuses a baseline whose row names another chapter. `render` builds the candidate's own
+  edition and removes the previous render's pages. `pdf` builds the release edition of a given tag date for the
+  release reading, and `release-assets` stops unless the tag's PDF is the one that reading recorded. The model
+  ruler's tests return, and the unread `inputs.json` and the README's nonexistent `mise run build` go
+  (`openspec/changes/archive/2026-12-16-audit-fixes/`).
 
 ## [1.0.1] - 2026-12-16
 

@@ -15,7 +15,7 @@ from edition import ROOT
 # puts on their import path; it is held here as the tests are.
 OWN = ROOT / "publication"
 # The tests, the exercise cases they run in subprocesses, and that Python. Templates are run by
-# readers with tools installed for that purpose, and by no test.
+# readers with tools they install for the purpose; the tests run only the model ruler among them.
 TREES = (ROOT / "tests", ROOT / "exercises/cases", OWN)
 
 
