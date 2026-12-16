@@ -45,7 +45,7 @@ not by itself claim editorial acceptance.
   ruler's tests return, and the unread `inputs.json` and the README's nonexistent `mise run build` go
   (`openspec/changes/archive/2026-12-16-audit-fixes/`).
 - A model ruler `--ask` run removes every `.sql` file in `./runs` before it writes its own queries, so the queries there
-  are the ones its `results.tsv` reports (`openspec/changes/archive/2026-12-17-ruler-clears-runs/`).
+  are the ones its `results.tsv` reports (`openspec/changes/archive/2026-12-16-ruler-clears-runs/`).
 
 ## [1.0.1] - 2026-12-16
 
