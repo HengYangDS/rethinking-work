@@ -15,8 +15,10 @@ ticket.
 
 The five rules are written once, as the functions below that tests/test_layout.py also calls on
 its own build, with the document facts (FACTS) and the declarations (DECLARED) named here, which
-tests/edition.py evaluates with its own. `check` applies them to a PDF already built, so it needs
-no new layout; it is not a substitute for the test, which holds more rules than these five.
+tests/edition.py evaluates with its own. `check` applies them to a PDF already built: it compiles
+no PDF, though its evaluation of the book's facts lays the book out once, so the manuscript and the
+inputs must be those the PDF was built from. It is not a substitute for the test, which holds more
+rules than these five.
 
 `row N` is the ledger's row: the practice chapters, the closing and the appendices count. It is
 not the printed chapter number.
@@ -191,23 +193,6 @@ class Book:
             self._feet = feet_of(self.pages())
         return self._feet
 
-    def foot(self, number):
-        """One page's lowest body line, refusing a page that has none by name: a free-lines figure
-        for such a page would be meaningless, and the retired scripts answered 0 or a traceback."""
-        feet = self.feet()
-        if number not in feet:
-            raise SystemExit(
-                f"page_diagnostics: page {number} of {self.pdf} has no body line, so it has no foot"
-            )
-        return feet[number]
-
-    def lowest(self):
-        """The lowest body line on any page, which is the body's bottom edge."""
-        feet = self.feet()
-        if not feet:
-            raise SystemExit(f"page_diagnostics: {self.pdf} has a body line on no page")
-        return max(feet.values())
-
 
 # --- one page of the PDF, as `pdftotext -bbox-layout` gives it
 
@@ -252,6 +237,22 @@ def feet_of(pages):
         for number, page in enumerate(pages, 1)
         if (body := body_lines(page))
     }
+
+
+def foot(feet, page):
+    """One page's lowest body line from feet_of's map, refusing a page that has none by name: a
+    figure measured from it would be meaningless, and the retired scripts answered 0 or a
+    traceback."""
+    if page not in feet:
+        raise SystemExit(f"page_diagnostics: page {page} has no body line, so it has no foot")
+    return feet[page]
+
+
+def lowest(feet):
+    """The lowest body line on any page, which is the body's bottom edge."""
+    if not feet:
+        raise SystemExit("page_diagnostics: no page has a body line")
+    return max(feet.values())
 
 
 def normalized(line):
@@ -391,7 +392,7 @@ def short_pages(facts, feet, declared):
     block that moved whole, as {page: pt left}. A short table, sample box or card moves to the next
     page whole, and a tall one continues there; a paragraph that introduces a block moves with it.
     The rule holds no number of its own. A chapter never opens with such a block."""
-    bottom = max(feet.values())
+    bottom = lowest(feet)
     return {
         number - 1: bottom - feet[number - 1]
         for number in sorted(opening_blocks(facts))
@@ -408,7 +409,7 @@ def split_blocks(facts, feet, declared):
         (start["page"], round(part))
         for start, end in zip(facts["block starts"], facts["block ends"], strict=True)
         if start["page"] != end["page"]
-        for part in (feet[start["page"]] - start["y"], end["y"] - top)
+        for part in (foot(feet, start["page"]) - start["y"], end["y"] - top)
         if part < declared["split least"]
     )
 
@@ -473,7 +474,8 @@ def report_slack(book, ledger, each, wanted):
     book.page_total()
     step = book.declarations()["body line"]
     rows = [(int(cells[0]), int(cells[2]), int(cells[3])) for cells in read_rows(ledger)]
-    floor = book.lowest()
+    feet = book.feet()
+    floor = lowest(feet)
     for chapter, first, last in rows:
         if wanted and chapter not in wanted:
             continue
@@ -481,12 +483,12 @@ def report_slack(book, ledger, each, wanted):
             for number in range(first, last + 1):
                 body = body_lines(book.pages()[number - 1])
                 print(
-                    f"  p.{number}\tfree {(floor - book.foot(number)) / step:.1f} lines"
+                    f"  p.{number}\tfree {(floor - foot(feet, number)) / step:.1f} lines"
                     f"\tlast line: {body[-1][0][:28] if body else ''}"
                 )
         body = body_lines(book.pages()[last - 1])
         print(
-            f"ch#{chapter}\tp.{first}-{last}\tfree {(floor - book.foot(last)) / step:.1f} lines"
+            f"ch#{chapter}\tp.{first}-{last}\tfree {(floor - foot(feet, last)) / step:.1f} lines"
             f"\tlast line: {body[-1][0][:28] if body else ''}"
         )
     print(f"body line {step} pt; text bottom {floor:.1f}")
@@ -499,10 +501,12 @@ def report_tails(book, first, last, most):
     total = book.page_total()
     if not 1 <= first <= last <= total:
         raise SystemExit(f"page_diagnostics: pages {first}-{last} are not within 1-{total}")
-    floor = book.lowest()
+    floor = lowest(book.feet())
     for number in range(first, last + 1):
         body = body_lines(book.pages()[number - 1])
-        print(f"p.{number}: {len(body)} lines, free {(floor - book.foot(number)) / step:.1f}")
+        print(
+            f"p.{number}: {len(body)} lines, free {(floor - foot(book.feet(), number)) / step:.1f}"
+        )
         start = 0
         for index, (text, top, _) in enumerate(body):
             ends = index + 1 == len(body) or body[index + 1][1] - top > step * 1.15

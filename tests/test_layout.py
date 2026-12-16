@@ -52,13 +52,17 @@ class EditionLayout(edition.Edition):
 
     def test_no_page_ends_with_a_lead_in(self):
         # A paragraph that ends with a colon introduces what follows it, so the layout keeps it
-        # with that block: no page's last body line ends with a colon.
-        last = [
-            (number, body[-1][0].strip())
-            for number, page in enumerate(self.pages(), 1)
-            if (body := page_diagnostics.body_lines(page))
-        ]
-        self.assertEqual([(page, text[-16:]) for page, text in last if text.endswith("\uff1a")], [])
+        # with that block: no line level with a page's last body line ends with a colon. Every
+        # line at that height is read, since the cells of a table's last row stand level.
+        found = []
+        for number, page in enumerate(self.pages(), 1):
+            body = page_diagnostics.body_lines(page)
+            found += [
+                (number, text.strip()[-16:])
+                for text, top, _ in body
+                if abs(top - body[-1][1]) < 1 and text.strip().endswith("\uff1a")
+            ]
+        self.assertEqual(found, [])
 
     def test_split_code_blocks_keep_the_least_part_on_each_page(self):
         thin, parted = page_diagnostics.split_code(
