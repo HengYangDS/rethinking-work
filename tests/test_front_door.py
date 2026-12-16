@@ -20,6 +20,11 @@ CITATION.cff is the citation GitHub offers beside the front page. The `citation`
 `publication/justfile` writes it from publication/citation.cff and the declarations that file
 names; this test holds the committed file to what the task writes now, so a release or a changed
 declaration that leaves it behind fails here.
+
+CHANGELOG.md cites Changes a reader can open in a clone: each at a tracked path, or at the archive
+path of a Change this tree still holds active; and it cites no record under `build/evidence/`, which
+a clone does not hold. A file an older entry names and a later change removed is history, not
+checked.
 """
 
 import functools
@@ -192,6 +197,21 @@ class CitationFile(unittest.TestCase):
                 written.read_text(encoding="utf-8"),
                 "run `just --justfile publication/justfile citation`",
             )
+
+
+class Changelog(unittest.TestCase):
+    def test_it_cites_only_records_a_clone_holds(self):
+        text = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+        unresolved = []
+        for cited in re.findall(r"`((?:openspec/changes/|build/evidence/[^`])[^`]*)`", text):
+            archived = re.fullmatch(r"openspec/changes/archive/\d{4}-\d{2}-\d{2}-([^/]+)/?", cited)
+            # An entry may name the archive path of a Change this tree has not archived yet.
+            active = archived and is_tracked(f"openspec/changes/{archived.group(1)}/")
+            if cited.startswith("build/") or not (is_tracked(cited) or active):
+                unresolved.append(cited)
+        self.assertEqual(
+            unresolved, [], "cite archived Changes at their archive path, and no local evidence"
+        )
 
 
 if __name__ == "__main__":
