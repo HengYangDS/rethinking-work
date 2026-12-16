@@ -172,7 +172,7 @@
   show regex("\d [年月日时分秒]"): it => it.text.replace(" ", "\u{a0}")
   // A number keeps 第 before it and the wave line inside a range: 第 2～3 周 stays one piece, and a line
   // neither ends with 第 nor begins inside the range.
-  show regex("第\\s*[0-9]+(～[0-9]+)?"): box
+  show regex("第\\s*[0-9]+(～[0-9]+)?( [年月日周])?"): box
   show regex("[0-9]+～[0-9]+"): box
   show regex("[零一二两三四五六七八九十百千万亿]{2,}"): box
   // A paragraph does not end with a character alone on its last line: the line breaker weighs such
@@ -209,7 +209,8 @@
     it
     last-set.update("paragraph")
   }
-  let introduces(words) = words.trim().ends-with("：")
+  // A run of marks ends with a word joiner (`quote-run`), which trim keeps.
+  let introduces(words) = words.replace(sym.wj, "").trim().ends-with("：")
   // The step above a paragraph, from what was set before it. The context that reads that state holds the
   // paragraph's text pieces and not the paragraph: a paragraph with a link is other content in a layout pass that
   // sees the link's target on another page, and the state would then be read as it stands where the book ends.

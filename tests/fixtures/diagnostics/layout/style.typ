@@ -7,7 +7,6 @@
 #let open-most = 0.5em
 #let split-least = 3 * body-line
 #let whole-allowance = 2 * body-line
-#let measure-chars = 20
 #let closing-marks = "。，、；：？！）」』”’"
 
 // A chapter begins here: the report reads the mark, and the page's first body line names the row.

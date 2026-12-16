@@ -3,20 +3,21 @@
 # that depends on sense (可 as a conjunction, 默认 for a document's order, 带宽 as a loose word, 轮 for a host's
 # turn, 弄明白 and 做出来 outside the chapters that argue with them) is left to the reader; see
 # docs/publication-acceptance.md. The last three, the book's own coined names replaced by standard words, are from
-# the readers' review of the book's self-named terms, 2026-12-03 (Change `book-terms`).
+# the readers' review of the book's self-named terms, 2026-12-03 (Change `book-terms`). A key may carry a lookbehind
+# that excludes a word holding its characters: 可能碰, 承担着, 开头一 (Vale reads each key as a pattern).
 extends: substitution
 message: "Use '%s' instead of '%s' (book-wide decision; sources in the rule)."
 level: error
 nonword: true
 swap:
   征询人: 询问人
-  能碰: 能触及
+  (?<!可)能碰: 能触及
   收不回的: 无法撤回的
   写回纠正: 写入纠正
   派活: 分派任务
   暗号: 标记词
   落地: 交付
-  担着: 承担
+  (?<!承)担着: 承担
   谁定谁担: 谁决定，谁负责
   撑得住: 所能支持
   拍板: 决定
@@ -34,7 +35,7 @@ swap:
   核得了: 结果可以核验
   收得回: 出错可以撤回
   往上搭: 在其上继续工作
-  头一: 第一
+  (?<![开里前外])头一: 第一
   搞定: 完成
   做法卡: 做法清单
   冻结时刻: 时点
@@ -63,3 +64,9 @@ tests:
   - name: the replacements themselves pass
     input: 由他决定，谁决定，谁负责；询问人确认无法撤回的事，交付以后由他负责。练习后附有做法清单；查询要写明时点；转述走样。
     absent: book.decided-terms
+  - name: words that only hold a replaced word's characters pass
+    input: 这条路可能碰到问题。开头一段写明目标。他承担着这份责任。
+    absent: book.decided-terms
+  - name: the narrowed words are still found
+    input: 他能碰到核心数据。他担着风险。头一件事。
+    contains: ["'能触及' instead of '能碰'", "'承担' instead of '担着'", "'第一' instead of '头一'"]

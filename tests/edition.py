@@ -68,7 +68,6 @@ FACTS = {
         " page:it.location().page()))"
         for label in BACK_MATTER_SECTIONS
     },
-    "link targets": "query(link).map(it => it.dest)",
     "chapters": '{ import "/publication/layout/style.typ": chapter-label;'
     " query(<chapter-navigation>).map(chapter-label) }",
     "contents page": "query(<contents>).first().location().page()",
@@ -258,7 +257,9 @@ def build():
     if compiling.returncode:
         raise AssertionError(f"typst compile failed:\n{errors}")
     # The PDF reads are independent of each other and run at once. A read that fails raises in the
-    # checks that use it, not here.
+    # checks that use it, not here. The tools are resolved first: the cache holds no lock, so six
+    # first calls at once would each resolve them.
+    pdf_tools()
     with ThreadPoolExecutor(max_workers=len(PDF_READS)) as reading:
         reads = {
             name: reading.submit(read_pdf, *(a.format(pdf=pdf) for a in arguments))
