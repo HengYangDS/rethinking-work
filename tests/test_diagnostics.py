@@ -282,6 +282,21 @@ class SharedRules(unittest.TestCase):
         with self.assertRaisesRegex(SystemExit, "page 1 has no body line"):
             page_diagnostics.split_blocks(self.FACTS, {2: 180.0}, self.DECLARED)
 
+    def test_a_character_alone_under_a_hanging_opening_mark_is_found(self):
+        # A cell wrapped to （共 / 读）: the line above starts with an opening mark, which hangs its
+        # blank half past the cell's edge, as page 180 of the 1.0.1 edition set it.
+        declared = {
+            "line bound": 20.0,
+            "body size": 9.5,
+            "closing marks": "，。）",
+            "opening marks": "（“",
+        }
+        lines = [(1, "（共", 147.38, 100.0), (1, "读）", 152.13, 114.0)]
+        self.assertEqual(page_diagnostics.alone(lines, declared), [(1, "读）")])
+        # A line above that starts with a character at that place is another column, not the cell.
+        lines = [(1, "共同", 147.38, 100.0), (1, "读）", 152.13, 114.0)]
+        self.assertEqual(page_diagnostics.alone(lines, declared), [])
+
     def test_a_document_without_a_body_line_is_refused(self):
         with self.assertRaisesRegex(SystemExit, "no page has a body line"):
             page_diagnostics.short_pages(self.FACTS, {}, self.DECLARED)

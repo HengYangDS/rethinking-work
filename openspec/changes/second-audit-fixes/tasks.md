@@ -10,6 +10,8 @@
       PDF tools once. Complete when the edition archive test passes and fails with the comparison inverted.
 - [x] 1.5 Give the reading-paths table the column widths that keep the book at 200 pages with the week rule.
       Complete when a build has 200 pages and no line of the table holds one character.
+- [x] 1.6 Find a character alone under a line that begins with a hanging opening mark, with a case. Complete when the
+      case passes, fails without the change, and the rule finds 读） on page 180 of the b9aa0b4 build.
 
 ## 2. Verify
 

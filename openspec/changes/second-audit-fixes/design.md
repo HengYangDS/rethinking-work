@@ -24,6 +24,11 @@ rows, which a reader's own query would have to be written to do.
   longer split, so the 团队共读 cell took a fourth line holding one character, and the next table's continuation moved
   to a new page. Of four column widths tried, each kept 200 pages; 0.8 / 0.4 / 2.2 / 1.6 is the smallest change, and
   its table has no line of one character and no line that begins with a closing mark.
+- The reader of b9aa0b4 found the 周次 cell 「四周（共读）」 set as 四周 / （共 / 读）, as in 1.0.1, which the
+  single-character check missed: the line （共 begins with an opening mark, whose blank half hangs 4.75 pt past the
+  column's edge, while the check asked the line above to start within 1 pt. The check now allows a line that begins
+  with an opening mark to start up to half the body size further out; the marks are read from the layout's
+  `opening-marks`.
 - `introduces` removes `sym.wj` before `trim`: the word joiner belongs to the quote run's layout, not to its text.
 - The word rules exclude the compounds by lookbehind (Vale reads each `swap` key as a pattern): `(?<!可)能碰`,
   `(?<!承)担着`, `(?<![开里前外])头一`. The practice rule counts to 九 and passes 练一下, the verb, by a lookahead

@@ -8,6 +8,7 @@
 #let split-least = 3 * body-line
 #let whole-allowance = 2 * body-line
 #let closing-marks = "。，、；：？！）」』”’"
+#let opening-marks = "“‘（"
 
 // A chapter begins here: the report reads the mark, and the page's first body line names the row.
 #let chapter(body) = [#metadata(none)<chapter-navigation>#body]
