@@ -206,6 +206,10 @@ def measure(case, repeats, host_arguments):
     answered = 0
     runs = pathlib.Path("runs")
     runs.mkdir(exist_ok=True)
+    # The previous run's queries go before this one's arrive, so no reader takes an old query for
+    # one the results.tsv beside it reports.
+    for old in runs.glob("*.sql"):
+        old.unlink()
     with (runs / "results.tsv").open("w") as results:
         print("brief\trun\tverdict\treason\tcost_usd", file=results, flush=True)
         for path in sorted((HERE / "briefs").glob("*.txt")):
