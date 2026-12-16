@@ -4,7 +4,11 @@
 navigation and printed commands, and [test_layout.py](test_layout.py) how it is
 set: lines, paragraphs, tables, sample boxes and code. Both use the installed
 Typst reader on the actual document through [edition.py](edition.py), which
-builds it once per test process. Run them with `just --justfile publication/justfile test` from the
+builds it once per test process. Five layout rules, and the document facts and
+declarations they read, are written once in the page diagnostics module
+(`publication/diagnostics/page_diagnostics.py`), which the tests import by that
+package path from the repository root, as pytest's `pythonpath` declares it; the
+page report applies the same functions to a PDF already built. Run them with `just --justfile publication/justfile test` from the
 repository root. The figures are drawn in that same build, so a checkout
 containing only source needs no earlier build.
 The proof runs them through the gate that
@@ -60,7 +64,7 @@ review of its `book/` tree on, compared as times, and each refusal leaves the re
 unchanged.
 
 [test_diagnostics.py](test_diagnostics.py) holds the page report
-(`publication/diagnostics/page-diagnostics.py`) to a three-chapter fixture built
+(`publication/diagnostics/page_diagnostics.py`) to a three-chapter fixture built
 twice: a clean build prints one row per chapter, the free lines and a paragraph
 tail, and reports no rule; a seeded build is named by four of the five rules (an
 opened justified line has no seed that holds across Typst releases), and two
@@ -98,8 +102,10 @@ not independent reader learning, production root cause or investment validity.
 ## Standard library only
 
 [test_standard_library.py](test_standard_library.py) reads the imports of every
-Python file under `tests/` and `exercises/cases/`. Each must name a module of
-Python's standard library or a module in the importing file's own directory.
+Python file under `tests/`, `exercises/cases/` and `publication/`. Each must name
+a module of Python's standard library or a module in the importing file's own
+directory; a test may also import the repository's own Python under
+`publication/`, which this test holds the same way.
 The proof runs the tests in the locked test environment, where pytest and its
 plugins can be imported, while readers run the exercise contracts with a plain
 Python. A module named at run time is not read here. The archive test covers

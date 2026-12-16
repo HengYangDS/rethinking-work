@@ -18,25 +18,22 @@ from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+from publication.diagnostics import page_diagnostics
+from publication.diagnostics.page_diagnostics import NS, PLACE, typst_dictionary
+
 ROOT = Path(__file__).resolve().parents[1]
 
-PLACE = (
-    "(page:it.location().page(), x:it.location().position().x.pt(),"
-    " y:it.location().position().y.pt())"
-)
 BACK_MATTER_SECTIONS = ("run-conditions", "premises")
 
-# Every document fact the checks read, by name. One `typst eval` reads them all from one layout
-# of the book, beside the one compile of the PDF, instead of laying out the book once per fact.
+# Every document fact the checks read, by name, the layout rules' own among them. One `typst eval`
+# reads them all from one layout of the book, beside the one compile of the PDF, instead of laying
+# out the book once per fact.
 FACTS = {
+    **page_diagnostics.FACTS,
     "identity": "query(<edition-identity>).first().value",
     **{f"count {kind}": f"query({kind}).len()" for kind in ("heading", "raw", "table", "figure")},
     "paragraphs": f"query(par).map(it => {PLACE})",
-    "breaks": "(query(heading) + query(figure) + query(raw.where(block: true))"
-    f" + query(table) + query(<closing-block>) + query(<card-title>)).map(it => {PLACE})",
     "openings": f"query(heading.where(level: 1)).map(it => {PLACE})",
-    "blocks": f"(query(table) + query(<sample-box>) + query(<card>) + query(<lead-in>))"
-    f".map(it => {PLACE})",
     # Each table's columns, its cells as text without the title row, and the horizontal alignment
     # given to each column.
     "tables": '{ import "/publication/layout/style.typ": plain-text;'
@@ -55,7 +52,6 @@ FACTS = {
     " (page: query(<book-index>).first().location().page(), keys: index-keys,"
     " marks: query(<index-mark>).map(m => (entry: m.value.entry, sub: m.value.sub,"
     " page: counter(page).at(m.location()).first()))) }",
-    **{f"block {end}s": f"query(<block-{end}>).map(it => {PLACE})" for end in ("start", "end")},
     # Each figure drawn from `diagrams/`: the diagram it names and its alternative text.
     "figures": "query(figure.where(kind: image)).map(it => (source:"
     ' str(it.label).trim("diagram-", at: start), alt: it.alt))',
@@ -101,16 +97,11 @@ FACTS = {
     " name: it.value.name, page: it.location().page()))",
     "closing page": "query(<closing>).first().location().page()",
     "colophon page": "query(<colophon>).first().location().page()",
-    "raws": "query(raw).map(it => (text:it.text, lang:it.lang, block:it.block,"
-    " page:it.location().page()))",
     "practice page": "query(<practice-thinking>).first().location().page()",
     "openers": "query(heading.where(level: 1, outlined: true)).map(it => it.location().page())",
     "contents returns": "query(link).filter(it => it.dest == <contents>)"
     ".map(it => it.location().page())",
 }
-
-
-NS = {"pdf": "http://www.w3.org/1999/xhtml"}
 
 # Every read of the built PDF the checks use, by name, with the PDF's place marked.
 PDF_READS = {
@@ -127,18 +118,10 @@ PDF_READS = {
 QUIET = {"stdin": subprocess.DEVNULL, "capture_output": True, "text": True, "timeout": 60}
 
 # What the layout (`publication/layout/style.typ`) declares for the checks, by name, lengths in
-# pt and the justification's opening in em. A check reads a rule or a bound here and holds no
-# copy of it.
+# pt and the justification's opening in em, the layout rules' own among them. A check reads a rule
+# or a bound here and holds no copy of it.
 DECLARED = {
-    "body size": "body-size.pt()",
-    "body line": "body-line.pt()",
-    # The farthest one line of a block is set below the one above it: a body line and one unit of
-    # space, which a sample box's looser leading takes.
-    "line bound": "(body-line + space).pt()",
-    # The most a page is left short by a block that moved whole.
-    "whole allowance": "whole-allowance.pt()",
-    "split least": "split-least.pt()",
-    "open most": "open-most.em",
+    **page_diagnostics.DECLARED,
     "page ceiling": "page-ceiling",
     # The page's top margin: a running head stands above it.
     "top margin": "publisher-design.margin.y.pt()",
@@ -148,7 +131,6 @@ DECLARED = {
     "text width": "text-width.pt()",
     "declared faces": "declared-faces",
     "opening marks": "opening-marks",
-    "closing marks": "closing-marks",
     "number pattern": "number-pattern",
     "language": "language.lang",
 }
@@ -200,8 +182,7 @@ def evaluate(expression, inputs=None, within="book/main.typ"):
 @functools.cache
 def declared():
     """Every declaration of DECLARED, read in one evaluation of the layout that lays nothing out."""
-    entries = ", ".join(f"{json.dumps(name)}: {value}" for name, value in DECLARED.items())
-    expression = '{ import "/publication/layout/style.typ": *; (' + entries + ") }"
+    expression = '{ import "/publication/layout/style.typ": *; ' + typst_dictionary(DECLARED) + " }"
     return evaluate(expression, inputs=(), within=None)
 
 
@@ -255,9 +236,8 @@ def build():
         text=True,
     ) as compiling:
         try:
-            document = "(" + ", ".join(f"{json.dumps(n)}: {e}" for n, e in FACTS.items()) + ")"
             started = cpu_seconds()
-            facts = evaluate(document)
+            facts = evaluate(typst_dictionary(FACTS))
             # The CPU time of one layout of the book, which the compile running beside it does not
             # enter: it is reaped only below.
             layout = cpu_seconds() - started
@@ -316,12 +296,7 @@ class Edition(unittest.TestCase):
 
     def layout_lines(self):
         """Every line of the built PDF as (page, text, left, top), and the left edge of the body."""
-        pages = self.pages()
-        lines = [
-            (number, "".join(word.text or "" for word in line.findall("pdf:word", NS)))
-            + (float(line.get("xMin")), float(line.get("yMin")))
-            for number, page in enumerate(pages, 1)
-            for line in page.findall(".//pdf:line", NS)
-        ]
         paragraphs = self.fact("paragraphs")
-        return lines, Counter(round(item["x"], 2) for item in paragraphs).most_common(1)[0][0]
+        return page_diagnostics.page_lines(self.pages()), Counter(
+            round(item["x"], 2) for item in paragraphs
+        ).most_common(1)[0][0]

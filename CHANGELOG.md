@@ -32,6 +32,12 @@ not by itself claim editorial acceptance.
   that governs an entry's facts, and `tests/test_front_door.py` fails while the changelog cites a Change anywhere but
   at its archive folder, or any record under `build/evidence/`
   (`openspec/changes/archive/2026-12-16-changelog-product-record/`).
+- The five layout rules that the page report applies to a built PDF are written once:
+  `publication/diagnostics/page_diagnostics.py`, renamed from `page-diagnostics.py` so that it can be imported, holds
+  them with the document facts and declarations they read, and `tests/test_layout.py` calls the same functions on its
+  own build. The report no longer skips a page ended by a `<page-turn>` label, which no source sets, and a page's foot
+  is found in one way; the report prints what it printed before
+  (`openspec/changes/archive/2026-12-16-layout-rules-once/`).
 
 ## [1.0.1] - 2026-12-16
 

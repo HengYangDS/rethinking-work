@@ -11,12 +11,8 @@ from pathlib import Path
 import edition
 from edition import NS, QUIET, ROOT
 
-# The Han characters the checks count as ideographs: the CJK Unified Ideographs block.
-IDEOGRAPHS = "\u4e00-\u9fff"
-
-
-def normalized(line):
-    return re.sub(r"\s+", " ", line).strip()
+from publication.diagnostics import page_diagnostics
+from publication.diagnostics.page_diagnostics import IDEOGRAPHS, normalized
 
 
 def code_lines_not_whole(raws, text):
@@ -44,128 +40,30 @@ class EditionLayout(edition.Edition):
         # prints whole on one line. Output blocks carry no language and are left to the page review.
         self.assertEqual(code_lines_not_whole(self.fact("raws"), self.read("text")), [])
 
+    # Five rules are page_diagnostics' own, which the page report applies to a PDF already built;
+    # each function's docstring is the rule.
     def test_no_wrapped_line_ends_with_a_single_character_alone(self):
-        # No paragraph, table cell or sample box wraps with one character alone on its last line:
-        # one Han character, with any closing marks, set directly under a line that starts at the
-        # same left edge. A cell that holds one character has no such line above it.
         lines, _ = self.layout_lines()
-        bound = edition.declared()["line bound"]
-        closing = re.escape(edition.declared()["closing marks"])
-        alone = re.compile(f"[{IDEOGRAPHS}][{closing}]*")
-        found = [
-            (page, text)
-            for page, text, x0, top in lines
-            if alone.fullmatch(text)
-            and any(o == page and abs(x - x0) < 1 and 0 < top - y <= bound for o, _, x, y in lines)
-        ]
-        self.assertEqual(found, [])
+        self.assertEqual(page_diagnostics.alone(lines, edition.declared()), [])
 
     def test_justified_lines_keep_chinese_characters_close(self):
-        # Justification opens the space between two Chinese characters of the body text by no more
-        # than the layout declares: past it a line reads as letter-spaced. Each ideograph is one em
-        # wide, so a run of them gives the opening by its width, and two words that meet at
-        # ideographs give it by their gap. Body text is told by its size; code keeps its spaces.
-        size, run = edition.declared()["body size"], re.compile(f"[{IDEOGRAPHS}]+")
-        setting = re.compile(f"[{IDEOGRAPHS}\u3000-\u303f\uff00-\uffef\u201c\u201d\u2018\u2019]+")
-        pages = self.pages()
-        found = []
-        for number, page in enumerate(pages, 1):
-            for line in page.findall(".//pdf:line", NS):
-                words = [
-                    (float(w.get("xMin")), float(w.get("xMax")), w.text or "")
-                    if abs(float(w.get("yMax")) - float(w.get("yMin")) - size) < 0.1
-                    else (0, 0, "")
-                    for w in line.findall("pdf:word", NS)
-                ]
-                # A word of ideographs and Chinese punctuation is set one em per character, or
-                # less where punctuation is compressed, so its width bounds the opening from below.
-                opened = [
-                    (b - a - size) / (len(t) - 1) - size
-                    for a, b, t in words
-                    if len(t) > 2 and setting.fullmatch(t) and len(run.findall(t)) > 1
-                ]
-                opened += [
-                    c - b
-                    for (_, b, t), (c, _, u) in zip(words, words[1:], strict=False)
-                    if run.match(u) and run.match(t[-1:])
-                ]
-                if opened and max(opened) > edition.declared()["open most"] * size:
-                    found.append((number, "".join(w[-1] for w in words)[:24]))
+        found = page_diagnostics.opened(self.pages(), edition.declared())
         self.assertEqual(found, [], "lines opened past the declared bound")
 
     def test_no_page_ends_with_a_lead_in(self):
         # A paragraph that ends with a colon introduces what follows it, so the layout keeps it
-        # with that block: no page's last line of text ends with a colon.
-        lines, _ = self.layout_lines()
-        footer = (
-            Counter(
-                round(max(top for page, _, _, top in lines if page == n))
-                for n in {page for page, _, _, _ in lines}
-            ).most_common(1)[0][0]
-            - 4
-        )
-        last = {}
-        for page, text, _, top in lines:
-            if top < footer and text.strip() and (page not in last or top > last[page][0]):
-                last[page] = (top, text.strip())
-        self.assertEqual(
-            [
-                (page, text[-16:])
-                for page, (_, text) in sorted(last.items())
-                if text.endswith("\uff1a")
-            ],
-            [],
-        )
+        # with that block: no page's last body line ends with a colon.
+        last = [
+            (number, body[-1][0].strip())
+            for number, page in enumerate(self.pages(), 1)
+            if (body := page_diagnostics.body_lines(page))
+        ]
+        self.assertEqual([(page, text[-16:]) for page, text in last if text.endswith("\uff1a")], [])
 
     def test_split_code_blocks_keep_the_least_part_on_each_page(self):
-        # A code block taller than the layout keeps whole may continue on the next page; like a
-        # table or a sample box, it then keeps at least the declared least part, in printed lines,
-        # on each page. Its lines are found in order, by their first characters since an output
-        # line may wrap: from its first line to the foot of its first page, and from the top of
-        # the next page to its last line.
-        least = round(edition.declared()["split least"] / edition.declared()["line bound"] + 0.5)
-        text = self.read("text").split("\f")
-        pages = [[normalized(line) for line in page.splitlines()] for page in text]
-        bodies = [[i for i, line in enumerate(page) if line] for page in pages]
-        thin, parted = [], []
-        for raw in self.fact("raws"):
-            if not raw["block"]:
-                continue
-            lines = [normalized(line)[:24] for line in raw["text"].split("\n") if line.strip()]
-            start = pages[raw["page"] - 1]
-            after = pages[raw["page"]] if raw["page"] < len(pages) else []
-            first = next((i for i, printed in enumerate(start) if lines[0] in printed), None)
-            if first is None or any(lines[-1] in printed for printed in start[first:]):
-                continue
-            last = next((i for i, printed in enumerate(after) if lines[-1] in printed), None)
-            if last is None:
-                continue
-            # A last line that wraps continues on the lines below it, set further in.
-            raw_after = text[raw["page"]].splitlines() if raw["page"] < len(text) else []
-            while (
-                last + 1 < len(raw_after)
-                and raw_after[last + 1].startswith("  ")
-                and not raw_after[last + 1].strip().isdigit()
-            ):
-                last += 1
-            # The foot of a page is its page number; the top of the next is its running head.
-            above = len([i for i in bodies[raw["page"] - 1] if i >= first]) - 1
-            below = len([i for i in bodies[raw["page"]] if i <= last]) - 1
-            if min(above, below) < least:
-                thin.append((raw["page"], above, below))
-            # A block parts between two commands: the last line on its first page does not end in
-            # a continuation, which would leave the rest of that command on the next page.
-            commands = [line for line in raw["text"].split("\n") if line.strip()]
-            at, foot = first, ""
-            for command in commands:
-                found = next(
-                    (i for i in range(at, len(start)) if normalized(command)[:24] in start[i]), None
-                )
-                if found is None:
-                    break
-                at, foot = found + 1, command
-            if foot.rstrip().endswith("\\"):
-                parted.append((raw["page"], foot.strip()))
+        thin, parted = page_diagnostics.split_code(
+            self.fact("raws"), self.read("text").split("\f"), edition.declared()
+        )
         self.assertEqual(thin, [], "code blocks split with fewer printed lines than the least part")
         self.assertEqual(
             parted, [], "code blocks split inside a command continued on the next line"
@@ -350,45 +248,19 @@ class EditionLayout(edition.Edition):
         self.assertEqual(found, [])
 
     def test_tables_and_sample_boxes_meet_page_ends_cleanly(self):
-        # A short table, sample box or card moves to the next page whole, and a tall one continues
-        # there; a paragraph that introduces a block moves with it. So the page before one that
-        # opens a page is short by no more than the bound the
-        # layout declares for a whole block; the check holds no number of its own. A chapter never
-        # opens with such a block.
-        # A block that continues keeps at least the declared least part on each page: from its
-        # start mark to the lowest line of that page, and from the top of the next to its end mark.
-        allowed = edition.declared()["whole allowance"]
-        top = min(item["y"] for item in self.fact("breaks"))
-        opened = {item["page"] for item in self.fact("blocks") if item["y"] - top < 1}
-        pages = self.pages()
-        ends = {
-            number: sorted(float(line.get("yMax")) for line in page.findall(".//pdf:line", NS))
-            for number, page in enumerate(pages, 1)
-        }
-        # The page number is the lowest line of nearly every page, at one height; the body of a
-        # page ends with its lowest line above that.
-        footer = Counter(round(ys[-1]) for ys in ends.values() if ys).most_common(1)[0][0] - 4
-        feet = {
-            number: max(end for end in lines if end < footer)
-            for number, lines in ends.items()
-            if any(end < footer for end in lines)
-        }
-        bottom = max(feet.values())
-        short = {
-            page - 1: round(bottom - feet[page - 1])
-            for page in opened
-            if page - 1 in feet and bottom - feet[page - 1] > allowed
-        }
-        thin = [
-            (start["page"], round(part))
-            for start, end in zip(self.fact("block starts"), self.fact("block ends"), strict=True)
-            if start["page"] != end["page"]
-            for part in (feet[start["page"]] - start["y"], end["y"] - top)
-            if part < edition.declared()["split least"]
-        ]
-        self.assertTrue(opened)
-        self.assertEqual(short, {}, "pages left short before a table or a sample box, in pt")
-        self.assertEqual(thin, [], "split blocks with a part below the declared least, in pt")
+        facts, declared = self.edition.facts, edition.declared()
+        feet = page_diagnostics.feet_of(self.pages())
+        self.assertTrue(page_diagnostics.opening_blocks(facts))
+        self.assertEqual(
+            page_diagnostics.short_pages(facts, feet, declared),
+            {},
+            "pages left short before a table or a sample box, in pt",
+        )
+        self.assertEqual(
+            page_diagnostics.split_blocks(facts, feet, declared),
+            [],
+            "split blocks with a part below the declared least, in pt",
+        )
 
 
 # Every kind of block the manuscript sets after a paragraph, as the manuscript writes it.

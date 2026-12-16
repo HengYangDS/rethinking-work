@@ -20,7 +20,7 @@ from pathlib import Path
 from edition import ROOT
 
 FIXTURE = ROOT / "tests/fixtures/diagnostics"
-MODULE = ROOT / "publication/diagnostics/page-diagnostics.py"
+MODULE = ROOT / "publication/diagnostics/page_diagnostics.py"
 QUIET = {
     "stdin": subprocess.DEVNULL,
     "capture_output": True,
@@ -192,7 +192,7 @@ class PageDiagnostics(unittest.TestCase):
         ):
             status, stderr = fails(*arguments)
             self.assertNotEqual(status, 0)
-            self.assertIn(f"page-diagnostics: {broken} line 1 is not a ledger row", stderr)
+            self.assertIn(f"page_diagnostics: {broken} line 1 is not a ledger row", stderr)
 
     def test_a_ledger_missing_a_chapter_numbers_by_the_book(self):
         missing = Path(self.folder.name) / "missing.tsv"

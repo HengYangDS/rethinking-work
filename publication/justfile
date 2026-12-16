@@ -89,12 +89,12 @@ render:
 # the printed chapter number.
 [doc("The candidate's page ledger and five early layout rules: a report for a person, not a substitute for `test`.")]
 diagnostics: pdf-tools-check _settled
-    {{python}} -I publication/diagnostics/page-diagnostics.py all "{{pdf}}" {{edition_inputs}}
+    {{python}} -I publication/diagnostics/page_diagnostics.py all "{{pdf}}" {{edition_inputs}}
 
 # An editor saves the ledger of one build as the baseline of the next.
 [doc("Print the candidate's chapter ledger, or only what changed against a baseline ledger.")]
 ledger baseline="": pdf-tools-check _settled
-    {{python}} -I publication/diagnostics/page-diagnostics.py ledger "{{pdf}}" {{edition_inputs}} {{ if baseline == "" { "" } else { "--baseline " + quote(baseline) } }}
+    {{python}} -I publication/diagnostics/page_diagnostics.py ledger "{{pdf}}" {{edition_inputs}} {{ if baseline == "" { "" } else { "--baseline " + quote(baseline) } }}
 
 # A page report reads a compile without warnings: a layout that did not converge warns, and its page numbers are
 # those of an earlier pass.
