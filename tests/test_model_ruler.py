@@ -32,7 +32,10 @@ class ModelRuler(unittest.TestCase):
     def test_tells_each_tasks_known_queries_apart(self):
         result = self.ruler("--check")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        for task, (_, good, bad) in self.assignment("TASKS").items():
+        tasks = self.assignment("TASKS")
+        # The book sets three tasks (book/parts/evaluate.typ); a dropped one fails here.
+        self.assertEqual(sorted(tasks), ["differences", "quality", "values"])
+        for task, (_, good, bad) in tasks.items():
             with self.subTest(task=task):
                 self.assertIn(f"{task:<12}known-bad   fail  (rows differ;", result.stdout)
                 for name, code in ((good, 0), (bad, 1)):
@@ -69,9 +72,11 @@ class ModelRuler(unittest.TestCase):
             # The command would leave a file where this test can see it, outside the ruler's
             # own directory, which is removed after each query.
             started = Path(scratch) / "started.txt"
+            # A write outside the ruler's directory goes to scratch, so the case stays clean.
+            copied = Path(scratch) / "copied.csv"
             attempts = (
                 f"SELECT * FROM read_csv('{expected}', all_varchar = true, nullstr = '')",
-                f"COPY universe TO '{SNAPSHOT.as_posix()}/copied.csv'",
+                f"COPY universe TO '{copied.as_posix()}'",
                 "EXPORT DATABASE '.tmp'",
                 f".shell touch '{started.as_posix()}'",
             )
@@ -81,6 +86,7 @@ class ModelRuler(unittest.TestCase):
                     query.write_text(sql + "\n")
                     self.assertEqual(self.ruler("--score", str(query)).returncode, 1)
             self.assertFalse(started.exists())
+            self.assertFalse(copied.exists())
         self.assertEqual(sorted(path.name for path in SNAPSHOT.iterdir()), before)
 
     def stand_in(self, folder, reply):

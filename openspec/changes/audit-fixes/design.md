@@ -24,10 +24,11 @@ and which `edition_inputs` and the citation task do not read either way.
   gains one page of each kind's form at its end, and the ledger test expects it to count in no row.
 - A baseline row that names another chapter than the build's row of that number is refused, since a comparison of two
   chapters reads as a change in pages.
-- `pdf release=<date>` builds the release edition, inputs and all, the way the tag's checkout builds it, so the
+- `pdf "" <tag date>` builds the release edition, inputs and all, the way the tag's checkout builds it, so the
   release reading reads the bytes that ship; the PDF does not depend on the commit when it is a release. `release-assets`
-  compares the tag's PDF with the `[[release]]` entry's SHA-256 and stops on a mismatch, so a reading of another PDF
-  cannot ship silently.
+  compares the tag's PDF with the `[[release]]` entry's SHA-256 before the archive is built and stops on a mismatch,
+  so a reading of another PDF cannot ship silently and no attachment is left. The date is checked as YYYY-MM-DD and
+  quoted, so a malformed date is refused before the previous PDF is removed.
 - `render` uses `edition_inputs` and empties its folder first, as `pdf` removes the previous PDF.
 - Ruff checks line length (E5) at the repository's 100 columns, as ETHOS's gate does; no tracked file breaks it.
 

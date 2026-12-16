@@ -17,7 +17,8 @@ against the code and the history before this Change:
 - A ledger baseline is matched by row number only, so after a chapter moves the report compares two chapters.
 - `pdf` writes `inputs.json`, which nothing has read since the offline replay was retired; the README names a
   `mise run build` task that does not exist; a test helper takes two parameters that only ever take one value; the
-  errata form's placeholder is an old version; and three comments in `style.typ` sit away from the code they describe.
+  errata form's placeholder is an old version; and the comments of `plain-text` and `code-face` in `style.typ` sit away
+  from the code they describe.
 
 The repository's own ruff policy also ignored line length, which ETHOS's static gate checks at 100 columns, so a line
 the local check passed failed the gate.
@@ -32,7 +33,7 @@ the local check passed failed the gate.
 - `render` builds with the edition inputs and starts from an empty folder.
 - `pdf` takes an optional release date and builds the release edition with it; release step 2 uses it, and
   `release-assets` stops when the tag's PDF is not the one the `[[release]]` entry records.
-- The unread `--deps` output, the nonexistent task, the single-use parameters and the stale placeholder go; the three
+- The unread `--deps` output, the nonexistent task, the single-use parameters and the stale placeholder go; the two
   comments move to their code; ruff checks line length.
 - Not changed: the book, the exercises, what any layout rule checks.
 

@@ -70,11 +70,15 @@ pdf-tools-check: (pdf-tool "pdfinfo" "-v") (pdf-tool "pdftotext" "-v")
 [doc("Build the candidate PDF, on `jobs` threads if given, as the release of the given date if `release` is set.")]
 [script]
 pdf jobs="" release="":
+    if [ -n {{quote(release)}} ] && ! [[ {{quote(release)}} =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]]; then
+        echo "release must be the tag's date as YYYY-MM-DD, not {{quote(release)}}" >&2
+        exit 2
+    fi
     mkdir -p "{{parent_directory(pdf)}}"
     # A failed compile leaves no PDF behind, so no page report reads the previous one.
     rm -f "{{pdf}}"
     status=0
-    typst compile {{ if jobs == "" { "" } else { "--jobs " + jobs } }} --root . {{ if release == "" { edition_inputs } else { "--input edition=release --input date=" + release } }} book/main.typ "{{pdf}}" 2> "{{compile_log}}" || status=$?
+    typst compile {{ if jobs == "" { "" } else { "--jobs " + quote(jobs) } }} --root . {{ if release == "" { edition_inputs } else { "--input edition=release --input " + quote("date=" + release) } }} book/main.typ "{{pdf}}" 2> "{{compile_log}}" || status=$?
     cat "{{compile_log}}" >&2
     touch "{{compile_log}}"
     exit $status
@@ -167,14 +171,7 @@ edition-archive:
 # for a release edition only. The one line printed is the release's title: the book's declared title and its version.
 [doc("Build a release's two attachments into build/artifacts/release/ and print the release's title.")]
 [script]
-release-assets: _release-edition build edition-archive
-    # The PDF that ships is the one the release reading read: its SHA-256 is the [[release]] entry's (step 2).
-    recorded=$({{python}} -I -c 'import sys, tomllib; print(tomllib.load(open(sys.argv[1], "rb"))["release"][0]["pdf"])' publication/acceptance/reviews.toml)
-    built=$(shasum --algorithm 256 "{{pdf}}" | cut -d " " -f 1)
-    if [ "$built" != "$recorded" ]; then
-        echo "The tag builds a PDF with SHA-256 $built; the release reading read $recorded. Read the PDF this tag builds." >&2
-        exit 1
-    fi
+release-assets: _release-edition build _read-pdf edition-archive
     out=build/artifacts/release
     rm -rf "$out"
     mkdir -p "$out"
@@ -182,6 +179,17 @@ release-assets: _release-edition build edition-archive
     (cd "$out" && shasum --algorithm 256 "{{file_name(archive)}}" > SHA256SUMS)
     title=$(typst eval --root . {{edition_inputs}} 'import "/book/metadata.typ": book-title; book-title' --format json | {{python}} -c 'import json, sys; print(json.load(sys.stdin))')
     echo "$title {{trim(read("VERSION"))}}"
+
+# The PDF that ships is the one the release reading read: its SHA-256 is the [[release]] entry's (step 2). It runs
+# before the archive is built, so a mismatch leaves no attachment.
+[script]
+_read-pdf:
+    recorded=$({{python}} -I -c 'import sys, tomllib; print(tomllib.load(open(sys.argv[1], "rb"))["release"][0]["pdf"])' publication/acceptance/reviews.toml)
+    built=$(shasum --algorithm 256 "{{pdf}}" | cut -d " " -f 1)
+    if [ "$built" != "$recorded" ]; then
+        echo "The tag builds a PDF with SHA-256 $built; the release reading read $recorded. Read the PDF this tag builds." >&2
+        exit 1
+    fi
 
 # A release edition is the checkout of the tag v<VERSION> with no tracked file changed, as `edition_inputs` reads it.
 _release-edition:
