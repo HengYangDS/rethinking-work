@@ -81,6 +81,7 @@ DECLARED = {
     "split least": "split-least.pt()",
     "open most": "open-most.em",
     "closing marks": "closing-marks",
+    "opening marks": "opening-marks",
 }
 QUIET = {
     "stdin": subprocess.DEVNULL,
@@ -267,15 +268,24 @@ def normalized(line):
 def alone(lines, declared):
     """Lines that hold one Han character alone, with any closing marks, set directly under a line
     that starts at the same left edge: a paragraph, table cell or sample box wrapped to leave it
-    there. A cell that holds one character has no such line above it. `lines` as page_lines."""
+    there. A cell that holds one character has no such line above it. A line that begins with an
+    opening mark hangs that mark's blank half, at most half an em, past the edge. `lines` as
+    page_lines."""
     bound = declared["line bound"]
     single = re.compile(f"[{IDEOGRAPHS}][{re.escape(declared['closing marks'])}]*")
+    opening = tuple(declared["opening marks"])
+
+    def same_edge(text, x, left):
+        hang = declared["body size"] / 2 if text.startswith(opening) else 0
+        return left - hang - 1 < x < left + 1
+
     return sorted(
         (page, text)
         for page, text, left, top in lines
         if single.fullmatch(text)
         and any(
-            other == page and abs(x - left) < 1 and 0 < top - y <= bound for other, _, x, y in lines
+            other == page and same_edge(above, x, left) and 0 < top - y <= bound
+            for other, above, x, y in lines
         )
     )
 
