@@ -5,8 +5,8 @@
 
 ## 2. Verify
 
-- [ ] 2.1 Have the commands review of the new `exercises/` tree done by a reader who did not write the change, and
+- [x] 2.1 Have the commands review of the new `exercises/` tree done by a reader who did not write the change, and
       record it. Complete when `tests/test_acceptance.py` passes with the recorded entry.
-- [ ] 2.2 Have the whole change reviewed by a reader that has not seen it, and answer each finding. Complete when
+- [x] 2.2 Have the whole change reviewed by a reader that has not seen it, and answer each finding. Complete when
       every finding has its answer.
 - [ ] 2.3 Run the full proof on the head through host admission. Complete when every gate passes.
