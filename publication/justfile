@@ -252,7 +252,7 @@ test-env:
     uv sync {{uv_environment}}
 
 # Where a CI runner's account keeps the faces for later jobs: in its cache folder, outside the checkout, whose ignored
-# files the GitLab runner removes when each job starts. Every task names it to Typst after any font paths the caller
+# files a CI runner discards when each job starts. Every task names it to Typst after any font paths the caller
 # set, through Typst's own setting, so nothing is written into the account's font folder; on a host without this
 # folder Typst reads the caller's font paths and the system's fonts as before.
 supply_fonts := cache_directory() / project / "fonts"

@@ -70,12 +70,12 @@ inherits it from ETHOS instead and replaces the citation.
   version's release edition.
 - **Release edition** means the build from a clean checkout at the signed tag `v<VERSION>`; it names the version.
   Any other build, and a release-edition build not yet qualified, is a candidate.
-- **Delivered edition** means one version's edition that passed qualification and was released on both peers.
+- **Delivered edition** means one version's edition that passed qualification and was released on the peer.
 - **Qualification** means the judgement that a candidate meets [edition acceptance](docs/publication-acceptance.md)'s
   conditions, made from the artifact's own bytes and not from a passing build.
 - **Edition archive** means the versioned `.tgz` holding the PDF and the practice pack with their checksums,
   attached to a release.
-- **Release** means one version's publication: its signed tag `v<VERSION>`, its edition archive on both peers, and
+- **Release** means one version's publication: its signed tag `v<VERSION>`, its edition archive on the peer, and
   the release pages that name them.
 - **Owner** means the repository's owner (the author); the release steps say when its word is needed.
 

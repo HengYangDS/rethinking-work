@@ -40,8 +40,9 @@ None.
 `.ethos/release.toml`; `.config/ci/` (`verification.toml`, `runners.toml`, `pipeline.cue`); the projection declaration
 in `.config/checks/ci-projection/policy.toml`; the generated `.gitlab-ci.yml` and `.github/workflows/verify.yml`;
 `README.md`, `CONTRIBUTING.md`, `docs/how-the-repository-is-built.md`, `docs/publication-acceptance.md`,
-`publication/README.md`, `.agents/skills/book-delivery/SKILL.md`; two specification requirements; `.ethos/profile.toml`
-and `publication/justfile` comments; `CHANGELOG.md`; `tests/test_acceptance.py`'s note.
+`publication/README.md`; two specification requirements; `.ethos/profile.toml` and `publication/justfile` comments;
+`CHANGELOG.md`; `tests/test_acceptance.py`'s note. The book-delivery Skill keeps its words: its sentence on each peer's
+run of a head stays true of the one peer.
 
 No book source changes, so no edition, page count or review record changes. Out of scope: the GitLab project itself.
 Whether it is archived or deleted, and when, is the owner's decision and this Change takes none; it also grants no
