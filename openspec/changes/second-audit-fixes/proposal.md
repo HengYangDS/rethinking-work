@@ -25,6 +25,8 @@ checked against the code, the 1.0.1 release PDF or a small build before this Cha
 
 - `vale.ini` writes the comma of its 原话 pattern as `\x2C`; a test case reads a two-paragraph 样本 box.
 - The layout keeps `第 N～M 周` (and 年, 月, 日) in one box; a specimen test holds the range and its unit together.
+  The reading-paths table (`book/back-matter.typ`) gives its first column 0.8 parts of the width instead of 0.85 and its
+  third 2.2 instead of 2.15, so that its 团队共读 row keeps three lines and the book keeps 200 pages.
 - `introduces` drops the word joiner before it reads the colon; a specimen test moves a quoted lead-in with its block.
 - The three word rules take lookbehinds for the words that hold their characters, the practice rule reaches a ninth
   practice and skips 先练一下, the appendix rule reaches any letter, each with cases that pass and alert.
@@ -32,7 +34,8 @@ checked against the code, the 1.0.1 release PDF or a small build before this Cha
 - Coverage omits only `exercises/templates/eval/zero_task.py`, with the comment corrected.
 - The edition archive test checks that `_read-pdf` refuses a wrong recorded hash and accepts the right one.
 - The two unread declarations go; `build()` resolves the PDF tools once before the reads start.
-- Not changed: the book's text, the exercises.
+- Not changed: the book's text, the exercises. The table's column widths change the `book/` tree, so the head takes a
+  reading of the table and a commands review of the new tree.
 
 ## Capabilities
 
@@ -49,6 +52,7 @@ None.
 ## Impact
 
 `.config/checks/vale/` (`vale.ini`, three rules, the tests), `.config/checks/coverage/coverage.toml`,
-`publication/layout/style.typ`, `diagrams/collaboration.typ`, `tests/edition.py`, `tests/test_layout.py`,
+`publication/layout/style.typ`, `diagrams/collaboration.typ`, `book/back-matter.typ` (column widths only),
+`publication/acceptance/reviews.toml`, `tests/edition.py`, `tests/test_layout.py`,
 `tests/test_practice_pack.py`, the diagnostics fixture and `CHANGELOG.md`. The book's PDF changes on page 96 (figure 7)
 and wherever a week range or a quoted lead-in falls at a line end or a page foot; the full proof's layout tests hold it.

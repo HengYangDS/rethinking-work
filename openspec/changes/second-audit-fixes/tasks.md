@@ -8,9 +8,13 @@
       the old figure.
 - [x] 1.4 Correct the coverage omit, test the release hash check, remove the two unread declarations and resolve the
       PDF tools once. Complete when the edition archive test passes and fails with the comparison inverted.
+- [x] 1.5 Give the reading-paths table the column widths that keep the book at 200 pages with the week rule.
+      Complete when a build has 200 pages and no line of the table holds one character.
 
 ## 2. Verify
 
 - [x] 2.1 Have the whole change reviewed by a reader that has not seen it, and answer each finding. Complete when
       every finding has its answer.
-- [ ] 2.2 Run the full proof on the head through host admission. Complete when every gate passes.
+- [ ] 2.2 Have the changed table read and the new `book/` tree's commands reviewed by a reader who did not write the
+      change, and record both. Complete when `tests/test_acceptance.py` passes with the recorded entries.
+- [ ] 2.3 Run the full proof on the head through host admission. Complete when every gate passes.
