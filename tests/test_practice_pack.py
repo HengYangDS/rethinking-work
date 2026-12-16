@@ -216,6 +216,15 @@ class EditionArchive(unittest.TestCase):
                 self.assertIn(f"{version} 版 · 2026 年 1 月 2 日", text, name)
                 self.assertNotIn("草稿", text, name)
 
+            # The tag ships only the PDF its release reading read: `_read-pdf` refuses any other.
+            record = root / "publication/acceptance/reviews.toml"
+            record.parent.mkdir(parents=True, exist_ok=True)
+            read = hashlib.sha256(pdf.read_bytes()).hexdigest()
+            for recorded, code in (("0" * 64, 1), (read, 0)):
+                record.write_text(f'[[release]]\nversion = "{version}"\npdf = "{recorded}"\n')
+                checked = run(["just", *JUSTFILE, "_read-pdf"], root)
+                self.assertEqual(checked.returncode, code, checked.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()

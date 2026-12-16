@@ -1,0 +1,47 @@
+## Context
+
+The audit's report is local evidence (`build/evidence/full-audit-20261217/audit-d2fbc9a.md`). Each point was checked
+before this Change: the Vale split with a probe file under the current and the corrected configuration; the week
+range in the 1.0.1 release PDF's text; the lead-in with a probe that counts `<lead-in>` marks (1 of 2 before, 2 of 2
+after); the word rules with Vale 3.30.0 on correct and wrong sentences; the figure widths by measuring each
+`diagrams/*.typ` body against `text-width`.
+
+## Goals / Non-Goals
+
+The goal is that the checks hold what the layout and the style declare, and that the one figure past the margins fits.
+Not in scope: the book's text, the exercises, the five lines with a `<label>` that Vale still reads as HTML (the audit
+could not say why, and none holds a decided word today), and the ruler's memory use on a query that prints millions of
+rows, which a reader's own query would have to be written to do.
+
+## Decisions
+
+- The comma is written `\x2C`, as Vale's split leaves no other way to keep it inside one pattern; the case that
+  proves it reads a 样本 box with two paragraphs, which fails under the old configuration and passes under the new.
+- `第\s*[0-9]+(～[0-9]+)?( [年月日周])?` boxes the unit with the number. 周 is added only here, where 第 precedes it:
+  a bare "3 周" is not a date and the date rule above keeps its units.
+- `introduces` removes `sym.wj` before `trim`: the word joiner belongs to the quote run's layout, not to its text.
+- The word rules exclude the compounds by lookbehind (Vale reads each `swap` key as a pattern): `(?<!可)能碰`,
+  `(?<!承)担着`, `(?<![开里前外])头一`. The practice rule adds 先 to its lookbehind and 下 to its lookahead and
+  counts to 九; the appendix rule takes any capital, with or without the space.
+- The figure's column gap goes from 10 mm to 6 mm rather than narrowing a box: the third box holds the longest detail
+  line, and the gap carries only a two-headed arrow.
+- The width test measures each diagram alone in a probe file evaluated without the book, so it adds no layout; the
+  existing `figures` fact is evaluated in the laid-out book, where `measure` is not available outside a context.
+- The release hash case joins the edition archive test, whose fixture already has a tagged scratch repository and a
+  stand-in PDF; with the comparison inverted, the case fails (checked on 2026-12-17).
+- `pdf_tools()` is called once before the thread pool, rather than adding a lock: the cache then holds the answer for
+  every thread.
+
+## Risks / Trade-offs
+
+Narrower prose rules could miss a replaced word set inside one of the excluded compounds on purpose; the excluded
+compounds are ordinary words, and the rules still catch each word alone (cases in each rule).
+
+## Migration
+
+None.
+
+## Authority
+
+The owner's words of 2026-12-16 to fix every point the reviews and audits confirm until a fresh audit finds none
+(O318); this Change grants no publication, release or tag authority.

@@ -347,6 +347,26 @@ class LeadInSpacing(unittest.TestCase):
             [],
         )
 
+    def test_a_lead_in_that_ends_after_quotation_marks_stays_with_its_block(self):
+        # A run of marks such as ”）： ends with a word joiner that keeps the run on one line, so
+        # the paragraph's text does not end with the colon itself. Above the lead-in, a block
+        # leaves the page shorter by steps around the height of the lead-in and its code block;
+        # wherever the code block moves to the next page, the lead-in moves with it.
+        parts = []
+        for short in range(20, 81, 4):
+            parts += [
+                f"#block(breakable: false, height: 100% - {short}pt)[上文]",
+                "引出（比如“段落”）：",
+                "```sh\necho one\necho two\n```",
+                "#pagebreak()",
+            ]
+        pages = [
+            "".join(word.text or "" for word in page.findall(".//pdf:word", NS))
+            for page in specimen_pages(parts)
+        ]
+        alone = [n for n, page in enumerate(pages, 1) if "引出" in page and "echo" not in page]
+        self.assertEqual(alone, [], "pages where the lead-in stands without its block")
+
     def test_a_lead_in_that_links_to_its_block_is_set_as_one_without_a_link(self):
         # Under a heading, a lead-in and a block that fits the page only with the heading's space
         # above the lead-in. A rule that reads another space there when the lead-in links to the
@@ -421,6 +441,49 @@ class QuotationMarkCells(unittest.TestCase):
             if abs(set_lines.get(text, 0) / size - cells) > 0.05
         ]
         self.assertEqual(found, [])
+
+
+class NumberUnits(unittest.TestCase):
+    def test_a_week_range_stays_on_one_line(self):
+        # 第 2～3 周 is one piece: in columns of every width around the reading-paths table's, no
+        # line ends with 第 or a number of the range, and none begins with the 周 that closes it.
+        text = "再共读四周（合计九周）：第 1 周共读第一部，第 2～3 周共读第五部，第 4 周组内做练四"
+        parts = [f"#block(width: {width}pt)[{text}]" for width in range(80, 262, 6)]
+        lines = [
+            "".join(word.text or "" for word in line.findall("pdf:word", NS))
+            for page in specimen_pages(parts)
+            for line in page.findall(".//pdf:line", NS)
+        ]
+        broken = [
+            (upper, lower)
+            for upper, lower in zip(lines, lines[1:], strict=False)
+            if re.search(r"第\s*[0-9]*(～[0-9]*)?$", upper) and lower.startswith(("周", "～"))
+        ]
+        self.assertEqual(broken, [])
+
+
+class DiagramWidths(unittest.TestCase):
+    def test_every_diagram_fits_the_text_block(self):
+        # A diagram is drawn within the text block; one wider runs into both margins, however well
+        # it is centred. Each is measured alone, as the figure draws it, without the book's layout.
+        names = sorted(path.stem for path in (ROOT / "diagrams").glob("*.typ"))
+        source = "".join(
+            f'#{{ import "/diagrams/{name}.typ": body; context [#metadata(("{name}", '
+            "measure(body).width.pt()))<diagram-width>] }\n"
+            for name in names
+        )
+        workspace = ROOT / "build/runtime/work"
+        workspace.mkdir(parents=True, exist_ok=True)
+        with tempfile.NamedTemporaryFile("w", suffix=".typ", dir=workspace) as probe:
+            probe.write(source)
+            probe.flush()
+            found = edition.evaluate(
+                "query(<diagram-width>).map(it => it.value)", inputs=(), within=probe.name
+            )
+        text = edition.declared()["text width"]
+        self.assertEqual(sorted(name for name, _ in found), names)
+        wide = [(name, round(width, 1)) for name, width in found if width > text]
+        self.assertEqual(wide, [], f"diagrams wider than the text block, {text} pt")
 
 
 if __name__ == "__main__":

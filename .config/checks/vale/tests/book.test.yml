@@ -8,3 +8,11 @@
     后文仍然靠谱。
   want: |
     3:5:book.avoided-words:'靠谱' is not used in the book's prose (book-wide decision, 2026-11-21).
+- name: a sample box of another title is read, across its paragraphs
+  format: typ
+  input: |
+    #note("样本", [第一段。
+
+    这家数据源靠谱。])
+  want: |
+    3:6:book.avoided-words:'靠谱' is not used in the book's prose (book-wide decision, 2026-11-21).
