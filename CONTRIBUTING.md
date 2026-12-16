@@ -128,7 +128,11 @@ it is known, search that chapter's file for its words, not the whole repository.
    primary source, the reviews in `publication/acceptance/reviews.toml`, the changelog,
    [edition acceptance](docs/publication-acceptance.md), a commit. Write from that list, a working note kept out of
    tracked source; a fact with no such place is left out or stated as unknown. The book's positions may rest on
-   reasoning presented as reasoning, as the `book-argument` specification allows. Before proposing to add or change a
+   reasoning presented as reasoning, as the `book-argument` specification allows. A `CHANGELOG.md` entry states what
+   changed in the book, the exercises, the delivery or the repository, and cites an archived Change at its archive
+   path; how an edition was qualified and who chose a change stay in the release notes, the review record and the
+   Change, and local evidence under `build/evidence/` is never cited
+   ([edition-delivery](openspec/specs/edition-delivery/spec.md)). Before proposing to add or change a
    file, a setting or a tool, find the source that owns what it would change: a generated file, such as those
    `ethos lane project` writes, changes only at the source that [Source CI](publication/README.md#source-ci) names.
 4. Make the smallest coherent change. Update links, captions and source qualifications in the same change when their

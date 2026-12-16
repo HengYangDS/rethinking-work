@@ -16,14 +16,21 @@ not by itself claim editorial acceptance.
 
 ### Changed
 
-- The repository publishes through one peer. On the owner's word of 2026-12-16 the GitLab peer, its CI surface and the
-  runner prerequisites it declared are retired, and GitHub runs the full proof and builds the edition's artifacts. A
+- The repository publishes through one peer. The GitLab peer, its CI surface and the runner prerequisites it declared
+  are retired, and GitHub runs the full proof and builds the edition's artifacts. A
   release keeps its form: one signed tag, one archive, its SHA-256 list and one release page per version.
 - ETHOS is selected through the bare GitHub pin `"github:HengYangDS/ethos" = "0.2.0-beta.15"` with
   `locked_verify_provenance = true`, in place of the `http:ethos` table copied from the release's packet, which
   ETHOS reads as an adoption conflict. The version does not move; a locked install now checks each archive against
   the release's GitHub attestation as well as its checksum, and a machine without access to the GitHub API fails at
   bootstrap (`openspec/changes/archive/2026-12-16-ethos-github-pin/`).
+- The changelog states product changes again, as it did after 2026-11-26: the sections from 0.2.9 to 1.0.1 keep their
+  corrections and drop the account of how each edition was checked, which the release notes and the Changes hold.
+  Every Change it cites takes its archive path, and its seven citations of local evidence under `build/evidence/` go;
+  of the 24 records it cited, 19 could not be opened in a clone. `CONTRIBUTING.md` states the rule beside the step
+  that governs an entry's facts, and `tests/test_front_door.py` fails while the changelog cites a Change a clone does
+  not hold or any record under `build/evidence/`
+  (`openspec/changes/archive/2026-12-16-changelog-product-record/`).
 
 ## [1.0.1] - 2026-12-16
 
@@ -38,27 +45,24 @@ not by itself claim editorial acceptance.
   prerequisite it assumes, the command or step that produces the result it prints, the wording it asks the reader to
   write printed verbatim, and a block that leaves the state its printed output depends on
   (`openspec/changes/archive/2026-12-14-exercise-run-fixes/`).
-- Twelve passages the error-rate sample's readers flagged as risking a misreading are reworded, and a table or figure
-  reference is no longer parted from its number across a line.
+- Twelve passages that could be misread are reworded, and a table or figure reference is no longer parted from its
+  number across a line.
 
 ### Fixed
 
-- The seven places a reader run found where the printed text could not give the printed result: the condition that
+- Seven places where the printed text could not give the printed result: the condition that
   hides `AGENTS.md` from a session started inside the home directory, the command that opens the compaction summary,
   the credential sentence the scanner judges safe, the hook's disabled state, the command that shows what
   `work/export.py` became, the database block's second run, and the models a host can use
   (`openspec/changes/archive/2026-12-14-exercise-run-fixes/`).
-- The corrections the same run's remaining steps owed: the saved provider token is named as the prerequisite of the
-  host's `aigw status` row, the host's memory figures are qualified by quantization, and the twenty-three steps that
-  need a host session or a model call were run on the book's commands, each difference from the book's printed result
-  recorded and repaired in the passage that showed it (`openspec/changes/archive/2026-12-14-release-1-0-1-corrections/`).
-- The passages two independent readings of 2026-12-15 found against the book's evidence, or long-winded where one
-  sentence would do, were rewritten in chapters 9, 13 and 18 and in Appendix D;
-  `publication/acceptance/reviews.toml` states how many points each reading settled and declined.
-- The four errors the edition's error-rate sample counted: two faults — in chapter 9 a promise that the
-  end-of-chapter run shows a local model's memory use, which the book's own figure says the number need not equal, and
-  in chapter 13 a passive whose agent was a list — and two sentences in chapter 9 that carried two colons each. The sample is a model's
-  self-test, not a publisher's check; its pages, characters and rate are in the Change's design.
+- The saved provider token is named as the prerequisite of the host's `aigw status` row, the host's memory figures
+  are qualified by quantization, and the passages of the twenty-three steps that need a host session or a model call
+  print what the book's commands give (`openspec/changes/archive/2026-12-14-release-1-0-1-corrections/`).
+- Passages that went beyond the book's evidence, or took several sentences where one would do, are rewritten in
+  chapters 9, 13 and 18 and in Appendix D.
+- Four errors: in chapter 9 a promise that the end-of-chapter run shows a local model's memory use, which the book's
+  own figure says the number need not equal; in chapter 13 a passive whose agent was a list; and two sentences in
+  chapter 9 that carried two colons each.
 
 ## [1.0.0] - 2026-12-14
 
@@ -91,14 +95,14 @@ not by itself claim editorial acceptance.
   `tests/test_acceptance.py` then fails. `ledger` prints the chapter ledger, or only what changed against one saved
   from an earlier build, and `release-assets` builds the edition on a checkout of its tag, puts its archive and
   `SHA256SUMS` in `build/artifacts/release/` and prints the release's title. They replace scripts outside Git that a clone could not run; `tests/test_record.py` holds the
-  writer (`openspec/changes/delivery-tasks/`).
+  writer (`openspec/changes/archive/2026-12-13-delivery-tasks/`).
 
 ### Changed
 
 - `pdf` takes the number of threads Typst lays the book out on, removes the previous PDF before it compiles and keeps
   the compiler's messages beside the PDF; `diagnostics` and `ledger` refuse a PDF whose compile warned
-  (`openspec/changes/delivery-tasks/`).
-- The guide layer answers the second outside reader's walk: the rule-reading section separates a specification's
+  (`openspec/changes/archive/2026-12-13-delivery-tasks/`).
+- In the guides, the rule-reading section separates a specification's
   requirement from a guide's procedure and says what **Applies to** binds; a sentence is located by its words or
   its chapter, and the status command reads one way; the README names the install step, the `mise run` verbs and
   the face casks, and `how-built` names the Python line's `requires-python`, the pipeline rewrite, a package or
@@ -109,16 +113,14 @@ not by itself claim editorial acceptance.
   guide layers are declared once with one owner each, the three guides that carry rules open in one grammar,
   `CONTRIBUTING.md` states how to read a rule here and cites that text by link without copying a sentence, the
   cross-page terms are held once, and the release steps, build commands and retention rules are each stated once.
-  The trial is the second repository the pattern's request waits for; the pattern's owner after it is ETHOS, and
-  this repository then inherits it from there.
+  When ETHOS states the pattern, this repository inherits it from there.
 - The repository runs ETHOS 0.2.0-beta.15, whose root catalog admits `CITATION.cff`, bound from the release's own
   declaration: the `[tools."http:ethos"]` table holds its rows for linux-arm64, linux-x64 and macos-arm64 with
-  their checksums (`openspec/changes/citation-file/`). ETHOS's own releases are admitted once published, as the
-  owner's standing constraint for the repositories ETHOS governs asks; every other tool and package keeps the
-  24-hour release age.
+  their checksums (`openspec/changes/archive/2026-12-13-citation-file/`). ETHOS's own releases are admitted once published; every
+  other tool and package keeps the 24-hour release age.
 - The guides and `CONTRIBUTING.md` write their front matter in ETHOS 0.2.0-beta.15's vocabulary: `state: canonical`
   in place of `active`, and no `canonical_for` relation, which that release retires
-  (`openspec/changes/citation-file-follow-ups/`).
+  (`openspec/changes/archive/2026-12-13-citation-file-follow-ups/`).
 - The release procedure gives the note that opens a superseded release's notes one form, in Chinese and English:
   the edition that superseded it, with its date, and the forge's own address of its latest release, which stays
   true as later editions follow. The pages of 0.1.0 to 0.2.12 on both forges were rewritten to it; they had
@@ -129,7 +131,7 @@ not by itself claim editorial acceptance.
   `"LicenseRef-CC-BY-4.0"`:
   0.2.0-beta.15 reads one declared SPDX expression without restricting the licence's kind — the licence-agnostic
   check the 2026-12-04 licence Change waited for — so the standard identifier replaces the private reference. The
-  0.2.0-beta.15 declaration itself arrived with `openspec/changes/citation-file/`, whose entry above states it;
+  0.2.0-beta.15 declaration itself arrived with `openspec/changes/archive/2026-12-13-citation-file/`, whose entry above states it;
   this entry moves no pin. No book, publication, supply or test file changes.
 
 ### Fixed
@@ -137,7 +139,7 @@ not by itself claim editorial acceptance.
 - The four script tasks of `publication/justfile` run under `/bin/bash`, as their first lines meant: just ran a
   `[script]` recipe with `sh -eu`, its default `script-interpreter`, and read the shebang as a comment, so the tasks
   ran under `/bin/sh`, which is bash only on macOS. `just --list` shows each task's whole summary, where five showed
-  half a sentence and `ci-supply` its second sentence (`openspec/changes/citation-file-follow-ups/`).
+  half a sentence and `ci-supply` its second sentence (`openspec/changes/archive/2026-12-13-citation-file-follow-ups/`).
 - The coverage policy measures `publication`, the folder the diagnostics module lives in: the behavior gate
   runs the module through its tests as a subprocess, and the proof had left it unclaimed, so the quality
   obligation for behavior could not be proven.
@@ -149,13 +151,13 @@ not by itself claim editorial acceptance.
 - The callout that gives the five lines of a cycle's goal is titled 「目标模板」, not 「目标卡」: the
   card-noun construction the earlier edition removed is gone from the callout too, while the other uses of
   「卡」 keep naming the tools' own objects, a kanban board's cards and a gate that stops a release
-  (`openspec/changes/editorial-wording/`).
+  (`openspec/changes/archive/2026-12-11-editorial-wording/`).
 
 ## [0.2.12] - 2026-12-11
 
 ### Changed
 
-- The book's structure and argument are reworked (`openspec/changes/structure-and-argument/`). Each numbered part
+- The book's structure and argument are reworked (`openspec/changes/archive/2026-12-09-structure-and-argument/`). Each numbered part
   opens on a title page with its number, its name, the question it asks, its chapter span and a reading hint; the
   last part is named 人本身, and part three's page maps the model's six properties to the chapters that answer them.
   Four reading paths follow the contents, and Appendix A closes with one exercise that joins delegation, checking and
@@ -170,12 +172,12 @@ not by itself claim editorial acceptance.
 - The development and CI toolchain moves to its latest stable releases at least a day old: oasdiff 1.42.0,
   Vale 3.30.0 and uv 0.13.13 in mise, Mise 2026.12.5 and `jdx/mise-action` v5.3.0 in the hosted jobs, and
   coverage 7.18.0 in the test environment. Python stays on its 3.14 line.
-- The three passages left by review `79138ef` point 10 are corrected: the placement paragraph's closing sentence
+- Three passages are corrected: the placement paragraph's closing sentence
   gains the condition under which a terminal Claude Code session inside the home directory does not read the
   repository's `AGENTS.md` when `~/.claude/CLAUDE.md` is present (and notes that the desktop app reads both);
   the context chapter's practice session step gains a parenthetical for readers who have that user file; the
   orchestration chapter's helper-miss sentence names the second cause alongside the agent-type cause.
-- The 0.2.11 re-run's deviations are settled in prose. The instruction-file rule now says the terminal reads
+- The prose follows the 0.2.11 re-run where its output differed from the book. The instruction-file rule now says the terminal reads
   one of the two kinds, that the user-level `~/.claude/CLAUDE.md` is on the same chain when the session starts
   under the home directory, and that the desktop app loads both; the context and walkthrough practices move to
   `/tmp` so the printed commands reproduce with that file present; the `instructions` explanation and the tool
@@ -190,80 +192,54 @@ not by itself claim editorial acceptance.
   trees, notes and Python line.
 - The repository runs ETHOS 0.2.0-beta.14, from the release's own declaration: the `[tools."http:ethos"]` table
   holds its linux-arm64, linux-x64 and macos-arm64 rows, each with its checksum, and the Mise lock pins all three
-  (`openspec/changes/rebind-ethos-beta-14/`).
+  (`openspec/changes/archive/2026-12-09-rebind-ethos-beta-14/`).
 - `AGENTS.md` opens with the paradigm's declared paragraph, word for word, so the ETHOS 0.2.0-beta.14 audit
   reports no `agents-entry` gap; the repository's own heading and three paragraphs stay its own, and the paragraph
-  this replaces said the same in other words (`openspec/changes/agents-entry-paragraph/`).
-- The cold read of the 0.2.11 candidate is settled (`openspec/changes/cold-read-revisions/`). Seven readers reported
-  163 points; 144 are taken, as proposed or in other words, and 19 are declined with their reason in the Change's
-  `design.md`. The book now names a capability reached through MCP 工具 in every chapter, uses 删减 for what RTK does
+  this replaces said the same in other words (`openspec/changes/archive/2026-12-09-agents-entry-paragraph/`).
+- The book now names a capability reached through MCP 工具 in every chapter, uses 删减 for what RTK does
   so that 压缩 keeps its one sense, spells out the three counts instead of using them as a name, and calls the model
   that drives an agent 大模型 in every chapter. Seven chapter closings no longer open with a frame that announces
-  what will change or how many points follow. The edition stays at 200 pages and keeps its layout rules.
-- The moment a dataset is restored to is 时点, the field's own name, in place of the coined 截止时点 (the author,
-  2026-12-05). The glossary, the index and the reconcile figure follow, and `decided-terms.yml` now refuses
+  what will change or how many points follow, and 144 places in all are revised. The edition stays at 200 pages
+  and keeps its layout rules (`openspec/changes/archive/2026-12-06-cold-read-revisions/`).
+- The moment a dataset is restored to is 时点, the field's own name, in place of the coined 截止时点. The glossary, the index and the reconcile figure follow, and `decided-terms.yml` now refuses
   截止时点 beside 冻结时刻 and 截止时刻.
-- Seven readers who had not seen the revised passages read the 120 changed pages and reported 22 points; all are
-  settled (`design.md`, Decision 5). Twenty are taken as proposed. Two are taken in other words: the semble passage
-  names the service that keeps the index instead of claiming memory, and the checklist lets 核对 govern three items
-  rather than repeating it, which costs no line and keeps appendix B at two pages. One factual slip the revision
-  itself introduced is corrected: two standard deviations of the 16 points stated in the same sentence are 32, not 30. The edition stays at 200 pages.
-- A value's own availability is 可用时间, and 时点 keeps the moment a dataset is restored to, which is what the
-  author meant by the word. Two readers found that collapsing 截止时点 into 时点 had left chapter 6 defining
-  时点 against the glossary's use of it, so that p.36 could be read as 「不晚于它自己可用的时刻」. Eight
-  sentences follow the split. Separately, the conclusion box on p.104, which is the deliverable to the
-  researcher, accounted for five of the six securities and not S04; it now says S04 had no value and that the
-  brief did not settle that case. The round's remaining points are settled in Decision 6: the ruler passage now
-  says 值 on both sides of its comparison, and three points are declined because the ordinary word stands before
-  the term is defined, because the wording quoted is the exercise's own, or because it sits inside a verbatim
-  record. Two more readers took the changed sentences: the semble passage now names what the service keeps —
-  「服务保留的索引也越大」 — where it had repeated the sentence above and stopped at quantity.
+- Twenty-two passages of the 120 revised pages are reworded, among them the semble passage, which names the service
+  that keeps the index instead of claiming memory, and the checklist, which lets 核对 govern three items rather than
+  repeating it and keeps appendix B at two pages. A slip the revision introduced is corrected: two standard
+  deviations of the 16 points stated in the same sentence are 32, not 30. The edition stays at 200 pages.
+- A value's own availability is 可用时间, and 时点 keeps the moment a dataset is restored to. Collapsing 截止时点
+  into 时点 had left chapter 6 defining 时点 against the glossary's use of it, so that p.36 could be read as
+  「不晚于它自己可用的时刻」; eight sentences follow the split. The conclusion box on p.104, which is the deliverable
+  to the researcher, accounted for five of the six securities and not S04; it now says S04 had no value and that the
+  brief did not settle that case. The ruler passage says 值 on both sides of its comparison, and the semble passage
+  names what the service keeps — 「服务保留的索引也越大」 — where it had repeated the sentence above and stopped at
+  quantity.
 
 ### Fixed
 
 - The archive's reader note sent readers to the foot of the last contents page for the third-party licences. This
   edition moved them to the colophon, the book's last page, and the note now points there.
-- The pre-release error-rate sample of 0.2.12 counted 22 entries at 21 places over 100,878 layout characters
-  (2.81 per 10,000 against a bar of 1.0); nineteen places are corrected, and the figure-placement kind too: the seven
-  figures that stood before the paragraph naming them now follow it (`openspec/changes/sample-corrections/`,
-  `build/evidence/error-rate-sample/run-bb54480/`).
-- A fresh sample of the corrected text counted 11 entries at 14.4 points over 100,878 layout characters (1.43 per
-  10,000 against a bar of 1.0) at 11 places; each is corrected: two cache fractions in the form of the multipliers
-  beside them, two 顿号 between conditional clauses, the compaction check, the tool-call lead-in, the memory-clue
-  date, the two read-only settings named apart, the probe sentence's scope, the figure-8 reference, a question's
-  punctuation, and 「只有委托不同」 (`build/evidence/error-rate-sample/run-b24d648/`).
-- A fresh sample of the corrected text counted four places at 8.1 points over 100,878 layout characters (0.80 per
-  10,000 against a bar of 1.0), the edition qualifying; the third judge is not evidence this round, having judged
-  five unchanged inputs both ways. Four places are corrected: the `default` mode's asking now carries the allowlist
-  condition wherever the book states it, 「每组只改一处」 states the two further differences, the printed `cd` line
-  drops the quotes that stop the tilde expanding, and 「（告诉谁见下文）」 takes its comma
-  (`build/evidence/error-rate-sample/run-9c0070d5a8fc/`).
-- A fresh sample of the final text counted ten places at 13.3 points over 100,878 layout characters (1.32 per 10,000
-  against a bar of 1.0), and the edition does not qualify. Ten places are corrected: two boxes of the ruler figure set
-  their titles and last lines inside their frames, the part's reading hint names chapter 26, 「分担」 becomes 「承担」,
-  the six-question sentence no longer lists four of them, one review sentence stops making a count the floor of a
-  result, a second colon becomes a full stop, the fifth of five questions matches the table it points at, 「九成」 gains
-  its base wherever the book states it, and the three abilities are said to decide cognitive density
-  (`build/evidence/error-rate-sample/run-35b06ab7624a/`).
-- After those ten places were corrected, the 50 body pages no sample had read (6–47, 121–123 and 175–179) were read
-  to the sample's standard. Nine places count, at 6.6 points, and each is corrected with its kind searched across the
-  book: chapter 1's reader compared 数据, not 行情; the invented number and the computed one, not the two answers, are
-  what cannot be told apart; chapter 31 points back to its own earlier section for 担得起; and six commas replace
-  missing pauses or 顿号 between clauses (`build/evidence/error-rate-sample/read-unread-a2815c1/`). The commands
-  review then found that page 61 printed the 0.2.11 pack's graph counts; it now prints this head's, 27 files,
-  122 nodes and 383 edges. A sample drawn from the whole body, pages 47–97, counted two places at 0.2 points over
-  100,878 layout characters (0.02 per 10,000 against a bar of 1.0), and the edition qualifies
-  (`build/evidence/error-rate-sample/run-ea121de/`). The two are the questions after 用途 on p.94, which end without
-  a question mark; one judge counted them, and they stay as written because the acceptance reading accepts a field
-  label's questions in that form.
-- The error-rate sample of the frozen candidate is settled, and its three counted errors are corrected
-  (`build/evidence/freeze-candidate-20261205/sample/`). Ten readers in two families read 100,878 layout characters
-  and reported 136 points; twelve judges and a third family answered 397 verdicts, 13 yes. Three places count, each
-  an error of two points: the question mark missing inside the quotes (p.120), the 顿号 before an appositive (p.129),
-  and the 顿号 between two clauses (p.164); at 0.3 points the sample reads 0.03 per 10,000 characters against the bar
-  of 10. One further yes (p.151) is not counted because the sentence states its own condition; counting it would read
-  0.23 per 10,000, and the sample still passes. The whole-book command re-run also found a code-review-graph count the
-  pack no longer yields: the line in `context.typ` now prints this head's output, verified by running the block.
+- Nineteen errors are corrected, and one kind with them: the seven figures that stood before the paragraph naming them
+  now follow it (`openspec/changes/archive/2026-12-06-sample-corrections/`).
+- Eleven more errors are corrected: two cache fractions in the form of the multipliers beside them, two 顿号 between
+  conditional clauses, the compaction check, the tool-call lead-in, the memory-clue date, the two read-only settings
+  named apart, the probe sentence's scope, the figure-8 reference, a question's punctuation, and 「只有委托不同」.
+- Four more: the `default` mode's asking now carries the allowlist condition wherever the book states it,
+  「每组只改一处」 states the two further differences, the printed `cd` line drops the quotes that stop the tilde
+  expanding, and 「（告诉谁见下文）」 takes its comma.
+- Ten more: two boxes of the ruler figure set their titles and last lines inside their frames, the part's reading hint
+  names chapter 26, 「分担」 becomes 「承担」, the six-question sentence no longer lists four of them, one review sentence
+  stops making a count the floor of a result, a second colon becomes a full stop, the fifth of five questions matches
+  the table it points at, 「九成」 gains its base wherever the book states it, and the three abilities are said to decide
+  cognitive density.
+- Nine more, in pages 6–47, 121–123 and 175–179, each with its kind searched across the book: chapter 1's reader
+  compared 数据, not 行情; the invented number and the computed one, not the two answers, are what cannot be told
+  apart; chapter 31 points back to its own earlier section for 担得起; and six commas replace missing pauses or 顿号
+  between clauses. Page 61 prints this edition's graph counts, 27 files, 122 nodes and 383 edges, where it printed
+  the 0.2.11 pack's.
+- Three more: the question mark missing inside the quotes (p.120), the 顿号 before an appositive (p.129) and the 顿号
+  between two clauses (p.164). The code-review-graph count in `context.typ` prints what the pack yields now, where it
+  printed a count the pack no longer gives.
 
 ## [0.2.11] - 2026-12-04
 
@@ -307,32 +283,27 @@ not by itself claim editorial acceptance.
 - Three layout faults in the revised prose are repaired without giving back any agreed wording: on p. 70 one sentence
   gains 「其中」 after its colon (the page's justified line had opened past the declared bound), on p. 110 four
   characters go (a scheduled-run block kept only two of its lines before the page break), and two paragraphs are
-  joined with no change to their words (chapter 26's sample box and appendix A's list of directories). The three
-  reader families accepted each repair; the colon's two characters took a second round, where all three preferred
-  「其中」 to 「写清」. The edition keeps 200 pages and `tests/test_layout.py` passes.
+  joined with no change to their words (chapter 26's sample box and appendix A's list of directories). The edition
+  keeps 200 pages and `tests/test_layout.py` passes.
 - The prose is revised wherever it read as machine-made rather than as a Chinese technical author's writing: a
   chapter's closing frame that announced 「下面三点不变」 now states the three points themselves; the eleven chapter
   introductions that ended in a question now end in a statement of the tension or the cost; a set named by its size
   (「三个数」) is named by its members (通过、失败、跳过) or as counts; and 弄明白 falls from six uses to four in the
-  passage that leaned on it. Three families read the book part by part, a third reader settled every disagreement into
-  one wording, and each accepted replacement is applied verbatim; the rounds are recorded in
-  `publication/acceptance/reviews.toml`. 「认知带宽」 stays by the owner's word. The practice cards are called
-  做法清单 in the four remaining places that still said 要点, completing the rename.
-- Thirty-nine further revisions answer a second, independent reading of every changed passage: where the first pass
+  passage that leaned on it. The practice cards are called 做法清单 in the four remaining places that still said 要点,
+  completing the rename.
+- Thirty-nine further revisions of the changed passages: where the first pass
   had run a list together into one sentence, the items are marked again (the last chapter's account of the three ways
   of writing it did not take); where it had removed a clause's connective, the sentence is put right (「即使有一条……也
   只能促使它发问」); a deleted qualifier is back (判得对不等于量得准); and a practice's numbered references read
-  「第 4 题参考答案」 again, the questions being numbered within each chapter rather than by exercise. Three families
-  read every point; the ones they did not settle alike went to a further round.
-- Eleven more revisions settle what the second reading left in dispute: a back-reference to 「负责的三点」 now says
+  「第 4 题参考答案」 again, the questions being numbered within each chapter rather than by exercise.
+- Eleven more revisions: a back-reference to 「负责的三点」 now says
   which three; the question of who decides and who acts carries its answer in the same sentence (决定须有作决定的人，
   行动须有一个负责完成的人); the account of what a coordinator keeps says 智能体 where two 「它」 could both be read as the
   tools; the tool table's names are 「只是当前采用的说法」, with the standard term in brackets behind each; the
   injection example quotes the trial file as it stands; a check that passes everything reads 「这项检查都会判为通过」;
   and a comparison whose 「分量」 had lost its subject reads 「一个人的分量里」. Three tightenings hold the book at its
   200-page ceiling without dropping a point: the reconnect's purpose is stated once, two sentences about latency are
-  shortened, and the bound that cannot be read on its own says so in fewer words. The two points the readers did not
-  settle alike at first went back to them with each side's reasons; both settled on the book's present wording.
+  shortened, and the bound that cannot be read on its own says so in fewer words.
 - Three names the book had coined give way to standard words: the practice cards are 要点 (「要点：责任」,
   「每个练习都附一份“要点”」), where 「卡」 named a physical card; the moment a snapshot is restored to is 截止时点, the
   word the book already used in chapter 17's quoted runs, where 冻结 in Chinese means frozen funds or accounts; and the
@@ -430,7 +401,7 @@ not by itself claim editorial acceptance.
   research on psychological safety it asks for safety and high standards together. Chapter 31 gains the section
   老手的路: a senior member checks a small part by hand as a new member does and uses that feel for the three things
   that stay with a person. Appendix D gains both works.
-- The `book-chinese-prose` Skill carries three rules the readers agreed on: the form of a pointer to a row of an
+- The `book-chinese-prose` Skill carries three more rules: the form of a pointer to a row of an
   appendix's table (now also held by the `book-prose` gate), a chapter's closing, and the note that declares a
   shortened output block. Eight such notes in six chapters follow the third rule.
 - The body faces are open: Noto Serif CJK SC for Chinese and Charis for Latin replace Apple's Songti SC and
@@ -463,14 +434,14 @@ not by itself claim editorial acceptance.
 - The opening case states its conclusion as a conditional: the table fits observing present exposure and cannot give
   each day's classification of the time; the check it leaves asks the note to say which standard the history follows
   and whether each membership is the record of that time.
-- Sentence-level corrections from an expert committee's reading of 0.2.10: twenty items of ambiguous or unidiomatic
+- Sentence-level corrections: twenty items of ambiguous or unidiomatic
   wording, two explanations marked as inference or given their source, the time zone of each sample's time
   with its UTC equivalent, the empty-valued row of the reversed query in the fourth exercise, the duty to tell users
   where a result may be used in the role table, and placeholders in four delegation samples that pointed to an
-  attachment the reader does not have. A review of these corrections added sixty-nine more of the same kind, among
-  them the option that decides which tools an agent is given (`--tools`), named in chapter 13 and the quick reference.
-  A second review added thirty-seven, among them that this option leaves the tools of connected MCP servers, which a
-  further option removes, and which built-in tool an unattended agent needs to write a file.
+  attachment the reader does not have; then sixty-nine more of the same kind, among them the option that decides
+  which tools an agent is given (`--tools`), named in chapter 13 and the quick reference; and thirty-seven more, among
+  them that this option leaves the tools of connected MCP servers, which a further option removes, and which built-in
+  tool an unattended agent needs to write a file.
 - The layout sets a lead-in that links to the block it introduces as it sets one without a link. The rule that spaces
   a paragraph after a lead-in read its state in a context that held the whole paragraph, links included; under a
   heading such a paragraph could take the paragraph step in one pass and the heading's space in the next, and the
@@ -508,45 +479,38 @@ not by itself claim editorial acceptance.
 - The growth, leading and review chapters speak of what agents and records cannot take from a person, of protecting
   members' bandwidth and of protecting whoever stops when unsure; the preface and the closing state what is kept and
   what is redesigned.
-- The fifteen places that the error-rate sample of the next edition counted, and their kind elsewhere in the book,
-  are corrected: the memory chapter calls the bank's identifier by its name in the tool; the ast-grep exercise says
+- Fifteen errors, and their kind elsewhere in the book, are corrected: the memory chapter calls the bank's identifier by its name in the tool; the ast-grep exercise says
   what the pattern matches; the tools and verify chapters say what a wording shows and what it does not; 谁 no longer
   asks about a trigger, a caller or a process; the run chapter uses 即时通信 and says which safeguard stops which late run; and
-  the memory figure draws the correction as conditional. The re-reads of the corrections led to plainer wording in
-  the same passages, and appendix D's case table now writes its counts in Arabic numerals, as its count column does.
-- The eleven errors that the second error-rate sample of the next edition counted, and places of their kinds across
-  the book, are corrected: a read-only exchange with one answer, not a read-only question; independence, not absence of correlation, under
+  the memory figure draws the correction as conditional. The same passages are worded more plainly, and appendix D's case table now writes its counts in Arabic numerals, as its count column does.
+- Eleven more errors, and places of their kinds across the book, are corrected: a read-only exchange with one answer, not a read-only question; independence, not absence of correlation, under
   the probability statements; table headers that read with every cell under them (the roles, agent layers, run,
   orchestration, diagnosis, adoption-stage and quick-reference tables among them); verbs and modifiers that fit each
   of their objects; counts and definitions that agree with what follows them; and blended constructions split.
-- The places that a read-through of the remaining body pages counted are corrected: figure captions end without a
+- In the remaining body pages: figure captions end without a
   full stop, the questions to ask carry question marks, the snapshot figure names the research range in its first
   step, asking a colleague is said to vouch for what explicitness must achieve (that the content reaches the other
   person) rather than for explicitness itself, and fifteen other places are corrected in wording, punctuation or type.
-- The places that the whole-body error-rate sample of the next edition counted, and their kinds across the book, are
-  corrected: 撤回 takes an action, not the deleted data, the cost or a loss; the three criteria correspond to the conditions
+- More errors across the body, and their kinds across the book, are corrected: 撤回 takes an action, not the deleted data, the cost or a loss; the three criteria correspond to the conditions
   rather than derive from them; the question chapter's case writes its coverage figures as percentages, and counts
   beside a formula take the formula's form; one subject carries both predicates of the report's attribution; the
   rule, not the case, holds for most records; the third check after compaction takes the form of the first two; and
   two lists of alternatives no longer read as choice questions.
-- The places that the fourth error-rate sample of the next edition counted, and their kinds across the book, are
-  corrected: other classification data shares the revision of its standard, not the data; what was done along the way
+- Further errors, and their kinds across the book, are corrected: other classification data shares the revision of its standard, not the data; what was done along the way
   is 事, not 功夫 completed; 担得起 takes the responsibility for a result; ingestion time tells what the system held when
   each value is kept with it and corrections do not overwrite it; the choice chapter counts the fee, compute and
   storage, the people's time its activities spend and the cost of a later exit without overlap, and its first way is
   a small trial; the
   reconciliation queries are described by what they return; and the pointers before the agent chapter's run table and
   to the boundaries chapter end with a full stop and say what that chapter gives.
-- The places that the fifth error-rate sample of the next edition counted, and the same fact elsewhere, are
-  corrected: RTK is named for what it does at its first mention; the structured tool's parameters and returned format
+- Further errors, and the same fact elsewhere, are corrected: RTK is named for what it does at its first mention; the structured tool's parameters and returned format
   are strictly set, and a hook is tried when it succeeds, fails and is disabled; the allowlist, hooks and sandbox guard
   the operations held back; the memory figure checks against the present state; the export fix kept the dropping of
   null rows; the first exercise searches by file name, the removed path is named apart from its `GET` operation, and
   the unattended allowlist lists commands and a write permission; a difference is acceptable when its reason is found
   and is one of three kinds, as the improve chapter now restates it; and the walkthrough's instruction files are
   plural.
-- The places that the sixth error-rate sample of the next edition counted, and their kind across the book, are
-  corrected: two colons' explanations in the walkthrough end with a full stop; the checklist is ticked with 打钩 and
+- The last errors of the edition's checks, and their kind across the book, are corrected: two colons' explanations in the walkthrough end with a full stop; the checklist is ticked with 打钩 and
   the failure row reads 认证失败或权限不足; the diagnose chapter's first error says what it shows and what it cannot
   support; and eleven clauses that followed a colon's explanation without answering its lead begin sentences of their
   own.
@@ -564,26 +528,21 @@ not by itself claim editorial acceptance.
 
 ### Changed
 
-- Every chapter is revised to that standard and read sentence by sentence by
-  readers who did not edit it: idiomatic Chinese, people first, and composition
-  within and across chapters. 「有权决定的人」 becomes 「决策负责人」
+- Every chapter is revised to that standard: idiomatic Chinese, people first,
+  and composition within and across chapters. 「有权决定的人」 becomes 「决策负责人」
   throughout, and chapter 29 opens with what assessment is for and agrees the
   next step with the member. No command, recorded output, fact or number
   changes.
-- Errors found by the error-rate sample of the revised text, and the same kinds
-  across the book, are corrected: small matters keep a light review instead of
+- Errors in the revised text, and the same kinds across the book, are
+  corrected: small matters keep a light review instead of
   none, so that chapters 23 and 25 agree with the five functions every matter
   needs; a measure word; coordinate items joined by 、; two clauses separated
   by ，; names in table cells joined by 、; and no second colon inside a
   sentence.
-- A third judge family read the same sample and counted thirteen more places:
-  eleven where a word does not fit what it names, two where a 、 joins two
-  clauses. All thirteen are corrected, and both kinds are searched across the
-  book; one further place of the same kind is corrected. With them the sample
-  stands at 2.65 points per 10,000 characters, above the bar of 1.
-- A second sample, of pages not read before, stands at 1.22 per 10,000, above
-  the bar of 1. Its nine places and one more found by re-reading the changed
-  passages are corrected, with their kinds across the book: two summaries of
+- Thirteen more places are corrected, eleven where a word does not fit what it
+  names and two where a 、 joins two clauses, and both kinds are searched across
+  the book; one further place of the same kind is corrected.
+- Ten more places are corrected, with their kinds across the book: two summaries of
   the practice pack's instructions that said more than the file, a severity
   level spoken of as a finding, 访问 with a matter as its object, the mark
   after a colon that introduces a question or what a check is to find, a mark
@@ -594,8 +553,7 @@ not by itself claim editorial acceptance.
   set beforehand is the one agreement, and each payment within it is not
   decided again. A summary of the practice pack's rule on copying now says
   what the file says: copy the case directory and work in the copy.
-- A read-through of the 77 body pages that neither sample of 0.2.9 read counts
-  fifteen more places; they are corrected with their kinds: a list of judgments
+- Fifteen more places are corrected with their kinds: a list of judgments
   that left one out, a judgment called a statement of fact, the vendor's ingest
   time taken as the moment of use without the local collection, the vendor's
   database called by the local one's name 入库, a query's report called the
@@ -603,12 +561,10 @@ not by itself claim editorial acceptance.
   verb, a subject that shifts within a clause, an answer promised where a
   checklist stands, a quoted question without its ？, a gloss that did not show
   what it named, and clauses joined by 、.
-- A third sample, drawn from the whole body once every page had been read and
-  corrected, stands at 0.31 per 10,000, below the bar of 1. Its three places
-  are corrected with their kinds: a count stated as fact before the passage
+- Three more are corrected with their kinds: a count stated as fact before the passage
   corrects its unit, 它 for a party that may be a person, and a colon whose
   reach crossed a semicolon into a parallel item.
-- Wording that readers noted but no judge counted is made plain: pointers name
+- Wording that could be misread is made plain: pointers name
   their section, counts and terms match the files and chapters they describe,
   补录 names the vendor's backfill throughout, and the work-loop figure takes
   the exit for a step out of bounds from the choice of action, as the text does.
