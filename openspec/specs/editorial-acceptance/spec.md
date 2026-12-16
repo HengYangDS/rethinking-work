@@ -92,3 +92,14 @@ Each entry of the review record SHALL hold exactly the fields its kind declares;
 
 - **WHEN** a review in the record carries no time of reading and the writer records a release
 - **THEN** the writer refuses, prints that a review has no time of reading, exits with code 2 and writes nothing, because the reviews a release keeps are bounded by the earliest review read for the head's `book/` tree.
+
+### Requirement: The release reading reads the PDF that ships
+
+The release reading SHALL read the release edition built at the head to be tagged with the tag's date, through a
+declared task, and the release's attachments SHALL be built only when the tag's PDF has the SHA-256 that the
+`[[release]]` entry records.
+
+#### Scenario: The tag builds another PDF than the one read
+
+- **WHEN** `release-assets` runs on a checkout of the tag and its PDF's SHA-256 differs from the `[[release]]` entry's
+- **THEN** it stops with both hashes and builds no attachment.
