@@ -69,6 +69,11 @@ A head SHALL pass the proof only when the repository records, for its `book/` an
 - **WHEN** the latest commands review that covers a proved head records as its baseline a tag other than the last release, the latest release tag `v<major>.<minor>.<patch>` that carries a signature and was made no later than the review's findings were written
 - **THEN** a check fails and names the recorded tag and the last release, because the printed commands are compared with the last release's.
 
+#### Scenario: A release tag carries no signature
+
+- **WHEN** a tag matching `v<major>.<minor>.<patch>` exists on no later time than the review and carries no signature, or carries no tag date
+- **THEN** a check fails and names the tag, because a release the check cannot read is not a release it may skip.
+
 #### Scenario: A review time has no offset
 
 - **WHEN** a record's time of reading carries no time zone offset
