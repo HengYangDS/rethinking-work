@@ -29,7 +29,11 @@ the test's other rules into the report, changing any rule or threshold, and the 
 - A page's body is the report's: its lines after the running head, with a final all-digit line, the page number,
   dropped. The test found the foot as the lowest line above the commonest page-number height; on the 200-page
   edition both give the same foot on every page (read on 2026-12-16 from the build of 2026-12-14). The test of a
-  lead-in at a page's end reads the same body, so one definition remains.
+  lead-in at a page's end reads the same body, so one definition remains; it reads every line level with the page's
+  last body line, where the old test read whichever of two level lines came first in the PDF, so a table's last row
+  is read whole. On the same build five pages end in level lines and none ends in a lead-in.
+- A page that the rules measure but that has no body line is refused by name in the shared functions (`foot`,
+  `lowest`), as the report refused it before, so the test and the report get the same message.
 - The report's filter of pages ended by a `<page-turn>` label goes: no source in the book, the layout or the fixtures
   sets that label, so it never filtered a page.
 - `tests/test_standard_library.py` holds the files under `publication/` as it holds the tests; only a test may import

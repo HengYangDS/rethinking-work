@@ -19,6 +19,8 @@ from pathlib import Path
 
 from edition import ROOT
 
+from publication.diagnostics import page_diagnostics
+
 FIXTURE = ROOT / "tests/fixtures/diagnostics"
 MODULE = ROOT / "publication/diagnostics/page_diagnostics.py"
 QUIET = {
@@ -255,3 +257,23 @@ class PageDiagnostics(unittest.TestCase):
         )
         output = report("check", self.seeded, root=root, seeded=True)
         self.assertIn("split blocks: [] least 0 pt", output)
+
+
+class SharedRules(unittest.TestCase):
+    """The shared rules refuse by name a page they cannot measure, as the report did before them."""
+
+    FACTS = {
+        "breaks": [{"page": 1, "y": 20.0}],
+        "blocks": [{"page": 2, "y": 20.0}],
+        "block starts": [{"page": 1, "y": 120.0}],
+        "block ends": [{"page": 2, "y": 60.0}],
+    }
+    DECLARED = {"split least": 45.0, "whole allowance": 32.0}
+
+    def test_a_split_block_from_a_page_without_a_body_line_is_refused(self):
+        with self.assertRaisesRegex(SystemExit, "page 1 has no body line"):
+            page_diagnostics.split_blocks(self.FACTS, {2: 180.0}, self.DECLARED)
+
+    def test_a_document_without_a_body_line_is_refused(self):
+        with self.assertRaisesRegex(SystemExit, "no page has a body line"):
+            page_diagnostics.short_pages(self.FACTS, {}, self.DECLARED)
