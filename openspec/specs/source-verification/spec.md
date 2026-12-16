@@ -2,7 +2,8 @@
 
 ## Purpose
 
-Verify every source change on both peers by one locked, bounded and reproducible proof whose toolchain and supply are each declared once.
+Verify every source change on the publication peer the topology declares, by one locked, bounded and reproducible proof
+whose toolchain and supply are each declared once.
 
 ## Requirements
 
