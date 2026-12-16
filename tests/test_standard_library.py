@@ -11,9 +11,12 @@ import unittest
 
 from edition import ROOT
 
-# The tests, and the exercise cases they run in subprocesses. Templates are run by readers with
-# tools installed for that purpose, and by no test.
-TREES = (ROOT / "tests", ROOT / "exercises/cases")
+# The repository's own Python that the tests import by its package path, from the root that pytest
+# puts on their import path; it is held here as the tests are.
+OWN = ROOT / "publication"
+# The tests, the exercise cases they run in subprocesses, and that Python. Templates are run by
+# readers with tools installed for that purpose, and by no test.
+TREES = (ROOT / "tests", ROOT / "exercises/cases", OWN)
 
 
 def imported_modules(path):
@@ -27,11 +30,11 @@ def imported_modules(path):
             yield node.module.partition(".")[0]
 
 
-def modules_beside(path):
-    """Return the modules importable from the file's own directory, its import root."""
+def modules_in(folder):
+    """Return the modules importable from a folder that is an import root."""
     return {
         entry.stem if entry.suffix == ".py" else entry.name
-        for entry in path.parent.iterdir()
+        for entry in folder.iterdir()
         if entry.suffix == ".py" or entry.is_dir()
     }
 
@@ -43,7 +46,8 @@ class StandardLibraryOnly(unittest.TestCase):
             sources = sorted(tree.rglob("*.py"))
             self.assertTrue(sources, tree)
             for path in sources:
-                beside = modules_beside(path)
+                # Only the tests have the root on their path; a reader runs the cases without it.
+                beside = modules_in(path.parent) | ({OWN.name} if tree == ROOT / "tests" else set())
                 for module in imported_modules(path):
                     if module not in sys.stdlib_module_names and module not in beside:
                         outside.append(f"{path.relative_to(ROOT)}: {module}")

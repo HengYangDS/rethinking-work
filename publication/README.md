@@ -20,7 +20,7 @@ identity (`book/metadata.typ`).
 - [layout/figures.typ](layout/figures.typ) and [layout/palette.typ](layout/palette.typ): the look of every figure drawn
   with fletcher, and the colours the figures share with the text.
 - [layout/packages.typ](layout/packages.typ): the Typst packages the edition imports, each at one version.
-- [diagnostics/](diagnostics/page-diagnostics.py): the page ledger and the five layout rules of a built candidate.
+- [diagnostics/](diagnostics/page_diagnostics.py): the page ledger and the five layout rules of a built candidate.
 - [justfile](justfile): the native tasks; `just --justfile publication/justfile` lists them.
 - [brewfile](brewfile): the Homebrew-owned PDF inspection supply.
 - [supply/](supply/): the checksums of the Typst packages, and for each font archive its address, its checksum and
@@ -126,9 +126,10 @@ hand.
 
 ## Page diagnostics
 
-[diagnostics/page-diagnostics.py](diagnostics/page-diagnostics.py) reports a built candidate's pages: one ledger row
-per chapter, the free body lines a page has left, the paragraph tails that would give up a line, and the five layout
-rules `test_layout.py` checks, from one evaluation of the book. `just --justfile publication/justfile diagnostics`
+[diagnostics/page_diagnostics.py](diagnostics/page_diagnostics.py) reports a built candidate's pages: one ledger row
+per chapter, the free body lines a page has left, the paragraph tails that would give up a line, and five layout
+rules, from one evaluation of the book. The rules are the module's own functions, which `test_layout.py` calls on its
+own build, so the report and the test apply one reading of each. `just --justfile publication/justfile diagnostics`
 prints the ledger and the rules together; `ledger` prints the ledger alone, or, given a ledger saved from an earlier
 build, only what changed. Both refuse a PDF whose compile warned, since a layout that did not converge warns and
 its page numbers are those of an earlier pass. The ledger's `row N` is the ledger's row — the practice chapters, the
