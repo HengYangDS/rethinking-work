@@ -18,4 +18,4 @@
 
 - [x] 3.1 Have the whole change reviewed by a reader that has not seen it, and answer each finding in the change or in
       this design. Complete when every finding has its answer.
-- [ ] 3.2 Run the full proof on the head through host admission. Complete when every gate passes.
+- [x] 3.2 Run the full proof on the head through host admission. Complete when every gate passes.
