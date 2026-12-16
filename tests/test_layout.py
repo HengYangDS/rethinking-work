@@ -364,6 +364,7 @@ class LeadInSpacing(unittest.TestCase):
             "".join(word.text or "" for word in page.findall(".//pdf:word", NS))
             for page in specimen_pages(parts)
         ]
+        self.assertEqual(sum(page.count("引出") for page in pages), len(range(20, 81, 4)))
         alone = [n for n, page in enumerate(pages, 1) if "引出" in page and "echo" not in page]
         self.assertEqual(alone, [], "pages where the lead-in stands without its block")
 
@@ -445,8 +446,8 @@ class QuotationMarkCells(unittest.TestCase):
 
 class NumberUnits(unittest.TestCase):
     def test_a_week_range_stays_on_one_line(self):
-        # 第 2～3 周 is one piece: in columns of every width around the reading-paths table's, no
-        # line ends with 第 or a number of the range, and none begins with the 周 that closes it.
+        # 第 2～3 周 is one piece: in columns of every width around the reading-paths table's, each
+        # expression stands whole on one line, once per column.
         text = "再共读四周（合计九周）：第 1 周共读第一部，第 2～3 周共读第五部，第 4 周组内做练四"
         parts = [f"#block(width: {width}pt)[{text}]" for width in range(80, 262, 6)]
         lines = [
@@ -454,12 +455,10 @@ class NumberUnits(unittest.TestCase):
             for page in specimen_pages(parts)
             for line in page.findall(".//pdf:line", NS)
         ]
-        broken = [
-            (upper, lower)
-            for upper, lower in zip(lines, lines[1:], strict=False)
-            if re.search(r"第\s*[0-9]*(～[0-9]*)?$", upper) and lower.startswith(("周", "～"))
-        ]
-        self.assertEqual(broken, [])
+        for expression in ("第1周", "第2～3周", "第4周"):
+            with self.subTest(expression=expression):
+                whole = sum(re.sub(r"\s+", "", line).count(expression) for line in lines)
+                self.assertEqual(whole, len(parts))
 
 
 class DiagramWidths(unittest.TestCase):

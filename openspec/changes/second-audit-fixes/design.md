@@ -21,8 +21,8 @@ rows, which a reader's own query would have to be written to do.
   a bare "3 周" is not a date and the date rule above keeps its units.
 - `introduces` removes `sym.wj` before `trim`: the word joiner belongs to the quote run's layout, not to its text.
 - The word rules exclude the compounds by lookbehind (Vale reads each `swap` key as a pattern): `(?<!可)能碰`,
-  `(?<!承)担着`, `(?<![开里前外])头一`. The practice rule adds 先 to its lookbehind and 下 to its lookahead and
-  counts to 九; the appendix rule takes any capital, with or without the space.
+  `(?<!承)担着`, `(?<![开里前外])头一`. The practice rule counts to 九 and passes 练一下, the verb, by a lookahead
+  on 一 alone, so that 练二下方 is still a reference; the appendix rule takes any capital, with or without the space.
 - The figure's column gap goes from 10 mm to 6 mm rather than narrowing a box: the third box holds the longest detail
   line, and the gap carries only a two-headed arrow.
 - The width test measures each diagram alone in a probe file evaluated without the book, so it adds no layout; the
@@ -30,7 +30,10 @@ rows, which a reader's own query would have to be written to do.
 - The release hash case joins the edition archive test, whose fixture already has a tagged scratch repository and a
   stand-in PDF; with the comparison inverted, the case fails (checked on 2026-12-17).
 - `pdf_tools()` is called once before the thread pool, rather than adding a lock: the cache then holds the answer for
-  every thread.
+  every thread. A failure there is set aside, so that it is raised again by each read, in the checks that read the
+  PDF, as before; the checks that read only Typst's facts still run.
+- The review's point on the changelog's archive path is declined: ETHOS names an archive by its commit's UTC date,
+  which is 2026-12-16 until 08:00 in Beijing; the date is read again before the archive.
 
 ## Risks / Trade-offs
 
