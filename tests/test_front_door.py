@@ -22,12 +22,13 @@ CITATION.cff is the citation GitHub offers beside the front page. The `citation`
 names; this test holds the committed file to what the task writes now, so a release or a changed
 declaration that leaves it behind fails here.
 
-A citation in CHANGELOG.md is an inline code span that begins with `openspec/changes/` or
-`build/evidence/`. Each cited Change is at a tracked path, or is the archive folder of a Change this
-tree still holds active; no citation is under `build/evidence/`, which a clone does not hold. A path
-check cannot tell two archives of one name apart, so a citation of the wrong date passes. A file
-outside `openspec/changes/` that an older entry names and a later change removed is history, not
-checked.
+A citation in CHANGELOG.md is an inline code span or an inline link target that names a path under
+`openspec/changes/` or `build/evidence/`. Each cited Change is at its archive folder: a tracked one,
+or the one a Change this tree still holds active will take. A Change's current path is refused,
+since it moves at the archive, and so is any citation under `build/evidence/`, which a clone does
+not hold. A path check cannot tell two archives of one name apart, so a citation of the wrong date
+passes. A file outside `openspec/changes/` that an older entry names and a later change removed is
+history, not checked.
 """
 
 import functools
@@ -206,11 +207,12 @@ class Changelog(unittest.TestCase):
     def test_it_cites_only_records_a_clone_holds(self):
         text = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
         unresolved = []
-        for cited in re.findall(r"`((?:openspec/changes/|build/evidence/[^`])[^`]*)`", text):
-            archived = re.fullmatch(r"openspec/changes/archive/\d{4}-\d{2}-\d{2}-([^/]+)/?", cited)
-            # An entry may name the archive path of a Change this tree has not archived yet.
-            active = archived and is_tracked(f"openspec/changes/{archived.group(1)}/")
-            if cited.startswith("build/") or not (is_tracked(cited) or active):
+        cited_paths = r"(?:`|\]\((?:\./)?)((?:openspec/changes/|build/evidence/)[^`)\s]+)"
+        for cited in re.findall(cited_paths, text):
+            archived = re.match(r"openspec/changes/archive/\d{4}-\d{2}-\d{2}-([^/]+)", cited)
+            # An entry may name the archive folder a Change still active in this tree will take.
+            active = archived and is_tracked(f"openspec/changes/{archived.group(1)}/proposal.md")
+            if not (archived and (is_tracked(cited) or active)):
                 unresolved.append(cited)
         self.assertEqual(
             unresolved, [], "cite archived Changes at their archive path, and no local evidence"

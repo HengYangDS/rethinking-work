@@ -29,8 +29,8 @@ not by itself claim editorial acceptance.
   and the Changes hold. Nine Changes cited twelve times at the paths they had before they were archived take their
   archive paths, and the seven citations of local evidence under `build/evidence/` go: of the file's 24 citations of
   Changes and local evidence, 19 could not be followed in a clone. `CONTRIBUTING.md` states the rule beside the step
-  that governs an entry's facts, and `tests/test_front_door.py` fails while the changelog cites a Change a clone does
-  not hold or any record under `build/evidence/`
+  that governs an entry's facts, and `tests/test_front_door.py` fails while the changelog cites a Change anywhere but
+  at its archive folder, or any record under `build/evidence/`
   (`openspec/changes/archive/2026-12-16-changelog-product-record/`).
 
 ## [1.0.1] - 2026-12-16
@@ -204,10 +204,11 @@ not by itself claim editorial acceptance.
   (`openspec/changes/archive/2026-12-06-cold-read-revisions/`).
 - The moment a dataset is restored to is 时点, the field's own name, in place of the coined 截止时点. The glossary, the
   index and the reconcile figure follow, and `decided-terms.yml` now refuses 截止时点 beside 冻结时刻 and 截止时刻.
-- Twenty-two passages of the 120 revised pages are reworded, among them the semble passage, which names the service
-  that keeps the index instead of claiming memory; the checklist, which lets 核对 govern three items rather than
-  repeating it, which costs no line and keeps appendix B at two pages; and a slip the revision introduced: two
-  standard deviations of the 16 points stated in the same sentence are 32, not 30. The edition stays at 200 pages.
+- Further wording on the 120 revised pages is corrected; among the changes, the semble passage names the service
+  that keeps the index instead of claiming memory, and the checklist lets 核对 govern three items rather than
+  repeating it, which costs no line and keeps appendix B at two pages. A slip the revision introduced is corrected:
+  two standard deviations of the 16 points stated in the same sentence are 32, not 30. The edition stays at 200
+  pages.
 - A value's own availability is 可用时间, and 时点 keeps the moment a dataset is restored to. Collapsing 截止时点
   into 时点 had left chapter 6 defining 时点 against the glossary's use of it, so that p.36 could be read as
   「不晚于它自己可用的时刻」; eight sentences follow the split. The conclusion box on p.104, which is the deliverable
@@ -233,7 +234,7 @@ not by itself claim editorial acceptance.
   one review sentence stops making a count the floor of a result, a second colon becomes a full stop, the fifth of
   five questions matches the table it points at, 「九成」 gains its base wherever the book states it, and the three
   abilities are said to decide cognitive density.
-- Nine more errors are corrected on pages 6–47, 121–123 and 175–179, each with its kind searched across the book:
+- Nine more errors are corrected on pages 6–47, 121–123 and 175–179:
   chapter 1's reader compared 数据, not 行情; the invented number and the computed one, not the two answers, are what
   cannot be told apart; chapter 31 points back to its own earlier section for 担得起; and six commas replace missing
   pauses or 顿号 between clauses.
@@ -286,7 +287,7 @@ not by itself claim editorial acceptance.
   gains 「其中」 after its colon (the page's justified line had opened past the declared bound), on p. 110 four
   characters go (a scheduled-run block kept only two of its lines before the page break), and two paragraphs are
   joined with no change to their words (chapter 26's sample box and appendix A's list of directories). The edition
-  keeps 200 pages and `tests/test_layout.py` passes.
+  keeps 200 pages and its layout rules.
 - The prose is revised wherever it read as machine-made rather than as a Chinese technical author's writing: a
   chapter's closing frame that announced 「下面三点不变」 now states the three points themselves; the eleven chapter
   introductions that ended in a question now end in a statement of the tension or the cost; a set named by its size
@@ -545,8 +546,8 @@ not by itself claim editorial acceptance.
   by ，; names in table cells joined by 、; and no second colon inside a
   sentence.
 - Thirteen more places are corrected, eleven where a word does not fit what it
-  names and two where a 、 joins two clauses, and both kinds are searched across
-  the book; one further place of the same kind is corrected.
+  names and two where a 、 joins two clauses; one further place of these kinds
+  elsewhere in the book is corrected.
 - Ten more places are corrected, with their kinds across the book: two summaries of
   the practice pack's instructions that said more than the file, a severity
   level spoken of as a finding, 访问 with a matter as its object, the mark

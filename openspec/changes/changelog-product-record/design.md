@@ -22,8 +22,12 @@ ETHOS's rewriting command), the release pages, and a test of the prose itself.
   `build/artifacts/release/`, where a task writes its output, is a product location and stays citable.
 - Put the rule beside the step that already governs a changelog entry's facts in `CONTRIBUTING.md`, rather than in a
   new document.
-- A cited Change resolves when its path is tracked, or when the path is the archive path of a Change still active in
-  the same tree, so that the entry can be written before the archive commit.
+- A cited Change resolves only at an archive folder: a tracked one, or the one a Change still active in the same tree
+  will take, so that the entry can be written before the archive commit. A Change's current path is refused, since it
+  moves at the archive. A Change is active when its `proposal.md` is tracked; a folder test would take
+  `openspec/changes/archive/` itself for a Change named `archive`.
+- A citation is a path in an inline code span or an inline link target, the two forms an entry uses; a path in bare
+  prose is not read.
 
 ## Risks / Trade-offs
 

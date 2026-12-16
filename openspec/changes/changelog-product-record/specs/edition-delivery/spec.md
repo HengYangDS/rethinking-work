@@ -17,9 +17,14 @@ under `build/evidence/`.
 - **WHEN** an entry cites the archive folder a Change still active in the tree will take
 - **THEN** the front-door test accepts it.
 
+#### Scenario: An entry cites an active Change at its current path
+
+- **WHEN** an entry cites `openspec/changes/<name>/` for a Change still active in the tree
+- **THEN** the front-door test fails and names the path, since the path moves when the Change is archived.
+
 #### Scenario: An entry cites local evidence
 
-- **WHEN** an entry cites a record under `build/evidence/`
+- **WHEN** an entry cites a record under `build/evidence/`, in a code span or as a link target
 - **THEN** the front-door test fails and names the record, since a clone of the repository holds none.
 
 #### Scenario: An edition is qualified by samples and reviews
