@@ -2,7 +2,9 @@
 
 ## Purpose
 
-Release each version from a signed tag on `main` as one versioned archive, with its checksums and the names it declares once, which each peer builds from every event's exact commit; a build or a release does not by itself establish acceptance.
+Release each version from a signed tag on `main` as one versioned archive, with its checksums and the names it declares
+once, which the declared peer builds from every event's exact commit; a build or a release does not by itself
+establish acceptance.
 
 ## Requirements
 
