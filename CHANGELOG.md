@@ -19,6 +19,11 @@ not by itself claim editorial acceptance.
 - The repository publishes through one peer. On the owner's word of 2026-12-16 the GitLab peer, its CI surface and the
   runner prerequisites it declared are retired, and GitHub runs the full proof and builds the edition's artifacts. A
   release keeps its form: one signed tag, one archive, its SHA-256 list and one release page per version.
+- ETHOS is selected through the bare GitHub pin `"github:HengYangDS/ethos" = "0.2.0-beta.15"` with
+  `locked_verify_provenance = true`, in place of the `http:ethos` table copied from the release's packet, which
+  ETHOS reads as an adoption conflict. The version does not move; a locked install now checks each archive against
+  the release's GitHub attestation as well as its checksum, and a machine without access to the GitHub API fails at
+  bootstrap (`openspec/changes/archive/2026-12-16-ethos-github-pin/`).
 
 ## [1.0.1] - 2026-12-16
 
