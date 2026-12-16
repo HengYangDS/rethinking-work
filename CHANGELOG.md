@@ -49,8 +49,8 @@ not by itself claim editorial acceptance.
 - The prose check reads every sample box, figure description and table cell but a speaker's quoted words: its one skip
   pattern held a comma, at which Vale split it into a second pattern that skipped every `[…])`. Three word rules pass
   the ordinary words that hold a replaced word's characters (可能碰到, 开头一段, 承担着, 先练一下), and the reference
-  rules reach any appendix letter and a ninth practice. A week range such as 第 2～3 周 keeps its unit on its line, a
-  lead-in that ends with a quotation mark and a colon stays with its block, and figure 7 fits the text block. Coverage
+  rules reach any appendix letter and a ninth practice. A week range such as 第 2～3 周 keeps its unit on its line, with the
+  reading-paths table's first column narrowed so the book keeps 200 pages, a lead-in that ends with a quotation mark and a colon stays with its block, and figure 7 fits the text block. Coverage
   reads the model ruler, which a test runs, and a test holds the release hash check
   (`openspec/changes/archive/2026-12-16-second-audit-fixes/`).
 

@@ -19,6 +19,11 @@ rows, which a reader's own query would have to be written to do.
   proves it reads a 样本 box with two paragraphs, which fails under the old configuration and passes under the new.
 - `第\s*[0-9]+(～[0-9]+)?( [年月日周])?` boxes the unit with the number. 周 is added only here, where 第 precedes it:
   a bare "3 周" is not a date and the date rule above keeps its units.
+- The week rule alone made the book 201 pages against its ceiling of 200 (builds of each change alone on 2026-12-17:
+  the lead-in rule and the figure changed no page). In the reading-paths table's narrow third column, 第 2～3 周 no
+  longer split, so the 团队共读 cell took a fourth line holding one character, and the next table's continuation moved
+  to a new page. Of four column widths tried, each kept 200 pages; 0.8 / 0.4 / 2.2 / 1.6 is the smallest change, and
+  its table has no line of one character and no line that begins with a closing mark.
 - `introduces` removes `sym.wj` before `trim`: the word joiner belongs to the quote run's layout, not to its text.
 - The word rules exclude the compounds by lookbehind (Vale reads each `swap` key as a pattern): `(?<!可)能碰`,
   `(?<!承)担着`, `(?<![开里前外])头一`. The practice rule counts to 九 and passes 练一下, the verb, by a lookahead
