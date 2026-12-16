@@ -303,14 +303,14 @@ class PublicationInputs(edition.Edition):
 
     def test_portable_publication_inputs(self):
         # Bytes, not text: a figure or a font is an input like any other, and a decode error
-        # would report an encoding where the rule asks about a host path.
-        roots = [ROOT / n for n in ("book", "publication", "diagrams", "exercises")]
-        for root in roots:
-            for path in root.rglob("*"):
-                if path.is_file():
-                    self.assertNotRegex(
-                        path.read_bytes(), rb"/Users/[^/]+/|/private/tmp/", str(path)
-                    )
+        # would report an encoding where the rule asks about a host path. The inputs are the
+        # tracked files under these folders; an ignored cache is no input.
+        roots = ("book/", "publication/", "diagrams/", "exercises/")
+        for name in sorted(edition.tracked()):
+            if name.startswith(roots):
+                self.assertNotRegex(
+                    (ROOT / name).read_bytes(), rb"/Users/[^/]+/|/private/tmp/", name
+                )
 
     def test_chapters_follow_the_declared_parts(self):
         # The parts in `book/manuscript.typ` give the reading order, and the order the numbers

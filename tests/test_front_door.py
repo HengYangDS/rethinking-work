@@ -40,7 +40,7 @@ import unittest
 from pathlib import Path, PurePosixPath
 from urllib.parse import unquote, urlsplit
 
-from edition import QUIET, ROOT, evaluate
+from edition import QUIET, ROOT, evaluate, tracked
 
 FORGE_PAGES = ("releases", "issues")
 # Characters an address may hold (RFC 3986), and the punctuation that ends a sentence after one.
@@ -120,13 +120,6 @@ def errata_fields():
                 re.search(r"(?m)^\s+required: true\s*$", block) is not None
             )
     return fields
-
-
-@functools.cache
-def tracked():
-    """Every file Git tracks in the repository, by its exact name."""
-    listed = subprocess.run(["git", "ls-files", "-z"], cwd=ROOT, **QUIET, check=True).stdout
-    return {name for name in listed.split("\0") if name}
 
 
 def is_tracked(relative):

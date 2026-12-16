@@ -157,6 +157,14 @@ def pdf_tools():
     return dict(zip(names, found, strict=True))
 
 
+@functools.cache
+def tracked():
+    """Every file Git tracks in the repository, by its exact name: what a clone and a build read.
+    An ignored file, such as the bytecode Python writes beside a module the tests import, is not."""
+    listed = subprocess.run(["git", "ls-files", "-z"], cwd=ROOT, **QUIET, check=True).stdout
+    return {name for name in listed.split("\0") if name}
+
+
 def read_pdf(tool, *arguments):
     return subprocess.run([pdf_tools()[tool], *arguments], cwd=ROOT, **QUIET, check=True)
 

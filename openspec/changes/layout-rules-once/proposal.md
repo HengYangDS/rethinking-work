@@ -19,6 +19,8 @@ not, the report passes a candidate that the queued test then fails, or the rever
 - The tests import the module by its package path, `publication.diagnostics.page_diagnostics`, from the repository
   root that pytest's `pythonpath` declares, so a type checker resolves it with no setting of its own; the
   standard-library test holds `publication/` to the same imports as the tests.
+- The portability test reads tracked files only, since an imported module's bytecode, an ignored file, holds the
+  host's path; the helper that lists them moves into `tests/edition.py`.
 - Not changed: what any rule checks, its thresholds, the report's output, the book.
 
 ## Capabilities
@@ -34,6 +36,7 @@ None.
 ## Impact
 
 `publication/diagnostics/page_diagnostics.py` (renamed), `tests/test_layout.py`, `tests/edition.py`,
-`tests/test_diagnostics.py`, `tests/test_standard_library.py`, `publication/justfile`,
+`tests/test_diagnostics.py`, `tests/test_standard_library.py`, `tests/test_publication.py`,
+`tests/test_front_door.py`, `publication/justfile`,
 `.config/checks/pytest/pytest.toml`, `.config/checks/coverage/coverage.toml`, `publication/README.md`,
 `tests/README.md` and `CHANGELOG.md`.
