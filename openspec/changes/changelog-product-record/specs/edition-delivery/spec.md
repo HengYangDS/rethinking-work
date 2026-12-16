@@ -12,6 +12,11 @@ under `build/evidence/`.
 - **WHEN** an entry cites a Change at the path it had before the Change was archived
 - **THEN** the front-door test fails and names the path, and the entry is corrected to the archive path.
 
+#### Scenario: An entry cites a Change before it is archived
+
+- **WHEN** an entry cites the archive folder a Change still active in the tree will take
+- **THEN** the front-door test accepts it.
+
 #### Scenario: An entry cites local evidence
 
 - **WHEN** an entry cites a record under `build/evidence/`
