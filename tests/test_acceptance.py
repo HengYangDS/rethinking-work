@@ -80,8 +80,8 @@ def head_python_line():
 
 def release_tags():
     """Every tag named like a release, newest first: its tag date (None for a tag that carries
-    none) and whether it carries a signature. The CIs fetch every tag (`GIT_FETCH_EXTRA_FLAGS`
-    on GitLab)."""
+    none) and whether it carries a signature. The CI's checkout fetches every tag
+    (`fetch-depth: 0`)."""
     signed = "%(if)%(contents:signature)%(then)signed%(else)unsigned%(end)"
     tags = git(
         "for-each-ref",

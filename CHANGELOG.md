@@ -9,10 +9,16 @@ identity remains in [book/metadata.typ](book/metadata.typ).
 Entries under Unreleased describe work awaiting a source release; they do not
 claim editorial acceptance or public publication. From 0.2.1, a released
 version's edition archive (the PDF and the exercises in one folder, with their
-checksums) is attached to its release on both peers; a release does not by
-itself claim editorial acceptance.
+checksums) is attached to its release on the publication peer; a release does
+not by itself claim editorial acceptance.
 
 ## [Unreleased]
+
+### Changed
+
+- The repository publishes through one peer. On the owner's word of 2026-12-16 the GitLab peer, its CI surface and the
+  runner prerequisites it declared are retired, and GitHub runs the full proof and builds the edition's artifacts. A
+  release keeps its form: one signed tag, one archive, its SHA-256 list and one release page per version.
 
 ## [1.0.1] - 2026-12-15
 

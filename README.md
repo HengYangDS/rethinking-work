@@ -104,24 +104,23 @@ and how to read a rule here are stated once in that guide.
 
 ## Continuous verification
 
-Both peers run the full proof and build the edition's artifacts on every push to `dev`, `main`, a `proposal/` branch
-or a release tag, and on merge requests, as [source CI](publication/README.md#source-ci) describes.
+The publication peer runs the full proof and builds the edition's artifacts on every push to `dev`, `main`, a
+`proposal/` branch or a release tag, and on merge requests, as [source CI](publication/README.md#source-ci)
+describes.
 
 ## Repository destinations and license
 
-The same accepted source is published through ETHOS to two independent peers:
+The same accepted source is published through ETHOS to one peer:
 
-| Peer     | Role                       | Destination             | Visibility |
-| -------- | -------------------------- | ----------------------- | ---------- |
-| `github` | Public distribution        | A public forge project  | Public     |
-| `gitlab` | Organization collaboration | A private forge project | Private    |
+| Peer     | Role                | Destination            | Visibility |
+| -------- | ------------------- | ---------------------- | ---------- |
+| `github` | Public distribution | A public forge project | Public     |
 
-The peer declarations live in [.ethos/release.toml](.ethos/release.toml).
-Publication preserves exact signed Git objects and verifies each remote
-separately. Source publication does not certify editorial approval or a working
-remote build. Both peers declare their native CI surfaces; actual job records
-establish execution separately. Independent-machine PDF bootstrap remains
-unqualified.
+The peer declaration lives in [.ethos/release.toml](.ethos/release.toml).
+Publication preserves exact signed Git objects and verifies the remote. Source
+publication does not certify editorial approval or a working remote build. The
+peer declares its native CI surface; actual job records establish execution
+separately. Independent-machine PDF bootstrap remains unqualified.
 
 The authored source, and the PDF and practice pack built from it, are available
 under the [CC BY 4.0 License](LICENSE), copyright 2026 衡阳 (editions released in

@@ -257,7 +257,7 @@ distinct results; none silently stands in for another.
 
 ## Release
 
-A release is made in a lane and ends with its edition published on both peers. The reviewers and the lane's editor
+A release is made in a lane and ends with its edition published on the peer. The reviewers and the lane's editor
 qualify an edition from the artifact's own bytes; publishing `main`, the tag and the releases need the owner's word
 each time, and landing a proved lane on `dev` does not.
 
@@ -267,18 +267,18 @@ each time, and landing a proved lane on `dev` does not.
 2. Read the release PDF built at that head: the cover and its edition line, the colophon and the printed blocks; record
    the reading as the `[[release]]` entry in place of the previous release's, and remove the reviews read before the
    reviews of this release's trees; the `record-release` task does both.
-3. Prove the head with the full proof, land it on `dev`, and publish `dev` and then `main` to both peers, one receipt
+3. Prove the head with the full proof, land it on `dev`, and publish `dev` and then `main` to the peer, one receipt
    each.
 4. Tag it with `ethos land --release`, a signed `v<VERSION>` on that head. A clean checkout of the tag builds the
-   release edition (`edition_inputs`); the tag event's publication jobs build it on both peers.
-5. Build the edition archive from the tagged head, create the release on both forges with two attachments, the
+   release edition (`edition_inputs`); the tag event's publication job builds it.
+5. Build the edition archive from the tagged head, create the release on the peer with two attachments, the
    archive, which holds the PDF, and a `SHA256SUMS` file listing the archive's SHA-256, and read both attachments back
-   from each forge by SHA-256. On a checkout of the tag, `release-assets` builds the edition and puts the two attachments in
+   from it by SHA-256. On a checkout of the tag, `release-assets` builds the edition and puts the two attachments in
    `build/artifacts/release/` and prints the release's title, the book's title and its version. The release notes state how the edition was qualified: which reviews it passed and that
    they are self-tests, not a publisher's check.
-6. On both forges, put the note given after these steps at the top of the previous release's notes, then one blank
+6. On the peer, put the note given after these steps at the top of the previous release's notes, then one blank
    line and the notes as they were (without the blank line, Markdown takes the notes' first line into the quote); no
-   other release page changes. Deliver the archive beside the earlier editions, and retire the lane once both peers'
+   other release page changes. Deliver the archive beside the earlier editions, and retire the lane once the peer's
    jobs are green.
 
 The note of step 6:
@@ -292,9 +292,8 @@ The note of step 6:
 「本版」 and "This edition" are the page's own, superseded edition. `<version>` and the date name the edition this
 release publishes: its `VERSION`, and the date of its tag `v<VERSION>`, which its cover prints; the Chinese month and
 day are written without leading zeros. `<latest>` is the latest-release address of the forge the page is on,
-`/releases/latest` under the GitHub repository and `/-/releases/permalink/latest` under the GitLab project. It opens
-whichever edition is newest when the reader follows it, so the note stays true as later editions follow and is never
-rewritten. Each line ends at the address, without a full stop.
+`/releases/latest` under the GitHub repository. It opens whichever edition is newest when the reader follows it, so the
+note stays true as later editions follow and is never rewritten. Each line ends at the address, without a full stop.
 
 ## Accept and deliver within scope
 

@@ -73,11 +73,11 @@ accepted edition, and a published release.
 
 - **Source.** `just --justfile publication/justfile build` compiles a candidate into ignored `build/artifacts/`. A
   successful compile proves that the source compiles.
-- **The proof.** `.ethos/profile.toml` declares the gates the full proof runs, the tests among them. Both peers run the
-  same proof and also build the edition's artifacts on every push to `dev`, `main`, a `proposal/` branch or a release
-  tag, and on merge requests: GitHub on its hosted macOS runner, GitLab on the owner's local macOS runners. A push to a
-  lane branch runs nothing. Each peer verifies independently; a passing job is the proof, or the artifacts, at that
-  commit on that platform, and it does not certify typography or approve an edition.
+- **The proof.** `.ethos/profile.toml` declares the gates the full proof runs, the tests among them. The publication
+  peer runs the same proof and also builds the edition's artifacts on every push to `dev`, `main`, a `proposal/` branch
+  or a release tag, and on merge requests: GitHub on its hosted macOS runner. A push to a lane branch runs nothing. A
+  passing job is the proof, or the artifacts, at that commit on that platform, and it does not certify typography or
+  approve an edition.
 - **Acceptance.** [Edition acceptance](publication-acceptance.md) states what a candidate must pass before delivery:
   the meaning checked against the run records, every changed page looked at, reader notes read, and — for the release
   edition — the error-rate sample that the regulation and CY/T 266 set. These are judgements, made by people from the
@@ -112,9 +112,9 @@ only. That is how a review becomes a fact the proof can read instead of a messag
 
 The steps are in [edition acceptance](publication-acceptance.md#release); this is the shape they take. A release
 begins in a lane with a version's own declarations — `VERSION`, its dated Changelog section, `CITATION.cff` and
-the reviews — and the release PDF is read at that head. The head is then proved, landed and published to both
-peers, and the signed tag is written after that. The edition archive is built from the tag and attached on both
-forges, and the previous edition's pages are marked as superseded.
+the reviews — and the release PDF is read at that head. The head is then proved, landed and published to the peer,
+and the signed tag is written after that. The edition archive is built from the tag and attached to the release, and
+the previous edition's page is marked as superseded.
 
 ## Reading pages while revising
 
@@ -135,5 +135,5 @@ accepted page.
 - An independent-machine PDF bootstrap is unqualified: a build elsewhere has not been proved to reproduce this repository's PDF.
 - A passing build or job is not reader approval or publication.
 - A report from the page diagnostics is not a substitute for the layout test or a page's visual review.
-- The publication preserves exact signed Git objects and verifies each remote separately; equal source does not mean
-  identical CI, reviews or release records on two peers.
+- The publication preserves exact signed Git objects and verifies the remote separately; equal source does not mean
+  identical CI, reviews or release records on the peer.

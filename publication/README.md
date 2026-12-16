@@ -4,7 +4,7 @@
 the reader notes, the review records or the rights notices.
 
 The route: the list below names the owner of each part of this directory; [Tasks](#tasks) names each recipe;
-[Source CI](#source-ci) names what both peers run; the sections on [reader spacing](#reader-spacing-rhythm) and
+[Source CI](#source-ci) names what the peer runs; the sections on [reader spacing](#reader-spacing-rhythm) and
 [page diagnostics](#page-diagnostics) carry their own rules.
 
 This directory owns the book's presentation, its build and check tasks, their supply, the reader notes of the
@@ -53,11 +53,11 @@ every page as an image for review and does not inspect its own output. `pdf 2` l
 
 ## Source CI
 
-Both peers run the verification model of the owner's other repositories. The installed ETHOS release owns the model;
+The peer runs the verification model of the owner's other repositories. The installed ETHOS release owns the model;
 this repository supplies its parameters in [verification.toml](../.config/ci/verification.toml), the runner
 prerequisites in [runners.toml](../.config/ci/runners.toml) and its own publication jobs in
-[pipeline.cue](../.config/ci/pipeline.cue). `ethos lane project` writes `.github/workflows/verify.yml` and
-`.gitlab-ci.yml` from them, and `ethos lane project --check` refuses drift; the generated files are not edited by hand.
+[pipeline.cue](../.config/ci/pipeline.cue). `ethos lane project` writes `.github/workflows/verify.yml` from them, and `ethos lane project --check` refuses drift;
+the generated file is not edited by hand.
 
 Every job takes its supply the same way: `mise install --locked` installs the tools of
 [config.toml](../.config/mise/config.toml) at their locked versions, and `mise run ci-supply` puts the faces of every
@@ -69,16 +69,12 @@ of [brewfile](brewfile). Supply that matches is kept. The faces and the packages
 ignored files a runner may remove when a job starts, and the account's font folder is not written. A verification job
 then runs the full proof, `mise exec --locked -- ethos prove --host --execute --full`, and keeps its report as an
 artifact; a publication job runs `ci-artifacts` and keeps the PDF and the edition archive. Each publication job takes
-its supply steps, rules, time limit, variables and artifact lifetime from the verification job of the same peer and
+its supply steps, rules, time limit, variables and artifact lifetime from the verification job of the same forge and
 trust.
 
 GitHub runs the jobs on the hosted macOS runner that `verification.toml` names, for pushes to its accepted and release
 branches and to `proposal/` branches, `v*` tags, pull requests and manual dispatch; a full checkout carries the tags, so
-a tag event builds that tag's edition. GitLab runs them on the owner's local macOS arm64 runners, as his other
-repositories do: a protected runner for the accepted and release branches and `v*` tags and a review runner for merge
-requests and `proposal/` branches, each locked to this project and running under its own account in the CI guest.
-`MISE_CONFIG_DIR` and `MISE_CEILING_PATHS` keep the account's own Mise settings out of the job. Each runner account
-holds its own copy of Homebrew's package index; without it, `brew bundle check` fails on a lock it cannot write.
+a tag event builds that tag's edition.
 
 Configuration and fixtures are trusted source inputs, not credentials or business data. A passing job is the full
 proof, or the built artifacts, at that commit on that platform; it does not certify typography or approve an edition.
