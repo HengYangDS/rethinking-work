@@ -44,6 +44,8 @@ not by itself claim editorial acceptance.
   release reading, and `release-assets` stops unless the tag's PDF is the one that reading recorded. The model
   ruler's tests return, and the unread `inputs.json` and the README's nonexistent `mise run build` go
   (`openspec/changes/archive/2026-12-16-audit-fixes/`).
+- A model ruler `--ask` run removes the queries an earlier run left in `./runs` before it writes its own, so the folder
+  holds only the queries its `results.tsv` reports (`openspec/changes/archive/2026-12-17-ruler-clears-runs/`).
 
 ## [1.0.1] - 2026-12-16
 

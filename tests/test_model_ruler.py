@@ -142,6 +142,24 @@ class ModelRuler(unittest.TestCase):
                     self.assertEqual(calls, 0)
                     self.assertFalse(runs.exists())
 
+    def test_replaces_the_previous_runs_queries(self):
+        query = (QUERIES / "known-good.sql").read_text()
+        reply = {"result": "```sql\n" + query + "```", "total_cost_usd": 0.0}
+        with tempfile.TemporaryDirectory() as scratch:
+            folder = Path(scratch) / "bin"
+            env = self.stand_in(folder, reply)
+            (folder / "duckdb").symlink_to(shutil.which("duckdb"))
+            work = Path(scratch) / "work"
+            work.mkdir()
+            first = self.ruler("--ask", "1", cwd=work, env=env)
+            self.assertEqual(first.returncode, 0, first.stdout + first.stderr)
+            runs = work / "runs"
+            kept = sorted(path.name for path in runs.glob("*.sql"))
+            (runs / "retired-9.sql").write_text("select 1;\n")  # a brief no longer in briefs/
+            second = self.ruler("--ask", "1", cwd=work, env=env)
+            self.assertEqual(second.returncode, 0, second.stdout + second.stderr)
+            self.assertEqual(sorted(path.name for path in runs.glob("*.sql")), kept)
+
     def test_briefs_describe_the_tables_it_loads(self):
         loaded = {
             table: re.findall(r"'(\w+)': '(\w+)'", columns)

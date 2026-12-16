@@ -53,9 +53,9 @@ not show that the ruler tells a near miss from the right query. `--ask 3` gives 
 the host three times with
 `claude -p --tools "" --strict-mcp-config --disallowedTools "mcp__*"`, so the
 model has no tool and writes from the brief; it writes each returned query and a
-`results.tsv` under `./runs`, replacing `results.tsv` and the queries of the
-same numbers from an earlier run, and prints one line per call and one per
-brief. Arguments after `--` go to the host, for example `-- --model <id>`.
+`results.tsv` under `./runs`, after removing every query an earlier run left
+there, so the folder holds this run's queries and results only, and prints one
+line per call and one per brief. Arguments after `--` go to the host, for example `-- --model <id>`.
 `--score` scores one file, a query or an answer that holds one in a fenced
 block, against the task `--task` names (`differences` when none is named), and
 calls no model. `--ask` gives the briefs, so it runs for `differences` only.
