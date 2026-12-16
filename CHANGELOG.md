@@ -20,7 +20,7 @@ not by itself claim editorial acceptance.
   runner prerequisites it declared are retired, and GitHub runs the full proof and builds the edition's artifacts. A
   release keeps its form: one signed tag, one archive, its SHA-256 list and one release page per version.
 
-## [1.0.1] - 2026-12-15
+## [1.0.1] - 2026-12-16
 
 ### Changed
 
@@ -48,11 +48,11 @@ not by itself claim editorial acceptance.
   need a host session or a model call were run on the book's commands, each difference from the book's printed result
   recorded and repaired in the passage that showed it (`openspec/changes/archive/2026-12-14-release-1-0-1-corrections/`).
 - The passages two independent readings of 2026-12-15 found against the book's evidence, or long-winded where one
-  sentence would do, were rewritten in chapters 9, 11, 12 and 13;
+  sentence would do, were rewritten in chapters 9, 13 and 18 and in Appendix D;
   `publication/acceptance/reviews.toml` states how many points each reading settled and declined.
-- The four errors the edition's error-rate sample counted: two faults in the model chapter — a promise that the
+- The four errors the edition's error-rate sample counted: two faults — in chapter 9 a promise that the
   end-of-chapter run shows a local model's memory use, which the book's own figure says the number need not equal, and
-  a passive whose agent was a list — and two sentences that carried two colons each. The sample is a model's
+  in chapter 13 a passive whose agent was a list — and two sentences in chapter 9 that carried two colons each. The sample is a model's
   self-test, not a publisher's check; its pages, characters and rate are in the Change's design.
 
 ## [1.0.0] - 2026-12-14

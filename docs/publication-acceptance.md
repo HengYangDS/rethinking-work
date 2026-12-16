@@ -261,7 +261,8 @@ A release is made in a lane and ends with its edition published on the peer. The
 qualify an edition from the artifact's own bytes; publishing `main`, the tag and the releases need the owner's word
 each time, and landing a proved lane on `dev` does not.
 
-1. In the lane, set `VERSION`, give the version a dated section in `CHANGELOG.md`, write `CITATION.cff` with the
+1. In the lane, set `VERSION`, give the version a section in `CHANGELOG.md` dated the day the tag is to be made, as
+   the cover prints the tag's date (a release that slips to a later day redates it), write `CITATION.cff` with the
    `citation` task, record the reviews of the final `book/` and `exercises/` trees and reader notes in
    `publication/acceptance/reviews.toml`, complete the release Change's tasks and archive it.
 2. Read the release PDF built at that head: the cover and its edition line, the colophon and the printed blocks; record
