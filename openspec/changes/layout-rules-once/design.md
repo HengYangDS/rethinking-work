@@ -38,6 +38,11 @@ the test's other rules into the report, changing any rule or threshold, and the 
   sets that label, so it never filtered a page.
 - `tests/test_standard_library.py` holds the files under `publication/` as it holds the tests; only a test may import
   from `publication`, since a reader runs the exercise cases without the root on the path.
+- `test_portable_publication_inputs` reads the tracked files under `book/`, `publication/`, `diagrams/` and
+  `exercises/`, not every file on disk. Importing the module makes Python write its bytecode beside it, and that
+  ignored file holds the host's absolute path; the first proof of this Change failed on it. A clone and a build read
+  only tracked files, so they are the inputs. `tracked()` moves from `tests/test_front_door.py` into
+  `tests/edition.py`, which both modules use.
 
 ## Risks / Trade-offs
 
