@@ -76,7 +76,7 @@ edition.
 Use the tools that [.config/mise/config.toml](.config/mise/config.toml) declares and its lock binds. The build requires
 the pinned Typst packages and the declared fonts; the figures are drawn in the same compile. See
 [supply](publication/README.md#supply) before running it on a new machine; `mise install --locked` installs the
-declared tools, and these commands do not. The same verbs are `mise run bootstrap|build|check|fix` tasks in that
+declared tools, and these commands do not. The same verbs are `mise run bootstrap|check|fix` tasks in that
 file, and `mise run ci-supply` supplies a CI runner's account. The faces are declared in
 [publication/layout/style.typ](publication/layout/style.typ) (`declared-faces`), and the supply guide names the
 casks.

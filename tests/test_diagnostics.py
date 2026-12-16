@@ -105,7 +105,8 @@ class PageDiagnostics(unittest.TestCase):
     def test_one_row_per_chapter(self):
         self.assertEqual(
             report("ledger", self.clean),
-            "total pages 3\n"
+            # Page 4 stands outside every chapter, so chapter 3 ends on page 3.
+            "total pages 4\n"
             "1\t第一章 甲\t1\t1\t1\t3\n"
             "2\t第二章 乙\t2\t2\t1\t2\n"
             "3\t第三章 丙\t3\t3\t1\t2\n",
@@ -122,7 +123,7 @@ class PageDiagnostics(unittest.TestCase):
         )
         self.assertEqual(
             report("ledger", self.clean, "--baseline", baseline),
-            "total pages 3\n  row 3 第三章 丙: pages 2 -> 1, last-page lines 2 -> 2 (p. 3-3)\n",
+            "total pages 4\n  row 3 第三章 丙: pages 2 -> 1, last-page lines 2 -> 2 (p. 3-3)\n",
         )
 
     def test_free_lines_and_a_paragraph_tail(self):
@@ -150,7 +151,7 @@ class PageDiagnostics(unittest.TestCase):
     def test_all_prints_the_ledger_before_the_five_rules(self):
         together = report("all", self.clean)
         self.assertEqual(together, report("ledger", self.clean) + report("check", self.clean))
-        self.assertTrue(together.startswith("total pages 3\n"))
+        self.assertTrue(together.startswith("total pages 4\n"))
 
     def test_each_rule_names_its_page(self):
         output = report("check", self.seeded, seeded=True)
@@ -195,6 +196,13 @@ class PageDiagnostics(unittest.TestCase):
             status, stderr = fails(*arguments)
             self.assertNotEqual(status, 0)
             self.assertIn(f"page_diagnostics: {broken} line 1 is not a ledger row", stderr)
+
+    def test_a_baseline_whose_row_names_another_chapter_is_refused(self):
+        moved = Path(self.folder.name) / "moved.tsv"
+        moved.write_text("1\t第一章 甲\t1\t1\t1\t3\n2\t第三章 丙\t2\t2\t1\t2\n", encoding="utf-8")
+        status, stderr = fails("ledger", self.clean, "--baseline", moved)
+        self.assertNotEqual(status, 0)
+        self.assertIn(f"page_diagnostics: {moved} row 2 is 第三章 丙", stderr)
 
     def test_a_ledger_missing_a_chapter_numbers_by_the_book(self):
         missing = Path(self.folder.name) / "missing.tsv"

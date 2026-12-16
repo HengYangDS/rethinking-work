@@ -64,25 +64,29 @@ pdf-tools-check: (pdf-tool "pdfinfo" "-v") (pdf-tool "pdftotext" "-v")
 
 # Build only; this command grants no editorial approval or publication. `jobs` caps the threads Typst lays the book
 # out on, by default one per CPU. The compiler's messages are kept in the compile log beside the PDF, which the page
-# reports read; the log is touched last, so a PDF newer than it was built some other way.
-[doc("Build the candidate PDF, on `jobs` threads if given; no editorial approval or publication.")]
+# reports read; the log is touched last, so a PDF newer than it was built some other way. `release` names the day the
+# tag will carry (YYYY-MM-DD) and builds the release edition of this head before the tag exists, for the release
+# reading (docs/publication-acceptance.md, step 2); the tag's build gives the same bytes.
+[doc("Build the candidate PDF, on `jobs` threads if given, as the release of the given date if `release` is set.")]
 [script]
-pdf jobs="":
+pdf jobs="" release="":
     mkdir -p "{{parent_directory(pdf)}}"
     # A failed compile leaves no PDF behind, so no page report reads the previous one.
     rm -f "{{pdf}}"
     status=0
-    typst compile {{ if jobs == "" { "" } else { "--jobs " + jobs } }} --root . {{edition_inputs}} --deps "{{parent_directory(pdf)}}/inputs.json" book/main.typ "{{pdf}}" 2> "{{compile_log}}" || status=$?
+    typst compile {{ if jobs == "" { "" } else { "--jobs " + jobs } }} --root . {{ if release == "" { edition_inputs } else { "--input edition=release --input date=" + release } }} book/main.typ "{{pdf}}" 2> "{{compile_log}}" || status=$?
     cat "{{compile_log}}" >&2
     touch "{{compile_log}}"
     exit $status
 
 build: pdf
 
-# Native per-page previews used by visual review.
+# Native per-page previews used by visual review: the candidate's own pages, with the inputs `pdf` gives, and none
+# left from a longer earlier build.
 render:
+    rm -rf build/artifacts/pages
     mkdir -p build/artifacts/pages
-    typst compile --root . --format png --ppi 144 book/main.typ build/artifacts/pages/page-{0p}.png
+    typst compile --root . {{edition_inputs}} --format png --ppi 144 book/main.typ build/artifacts/pages/page-{0p}.png
 
 # The page report comes from one evaluation of the book and one read of each of the PDF's page boxes and text.
 # `row N` in the ledger is the ledger's row: the practice chapters, the closing and the appendices count, so it is not
@@ -164,6 +168,13 @@ edition-archive:
 [doc("Build a release's two attachments into build/artifacts/release/ and print the release's title.")]
 [script]
 release-assets: _release-edition build edition-archive
+    # The PDF that ships is the one the release reading read: its SHA-256 is the [[release]] entry's (step 2).
+    recorded=$({{python}} -I -c 'import sys, tomllib; print(tomllib.load(open(sys.argv[1], "rb"))["release"][0]["pdf"])' publication/acceptance/reviews.toml)
+    built=$(shasum --algorithm 256 "{{pdf}}" | cut -d " " -f 1)
+    if [ "$built" != "$recorded" ]; then
+        echo "The tag builds a PDF with SHA-256 $built; the release reading read $recorded. Read the PDF this tag builds." >&2
+        exit 1
+    fi
     out=build/artifacts/release
     rm -rf "$out"
     mkdir -p "$out"

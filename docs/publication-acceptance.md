@@ -265,17 +265,19 @@ each time, and landing a proved lane on `dev` does not.
    the cover prints the tag's date (a release that slips to a later day redates it), write `CITATION.cff` with the
    `citation` task, record the reviews of the final `book/` and `exercises/` trees and reader notes in
    `publication/acceptance/reviews.toml`, complete the release Change's tasks and archive it.
-2. Read the release PDF built at that head: the cover and its edition line, the colophon and the printed blocks; record
-   the reading as the `[[release]]` entry in place of the previous release's, and remove the reviews read before the
-   reviews of this release's trees; the `record-release` task does both.
+2. Read the release PDF built at that head, `just --justfile publication/justfile pdf "" <tag date>`: the cover and
+   its edition line, the colophon and the printed blocks; record the reading as the `[[release]]` entry in place of
+   the previous release's, and remove the reviews read before the reviews of this release's trees; the
+   `record-release` task does both.
 3. Prove the head with the full proof, land it on `dev`, and publish `dev` and then `main` to the peer, one receipt
    each.
 4. Tag it with `ethos land --release`, a signed `v<VERSION>` on that head. A clean checkout of the tag builds the
    release edition (`edition_inputs`); the tag event's publication job builds it.
 5. Build the edition archive from the tagged head, create the release on the peer with two attachments, the
    archive, which holds the PDF, and a `SHA256SUMS` file listing the archive's SHA-256, and read both attachments back
-   from it by SHA-256. On a checkout of the tag, `release-assets` builds the edition and puts the two attachments in
-   `build/artifacts/release/` and prints the release's title, the book's title and its version. The release notes state how the edition was qualified: which reviews it passed and that
+   from it by SHA-256. On a checkout of the tag, `release-assets` builds the edition, stops unless its PDF has the
+   SHA-256 the `[[release]]` entry records, puts the two attachments in `build/artifacts/release/` and prints the
+   release's title, the book's title and its version. The release notes state how the edition was qualified: which reviews it passed and that
    they are self-tests, not a publisher's check.
 6. On the peer, put the note given after these steps at the top of the previous release's notes, then one blank
    line and the notes as they were (without the blank line, Markdown takes the notes' first line into the quote); no

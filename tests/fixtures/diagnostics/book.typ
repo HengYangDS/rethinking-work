@@ -37,3 +37,6 @@
   #pagebreak()
   #lead-in[接下页的引导]
 ]
+
+// A page after the last chapter that belongs to none, as the book's colophon does.
+#part-page[尾页]
