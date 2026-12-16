@@ -151,14 +151,16 @@ class ModelRuler(unittest.TestCase):
             (folder / "duckdb").symlink_to(shutil.which("duckdb"))
             work = Path(scratch) / "work"
             work.mkdir()
-            first = self.ruler("--ask", "1", cwd=work, env=env)
+            first = self.ruler("--ask", "2", cwd=work, env=env)
             self.assertEqual(first.returncode, 0, first.stdout + first.stderr)
             runs = work / "runs"
-            kept = sorted(path.name for path in runs.glob("*.sql"))
+            self.assertTrue(list(runs.glob("*-2.sql")))
             (runs / "retired-9.sql").write_text("select 1;\n")  # a brief no longer in briefs/
             second = self.ruler("--ask", "1", cwd=work, env=env)
             self.assertEqual(second.returncode, 0, second.stdout + second.stderr)
-            self.assertEqual(sorted(path.name for path in runs.glob("*.sql")), kept)
+            rows = list(csv.reader(io.StringIO((runs / "results.tsv").read_text()), delimiter="\t"))
+            reported = sorted(f"{brief}-{number}.sql" for brief, number, *_ in rows[1:])
+            self.assertEqual(sorted(path.name for path in runs.glob("*.sql")), reported)
 
     def test_briefs_describe_the_tables_it_loads(self):
         loaded = {

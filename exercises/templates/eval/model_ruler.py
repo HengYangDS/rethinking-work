@@ -19,8 +19,8 @@ file the case wrote before any run, which the query's output must equal line by 
 queries/ and exits 0 only when every known-good passes and every known-bad fails with rows
 differ. --ask N gives each brief to the host N times
 (`claude -p`, no tools), scores each returned query, prints the passes and the host's cost
-estimate, and writes the queries and a results.tsv under ./runs, replacing results.tsv and the
-queries of the same numbers from an earlier run. Arguments after `--` go to the host unchanged,
+estimate, and writes the queries and a results.tsv under ./runs, after removing every .sql file
+there, an earlier run's or the reader's. Arguments after `--` go to the host unchanged,
 for example `-- --model <id>`. --score scores one file, a query or an answer that holds one,
 written by anyone, against the task --task names (differences when none is named), and exits 0
 only when it passes.
