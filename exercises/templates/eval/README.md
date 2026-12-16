@@ -52,10 +52,11 @@ known wrong query that failed for another reason, such as its columns, would
 not show that the ruler tells a near miss from the right query. `--ask 3` gives each brief to
 the host three times with
 `claude -p --tools "" --strict-mcp-config --disallowedTools "mcp__*"`, so the
-model has no tool and writes from the brief; it writes each returned query and a
-`results.tsv` under `./runs`, after removing every query an earlier run left
-there, so the folder holds this run's queries and results only, and prints one
-line per call and one per brief. Arguments after `--` go to the host, for example `-- --model <id>`.
+model has no tool and writes from the brief. It first removes every `.sql` file
+in `./runs`, an earlier run's or one you saved there, so keep your own queries
+elsewhere; then it writes each returned query and a `results.tsv` there, so the
+queries in the folder are the ones `results.tsv` reports, and prints one line per
+call and one per brief. Arguments after `--` go to the host, for example `-- --model <id>`.
 `--score` scores one file, a query or an answer that holds one in a fenced
 block, against the task `--task` names (`differences` when none is named), and
 calls no model. `--ask` gives the briefs, so it runs for `differences` only.

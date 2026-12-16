@@ -8,10 +8,11 @@ commands review, and the release Change was archived without them.
 
 ## What Changes
 
-- `exercises/templates/eval/model_ruler.py` removes every query in `./runs` before an `--ask` run writes its own.
-- `tests/test_model_ruler.py` gains the case that a second run leaves only its own queries, a retired brief's among
-  the removed.
-- The template's README says the folder holds this run's queries and results only.
+- `exercises/templates/eval/model_ruler.py` removes every `.sql` file in `./runs` before an `--ask` run writes its own queries, and its docstring says so.
+- `tests/test_model_ruler.py` gains the case that a second, shorter run leaves only the queries its `results.tsv`
+  reports, a retired brief's among the removed.
+- The template's README says that every `.sql` file in `./runs` goes before a run, so a reader keeps their own
+  queries elsewhere.
 - `publication/acceptance/reviews.toml` records the commands review of the new `exercises/` tree.
 - Not changed: the book, which prints the two ruler commands and says nothing about earlier runs.
 
@@ -23,7 +24,7 @@ None.
 
 ### Modified Capabilities
 
-- `reader-exercises`: a ruler run's folder holds that run's queries only.
+- `reader-exercises`: a ruler run's folder holds only the queries that run reports.
 
 ## Impact
 

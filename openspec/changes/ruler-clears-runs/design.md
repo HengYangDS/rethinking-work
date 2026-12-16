@@ -10,20 +10,23 @@ reader keeps by copying the folder, and anything the book prints.
 
 ## Decisions
 
-- Remove every `*.sql` in `./runs` after the ruler has checked that both programs are present and that it scores, and
+- Remove every `.sql` file in `./runs` after the ruler has checked that both programs are present and that it scores, and
   before the first call. A run refused before that point leaves the folder as it was, as it did before.
 - `results.tsv` is still rewritten, not removed, so the folder keeps one results file.
-- The test is the one written with the fix in `repairs-1-0-1` (commit aac775f), unchanged: a first run, a planted
-  query of a brief no longer in `briefs/`, a second run, and the folder holding the first run's names only. It fails
-  without the fix (checked on 2026-12-17).
+- The test starts from the one written with the fix in `repairs-1-0-1` (commit aac775f) and, after the review, asks
+  twice and then once: a planted query of a brief no longer in `briefs/` and the first run's second queries must go,
+  and the folder's queries must be the ones the second `results.tsv` reports. It fails without the fix.
 - The change alters `exercises/`, so the head needs a commands review of its trees (`tests/test_acceptance.py`); the
   reviewer runs the ruler's printed commands as the book prints them and the changed README passage, without a
   model, against the last release `v1.0.1`.
 
 ## Risks / Trade-offs
 
-A reader who kept queries in `./runs` by hand loses them on the next `--ask`. The README now says so; the folder is
-the ruler's output, not a place for the reader's own files.
+A reader who kept queries in `./runs` by hand loses them on the next `--ask`; the README, the ruler's docstring and the
+changelog say that every `.sql` file there goes, and the folder is the ruler's output. Removing only names of the form
+`<brief>-<n>.sql` was weighed and not taken: a reader's copy can carry such a name too, so the rule would still need
+the same warning. Not guarded: a `runs` that is a symbolic link (the reader's own choice, which `results.tsv` already
+follows), a directory named `*.sql` inside it, and an empty `briefs/` (the pack ships two briefs, which a test reads).
 
 ## Migration
 
