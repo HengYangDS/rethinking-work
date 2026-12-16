@@ -6,6 +6,7 @@ the book is laid out once however the checks are grouped. See tests/README.md.
 """
 
 import atexit
+import contextlib
 import functools
 import json
 import resource
@@ -257,9 +258,10 @@ def build():
     if compiling.returncode:
         raise AssertionError(f"typst compile failed:\n{errors}")
     # The PDF reads are independent of each other and run at once. A read that fails raises in the
-    # checks that use it, not here. The tools are resolved first: the cache holds no lock, so six
-    # first calls at once would each resolve them.
-    pdf_tools()
+    # checks that use it, not here. The tools are resolved first, since first calls that overlap
+    # each miss the cache and resolve them; a failure is raised again by each read.
+    with contextlib.suppress(Exception):
+        pdf_tools()
     with ThreadPoolExecutor(max_workers=len(PDF_READS)) as reading:
         reads = {
             name: reading.submit(read_pdf, *(a.format(pdf=pdf) for a in arguments))

@@ -18,8 +18,8 @@ checked against the code, the 1.0.1 release PDF or a small build before this Cha
   `model_ruler.py`.
 - No test runs the release hash check (`_read-pdf`).
 - The `"link targets"` fact and the diagnostics fixture's `measure-chars` are declared and never read.
-- Six threads make the first call to the cached `pdf_tools()` at once, and the cache holds no lock, so each resolves
-  the tools through Homebrew Bundle.
+- Six threads make the first call to the cached `pdf_tools()` at once; calls that overlap each miss the cache and
+  resolve the tools through Homebrew Bundle.
 
 ## What Changes
 
