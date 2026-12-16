@@ -8,16 +8,15 @@ Release each version from a signed tag on `main` as one versioned archive, with 
 
 ### Requirement: Versioned release
 
-A version SHALL be released as a signed `v` tag on `main` that matches `VERSION`,
-published to both peers through native ETHOS publication. Each peer SHALL carry
-a release for that tag whose assets are the edition archive built from the tag
-and a SHA-256 list of it. A release SHALL NOT by itself establish editorial
+A version SHALL be released as a signed `v` tag on `main` that matches `VERSION`, published to the publication peer the
+topology declares through native ETHOS publication. That peer SHALL carry a release for the tag whose assets are the
+edition archive built from the tag and a SHA-256 list of it. A release SHALL NOT by itself establish editorial
 acceptance.
 
 #### Scenario: A qualified edition is released
 
 - **WHEN** the owner approves a qualified edition for release
-- **THEN** the changelog's entries move under that version and date, the signed tag reaches both peers, both peers' tag pipelines build the archive independently, and each peer's release carries the archive whose downloaded bytes match the SHA-256 list.
+- **THEN** the changelog's entries move under that version and date, the signed tag reaches the declared peer, that peer's tag pipeline builds the archive, and its release carries the archive whose downloaded bytes match the SHA-256 list.
 
 #### Scenario: A maintainer makes a release
 
@@ -26,10 +25,10 @@ acceptance.
 
 ### Requirement: Independent publication build
 
-Each publication peer SHALL build, in a macOS job of its own, the edition archive from the exact event commit and complete declared publication inputs, and keep it as a job artifact for as long as the same peer's verification job keeps its own.
-It SHALL preserve project locks and exclude credentials, business data and
-standalone restricted fonts from its outputs. A hosted success SHALL NOT
-establish reader delivery or editorial approval.
+The publication peer SHALL build, in a macOS job of its own, the edition archive from the exact event commit and
+complete declared publication inputs, and keep it as a job artifact for as long as its verification job keeps its own.
+It SHALL preserve project locks and exclude credentials, business data and standalone restricted fonts from its
+outputs. A hosted success SHALL NOT establish reader delivery or editorial approval.
 
 #### Scenario: A clean macOS Runner builds the publication
 
