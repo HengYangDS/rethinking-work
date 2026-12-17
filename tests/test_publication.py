@@ -451,8 +451,8 @@ class PublicationInputs(edition.Edition):
             rest = head
             for piece in pieces:
                 with self.subTest(page=number, part=piece):
-                    self.assertIn(piece, rest)
-                rest = rest.replace(piece, "", 1)
+                    self.assertTrue(rest.startswith(piece), f"page {number}: {rest!r}")
+                rest = rest[len(piece) :] if rest.startswith(piece) else rest
             self.assertEqual(rest, "", f"page {number}")
 
     def test_tables_stand_under_their_numbers_and_titles(self):

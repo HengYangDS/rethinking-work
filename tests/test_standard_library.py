@@ -11,8 +11,8 @@ import unittest
 
 from edition import ROOT
 
-# The repository's own Python that the tests import by its package path, from the root that pytest
-# puts on their import path; it is held here as the tests are.
+# The repository's own Python that the tests and the files under it import by its package path,
+# from the root that pytest puts on their import path; it is held here as they are.
 OWN = ROOT / "publication"
 # The tests, the exercise cases they run in subprocesses, and that Python. Templates are run by
 # readers with tools they install for the purpose; the tests run only the model ruler among them.
@@ -46,8 +46,11 @@ class StandardLibraryOnly(unittest.TestCase):
             sources = sorted(tree.rglob("*.py"))
             self.assertTrue(sources, tree)
             for path in sources:
-                # Only the tests have the root on their path; a reader runs the cases without it.
-                beside = modules_in(path.parent) | ({OWN.name} if tree == ROOT / "tests" else set())
+                # The tests and publication's own files import it by its package path; a reader
+                # runs the cases without the root.
+                beside = modules_in(path.parent) | (
+                    {OWN.name} if tree in (ROOT / "tests", OWN) else set()
+                )
                 for module in imported_modules(path):
                     if module not in sys.stdlib_module_names and module not in beside:
                         outside.append(f"{path.relative_to(ROOT)}: {module}")

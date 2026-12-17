@@ -19,7 +19,7 @@ body:
     id: page
     attributes:
       label: Page
-      description: The page number as printed on the page.
+      description: The page number as printed on the page, or `cover` for the cover, which prints none.
       placeholder: "123"
     validations:
       required: true
@@ -27,7 +27,7 @@ body:
     id: printed
     attributes:
       label: The text as printed
-      description: Quote the passage that is wrong.
+      description: Quote the passage that is wrong; for a figure or the cover, name the element and its printed label.
     validations:
       required: true
   - type: textarea

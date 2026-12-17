@@ -7,12 +7,16 @@ message: "'%s' is written by hand; derive it with a chapter-reference call."
 level: error
 nonword: true
 tokens:
-  - "第[一二三四五六七八九十、至]{1,12}章"
+  - "第[一二三四五六七八九十、至第]+章"
   - "附录 ?[A-Z]"
 tests:
   - name: written chapter and appendix references are found
     input: 见第十三章的试验，以及第九、第十章；附录 D；第十八至二十一章；附录 E 与附录F。
-    contains: ["'第十三章'", "'附录 D'", "'附录 E'", "'附录F'"]
+    contains:
+      ["'第十三章'", "'第九、第十章'", "'附录 D'", "'第十八至二十一章'", "'附录 E'", "'附录F'"]
+  - name: a run longer than twelve characters is found whole
+    input: 见第十一、十二、十三、十四、十五章。
+    contains: ["'第十一、十二、十三、十四、十五章'"]
   - name: relative references and this chapter pass
     input: 见上一章和下一章；本章开头说过。
     absent: book.derived-chapter-references

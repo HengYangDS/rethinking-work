@@ -14,8 +14,10 @@ Examples of what to report, a way to:
 These are documented limits, not vulnerabilities:
 
 - The jobs are granted `contents: read` and no secret; a pull request from a fork runs with the same read-only token.
-- The edition's tools and packages are pinned by exact version and checksum; a defect inside one of them is its
-  publisher's to fix, though a way to make this build use an unpinned one is a report.
+- The Mise-locked tools, the Typst packages, the fonts and the Python lock are pinned by exact version and
+  checksum; a defect inside one of them is its publisher's to fix, though a way to make this build use an unpinned
+  one is a report. Poppler, which [publication/brewfile](publication/brewfile) requests from Homebrew without a
+  version, and the hosted runner's own tools (`tar`, `gzip`, `shasum`, `sed`) are not pinned.
 - The release page's archive, and the PDF and practice pack it holds, are static files. A reader's viewer, machine
   or exercise environment is outside this policy unless a file of this repository causes the problem.
 

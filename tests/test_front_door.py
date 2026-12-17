@@ -22,8 +22,9 @@ CITATION.cff is the citation GitHub offers beside the front page. The `citation`
 names; this test holds the committed file to what the task writes now, so a release or a changed
 declaration that leaves it behind fails here.
 
-A citation in CHANGELOG.md is an inline code span or an inline link target that names a path under
-`openspec/changes/` or `build/evidence/`. Each cited Change is at its archive folder: a tracked one,
+A citation in CHANGELOG.md is an inline code span or an inline link target, with an optional
+leading `./`, that names a path under `openspec/changes/` or `build/evidence/`. Each cited
+Change is at its archive folder: a tracked one,
 or the one a Change this tree still holds active will take. A Change's current path is refused,
 since it moves at the archive, and so is any citation under `build/evidence/`, which a clone does
 not hold. A path check cannot tell two archives of one name apart, so a citation of the wrong date
@@ -95,8 +96,9 @@ def forge_addresses():
     ]
 
 
+@functools.cache
 def archive_name():
-    """The archive's file name as publication/justfile builds it, around the version it carries."""
+    """The archive's file name as publication/justfile builds it."""
     path = subprocess.run(
         ["just", "--justfile", "publication/justfile", "--evaluate", "archive"],
         cwd=ROOT,
@@ -106,7 +108,16 @@ def archive_name():
     version = (ROOT / "VERSION").read_text(encoding="utf-8").strip()
     name = PurePosixPath(path).name
     assert name.count(version) == 1, name
-    return name.split(version)
+    return name
+
+
+def names_archive(span):
+    """Whether one code span names the archive the justfile builds: the built name, or the
+    placeholder the reader page prints in its place."""
+    name = archive_name()
+    version = (ROOT / "VERSION").read_text(encoding="utf-8").strip()
+    prefix, _, suffix = name.partition(version)
+    return span in {name, f"{prefix}<版本号>{suffix}"}
 
 
 def errata_fields():
@@ -137,10 +148,12 @@ class ReaderSection(unittest.TestCase):
             self.assertTrue(address.startswith(home + "/"), address)
 
     def test_the_archive_it_names_is_the_one_the_justfile_builds(self):
-        prefix, suffix = archive_name()
-        pattern = re.escape(prefix) + r"\S+" + re.escape(suffix)
         spans = re.findall(r"`([^`]+)`", reader_section())
-        self.assertTrue(any(re.fullmatch(pattern, span) for span in spans), pattern)
+        self.assertTrue(any(names_archive(span) for span in spans), archive_name())
+
+    def test_another_name_is_not_the_archive_the_justfile_builds(self):
+        version = (ROOT / "VERSION").read_text(encoding="utf-8").strip()
+        self.assertFalse(names_archive(archive_name().replace(version, "obsolete")))
 
     def test_the_names_are_the_declared_ones(self):
         names = identity()
@@ -196,19 +209,34 @@ class CitationFile(unittest.TestCase):
             )
 
 
+def unresolved_citations(text):
+    """Citations of a Change or local evidence that a clone does not hold."""
+    unresolved = []
+    cited_paths = r"(?:`|\]\()(?:\./)?((?:openspec/changes/|build/evidence/)[^`)\s]+)"
+    for cited in re.findall(cited_paths, text):
+        archived = re.match(r"openspec/changes/archive/\d{4}-\d{2}-\d{2}-([^/]+)", cited)
+        # An entry may name the archive folder a Change still active in this tree will take.
+        active = archived and is_tracked(f"openspec/changes/{archived.group(1)}/proposal.md")
+        if not (archived and (is_tracked(cited) or active)):
+            unresolved.append(cited)
+    return unresolved
+
+
 class Changelog(unittest.TestCase):
     def test_it_cites_only_records_a_clone_holds(self):
         text = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
-        unresolved = []
-        cited_paths = r"(?:`|\]\((?:\./)?)((?:openspec/changes/|build/evidence/)[^`)\s]+)"
-        for cited in re.findall(cited_paths, text):
-            archived = re.match(r"openspec/changes/archive/\d{4}-\d{2}-\d{2}-([^/]+)", cited)
-            # An entry may name the archive folder a Change still active in this tree will take.
-            active = archived and is_tracked(f"openspec/changes/{archived.group(1)}/proposal.md")
-            if not (archived and (is_tracked(cited) or active)):
-                unresolved.append(cited)
         self.assertEqual(
-            unresolved, [], "cite archived Changes at their archive path, and no local evidence"
+            unresolved_citations(text),
+            [],
+            "cite archived Changes at their archive path, and no local evidence",
+        )
+
+    def test_a_code_span_citing_local_evidence_is_refused(self):
+        self.assertEqual(
+            unresolved_citations(
+                "see `./build/evidence/run.json` and [a record](./build/evidence/run.json)"
+            ),
+            ["build/evidence/run.json", "build/evidence/run.json"],
         )
 
 

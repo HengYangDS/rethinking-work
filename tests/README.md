@@ -4,11 +4,13 @@
 navigation and printed commands, and [test_layout.py](test_layout.py) how it is
 set: lines, paragraphs, tables, sample boxes and code. Both use the installed
 Typst reader on the actual document through [edition.py](edition.py), which
-builds it once per test process. Five layout rules, and the document facts and
-declarations they read, are written once in the page diagnostics module
-(`publication/diagnostics/page_diagnostics.py`), which the tests import by that
-package path from the repository root, as pytest's `pythonpath` declares it; the
-page report applies the same functions to a PDF already built. Run them with `just --justfile publication/justfile test` from the
+builds it once per test process. Five layout rules are written once in
+[layout_rules.py](../publication/diagnostics/layout_rules.py), with the document
+facts and declarations they read and the page read in the report module beside
+it (`publication/diagnostics/page_diagnostics.py` and its `pdf_pages.py`); the
+tests import them by that package path from the repository root, as pytest's
+`pythonpath` declares it; the page report applies the same functions to a PDF
+already built. Run them with `just --justfile publication/justfile test` from the
 repository root. The figures are drawn in that same build, so a checkout
 containing only source needs no earlier build.
 The proof runs them through the gate that
@@ -62,16 +64,25 @@ exercises or reader notes no recorded review covers; the records and their forma
 as written, a release replaces the last and keeps the reviews read from the earliest
 review of its `book/` tree on, compared as times, and each refusal leaves the record
 unchanged.
+[test_profile.py](test_profile.py) holds [the proof profile](../.ethos/profile.toml) to
+its own declarations: the gates a proof runs are exactly the gates it declares, each
+once, and the code-correctness map names declared gates.
+[test_rights.py](test_rights.py) holds [the rights notices](../publication/rights) to their
+sources: the quoted Neat Book notice is the pinned original byte for byte, and the notices
+name every face the layout declares and every package the manifest pins.
 
 [test_diagnostics.py](test_diagnostics.py) holds the page report
 (`publication/diagnostics/page_diagnostics.py`) to a three-chapter fixture built
 twice: a clean build prints one row per chapter, the free lines and a paragraph
-tail, and reports no rule; a seeded build is named by four of the five rules (an
-opened justified line has no seed that holds across Typst releases), and two
+tail, and reports no rule; a seeded build is named by all five rules, and two
 cases change the declared lengths and closing marks to show that the report reads
 each from the layout rather than holding it. The fixture is set in the supply's
 body face with system fonts ignored, so it needs `TYPST_FONT_PATHS` as the
 `test` task sets it; each build runs on one thread and takes about a second.
+
+[test_diagnostics_rules.py](test_diagnostics_rules.py) calls the five rules directly on hand-built
+pages: the figures each rule measures, the ways a code block is found and counted across pages,
+and the pages each refuses by name.
 
 This is not a full editorial or visual acceptance suite. Migration comparison,
 PDF text and metadata checks, every-page inspection and reader review have
@@ -105,13 +116,21 @@ returned query may see, and a stand-in host on PATH wherever a call is needed,
 so no case reaches a real model or spends money. It is a module of its own
 because the exercises file had reached the repository's ceiling on module size.
 
+[test_practice_pack.py](test_practice_pack.py) builds the edition archive from a
+minimal copy, reads it back, and runs the extracted exercises the way a reader
+does, with the locked test environment removed from `PATH`.
+
+[test_pdf_tools.py](test_pdf_tools.py) checks the PDF-tool prerequisite: the
+declared tools are found even when `PATH` puts a failing `pdfinfo` and
+`pdftotext` first, and a PDF whose name has spaces is read whole.
+
 ## Standard library only
 
 [test_standard_library.py](test_standard_library.py) reads the imports of every
 Python file under `tests/`, `exercises/cases/` and `publication/`. Each must name
 a module of Python's standard library or a module in the importing file's own
-directory; a test may also import the repository's own Python under
-`publication/`, which this test holds the same way.
+directory; a test, and a file under `publication/`, may also import the repository's
+own Python by its `publication` package path, which this test holds the same way.
 The proof runs the tests in the locked test environment, where pytest and its
 plugins can be imported, while readers run the exercise contracts with a plain
 Python. A module named at run time is not read here. The archive test covers

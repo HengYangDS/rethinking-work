@@ -15,6 +15,9 @@ jobs:
         run: mise install --locked --jobs=1
       - name: Check locked supply
         run: mise run ci-supply
+      - name: Require the tagged release edition
+        if: github.ref_type == 'tag'
+        run: mise exec --locked -- just --justfile publication/justfile _release-edition
       - name: Build the PDF and the edition archive
         run: mise exec --locked -- just --justfile publication/justfile ci-artifacts
       - name: Upload PDF without re-archiving

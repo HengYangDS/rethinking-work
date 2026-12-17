@@ -5,3 +5,7 @@ __pycache__/
 .venv/
 .pytest_cache/
 .coverage*
+# What the eval template's commands write in their own tracked folder.
+/exercises/templates/eval/results.json
+/exercises/templates/eval/logs/
+/exercises/templates/eval/runs/

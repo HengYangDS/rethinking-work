@@ -18,7 +18,7 @@ producing a result has become cheaper than understanding it.
 | 查书中各次运行的条件和主要结论的依据 | 见本书附录“条件与依据”。                                                                                                                                                                                                                                                                                                                                                                        |
 | 参与编写                             | 见 [CONTRIBUTING.md](CONTRIBUTING.md)。本页以下各节面向贡献者，以英文写成。                                                                                                                                                                                                                                                                                                                     |
 
-本仓库的书稿、插图、练习材料和代码，以及据此生成的 PDF 和练习包，按 [CC BY 4.0 许可证](LICENSE)发布，著作权归作者衡阳所有；2026 年已发布的 0.2.x 各版仍按当时附带的 MIT 许可证。排版所用的第三方软件包和字体（包括嵌入 PDF 的字体）各依其自身的许可证，见 [publication/rights/](publication/rights/)（英文）。
+本仓库的书稿、插图、练习材料和代码，以及据此生成的 PDF 和练习包，按 [CC BY 4.0 许可证](LICENSE)发布，著作权归作者衡阳所有；0.1.0 和 0.2.0 至 0.2.11 各版仍按当时附带的 MIT 许可证。排版所用的第三方软件包和字体（包括嵌入 PDF 的字体）各依其自身的许可证，见 [publication/rights/](publication/rights/)（英文）。
 
 ## Read and edit
 
@@ -76,7 +76,9 @@ edition.
 Use the tools that [.config/mise/config.toml](.config/mise/config.toml) declares and its lock binds. The build requires
 the pinned Typst packages and the declared fonts; the figures are drawn in the same compile. See
 [supply](publication/README.md#supply) before running it on a new machine; `mise install --locked` installs the
-declared tools, and these commands do not. The same verbs are `mise run bootstrap|check|fix` tasks in that
+declared tools, and these commands do not. On a new machine, run `just --justfile publication/justfile test-env`
+once before `check` to sync the locked test environment, or run `mise run ci-supply`, which does that too. The
+same verbs are `mise run bootstrap|check|fix` tasks in that
 file, and `mise run ci-supply` supplies a CI runner's account. The faces are declared in
 [publication/layout/style.typ](publication/layout/style.typ) (`declared-faces`), and the supply guide names the
 casks.
@@ -105,8 +107,8 @@ and how to read a rule here are stated once in that guide.
 ## Continuous verification
 
 The publication peer runs the full proof and builds the edition's artifacts on every push to `dev`, `main`, a
-`proposal/` branch or a release tag, and on merge requests, as [source CI](publication/README.md#source-ci)
-describes.
+`proposal/` branch or a release tag, on pull requests that target `dev` or `main`, and on manual dispatch, as
+[source CI](publication/README.md#source-ci) describes.
 
 ## Repository destinations and license
 
@@ -123,7 +125,7 @@ peer declares its native CI surface; actual job records establish execution
 separately. Independent-machine PDF bootstrap remains unqualified.
 
 The authored source, and the PDF and practice pack built from it, are available
-under the [CC BY 4.0 License](LICENSE), copyright 2026 衡阳 (editions released in
-2026 as 0.2.x remain under the MIT License they shipped with). Third-party package and
+under the [CC BY 4.0 License](LICENSE), copyright 2026 衡阳 (editions 0.1.0 and 0.2.0
+through 0.2.11 remain under the MIT License they shipped with). Third-party package and
 font licenses are listed in [publication/rights/](publication/rights/) and are not
 replaced by this license.

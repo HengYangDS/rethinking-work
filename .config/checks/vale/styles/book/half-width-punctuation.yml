@@ -1,32 +1,49 @@
 # GB/T 15834: Chinese text takes full-width punctuation. A comma, semicolon, colon, question mark, exclamation mark
-# or parenthesis set half-width against a Chinese character is decidable; a colon pair such as `name::key` is not
-# punctuation. Code is not read. A parenthesis pair is flagged only when it follows no letter, digit or underscore
-# (`用Python(3.12)跑一遍。` passes), since a pack call such as `#(book-pack)中` is Typst; a pair longer than 60
-# characters is not checked.
+# or parenthesis set half-width against a Chinese character is decidable; a colon pair such as `主题::键` is not
+# punctuation. Code is not read. A half-width `(` or `)` next to a Chinese character is always flagged. A pair opened
+# with either width, holding at most 60 non-parenthesis characters on one line and closed by a half-width `)` before
+# a Chinese character, is flagged unless it follows an ASCII letter, digit, underscore or `#`: `用Python(3.12)跑一遍。`
+# and `Smith(2020)的研究。` pass, while `Café(2020)的研究` does not, since the boundary is ASCII; a pack call such as
+# `#(book-pack)中` is Typst. The 60-character limit applies to this pair pattern only.
 extends: existence
 message: "'%s': punctuation against a Chinese character is full-width (GB/T 15834)."
 level: error
 nonword: true
 tokens:
-  - '\p{Han}[,;:?!]'
+  - '\p{Han}(?:[,;?!]|:(?!:))'
   - '(?:^|[^:])[,;:?!]\p{Han}'
   - '\(\p{Han}'
   - '\p{Han}\)'
   - '\p{Han}\('
-  - '(?<![\w#])\([^()\n]{1,60}\)\p{Han}'
+  - '(?<![\w#])[(（][^()（）\n]{1,60}\)\p{Han}'
 tests:
   - name: half-width marks against Chinese characters
     input: 数据,结果。见(路径)文件。是否成立?
     contains: ["'据,'", "'见('", "'径)'", "'立?'"]
+  - name: a half-width opening parenthesis before a Chinese character after a Latin word
+    input: 用Agent(智能体v2)做这件事。
+    contains: ["'(智'"]
   - name: a half-width pair around Latin letters inside a sentence
     input: 智能体(Agent)的基础。用(Agent)做这件事。
     contains: ["'体('", "'用('"]
   - name: a half-width pair after a space inside a sentence
     input: 使用 (Agent)的接口。
     contains: ["'(Agent)的'"]
-  - name: full-width marks, code and a colon pair pass
-    input: "数据，结果（路径）。用 `a,b` 写。键名是 coding-agent::仓库。#(book-pack)中。"
+  - name: a mixed-width pair after a Chinese character
+    input: 智能体（Agent)的基础。
+    contains: ["'（Agent)的'"]
+  - name: a half-width pair after an accented Latin letter
+    input: Café(2020)的研究。
+    contains: ["'(2020)的'"]
+  - name: a half-width pair of 60 characters is checked
+    input: 使用 (xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx)的接口。
+    contains: ["x)的'"]
+  - name: a half-width pair of 61 characters after a space passes
+    input: 使用 (xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx)的接口。
     absent: book.half-width-punctuation
-  - name: a half-width pair after a Latin word passes
-    input: 用Python(3.12)跑一遍。Smith(2020)的研究。
+  - name: a pair longer than 60 characters after a Chinese character is flagged at its opening mark
+    input: 智能体(xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx)的接口。
+    contains: ["'体('"]
+  - name: full-width marks, code, a colon pair and a Latin word pass
+    input: "数据，结果（路径）。用 `a,b` 写。键名是 coding-agent::仓库，主题::键。#(book-pack)中。用Python(3.12)跑一遍。Smith(2020)的研究。"
     absent: book.half-width-punctuation

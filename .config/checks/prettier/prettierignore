@@ -5,3 +5,5 @@
 # Native test environments and caches are derived, not authored source.
 **/.venv/**
 **/.pytest_cache/**
+# Quoted verbatim from the pinned Neat Book release; reformatting its tables would change the quoted bytes.
+**/publication/rights/neat-book-notice.md

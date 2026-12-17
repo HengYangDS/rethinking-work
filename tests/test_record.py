@@ -149,14 +149,40 @@ class RecordWriter(unittest.TestCase):
         cases = {
             "review of another kind": ("review", other_kind),
             "review with a comment": ("review", self.later + "\n# a reviewer's words"),
+            "review fields that are not an array of tables": ("review", "commands = { a = 1 }"),
             "release of another version": ("release", other_version),
             "release of two tables": ("release", other_kind + "\n\n" + other_kind),
+            "release fields that are a plain list": ("release", "release = [1]"),
+            "release fields that are an empty list": ("release", "release = []"),
+            "release fields that are not TOML": ("release", "[[release\ntitle = "),
         }
         for name, (kind, fields) in cases.items():
             with self.subTest(name):
                 refused = self.run_writer(kind, fields)
                 self.assertEqual(refused.returncode, 2, refused.stderr)
                 self.assertEqual(self.record.read_text(), before)
+
+    def test_an_indented_entry_is_read_and_written_out_unindented(self):
+        indented = "  " + self.ours
+        self.record.write_text(
+            HEADER + "\n" + "\n\n".join([self.last, self.old, indented, self.west]) + "\n"
+        )
+        written = self.run_writer("review", self.later)
+        self.assertEqual(written.returncode, 0, written.stderr)
+        self.assertEqual(
+            self.record.read_text(),
+            HEADER
+            + "\n"
+            + "\n\n".join([self.last, self.old, self.ours, self.west, self.later])
+            + "\n",
+        )
+
+    def test_the_record_is_replaced_by_a_rename(self):
+        before = self.record.stat().st_ino
+        written = self.run_writer("review", self.later)
+        self.assertEqual(written.returncode, 0, written.stderr)
+        self.assertNotEqual(self.record.stat().st_ino, before)
+        self.assertFalse(self.record.with_name(self.record.name + ".tmp").exists())
 
     def test_a_release_of_an_unreviewed_tree_is_refused(self):
         (self.root / "book/main.typ").write_text("changed\n")

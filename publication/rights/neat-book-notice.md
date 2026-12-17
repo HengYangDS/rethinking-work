@@ -1,4 +1,4 @@
-> # Neat Book publisher notice
+> # Third-party notices and asset provenance
 >
 > Checked on 2026-10-20 for Neat Book 0.1.0.
 >
@@ -8,7 +8,7 @@
 > `template/assets/logo.svg` were prepared for this project. The cover logo is an
 > original geometric drawing of an open book, not an institution's logo.
 > `thumbnail.png` is rendered from this project's own cover. These project files
-> are covered by the root CC BY 4.0 license.
+> are covered by the root MIT license.
 >
 > ElegantBook is a visual reference, not a source-code dependency. No ElegantBook
 > source files, cover artwork, example pages, or book excerpts are distributed.
@@ -20,18 +20,18 @@
 >
 > Dependencies are imported by version from Typst Universe. Their source files and
 > icon collections are not vendored into this repository or its release archive.
-> Each dependency keeps its own license; Neat Book's MIT license (embedded in this repository under CC BY 4.0) does not relicense
+> Each dependency keeps its own license; Neat Book's MIT license does not relicense
 > third-party code, artwork, or trademarks.
 >
-> | Dependency                    | License                                              | Source                                                                 |
-> | ----------------------------- | ---------------------------------------------------- | ---------------------------------------------------------------------- |
-> | theorion 0.6.0                | MIT                                                  | <https://github.com/OrangeX4/typst-theorion>                           |
-> | algorithmic 1.0.7             | MIT                                                  | <https://github.com/typst-community/typst-algorithmic>                 |
-> | codly 2.0.0                   | MIT                                                  | <https://github.com/Dherse/codly>                                      |
-> | codly-languages 0.1.10        | MIT code; individual artwork may have separate terms | <https://github.com/swaits/typst-collection/tree/main/codly-languages> |
-> | elembic 1.1.1 (via Codly)     | MIT OR Apache-2.0                                    | <https://github.com/PgBiel/elembic>                                    |
-> | showybox 2.0.4 (via Theorion) | MIT                                                  | <https://github.com/Pablo-Gonzalez-Calderon/showybox-package>          |
-> | octique 0.1.1 (via Theorion)  | MIT                                                  | <https://github.com/0x6b/typst-octique>                                |
+> | Dependency | License | Source |
+> | --- | --- | --- |
+> | theorion 0.6.0 | MIT | <https://github.com/OrangeX4/typst-theorion> |
+> | algorithmic 1.0.7 | MIT | <https://github.com/typst-community/typst-algorithmic> |
+> | codly 2.0.0 | MIT | <https://github.com/Dherse/codly> |
+> | codly-languages 0.1.10 | MIT code; individual artwork may have separate terms | <https://github.com/swaits/typst-collection/tree/main/codly-languages> |
+> | elembic 1.1.1 (via Codly) | MIT OR Apache-2.0 | <https://github.com/PgBiel/elembic> |
+> | showybox 2.0.4 (via Theorion) | MIT | <https://github.com/Pablo-Gonzalez-Calderon/showybox-package> |
+> | octique 0.1.1 (via Theorion) | MIT | <https://github.com/0x6b/typst-octique> |
 >
 > ## Language icons in the example book
 >
@@ -60,7 +60,7 @@
 >
 > Other language icons selected by a user retain their own upstream terms.
 > The codly-languages README records additional exceptions, including jq, Lean,
-> strace, BibTeX, and Typst. The CC BY 4.0 license for this repository must not be
+> strace, BibTeX, and Typst. The MIT license for its configuration code must not be
 > read as a blanket license for every depicted brand or icon. If distributing a
 > standalone PDF with third-party icons, retain the relevant credits with the
 > distribution. Icons can be disabled with a scoped
@@ -82,7 +82,7 @@
 > - New Computer Modern Math: GUST Font License,
 >   <https://ctan.org/pkg/newcomputermodern>.
 >
-> ## Third-party MIT dependency acknowledgments
+> ## MIT dependency acknowledgments
 >
 > These acknowledgments supplement the notices shipped by the dependencies:
 >

@@ -1,9 +1,8 @@
 # Word choice and composition
 
-The shared definition of 雅 governs this file: on top of fidelity and clarity, the wording, the structure, the rhythm
-and transitions of the prose, and the layout suit the subject and the reader; restraint, concision, order and
-consistency are its means, not its definition. When this file and fidelity or clarity disagree, fidelity and clarity
-prevail. What follows is that practice for word choice and sentence making (遣词造句) and for composition (谋篇布局).
+The shared definition of 信、达、雅 in `book/parts/writing.typ`, section 「信、达、雅」, governs this file: read it
+there and cite it, not this file. When this file and fidelity or clarity disagree, fidelity and clarity prevail. What
+follows is that practice for word choice and sentence making (遣词造句) and for composition (谋篇布局).
 
 ## Words and sentences (遣词造句)
 
@@ -40,17 +39,22 @@ prevail. What follows is that practice for word choice and sentence making (遣�
 - **Transitions.** A paragraph joins the previous one by its content; 下面、接下来、此外 do not stand in for a link.
 - **Proportion.** A passage's length matches its weight in the argument; a minor rule is not given a long paragraph.
 - **Headings.** Within a chapter, parallel in form and short; each says what its section establishes. Before renaming
-  one, search the book for it quoted as 「“…”一节」 and change those references in the same edit.
+  one, search the whole repository for its title in quotation marks (「“…”一节」, 「本章“…”」, 「“…”和“…”两节」, and the
+  bare 「“…”」), in `book/`, the exercises and their templates, and change those references in the same edit; a chapter
+  title quoted in the same way is found by the same search.
 - **Prose or table.** A table when items are compared on the same dimensions; prose when reasoning joins them.
-- **A pointer to a table row.** A chapter that points to a row of a table in an appendix writes 「表中“……”一行」 after
-  the reference; a pointer to a paragraph of the same appendix does not, and that is how the reader tells the two
-  apart. Where the sentence already speaks of another table (下表), end that sentence first. The `book-prose` gate
-  holds this form.
-- **A chapter's closing.** The last paragraph says in its first clause only what changes, and nothing the chapter did
-  not say: a chapter whose points rest on one kind of tool names that kind (记忆系统、评测的工具), or the few things they
-  rest on (模型和宿主), and one that spans several kinds writes 「工具」. The points follow as they stand. A frame that
-  announces their number (「下面三点不变」) or their durability (「具体的工具会换」) is left out: the book states the points,
-  not the shape of the list.
+- **A pointer to a table row.** A chapter that points to a row of a table writes the pointer through
+  `#tabref(<tag>, row: [...])` (`#tabref(<tag>)中“A”和“B”两行` for two rows), which prints the table's number and
+  checks the row name at compile time; a pointer to a paragraph of an appendix carries no row name. Where the
+  sentence already speaks of another table (下表), end that sentence first. The `book-prose` gate holds the bare
+  `#chapref(...)“……”一行` form that omits the table and the `下表` followed by a pointer without a sentence break;
+  the forms it cannot see stay with the editor and the reader (`openspec/specs/chinese-prose/spec.md`, "A pointer
+  the gate cannot see").
+- **A chapter's closing.** The last paragraph starts directly with its points, as they stand, and says nothing the
+  chapter did not say; it opens with no frame that announces what changes or how many points follow
+  (`2026-12-06-cold-read-revisions`). Where a closing contrasts what changes with what stays, that clause names the
+  tool kind its points rest on (记忆系统、评测的工具), or the few things they rest on (模型和宿主), or 「工具」 for a
+  chapter that spans several kinds; the book states the points, not the shape of the list.
 - **A form that repeats.** A sentence shape that recurs chapter after chapter reads as made by a machine: a fixed
   closing frame, the same question at the end of every introduction, 「X 不等于 Y」 or 「不是 X，而是 Y」 as the standard
   turn, 「一是……二是……」 wherever items are listed, a colon and semicolons strung through one long sentence. Each may

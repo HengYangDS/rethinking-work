@@ -17,7 +17,8 @@ lifecycle = "active"
 subjects = ["book-chinese-prose", "manuscript", "editing", "reading"]
 path_globs = [
   "book/**",
-  "publication/*.zh.txt",
+  "diagrams/**",
+  "publication/**/*.zh.txt",
   "exercises/**/*.zh.md",
 ]
 intent_tokens = ["chinese", "prose", "edit", "rewrite", "read", "中文", "改写", "审读"]

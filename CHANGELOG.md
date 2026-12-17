@@ -89,6 +89,25 @@ not by itself claim editorial acceptance.
   claims stronger than their evidence; `model_ruler.py` bounds a child's output and reads a failed call as
   failed. Seven specification scenarios match the behaviour they describe. The declared page ceiling
   rises from 200 to 210 (`openspec/changes/archive/2026-12-17-manuscript-spec-fixes/`).
+- The diagnostic checks, acceptance records, Vale rules, publication recipes and configuration that the
+  whole-repository review and the delta review of `fifth-audit-fixes` found wrong are answered. The split-code
+  check skips a whole multi-line block on its first page, matches a block line only where the printed lines
+  read it whole, follows a block across three pages and leaves the cursor after its last printed line;
+  `--input` values on either side of the command reach Typst, and a ledger row whose first field is not a
+  digit or whose pages lie outside the PDF is refused by name. `page_diagnostics.py` splits by ownership into
+  `pdf_pages.py` and `layout_rules.py` to stay under the code-size ceiling. The acceptance record writer reads
+  indented blocks, refuses a malformed or wrong-shaped record, refuses a comment in a record and writes
+  through a temporary file renamed over the record; its tests require 64 hex digits for a release PDF, count
+  an equal `read` timestamp, include `tests/test_exercises.py` in the commands-review identity and count a
+  release tag only on `main`. The prose check covers the exercises and publication notes, maps `有权的人`,
+  `拍板的人`, `有权决定的人` and `评审的人` to the terms the style holds and stops flagging `主题::键`; the
+  reading brief adds a sixth lens for machine-made wording, and the `Chinese prose` requirement states it.
+  The justfile records each compile's inputs and dependencies, `edition_inputs` reads a tag's date only
+  through its signature block, `release-assets` clears its output first and stages its archive in a per-run
+  directory. The rights notices state what their sources grant and name the language icons the edition
+  prints; the contributor docs and `.agents` Skills describe the repository as it is; tests close the gaps the
+  audit named, a failed test build removes its temporary folder, and the pytest settings move to
+  `pyproject.toml` (`openspec/changes/archive/2026-12-17-check-fixes-2/`).
 
 ## [1.0.1] - 2026-12-16
 
@@ -364,8 +383,8 @@ not by itself claim editorial acceptance.
   and a comparison whose 「分量」 had lost its subject reads 「一个人的分量里」. Three tightenings hold the book at its
   200-page ceiling without dropping a point: the reconnect's purpose is stated once, two sentences about latency are
   shortened, and the bound that cannot be read on its own says so in fewer words.
-- Three names the book had coined give way to standard words: the practice cards are 要点 (「要点：责任」,
-  「每个练习都附一份“要点”」), where 「卡」 named a physical card; the moment a snapshot is restored to is 截止时点, the
+- Three names the book had coined give way to standard words: the practice cards are 做法清单 (an intermediate draft
+  of this release had named them 要点), where 「卡」 named a physical card; the moment a snapshot is restored to is 截止时点, the
   word the book already used in chapter 17's quoted runs, where 冻结 in Chinese means frozen funds or accounts; and the
   criterion 转述有损 is 转述走样, since 有损 takes an object in Chinese and the book says 走样 elsewhere. Two places
   that said 截止时刻 of the same moment now say 截止时点 as well. The change
@@ -403,7 +422,7 @@ not by itself claim editorial acceptance.
   its answer and the answer back. The layout no longer provides a declared page turn, which only the exercises
   used.
 - Three chapters whose last page held five or six lines are written more concisely and end a page earlier:
-  第一次会话, 把事交出去 and 谁来做，谁负责. The edition has 192 pages, down from 196.
+  第一次会话, 把事交出去 and 谁来做，谁负责. The draft then had 192 pages, down from 196.
 - The contributing guide adds a step before drafting: each fact of a text that states facts (the book, a Change,
   the changelog, release notes) is listed beside the place that records it, and a proposal to add or change a file,
   a setting or a tool starts from the source that owns what it would change; a generated file changes only at the
@@ -419,7 +438,7 @@ not by itself claim editorial acceptance.
   servers (chapter 13). Appendix C lists five more things the hosts offer. Third-party trials are told once, with
   their details in appendix D; chapter 17 states what its runs show before their conditions; chapter 19's hands-on
   is a data scenario that runs with DuckDB and no model; eight chapters end with what holds when the tools change.
-  The edition has 191 pages, down from 192.
+  The draft then had 191 pages, down from 192.
 - Chapter 5 says that the research universe has a point in time; chapter 27 says that the counts kept under each
   member's name describe the environment and do not appraise people; chapter 31 says who gives the time that
   learning costs, shows in one scenario the three things that stay with a person, and names the senior member's
@@ -427,7 +446,7 @@ not by itself claim editorial acceptance.
   tool's publisher and home page with how the two were read; the contents' last page carries an edition note: the
   edition, where editions are published and errors reported, the licence, and where the third-party licences are
   listed. Chapter 13's paragraph on the three conditions drops a figure of speech so that the chapter keeps its
-  pages. The edition has 192 pages.
+  pages. The draft then had 192 pages.
 - The Python lock resolves for macOS and Linux only: `pyproject.toml` declares the two platforms for uv, and
   `uv.lock` no longer carries colorama or the Windows wheels. No package version moved.
 - Chapter 30 says for whom letting go is not yet right, who answers for work that goes unchecked, what a pay gap
@@ -435,7 +454,7 @@ not by itself claim editorial acceptance.
   their own; chapter 29 calls the grade above 高一级. The preface gives a reading path for those who lead. Appendix B
   gains eight checklists, a glossary of fourteen of the book's terms and an index of the practice cards; appendix A
   names the smallest set of tools and calls chapter 19's hands-on the DuckDB exercise it is; appendix D names the two
-  conclusions of chapter 30 that come from experience. The edition has 193 pages.
+  conclusions of chapter 30 that come from experience. The draft then had 193 pages.
 - The changelog follows Keep a Changelog 2.0.0, where it followed 1.1.0. 2.0.0 changes the guidance, not the
   format, so the released entries stand as they are.
 - After its answer and what a piece of work leaves, the closing states the four reasons the book's answer uses (the
@@ -445,14 +464,14 @@ not by itself claim editorial acceptance.
   paragraph pointing to chapter 3. Chapter 3 cites its sources for 带宽, compares 带宽 becoming the scarcest resource
   with attention becoming scarce as information abounds, and limits its claim about the past to the person who does
   the work by hand; chapter 31 says 很少需要人介入, as Bainbridge writes. Appendix D gains Simon, Mullainathan and
-  Shafir, and Lee et al., and extends Naur and Bainbridge. The edition has 194 pages.
+  Shafir, and Lee et al., and extends Naur and Bainbridge. The draft then had 194 pages.
 - Chapter 21 shortens the Inspect example to its command and the number to expect; its output is no longer printed. Its
   notes on what else promptfoo needs for a real model (the data, the assertions) are shortened to one clause. Chapter
   11's account of the pack's `AGENTS.md` adds the file's new lines, updates its line count and no longer gives the
   number of paths. The exercise chapters on thinking and on collaborating point, respectively, to the new case and to
   the two sets of questions, and appendix A lists them with the tools that chapter 21's optional steps need; appendix
   A's account of the checks against faulty versions names a third, the query without the cutoff; appendix D records the
-  ruler's runs. The edition has 195 pages.
+  ruler's runs. The draft then had 195 pages.
 - Chapter 30 derives letting go, protecting those who speak up, and culture from chapter 3's three points of being
   responsible, as it derives rewards and consequences, and compares the derivation with two works: it agrees with
   Deming's on examining arrangements before the person who worked under them and on holding their maker answerable for
@@ -468,6 +487,8 @@ not by itself claim editorial acceptance.
   Charter. `ci-supply` supplies every font archive that `publication/supply/` names, each by its address, its
   checksum and its faces' checksums, so a runner builds the edition from pinned faces only; the rights notice lists
   only openly licensed faces and no longer names an emoji face that the PDF does not embed.
+- The page counts named in the entries above are those of the draft as this release was made; the released edition
+  has 200 pages.
 
 ### Fixed
 

@@ -35,13 +35,10 @@ SOFTWARE.
 
 ## Publisher dependency and asset notices
 
-The following is the complete notice supplied with Neat Book 0.1.0, retained
-as attributed publisher material. Statements about its example book describe
-the publisher's examples, not an assertion that this manuscript uses every
-listed icon or asset.
-
-The [complete attributed publisher notice](neat-book-notice.md) is retained
-verbatim in its own document.
+The [complete notice supplied with Neat Book 0.1.0](neat-book-notice.md) is
+retained verbatim in its own document, as attributed publisher material.
+Statements about its example book describe the publisher's examples, not an
+assertion that this manuscript uses every listed icon or asset.
 
 ## Figure packages
 
@@ -58,20 +55,45 @@ repository's CC BY 4.0 License does not replace. Each complete package tree, its
 | CeTZ (via fletcher) | LGPL-3.0-or-later | <https://github.com/cetz-package/cetz>         |
 | oxifmt (via CeTZ)   | MIT OR Apache-2.0 | <https://github.com/PgBiel/typst-oxifmt>       |
 
+## Language icons shown in this edition
+
+The code blocks of this edition show the language icon that codly-languages
+0.1.10 supplies, as the Neat Book code setup displays it. An icon is not
+altered except by uniform scaling for the badge; it identifies the language of
+the code and does not brand or endorse this publication. The language tags this
+edition prints and their icons are:
+
+| Tag      | Language | Icon           | Icon set     | License                                      |
+| -------- | -------- | -------------- | ------------ | -------------------------------------------- |
+| `sh`     | Shell    | `bash.svg`     | Devicon      | MIT, copyright (c) 2015 konpa                |
+| `json`   | JSON     | `json.svg`     | Devicon      | MIT, copyright (c) 2015 konpa                |
+| `md`     | Markdown | `markdown.svg` | vscode-icons | MIT, copyright The vscode-icons Contributors |
+| `python` | Python   | `python.svg`   | Devicon      | MIT, copyright (c) 2015 konpa                |
+| `sql`    | SQL      | `sql.svg`      | vscode-icons | MIT, copyright The vscode-icons Contributors |
+| `yaml`   | YAML     | `yaml.svg`     | Devicon      | MIT, copyright (c) 2015 konpa                |
+
+Devicon: <https://github.com/devicons/devicon>, license
+<https://github.com/devicons/devicon/blob/master/LICENSE>. vscode-icons:
+<https://github.com/vscode-icons/vscode-icons>, license
+<https://github.com/vscode-icons/vscode-icons/blob/master/LICENSE>. Python and
+its two-snakes logo are trademarks of the Python Software Foundation; see
+<https://www.python.org/community/logos/> and
+<https://www.python.org/psf/trademarks/>.
+
 ## Authored publication and local executors
 
 The authored manuscript, diagrams, documentation, code and teaching
 fixtures, and the PDF and practice pack built from them, are licensed
 under the repository's
 [CC BY 4.0 License](../../LICENSE), copyright (c) 2026 衡阳. This grant does not replace
-third-party licenses. The publisher notice above describes Neat
-Book's own examples and font choices; this publication's font supply is
-described below.
+third-party licenses. The publisher notice describes Neat Book's own examples
+and font choices; this publication's font supply is described below.
 
-Typst, Just, Prettier and Python remain separately installed tools, not
-vendored source. Preserve their licenses and any required notices if a later
-authorized distribution includes their code.
-Their dependency audit is not a claim that every produced PDF or input is safe.
+The tools the build and its checks run are separately installed, not vendored
+source: [config.toml](../../.config/mise/config.toml) declares their versions
+and [brewfile](../brewfile) installs the PDF inspection tools. Preserve their
+licenses and any required notices if a later authorized distribution includes
+their code.
 
 ## Authored publication fonts
 
