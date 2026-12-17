@@ -8,7 +8,7 @@ Keep the book's Chinese accurate, idiomatic and faithful to its source meaning, 
 
 ### Requirement: Book prose keeps its decided wording
 
-The book's sources SHALL use none of the words that the book-wide decisions replaced or avoid, and SHALL set full-width punctuation against Chinese characters where GB/T 15834 decides it. The rules SHALL be held in one declared style, each with its source, date and cases that show it alerting and passing, and a proof gate SHALL run the cases and the rules on every change.
+The book's sources, the figures' text among them, SHALL use none of the words that the book-wide decisions replaced or avoid, and SHALL set full-width punctuation against Chinese characters where GB/T 15834 decides it. The rules SHALL be held in one declared style, each with its source, date and cases that show it alerting and passing, and a proof gate SHALL run the cases and the rules on every change.
 
 #### Scenario: A replaced word comes back
 
@@ -18,7 +18,7 @@ The book's sources SHALL use none of the words that the book-wide decisions repl
 #### Scenario: A quotation keeps a speaker's words
 
 - **WHEN** the book quotes a speaker whose own words a rule would flag
-- **THEN** the quotation stands where the declared style skips a speaker's words, and the prose around it, every other sample box, figure description and table cell is still read.
+- **THEN** the quotation stands where the declared style skips a speaker's words, and the prose around it, every other sample box, figure description and table cell, and the prose after a code block, is still read.
 
 #### Scenario: A decision depends on sense
 
@@ -27,7 +27,7 @@ The book's sources SHALL use none of the words that the book-wide decisions repl
 
 #### Scenario: A word holds a replaced word's characters
 
-- **WHEN** an ordinary word holds the characters of a replaced word, as 可能碰到 holds 能碰
+- **WHEN** an ordinary word holds the characters of a replaced word, as 可能碰到 holds 能碰 and 回头一看 holds 头一
 - **THEN** the rule passes it, and still flags the replaced word standing alone.
 
 #### Scenario: A quoted question
