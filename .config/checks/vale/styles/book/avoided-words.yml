@@ -10,12 +10,18 @@ tokens:
   - "(?:^|[^更较最])强的模型"
   - "(?:^|[^更较最])轻的模型"
   - "多半"
-  - "大半[^年天]"
+  - "大半(?![年天])"
   - "靠谱"
 tests:
   - name: avoided words are found
     input: 这些东西交给强的模型，大半是对的，也很靠谱。
-    contains: ["'东西'", "强的模型'", "'大半是'", "'靠谱'"]
+    contains: ["'东西'", "强的模型'", "'大半'", "'靠谱'"]
   - name: a comparison and a fixed phrase pass
     input: 换一个更强的模型，等了大半年，强模型和轻量模型各做一次。
     absent: book.avoided-words
+  - name: 大半 at the end of a heading or a list item is found
+    input: |-
+      == 占了大半
+
+      - 占了大半
+    contains: ["'大半'"]

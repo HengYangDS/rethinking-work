@@ -392,6 +392,37 @@ class SharedRules(unittest.TestCase):
         split = [page("1", *lines[:3]), page("2", lines[3])]
         self.assertEqual(page_diagnostics.split_code(raws, split, declared), ([(1, 3, 1)], []))
 
+    def test_a_block_line_is_not_found_in_a_sentence_above_it(self):
+        # A sentence above the block names its first command; the block's lines are matched where
+        # they start the printed line, so the thin 2/4 split is still found.
+        def page(number, *lines):
+            return "\n".join(["Head", *(part for line in lines for part in (line, "")), "", number])
+
+        block = ["ollama list", *(f"line {number}" for number in range(2, 7))]
+        raws = [{"block": True, "page": 1, "text": "\n".join(block)}]
+        declared = {"split least": 45.0, "line bound": 20.0}
+        split = [page("1", "运行 ollama list 查看模型。", *block[:2]), page("2", *block[2:])]
+        self.assertEqual(page_diagnostics.split_code(raws, split, declared), ([(1, 2, 4)], []))
+
+    def test_a_block_line_is_not_found_in_an_earlier_block_sharing_its_start(self):
+        # Two blocks open with the same command, alike in their first 24 characters; the second
+        # block's first line is its own, so its thin 2/4 split is still found.
+        def page(number, *lines):
+            return "\n".join(["Head", *(part for line in lines for part in (line, "")), "", number])
+
+        first = ["python3 model_ruler.py --local --out a.json", "line 2"]
+        second = [
+            "python3 model_ruler.py --local --out b.json",
+            *(f"line {n}" for n in range(2, 7)),
+        ]
+        raws = [
+            {"block": True, "page": 1, "text": "\n".join(first)},
+            {"block": True, "page": 1, "text": "\n".join(second)},
+        ]
+        declared = {"split least": 45.0, "line bound": 20.0}
+        split = [page("1", *first, *second[:2]), page("2", *second[2:])]
+        self.assertEqual(page_diagnostics.split_code(raws, split, declared), ([(1, 2, 4)], []))
+
     def test_a_parted_command_is_not_hidden_by_the_page_number(self):
         # The first page's footer reads 1 as the block's next line does; the command scan stops at
         # the first page's body and reports the line that ends in a continuation.

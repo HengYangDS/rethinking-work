@@ -68,6 +68,12 @@ not by itself claim editorial acceptance.
   practice rule passes 多练一点 and reads words beginning 回 such as 回测 as references. The archived
   `third-audit-fixes` proposal, design and spec delta are corrected where their wording contradicted the code
   (`openspec/changes/archive/2026-12-17-paid-review-fixes/`).
+- The split-code check matches a block line only where the printed line starts it, so a lead-in sentence that
+  names the command, or an earlier block opening with the same characters, no longer hides a thin split or a
+  parted command. The prose check flags a half-width parenthesis pair around Latin letters inside a sentence
+  (智能体(Agent)) and 大半 at the end of a heading or a list item, and the archived `paid-review-fixes` proposal
+  and `third-audit-fixes` design state the 头一 rule as the spec does
+  (`openspec/changes/archive/2026-12-17-fifth-audit-fixes/`).
 
 ## [1.0.1] - 2026-12-16
 

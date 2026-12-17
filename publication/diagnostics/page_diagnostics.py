@@ -336,8 +336,8 @@ def split_code(raws, text, declared):
     """Code blocks split across two pages: those with fewer printed lines than the least part on
     either page, as (page, lines above, lines below), and those parted inside a command, as (page,
     the command's line on the first page). `text` is the PDF's text, one string per page. A
-    block's lines are found in order by their first characters, since an output line may wrap:
-    from its first line to the end of its first page's body, and from the top of the next page's
+    block's lines are found in order where the printed line starts them, since an output line may
+    wrap: from its first line to the end of its first page's body, and from the top of the next
     body to its last line. A page's body is its non-empty lines after the running head, with a
     final all-digit page number dropped."""
     least = least_lines(declared)
@@ -346,14 +346,18 @@ def split_code(raws, text, declared):
     for page in pages:
         lines = [index for index, line in enumerate(page) if line]
         bodies.append(lines[1:-1] if lines and page[lines[-1]].strip().isdigit() else lines[1:])
+
+    def starts(want, printed):
+        return want.startswith(printed)
+
     thin, parted = [], []
     for raw in raws:
         if not raw["block"]:
             continue
-        wanted = [normalized(line)[:24] for line in raw["text"].split("\n") if line.strip()]
+        wanted = [normalized(line) for line in raw["text"].split("\n") if line.strip()]
         page = raw["page"]
         start = pages[page - 1]
-        first = next((index for index in bodies[page - 1] if wanted[0] in start[index]), None)
+        first = next((index for index in bodies[page - 1] if starts(wanted[0], start[index])), None)
         if first is None:
             continue
         # The block is whole on its first page when its lines follow in order among its body
@@ -363,7 +367,7 @@ def split_code(raws, text, declared):
         at, left = first, wanted[1:]
         for number, want in enumerate(left):
             at = next(
-                (index for index in bodies[page - 1] if index > at and want in start[index]),
+                (index for index in bodies[page - 1] if index > at and starts(want, start[index])),
                 None,
             )
             if at is None:
@@ -382,7 +386,7 @@ def split_code(raws, text, declared):
                 (
                     index
                     for index in bodies[page]
-                    if (last is None or index > last) and want in after[index]
+                    if (last is None or index > last) and starts(want, after[index])
                 ),
                 None,
             )
@@ -406,8 +410,8 @@ def split_code(raws, text, declared):
         # (\), which leaves the rest of that command on the next page.
         at, foot = first, ""
         for command in filter(str.strip, raw["text"].split("\n")):
-            line = normalized(command)[:24]
-            found = next((i for i in bodies[page - 1] if i >= at and line in start[i]), None)
+            line = normalized(command)
+            found = next((i for i in bodies[page - 1] if i >= at and starts(line, start[i])), None)
             if found is None:
                 break
             at, foot = found + 1, command
