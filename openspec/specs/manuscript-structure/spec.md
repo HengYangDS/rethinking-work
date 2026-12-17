@@ -18,7 +18,7 @@ The publication SHALL maintain one editable owner for manuscript meaning, editio
 #### Scenario: A figure is set in the column
 
 - **WHEN** the book is built
-- **THEN** each figure and its caption stand centred in the text column, and a check fails and names the figure that does not.
+- **THEN** each figure and its caption stand centred in the text column, each figure no wider than the text block, and a check fails and names the figure that does not.
 
 #### Scenario: A reader starts the exercises
 

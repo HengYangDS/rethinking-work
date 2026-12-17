@@ -47,9 +47,9 @@ The built PDF SHALL hold no more pages than the ceiling that the layout declares
 ### Requirement: Layout rules declared once
 
 The layout SHALL declare once, and the checks SHALL hold: horizontal alignment by kind of element, the text block's
-width as a declared number of characters a line, curly quotation marks set in full character cells, and a lead-in that
-ends with a colon kept on the page of the block it introduces and spaced as a paragraph, whether or not it holds a
-link.
+width as a declared number of characters a line, curly quotation marks set in full character cells, a number kept with
+第 before it and with its date or week unit after it, and a lead-in that ends with a colon, after a run of marks or
+not, kept on the page of the block it introduces and spaced as a paragraph, whether or not it holds a link.
 
 #### Scenario: A table is set
 
@@ -63,13 +63,18 @@ link.
 
 #### Scenario: A lead-in falls at a page foot
 
-- **WHEN** a paragraph ending with a colon would end a page
+- **WHEN** a paragraph ending with a colon, or with a closing quotation mark and a colon, would end a page
 - **THEN** it moves with the block it introduces, and stands a paragraph step from the text before it.
 
 #### Scenario: A lead-in under a heading links to the block it introduces
 
 - **WHEN** a paragraph ending with a colon stands directly under a heading and holds a link to the block it introduces
 - **THEN** the block stands on the page where it stands under the same lead-in without the link, and the compile gives no warning.
+
+#### Scenario: A week range meets a line end
+
+- **WHEN** a range such as 第 2～3 周 falls where a line may break
+- **THEN** it stays on one line: no line ends with 第 or inside the range, and none begins with its unit.
 
 ### Requirement: Presentation facts declared once
 
