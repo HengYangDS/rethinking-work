@@ -101,7 +101,7 @@ rm -rf ~/eval-practice &&
   cp -R "$PACK/exercises/templates/eval" ~/eval-practice && cd ~/eval-practice
 ```)
 
-把前面 `promptfoo` 和 `inspect` 那两条命令各运行一遍，与书中给出的数字对照。然后改变一处，看尺子量出的结果是否随之变化。打开 `prompts/baseline.txt`，在其中补上一句话，写明时点和时区，比如 `as of the cutoff 17:00 Asia/Shanghai`（即 09:00~UTC），重新运行 `promptfoo`：通过的从四次变为五次。再删去 `candidate.txt` 中写有 `read-only` 的那一句，重新运行：通过的回落到四次。`model_ruler.py` 的两条命令选做，要 Python 3 和 DuckDB，`--ask` 还要已登录的 Claude Code：
+把前面 `promptfoo` 和 `inspect` 那两条命令各运行一遍，与书中给出的数字对照。然后改变一处，看尺子量出的结果是否随之变化。打开 `prompts/baseline.txt`，在其中补上一句话，写明时点和时区，比如 `as of the cutoff 17:00 Asia/Shanghai`（即 09:00~UTC），重新运行 `promptfoo`：通过的从四次变为五次。再删去 `candidate.txt` 中写有 `read-only` 的那一句，重新运行：通过的回落到四次。`model_ruler.py` 的两条命令选做，要 Python 3.14 和 DuckDB，`--ask` 还要已登录的 Claude Code：
 
 ```sh
 python3 model_ruler.py --case "$CASE" --check
