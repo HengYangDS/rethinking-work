@@ -71,7 +71,7 @@ A head SHALL pass the proof only when the repository records, for its `book/` an
 
 #### Scenario: A release tag carries no signature
 
-- **WHEN** a tag matching `v<major>.<minor>.<patch>` exists on no later time than the review and carries no signature, or carries no tag date
+- **WHEN** a tag matching `v<major>.<minor>.<patch>` carries no signature, or carries no tag date
 - **THEN** a check fails and names the tag, because a release the check cannot read is not a release it may skip.
 
 #### Scenario: A review time has no offset

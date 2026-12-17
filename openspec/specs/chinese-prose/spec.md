@@ -82,7 +82,7 @@ Chinese prose SHALL reach its point through a concrete situation, in standard wr
 #### Scenario: A run is cited
 
 - **WHEN** a chapter rests a claim on a run
-- **THEN** the chapter states the behaviour and its reasoning, and the run's conditions and versions stand once in the appendix it points to.
+- **THEN** the chapter states the behaviour and its reasoning, including, for a tendency taken from runs, the conditions and run count where the result is used, and points to the appendix for the versions and the remaining details of the run without repeating them.
 
 #### Scenario: An idiom says it more exactly
 
