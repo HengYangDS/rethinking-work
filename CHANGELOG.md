@@ -87,8 +87,8 @@ not by itself claim editorial acceptance.
   sample-size estimate, a missing statement of what an assessment tier means, the standing chapter's cutoff and
   revision rules, the runs table's legend and counts, three figure edges, the template brief's sections, and
   claims stronger than their evidence; `model_ruler.py` bounds a child's output and reads a failed call as
-  failed. Seven specification scenarios match the behaviour they describe
-  (`openspec/changes/archive/2026-12-17-manuscript-spec-fixes/`).
+  failed. Seven specification scenarios match the behaviour they describe. The declared page ceiling
+  rises from 200 to 210 (`openspec/changes/archive/2026-12-17-manuscript-spec-fixes/`).
 
 ## [1.0.1] - 2026-12-16
 

@@ -52,6 +52,8 @@ against the text, the exercises or a small run before this Change:
 - `exercises/templates/eval/model_ruler.py` bounds a child's output, refuses a NUL byte and an argument too long,
   reads the cost defensively and reports a failed call; its README states how results are ordered and what
   checks each ruler.
+- `publication/layout/style.typ` declares a page ceiling of 210 instead of 200 (owner, 2026-12-17, O323); no
+  other layout rule changes.
 - Seven specification deltas: the behaviour claim states which kind of basis it rests on; a cited run states
   the tendency's conditions and count and leaves versions to the appendix; a pre-tag release reading is a
   declared, dated build of the head that gives the tag's bytes; a tall block that cannot split within the
@@ -60,7 +62,8 @@ against the text, the exercises or a small run before this Change:
   verification jobs and publication job are distinct claims.
 
 Out of scope: the repository's checks, scripts, CI and docs that the same audit found (the next Change), and
-any change to `publication/layout/`.
+any change to `publication/layout/` beyond the page ceiling, which the owner raised from 200 to 210 on
+2026-12-17 (O323); the number is the only line changed there.
 
 ## Capabilities
 
@@ -89,5 +92,5 @@ None.
 `book/` (31 part and back-matter files, `metadata.typ`, `index.typ`, `front-matter.typ`), `diagrams/`
 (`reconcile.typ`, `ruler.typ`, `work-loop.typ`), `exercises/` (cases' SQL, `SKILL.md`, tests, assessment sheets,
 `templates/eval/`, `AGENTS.md`, `README.md`), `openspec/specs/` at archive (seven capabilities), and
-`CHANGELOG.md`. The built edition changes in the edited paragraphs; the full proof's layout tests and the page
-ceiling hold it. `tests/test_exercises.py` and `tests/test_model_ruler.py` pass on the change.
+`CHANGELOG.md`. The built edition changes in the edited paragraphs and in the declared ceiling of 210 pages;
+the full proof's layout tests hold it. `tests/test_exercises.py` and `tests/test_model_ruler.py` pass on the change.

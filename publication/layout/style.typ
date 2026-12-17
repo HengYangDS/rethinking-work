@@ -39,8 +39,8 @@
 // past it the line reads as letter-spaced. A Latin word or a command too long for the rest of a
 // line leaves its room to be spread; the wording is changed there. Layout checks read it here.
 #let open-most = 0.05em
-// The most pages the edition holds, cover and back matter included (owner, 2026-11-22).
-#let page-ceiling = 200
+// The most pages the edition holds, cover and back matter included (owner, 2026-11-22; raised to 210, 2026-12-17).
+#let page-ceiling = 210
 // The pieces of some content that carry its text, in order: strings and elements with a `text` field.
 #let text-pieces(c) = {
   if type(c) == str { (c,) }

@@ -26,9 +26,9 @@ In the directory above this one, run the command that its reader note gives; the
 command names the Python line the checks run on. In the source repository, which
 has no reader note there, run `just --justfile publication/justfile exercises`.
 
-Expected: a line `Ran … tests` with the number of checks, then `OK`. Run DuckDB as
-`duckdb -no-agent -no-init -csv`, as the checks do; `-no-init` keeps a
-`~/.duckdbrc` out of the output.
+Expected: a line `Ran … tests` with the number of checks, then `OK`. The checks run DuckDB as
+`duckdb -no-agent -no-init -csv`; `-no-init` keeps a `~/.duckdbrc` out of the
+output, and a reader who has one should add it to the book's commands too.
 
 ## Do not
 

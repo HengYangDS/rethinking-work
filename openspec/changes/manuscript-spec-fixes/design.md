@@ -11,8 +11,10 @@ chapter they cite.
 
 The manuscript, its exercises, its figures and the specification prose state and do what the audit found
 missing. Not in scope: the repository's own checks, CI and docs (a following Change, with the seven
-specification points that are defects in code or tests), the layout `publication/layout/style.typ`, and any
-prose edit that would change the book's argument.
+specification points that are defects in code or tests), every layout rule in `publication/layout/style.typ`
+besides the page ceiling, and any prose edit that would change the book's argument. The owner raised the
+ceiling from 200 to 210 pages on 2026-12-17 (O323), and that number is the one layout edit here; the public edition
+gains 10 pages against what it stated before.
 
 ## Decisions
 
@@ -52,8 +54,9 @@ prose edit that would change the book's argument.
 
 ## Risks / Trade-offs
 
-- The page ceiling is 200 pages; the built PDF at 0219016 is exactly 200. The changes avoid adding paragraphs
-  where a shorter wording serves; the proof's layout tests and the page count decide.
+- The page ceiling was 200 pages and the built PDF at 0219016 was exactly 200. The owner raised it to 210 on
+  2026-12-17 (O323) as this Change grew the text; the changes still avoid adding paragraphs where a shorter
+  wording serves, and the proof's layout tests and the page count decide.
 - A reader who re-runs a block now loses the contents of the named practice directory; the text says the
   directory is reset to the pack's copy. This is the behavior the blocks promise.
 - `exercises/templates/eval/model_ruler.py` is shipped in the pack; the change is confined to the runner's

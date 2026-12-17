@@ -99,6 +99,7 @@ Codex 把“能触及什么”和“何时询问人”拆成两个选项。`--sa
 D=$(mktemp -d) && cd "$D" &&
 duckdb -no-agent research.db -c "create table t(x integer); insert into t values (1);"
 duckdb -no-agent -readonly research.db -c "insert into t values (2);"
+cd /tmp && rm -rf "$D"
 ```
 
 报错是下面这一句，此处为了排版断成了两行：
@@ -111,10 +112,10 @@ which is attached in read-only mode!
 再看操作系统怎样拒绝。装有 Codex 的读者，可以用 `codex sandbox` 在它的沙箱里运行一条普通命令，这一步不调用模型，也不产生费用。先轮流建一个临时目录，在其中写一个小脚本，依次试写当前目录、`/tmp` 和主目录，再试联网：
 
 ```sh
-S=$(mktemp -d /tmp/sandbox-probe.XXXXXX) && cd "$S" && B=$(mktemp -d /tmp/probe-b.XXXXXX)/file &&
+S=$(mktemp -d /tmp/sandbox-probe.XXXXXX) && cd "$S" && B=$(mktemp -d /tmp/probe-b.XXXXXX) &&
 cat > probe.sh <<EOF
 touch ./a 2>/dev/null && echo "工作目录：可写" || echo "工作目录：被拒"
-touch "$B" 2>/dev/null && echo "/tmp：可写" || echo "/tmp：被拒"
+touch "$B/file" 2>/dev/null && echo "/tmp：可写" || echo "/tmp：被拒"
 touch ~/sandbox-probe-home 2>/dev/null && echo "主目录：可写" || echo "主目录：被拒"
 curl -s -m 5 -o /dev/null https://example.com && echo "联网：可通" || echo "联网：被拒"
 EOF
@@ -123,7 +124,9 @@ codex sandbox -c 'sandbox_mode="workspace-write"' \
   -c 'sandbox_workspace_write.network_access=false' -- sh probe.sh
 ```
 
-两种模式的输出与上文“沙箱”一节一致：`read-only` 下四行都是“被拒”；`workspace-write` 下前两行是“可写”，后两行是“被拒”（主目录在 `/tmp` 下时，第三行也显示“可写”，`/tmp` 属这种模式的可写范围；这次测的是主目录在 `/Users` 之下的情形）。联网那一行由 `sandbox_workspace_write.network_access` 决定：默认 `false` 显示“被拒”，在 `-c` 里设成 `true` 显示“可通”。第二条命令在 `-c` 里写明 `false`，不随 `~/.codex/config.toml` 的设置而变；在沙箱外单独运行联网那一行，结果是“可通”，可见拒绝来自沙箱。`codex sandbox` 的沙箱模式不受 `~/.codex/config.toml` 里 `sandbox_mode` 的影响，在命令行上指定；这里用 `-c` 给出（另有 `--profile` 等选项，新版帮助已把 `-c` 标为弃用）。试完删除留下的临时目录和探测文件：
+两种模式的输出与上文“沙箱”一节一致：`read-only` 下四行都是“被拒”；`workspace-write` 下前两行是“可写”，后两行是“被拒”（主目录在 `/tmp` 下时，第三行也显示“可写”，`/tmp` 属这种模式的可写范围；这次测的是主目录在 `/Users` 之下的情形）。联网那一行由 `sandbox_workspace_write.network_access` 决定：默认 `false` 显示“被拒”，在 `-c` 里设成 `true` 显示“可通”。第二条命令在 `-c` 里写明 `false`，不随 `~/.codex/config.toml` 的设置而变；在沙箱外单独运行联网那一行，结果是“可通”，可见拒绝来自沙箱。`codex sandbox` 的沙箱模式不受 `~/.codex/config.toml` 里 `sandbox_mode` 的影响，在命令行上指定；这里用 `-c` 给出（另有 `--profile` 等选项，新版帮助已把 `-c` 标为弃用）。
+
+试完删除留下的临时目录和探测文件：
 
 ```sh
 cd /tmp && rm -rf "$S" "$B" ~/sandbox-probe-home
@@ -134,8 +137,7 @@ cd /tmp && rm -rf "$S" "$B" ~/sandbox-probe-home
 #pack-code(```sh
 PACK=@PACK_PATH@
 PACK=$(cd "$PACK" && pwd -P) &&
-rm -rf ~/guard-practice &&
-mkdir -p ~/guard-practice/.claude/hooks ~/guard-practice/work &&
+rm -rf ~/guard-practice && mkdir -p ~/guard-practice/.claude/hooks ~/guard-practice/work &&
   cd ~/guard-practice && echo keep > notes.txt &&
   cp "$PACK/exercises/cases/export-regression/export_bug.py" work/export.py &&
 {

@@ -19,7 +19,7 @@ Checked on 2026-11-14 with promptfoo 0.125.1 and Inspect 0.3.289.
 ## A ruler that reaches a model
 
 `model_ruler.py` with `briefs/` and `queries/` is the third example. It needs
-Python 3 and DuckDB; `--ask` also needs Claude Code signed in.
+Python 3.14 and DuckDB; `--ask` also needs Claude Code signed in.
 
 - Tasks: three, each one DuckDB query on `cases/historical-snapshot/`.
   `differences` lists where `research-snapshot.csv` differs from what the source
