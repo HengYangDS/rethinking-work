@@ -337,9 +337,10 @@ def split_code(raws, text, declared):
     either page, as (page, lines above, lines below), and those parted inside a command, as (page,
     the command's line on the first page). `text` is the PDF's text, one string per page. A
     block's lines are found in order where the printed line starts them, since an output line may
-    wrap: from its first line to the end of its first page's body, and from the top of the next
-    body to its last line. A page's body is its non-empty lines after the running head, with a
-    final all-digit page number dropped."""
+    wrap: from its first line, looked for after the last line of the block before it on that
+    page, to the end of its first page's body, and from the top of the next body to its last line.
+    A page's body is its non-empty lines after the running head, with a final all-digit page
+    number dropped."""
     least = least_lines(declared)
     pages = [[normalized(line) for line in page.splitlines()] for page in text]
     bodies = []
@@ -350,30 +351,34 @@ def split_code(raws, text, declared):
     def starts(want, printed):
         return want.startswith(printed)
 
+    def seek(body, first, want, lines):
+        return next((i for i in body if i >= first and starts(want, lines[i])), None)
+
     thin, parted = [], []
+    seen = {}
     for raw in raws:
         if not raw["block"]:
             continue
         wanted = [normalized(line) for line in raw["text"].split("\n") if line.strip()]
         page = raw["page"]
         start = pages[page - 1]
-        first = next((index for index in bodies[page - 1] if starts(wanted[0], start[index])), None)
+        first = seek(bodies[page - 1], seen.get(page - 1, 0), wanted[0], start)
         if first is None:
             continue
         # The block is whole on its first page when its lines follow in order among its body
         # lines. A line is not looked for from a fixed place below the first: a heredoc's first
         # line names its closing word too, and the printed page sets blank lines between the
-        # code's lines.
+        # code's lines. A block starts after the last line of the block before it on its page,
+        # so an earlier block opening alike is not its anchor.
         at, left = first, wanted[1:]
         for number, want in enumerate(left):
-            at = next(
-                (index for index in bodies[page - 1] if index > at and starts(want, start[index])),
-                None,
-            )
-            if at is None:
+            found = seek(bodies[page - 1], at + 1, want, start)
+            if found is None:
                 left = left[number:]
                 break
-        else:
+            at = found
+        seen[page - 1] = at + 1
+        if not left:
             continue
         # A split block goes on among the next page's body lines, where the lines left follow in
         # order; the last of them is the block's last line.
@@ -382,14 +387,7 @@ def split_code(raws, text, declared):
         after = pages[page]
         last = None
         for want in left:
-            last = next(
-                (
-                    index
-                    for index in bodies[page]
-                    if (last is None or index > last) and starts(want, after[index])
-                ),
-                None,
-            )
+            last = seek(bodies[page], 0 if last is None else last + 1, want, after)
             if last is None:
                 break
         if last is None:
@@ -402,6 +400,7 @@ def split_code(raws, text, declared):
             and not kept[last + 1].strip().isdigit()
         ):
             last += 1
+        seen[page] = last + 1
         above = len([index for index in bodies[page - 1] if index >= first])
         below = len([index for index in bodies[page] if index <= last])
         if min(above, below) < least:
@@ -410,8 +409,7 @@ def split_code(raws, text, declared):
         # (\), which leaves the rest of that command on the next page.
         at, foot = first, ""
         for command in filter(str.strip, raw["text"].split("\n")):
-            line = normalized(command)
-            found = next((i for i in bodies[page - 1] if i >= at and starts(line, start[i])), None)
+            found = seek(bodies[page - 1], at, normalized(command), start)
             if found is None:
                 break
             at, foot = found + 1, command

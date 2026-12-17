@@ -394,7 +394,7 @@ class SharedRules(unittest.TestCase):
 
     def test_a_block_line_is_not_found_in_a_sentence_above_it(self):
         # A sentence above the block names its first command; the block's lines are matched where
-        # they start the printed line, so the thin 2/4 split is still found.
+        # the printed line starts them, so the thin 2/4 split is still found.
         def page(number, *lines):
             return "\n".join(["Head", *(part for line in lines for part in (line, "")), "", number])
 
@@ -422,6 +422,58 @@ class SharedRules(unittest.TestCase):
         declared = {"split least": 45.0, "line bound": 20.0}
         split = [page("1", *first, *second[:2]), page("2", *second[2:])]
         self.assertEqual(page_diagnostics.split_code(raws, split, declared), ([(1, 2, 4)], []))
+
+    def test_a_block_is_not_anchored_to_an_earlier_block_opening_with_its_prefix(self):
+        # The block above holds one line that is the start of the next block's first line; the
+        # next block starts after that line, so its thin 2/4 split is still found.
+        def page(number, *lines):
+            return "\n".join(["Head", *(part for line in lines for part in (line, "")), "", number])
+
+        first = ["ollama list"]
+        second = ["ollama list --verbose", *(f"line {n}" for n in range(2, 7))]
+        raws = [
+            {"block": True, "page": 1, "text": "\n".join(first)},
+            {"block": True, "page": 1, "text": "\n".join(second)},
+        ]
+        declared = {"split least": 45.0, "line bound": 20.0}
+        split = [page("1", *first, *second[:2]), page("2", *second[2:])]
+        self.assertEqual(page_diagnostics.split_code(raws, split, declared), ([(1, 2, 4)], []))
+
+    def test_a_block_sharing_its_first_line_with_an_earlier_block_is_found(self):
+        # Two blocks open with the same line; the second block starts after the first one ends,
+        # so its thin 2/4 split is still found.
+        def page(number, *lines):
+            return "\n".join(["Head", *(part for line in lines for part in (line, "")), "", number])
+
+        first = ["def export_rows(rows):", "    return rows"]
+        second = ["def export_rows(rows):", *(f"    line {n}" for n in range(2, 7))]
+        raws = [
+            {"block": True, "page": 1, "text": "\n".join(first)},
+            {"block": True, "page": 1, "text": "\n".join(second)},
+        ]
+        declared = {"split least": 45.0, "line bound": 20.0}
+        split = [page("1", *first, *second[:2]), page("2", *second[2:])]
+        self.assertEqual(page_diagnostics.split_code(raws, split, declared), ([(1, 2, 4)], []))
+
+    def test_a_command_wrapped_inside_its_first_page_is_found_parted(self):
+        # The printed page wraps the command before 24 characters; the wrapped line still ends in
+        # a continuation and the rest of the command is on the next page.
+        def page(number, *lines):
+            return "\n".join(["Head", *(part for line in lines for part in (line, "")), "", number])
+
+        lines = ["echo one two three four five six \\", "echo next"]
+        raws = [{"block": True, "page": 1, "text": "\n".join(lines)}]
+        declared = {"split least": 45.0, "line bound": 20.0}
+        split = [page("1", "echo one two", "three four five six \\"), page("2", "echo next")]
+        whole = [
+            page("1", "echo one two", "three four five six \\", "echo next"),
+            page("2", "after"),
+        ]
+        self.assertEqual(
+            page_diagnostics.split_code(raws, split, declared),
+            ([(1, 2, 1)], [(1, "echo one two three four five six \\")]),
+        )
+        self.assertEqual(page_diagnostics.split_code(raws, whole, declared), ([], []))
 
     def test_a_parted_command_is_not_hidden_by_the_page_number(self):
         # The first page's footer reads 1 as the block's next line does; the command scan stops at

@@ -20,7 +20,9 @@ checked against the code and a small specimen before this Change:
 ## What Changes
 
 - The block and parted-command scans of the split-code check match a printed body line only where it starts the
-  block's line, with a case whose first page holds a lead-in sentence naming the command.
+  block's line and look for each block after the last line of the block before it on its page, with cases for a
+  lead-in sentence naming the command, an earlier block opening with that line, and a command wrapped before its
+  24th character.
 - The half-width-punctuation rule flags a half-width opening parenthesis after a Chinese character and a
   half-width pair around a short phrase followed by a Chinese character, unless the pair follows a word character
   or `#`; its cases show 智能体(Agent)的基础。 and 用(Agent)做这件事。 and keep code, full-width punctuation and
