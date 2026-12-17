@@ -15,5 +15,5 @@
       every finding has its answer.
 - [x] 2.2 Have the changed page read and the new `book/` tree's commands reviewed by a reader who did not write the
       change, and record both. Complete when `tests/test_acceptance.py` passes with the recorded entries.
-- [ ] 2.3 Build the edition and run the full proof on the head through host admission. Complete when the build has no
+- [x] 2.3 Build the edition and run the full proof on the head through host admission. Complete when the build has no
       more pages than the ceiling and every gate passes.
