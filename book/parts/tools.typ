@@ -25,7 +25,7 @@
 
 #matrix(title: "常用的命令行工具", tag: <table-cli-tools>, columns: (1fr, 3fr), [*要做的事*], [*工具与命令示例*], [按字面查找文本], [ripgrep \ `rg -n 'return_bps' exercises/cases`], [按语法结构查找代码], [ast-grep \ `ast-grep run --lang python --pattern 'row["return_bps"]' .`], [按语义查找代码], [semble \ `semble search "…" <目录> --top-k 3`], [查找调用关系], [code-review-graph \ `code-review-graph query callers_of <名称> --repo .`], [比较两个文件的结构], [difftastic \ `difft --display inline a.py b.py`], [计算和比对数据], [DuckDB#idx("DuckDB") \ `duckdb -no-agent -csv -f query.sql`], [比较两版接口说明], [oasdiff \ `oasdiff breaking before.yaml after.yaml --format json --fail-on ERR`], [从 JSON 中选取字段], [jq \ `jq '.[0] | {id, operation, path}'`], [验证程序行为], [unittest \ `EXPORT_MODULE=export_bug python3 -B -m unittest -v test_export.py`])
 
-DuckDB 有一种专供智能体阅读的输出模式，三个条件同时满足时启用：环境中有一个表明调用者是智能体的变量（如 `AI_AGENT`），输出不直接显示在终端上（如经管道交出），命令里也没有规定输出格式。它输出的表标出每一列的类型，表头如 `| a:INTEGER | b:VARCHAR |`；规定了格式，比如加上 `-csv`，就不进入这种模式。书中的 DuckDB 命令都带 `-no-agent`，为的是即使漏写了格式，输出也不随调用者而变。读者若有 `~/.duckdbrc`，命令里再加 `-no-init`：其中的设置（如 `.timer on`）会在结果前多印几行；练习包里的检查都带着它。
+DuckDB 有一种专供智能体阅读的输出模式，三个条件同时满足时启用：环境中有一个表明调用者是智能体的变量（如 `AI_AGENT`），输出不直接显示在终端上（如经管道交出），命令里也没有规定输出格式。它输出的表标出每一列的类型，表头如 `| a:INTEGER | b:VARCHAR |`；规定了格式，比如加上 `-csv`，就不进入这种模式。书中的 DuckDB 命令都带 `-no-agent`，为的是即使漏写了格式，输出也不随调用者而变。读者若有 `~/.duckdbrc`，命令里再加 `-no-init`：不加时，结果前会多印一行 `-- Loading resources from …`，其中的设置（如 `.timer on`）还会在结果之后多印；练习包里的检查都带着它。
 
 用管道把表中的 `oasdiff` 和 `jq` 连起来时，要留意退出码。`$?` 只反映管道中最后一条命令的退出码：带 `--fail-on ERR` 的 `oasdiff` 在接口不兼容时以 1 退出，接在后面的 `jq` 却以 0 退出，整条管道就返回 0，看上去成功了。先执行 `set -o pipefail`，管道中任何一段失败，整条管道就返回失败。读智能体的记录时也是一样：一条带管道的命令以 0 结束，其中仍可能有一段失败。
 
@@ -215,7 +215,7 @@ jq -r '.cwd // empty' "$f" | head -1
 
 第二行打印文件里记下的工作目录，应当就是 `~/tools-practice`，副本之外的会话不会选进来。#tabref(<table-runs>, row: [技能])记录了两次试验：委托没有提到技能，两次却都先调用了它，报告按技能要求分四部分。
 
-如果智能体没有调用这份技能，先检查技能描述那一行，它决定选中与否。如果装了 skill-scanner，先在项目副本之外另建一个只放这份技能的临时目录，在那里运行 `skill-scanner scan`，结论一行是 `Status: [OK] SAFE`：
+如果智能体没有调用这份技能，先检查技能描述那一行，它决定选中与否。如果装了 skill-scanner，在 `~/tools-practice` 里另建一个项目副本之外的临时目录，只放这份技能，对它运行 `skill-scanner scan`，结论一行是 `Status: [OK] SAFE`：
 
 ```sh
 SC=$(mktemp -d) && mkdir -p "$SC/check-export" &&
