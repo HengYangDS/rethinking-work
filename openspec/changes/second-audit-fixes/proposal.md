@@ -25,8 +25,9 @@ checked against the code, the 1.0.1 release PDF or a small build before this Cha
 
 - `vale.ini` writes the comma of its 原话 pattern as `\x2C`; a test case reads a two-paragraph 样本 box.
 - The layout keeps `第 N～M 周` (and 年, 月, 日) in one box; a specimen test holds the range and its unit together.
-  The reading-paths table (`book/back-matter.typ`) gives its first column 0.8 parts of the width instead of 0.85 and its
-  third 2.2 instead of 2.15, so that its 团队共读 row keeps three lines and the book keeps 200 pages.
+  The reading-paths table (`book/back-matter.typ`) sets its columns at 0.74 / 0.5 / 2.2 / 1.56 parts instead of
+  0.85 / 0.4 / 2.15 / 1.6, so that 一个人自读 and 四周（共读） each stand on one line, no line of the table holds one
+  character, and the book keeps 200 pages.
 - `introduces` drops the word joiner before it reads the colon; a specimen test moves a quoted lead-in with its block.
 - The three word rules take lookbehinds for the words that hold their characters, the practice rule reaches a ninth
   practice and skips 先练一下, the appendix rule reaches any letter, each with cases that pass and alert.

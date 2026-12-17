@@ -22,8 +22,11 @@ rows, which a reader's own query would have to be written to do.
 - The week rule alone made the book 201 pages against its ceiling of 200 (builds of each change alone on 2026-12-17:
   the lead-in rule and the figure changed no page). In the reading-paths table's narrow third column, 第 2～3 周 no
   longer split, so the 团队共读 cell took a fourth line holding one character, and the next table's continuation moved
-  to a new page. Of four column widths tried, each kept 200 pages; 0.8 / 0.4 / 2.2 / 1.6 is the smallest change, and
-  its table has no line of one character and no line that begins with a closing mark.
+  to a new page. Fifteen column widths were built on 2026-12-17. With 周次 at 0.4 or 0.45 the cell 四周（共读）
+  breaks before 读; with 周次 at 0.5 and the width taken from the third column, that cell holds 四 alone and the
+  book has 201 pages; with the first column under 0.74, 一个人自读 breaks before 读; with the fourth column at 1.5 or
+  less, its cells take a line more and the book has 201 pages. 0.74 / 0.5 / 2.2 / 1.56 keeps 200 pages, holds each of
+  those words on one line, and leaves no line of one character and none that begins with a closing mark.
 - The reader of b9aa0b4 found the 周次 cell 「四周（共读）」 set as 四周 / （共 / 读）, as in 1.0.1, which the
   single-character check missed: the line （共 begins with an opening mark, whose blank half hangs 4.75 pt past the
   column's edge, while the check asked the line above to start within 1 pt. The check now allows a line that begins
