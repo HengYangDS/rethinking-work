@@ -17,6 +17,6 @@
 
 - [x] 2.1 Have the whole change reviewed by a reader that has not seen it, and answer each finding. Complete when
       every finding has its answer.
-- [ ] 2.2 Have the changed table read and the new `book/` tree's commands reviewed by a reader who did not write the
+- [x] 2.2 Have the changed table read and the new `book/` tree's commands reviewed by a reader who did not write the
       change, and record both. Complete when `tests/test_acceptance.py` passes with the recorded entries.
 - [ ] 2.3 Run the full proof on the head through host admission. Complete when every gate passes.
