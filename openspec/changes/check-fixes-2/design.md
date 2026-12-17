@@ -135,9 +135,10 @@ them — and any publication, release or tag authority.
 - The code-quality points are answered at their owner: `tables()` refuses a `#` comment line, a failed compile
   removes its temporary directory (`edition.build()` cleans its scratch folder on any exception; a probe whose
   evaluation raised left none behind), an unknown chapter in `slack` is refused by name, the running-head test
-  strips each expected piece from the start of the head instead of its first substring match
-  (`tests/test_publication.py`), the three folio strips share `pdf_pages.body_range`, and `record.py` writes its
-  file through a temporary file in the same directory renamed over it (`tests/test_record.py`).
+  reads the head's words left to right before stripping each expected piece from its start instead of its
+  first substring match (`tests/test_publication.py`), the three folio strips share `pdf_pages.body_range`,
+  and `record.py` writes its file through a temporary file in the same directory renamed over it
+  (`tests/test_record.py`).
 - The Neat Book notice is the pinned release's `THIRD_PARTY_NOTICES.md` quoted verbatim as one blockquote
   (astra#347, fable#97); the earlier text had rewritten its licence statements under this repository's
   MIT-to-CC BY change. `tests/test_rights.py` removes the quote prefix and compares the result's SHA-256

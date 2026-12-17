@@ -434,12 +434,18 @@ class PublicationInputs(edition.Edition):
             opened = [mark for mark in marks if mark["page"] <= number]
             if not opened:
                 continue
-            head = "".join(
-                word.text or ""
-                for line in page.findall(".//pdf:line", edition.NS)
-                if float(line.get("yMax")) < bound
-                for word in line.findall("pdf:word", edition.NS)
+            words = sorted(
+                (
+                    word
+                    for line in page.findall(".//pdf:line", edition.NS)
+                    if float(line.get("yMax")) < bound
+                    for word in line.findall("pdf:word", edition.NS)
+                ),
+                key=lambda word: float(word.get("xMin")),
             )
+            # pdftotext lists the words in drawing order: a chapter's number before the book's
+            # title.
+            head = "".join(word.text or "" for word in words)
             if number == colophon:
                 # The colophon stands under no chapter, so its head carries the book's title alone.
                 self.assertEqual(head, title, f"page {number}")
