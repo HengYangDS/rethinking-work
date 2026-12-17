@@ -12,10 +12,10 @@ checked against the code, the 8f501c3 build or a small specimen before this Chan
 - The prose gate reads `book/` and not the figures' text in `diagrams/`, which the specification counts as book source.
 - Three word rules still flag ordinary words: 分担着 and 负担着 as 担着, 回头一看 and 从头一步 as 头一, 先练一练手 and
   苦练一年 as a practice reference.
-- The split-code check takes a block as whole when its last line appears anywhere on its first page from a fixed
-  offset below its first line; a heredoc names its closing word on that first line, and the printed page sets blank
-  lines between code lines, so a heredoc split seven lines and one and a split whose last line shares its first
-  characters with another line pass.
+- The split-code check takes a block as whole when its last line appears anywhere on its first page from its first
+  line onward; a heredoc names its closing word on that first line, and a line earlier in the block can share its
+  first characters with the last line, so both a heredoc split seven lines and one and a split with a shared line
+  prefix pass.
 - `pyproject.toml` declares a hatchling build and a hatch version source that nothing uses: the project is never built
   (`package = false`), and uv gives the same lock and environment without them.
 - `tests/edition.py` declares the opening marks a second time beside the diagnostics' declaration that it takes in.
@@ -27,10 +27,10 @@ checked against the code, the 8f501c3 build or a small specimen before this Chan
 - Vale skips a `#pack-code` call whole as code, with a case that reads the prose after one.
 - The prose gate reads `book/` and `diagrams/`.
 - 担着 passes after 分, 负 and 重; 头一 is found as an ordinal, before the measure words the rule names; a practice
-  reference is not taken in 练一练, before a named measure word or span of time, or in 回 that begins a word. Each
-  with cases.
+  reference is not taken in 练一练, before a named measure word or span of time, or before 回 standing alone as a
+  count, while 回 beginning a word is still flagged. Each with cases.
 - The loose-line check measures a word holding more than one ideograph, in one run or several, and page 114's
-  sentence sets its command in brackets, so the line no longer opens.
+  sentence sets the line of output it names in brackets, so the line no longer opens.
 - The split-code check takes a block as whole on its first page only when its lines follow in order there.
 - The unused build tables and the second opening-marks declaration go.
 - The 第 rule stays as declared; see the design.

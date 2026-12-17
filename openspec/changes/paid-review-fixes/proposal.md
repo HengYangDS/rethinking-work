@@ -7,6 +7,9 @@ raised 7 and 15 points; each was checked against the code, the 6a6e77e build or 
   alone on the next page matches the first page's footer and passes as whole, and a healthy 4/4 heredoc split
   whose continuation page begins `echo EOF` is reported as 1 line below instead of 4. The page report's check
   prints the `thin` list only and drops the `parted` list, so a block split inside a command reads clean there.
+- The split-code check's command scan still reads every line of the first page, so a footer that equals the
+  block's next line hides a command that ends in a continuation; and a page's body drops its last non-empty
+  line whether or not that line is a page number, against the module's own reading.
 - The loose-line check keeps `len(text) > 2`, so a two-ideograph word set between two inline commands is not
   measured, against the rule's comment that a word is measured once it holds more than one ideograph. The
   6a6e77e build holds 134 such words; none opens past the bound (the largest 0.404 pt against 0.525 pt).
@@ -21,14 +24,14 @@ raised 7 and 15 points; each was checked against the code, the 6a6e77e build or 
   split-code cases lack the whole-block counterpart and the next-page cases; the pack-code case does not show
   code inside the call skipped.
 
-The archived proposal and design of `third-audit-fixes` also drew wording points; an archive is the record of
-the change as it was reviewed and merged and is not edited here. The standing spec carries the corrected
-scenario.
+The archived proposal, design and spec delta of `third-audit-fixes` also drew wording points that contradict
+the code; they are corrected in place, at the owner's word of 2026-12-17.
 
 ## What Changes
 
-- The split-code check reads only a page's body lines, follows a split block's lines in order onto the next
-  page, and the page report prints both its `thin` and its `parted` list.
+- The split-code check reads a page's body as its lines after the running head with a final all-digit page
+  number dropped, follows a split block's lines in order onto the next page, scans a parted command among
+  those lines, and the page report prints both its `thin` and its `parted` list.
 - The loose-line check measures a word of two ideographs among the words of more than one ideograph.
 - The pack-code skip stops at the first closing fence, whatever whitespace stands around the fence, with a case
   that prose between two blocks is read and code inside a call is not.
@@ -51,5 +54,7 @@ None.
 
 `publication/diagnostics/page_diagnostics.py`, `tests/test_diagnostics.py`, `.config/checks/vale/vale.ini`,
 `.config/checks/vale/tests/book.test.yml`, `.config/checks/vale/styles/book/decided-terms.yml`,
-`.config/checks/vale/styles/book/derived-practice-references.yml`, `openspec/specs/chinese-prose/spec.md` and
-`CHANGELOG.md`. The built edition does not change: the new measurements find nothing on the current book.
+`.config/checks/vale/styles/book/derived-practice-references.yml`, `openspec/specs/chinese-prose/spec.md` (at
+archive), the archived `openspec/changes/archive/2026-12-17-third-audit-fixes/` (`proposal.md`, `design.md`,
+`specs/chinese-prose/spec.md`) and `CHANGELOG.md`. The built edition does not change: the new measurements find
+nothing on the current book.

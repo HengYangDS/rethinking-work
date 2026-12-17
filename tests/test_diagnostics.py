@@ -392,6 +392,29 @@ class SharedRules(unittest.TestCase):
         split = [page("1", *lines[:3]), page("2", lines[3])]
         self.assertEqual(page_diagnostics.split_code(raws, split, declared), ([(1, 3, 1)], []))
 
+    def test_a_parted_command_is_not_hidden_by_the_page_number(self):
+        # The first page's footer reads 1 as the block's next line does; the command scan stops at
+        # the first page's body and reports the line that ends in a continuation.
+        def page(number, *lines):
+            return "\n".join(["Head", *(part for line in lines for part in (line, "")), "", number])
+
+        lines = ["echo a", "echo b", "echo one \\", "1", "echo c", "echo d", "echo e"]
+        raws = [{"block": True, "page": 1, "text": "\n".join(lines)}]
+        declared = {"split least": 45.0, "line bound": 20.0}
+        split = [page("1", *lines[:3]), page("2", *lines[3:])]
+        self.assertEqual(
+            page_diagnostics.split_code(raws, split, declared), ([], [(1, "echo one \\")])
+        )
+
+    def test_a_page_without_a_page_number_keeps_its_last_body_line(self):
+        # The first page has no printed page number; its last line is a body line, so a block
+        # whole on it is not reported split.
+        lines = ["line1", "line2", "line3", "line4"]
+        raws = [{"block": True, "page": 1, "text": "\n".join(lines)}]
+        declared = {"split least": 45.0, "line bound": 20.0}
+        pages = ["\n".join(["Head", *lines]), "\n".join(["Head", "line4", "other", "2"])]
+        self.assertEqual(page_diagnostics.split_code(raws, pages, declared), ([], []))
+
     def test_a_document_without_a_body_line_is_refused(self):
         with self.assertRaisesRegex(SystemExit, "no page has a body line"):
             page_diagnostics.short_pages(self.FACTS, {}, self.DECLARED)
