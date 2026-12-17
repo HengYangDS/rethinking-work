@@ -20,19 +20,27 @@ beyond the one sentence that the corrected loose-line check finds, and the exerc
 - `BlockIgnores = (?s)#pack-code\(```.*?```\)` skips the whole call. Vale already skips the code inside it; the point is
   that the closing ` ```) ` no longer opens a fence. Markdown's reading of a fence is Vale's, not the repository's,
   so the case that proves it reads prose after a `#pack-code` block, which fails under the old configuration.
-- 头一 is replaced as an ordinal (头一回 for 第一回), so the rule now names that: it finds 头一 before a measure word
-  and not after a word ending in 头. Adding the characters before it one at a time (开, 里, 前, 外, then 回, 从, 点, 抬)
-  would never end: any word ending in 头 can precede 一. The lookbehind keeps 开里前外从上后尽 for the cases where such a
-  word is followed by a measure word (开头一段). 担着 keeps a lookbehind, as the words that hold it are few (承担, 分担,
-  负担). The practice rule adds 练 and spans of time after 一, and spans of time after the other numbers.
+- 头一 is replaced as an ordinal (头一回 for 第一回), so the rule finds 头一 before the measure words it lists and not
+  after the characters it lists that end a word in 头 (开, 里, 前, 外, 上, 下, 后, 尽, 念, 势, 镜, 心). Both lists are
+  heuristics: 头一 before a measure word left out of the list passes (头一两天), and 头一 after a word whose character
+  is left out is flagged (点头一次). Adding each character in turn (开, 里, 前, 外, then 回, 从, 点, 抬) never ends,
+  since any word ending in 头 can precede 一; a 头一 whose sense is not told by its characters is left to the reader.
+  担着 keeps a lookbehind for the few words that hold it (承担, 分担, 负担, 重担). The practice rule keeps 练 from
+  counting where it is a word: after 一 or another number come the measure words and spans of time the rule names, 回
+  is a count where it stands alone (练一回) and not where it begins a word (回到, 回头), and 下 is left out only after
+  一, since 练二下方 is a reference.
 - The loose-line check measured words of ideographs alone until a7e3463 (2026-11-24), which narrowed it to words that
-  hold two runs so that a word of marks and one ideograph was not measured; the narrowing also dropped the plainest
-  case. A word of ideographs alone is one run and is measured again; a word holding marks still needs two runs.
+  hold two runs of ideographs so that a word holding one ideograph and marks was not measured; the narrowing also
+  dropped the plainest case. The rule now measures a word once it holds more than one ideograph, in one run or in
+  several, `sum(len(run) for run in ideographs.findall(text)) > 1`: words of ideographs alone and words with marks in
+  one run are measured again, and a word of one ideograph with marks stays unmeasured.
 - Page 114's sentence now sets the line of output it names in brackets, after 第二次记为失败. Set alone in the book's
   layout, the paragraph opens no line; the four other wordings tried either kept the opened line or read as two colon
   clauses.
-- The split-code check looks for the last line from the place it can first stand, `first + len(wanted) - 1`. A block
-  cannot end above its own length.
+- The split-code check takes a block as whole on its first page only when its lines follow in order there. The last
+  line is not looked for from a fixed offset below the first: a heredoc's first line names its closing word too, and
+  the printed page sets a blank line between the code's lines, so a line at that offset can be another line whose
+  first 24 characters agree with the last one's.
 - `[build-system]` and `[tool.hatch.version]` go. uv never builds the project (`package = false`); ETHOS reads
   `[build-system].requires` only as a list of distribution names and reads no hatch version table. The `dynamic` list
   stays: uv refuses a `[project]` table that neither states a version nor names it dynamic (checked).
@@ -43,9 +51,28 @@ beyond the one sentence that the corrected loose-line check finds, and the exerc
 
 ## Risks / Trade-offs
 
-头一 is now found only before a measure word, so 头一 set before another word passes; the book used it as an ordinal
-before a measure word, and the cases hold 头一件, 头一回 and 头一份. The corrected loose-line check measures 450 words it
-skipped; one of them opened, and future text set between two commands may need a rewording as page 114's did.
+头一 is a heuristic in both directions; the cases hold 头一件, 头一回 and 头一份, and 念头一次次 passes. The corrected
+loose-line check measures 667 more words on the 6a6e77e build; none opens there, and future text set between two
+commands or holding marks may need a rewording as page 114's did. A measure word left out of the practice rule's
+lists is read as a reference, and 练 before a word that is neither a measure word nor a reference is flagged.
+
+## Review
+
+A reader that had not seen the Change reviewed 6a6e77e and raised six points, each answered in the Change:
+
+1. The measure words and the lookbehind for 头一 were incomplete, and the text claimed 头一 is not found after a word
+   ending in 头. The lists now hold 周张篇种趟遭部 and 念势镜心; the comment, this design and the cases say what the
+   lists hold, with 头一份 and 念头一次次.
+2. `会` and `回` in the practice rule let 练一会用到这个文件 and 练二回到上一章 pass. `会` is excluded only as 会儿, 回
+   only where it is a count and not where it begins a word; 道套场轮些身 join the measure words, with cases.
+3. Printed code lines are set apart by blank lines, so the last line looked for from `first + len(wanted) - 1` could
+   be another line sharing its first 24 characters. The whole block is now told by its lines following in order; the
+   cases set blank lines between code lines and add a split whose sixth and last lines agree in their start.
+4. A word with marks and one run of ideographs went unmeasured, against the scenario the specification states. The
+   condition is now more than one ideograph, in one run or several; 667 more words are measured on the 6a6e77e build,
+   and none opens.
+5. The layout requirement's SHALL named a table and a sample box but not a code block. It now names the code block.
+6. 担着 was still flagged in 这个重担着实不轻. The lookbehind now excludes 重, with a case.
 
 ## Migration
 

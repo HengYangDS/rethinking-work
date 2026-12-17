@@ -310,13 +310,13 @@ def opened(pages, declared):
             ]
             # A word of ideographs and Chinese punctuation is set one em per character, or less
             # where punctuation is compressed, so its width bounds the opening from below. A word
-            # of ideographs alone is one run; one that holds marks is measured once it holds two.
+            # is measured once it holds more than one ideograph, in one run or in several.
             gaps = [
                 (end - start - size) / (len(text) - 1) - size
                 for start, end, text in words
                 if len(text) > 2
                 and setting_marks.fullmatch(text)
-                and (ideographs.fullmatch(text) or len(ideographs.findall(text)) > 1)
+                and sum(len(run) for run in ideographs.findall(text)) > 1
             ]
             gaps += [
                 following - before
@@ -351,9 +351,17 @@ def split_code(raws, text, declared):
         start = pages[raw["page"] - 1]
         after = pages[raw["page"]] if raw["page"] < len(pages) else []
         first = next((index for index, line in enumerate(start) if wanted[0] in line), None)
-        # The last line is looked for where it can stand, below the others: a heredoc's first line
-        # names its closing word too.
-        if first is None or any(wanted[-1] in line for line in start[first + len(wanted) - 1 :]):
+        if first is None:
+            continue
+        # The block is whole on this page when its lines follow in order. A line is not looked for
+        # from a fixed place below the first: a heredoc's first line names its closing word too,
+        # and the printed page sets blank lines between the code's lines.
+        at = first
+        for want in wanted[1:]:
+            at = next((index for index in range(at + 1, len(start)) if want in start[index]), None)
+            if at is None:
+                break
+        else:
             continue
         last = next((index for index, line in enumerate(after) if wanted[-1] in line), None)
         if last is None:

@@ -311,17 +311,41 @@ class SharedRules(unittest.TestCase):
 
         self.assertEqual(page_diagnostics.opened([page(41.8)], declared), [(1, "一行写明")])
         self.assertEqual(page_diagnostics.opened([page(40.0)], declared), [])
+        # A word holding marks is measured by its ideographs, one run of them included.
+        marked = ElementTree.fromstring(
+            '<page xmlns="http://www.w3.org/1999/xhtml"><line><word xMin="0" '
+            'xMax="84.2" yMin="0" yMax="10">，第三次有了产出</word></line></page>'
+        )
+        self.assertEqual(page_diagnostics.opened([marked], declared), [(1, "，第三次有了产出")])
 
     def test_a_heredoc_split_with_its_last_line_alone_is_found(self):
         # A heredoc names its closing word on its first line too; split seven lines and one, the
-        # one is still found on the next page, and a whole one is not reported.
+        # one is still found on the next page, and a whole one is not reported. The printed page
+        # sets a blank line between the code's lines.
+        def page(number, *lines):
+            return "\n".join(["Head", *(part for line in lines for part in (line, "")), "", number])
+
         lines = ["cat > a.sh <<'EOF'", *(f"line {number}" for number in range(2, 8)), "EOF"]
         raws = [{"block": True, "page": 1, "text": "\n".join(lines)}]
         declared = {"split least": 45.0, "line bound": 20.0}
-        split = ["\n".join(["Head", *lines[:7], "", "1"]), "\n".join(["Head", "EOF", "", "2"])]
-        whole = ["\n".join(["Head", *lines, "", "1"]), "\n".join(["Head", "after", "", "2"])]
+        split = [page("1", *lines[:7]), page("2", "EOF")]
+        whole = [page("1", *lines), page("2", "after")]
         self.assertEqual(page_diagnostics.split_code(raws, split, declared), ([(1, 7, 1)], []))
         self.assertEqual(page_diagnostics.split_code(raws, whole, declared), ([], []))
+
+    def test_a_split_block_whose_last_line_shares_its_start_with_another_is_found(self):
+        # The sixth line and the last agree in their first 24 characters; the last is still
+        # looked for only after the lines before it.
+        def page(number, *lines):
+            return "\n".join(["Head", *(part for line in lines for part in (line, "")), "", number])
+
+        shared = 'result = frame.groupby("weekday")'
+        steps = [f"step {number}" for number in range(2, 7)]
+        lines = ["#!/bin/sh", *steps, shared, shared + ".mean()"]
+        raws = [{"block": True, "page": 1, "text": "\n".join(lines)}]
+        declared = {"split least": 45.0, "line bound": 20.0}
+        split = [page("1", *lines[:7]), page("2", lines[7])]
+        self.assertEqual(page_diagnostics.split_code(raws, split, declared), ([(1, 7, 1)], []))
 
     def test_a_document_without_a_body_line_is_refused(self):
         with self.assertRaisesRegex(SystemExit, "no page has a body line"):

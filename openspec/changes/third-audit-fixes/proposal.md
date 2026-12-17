@@ -7,13 +7,15 @@ checked against the code, the 8f501c3 build or a small specimen before this Chan
   book. The block closes with ` ```) `, which Markdown reads as a fence that opens another block. A word placed
   after such a block passes; the same word in a file of its own is found.
 - The loose-line check measures a word only when it holds two runs of ideographs, so a word of ideographs alone, the
-  one set between two inline commands, is never measured. 一行写明 on page 114 of the 8f501c3 build opens 0.055 em
-  against the bound of 0.05 em and passes.
+  one set between two inline commands, and a word with marks in one run are never measured. 一行写明 on page 114 of
+  the 8f501c3 build opens 0.055 em against the bound of 0.05 em and passes.
 - The prose gate reads `book/` and not the figures' text in `diagrams/`, which the specification counts as book source.
 - Three word rules still flag ordinary words: 分担着 and 负担着 as 担着, 回头一看 and 从头一步 as 头一, 先练一练手 and
   苦练一年 as a practice reference.
-- The split-code check takes a block as whole when its last line appears anywhere on its first page from its first
-  line; a heredoc names its closing word on that first line, so a heredoc split seven lines and one passes.
+- The split-code check takes a block as whole when its last line appears anywhere on its first page from a fixed
+  offset below its first line; a heredoc names its closing word on that first line, and the printed page sets blank
+  lines between code lines, so a heredoc split seven lines and one and a split whose last line shares its first
+  characters with another line pass.
 - `pyproject.toml` declares a hatchling build and a hatch version source that nothing uses: the project is never built
   (`package = false`), and uv gives the same lock and environment without them.
 - `tests/edition.py` declares the opening marks a second time beside the diagnostics' declaration that it takes in.
@@ -24,11 +26,12 @@ checked against the code, the 8f501c3 build or a small specimen before this Chan
 
 - Vale skips a `#pack-code` call whole as code, with a case that reads the prose after one.
 - The prose gate reads `book/` and `diagrams/`.
-- 担着 passes after 分 and 负; 头一 is found as an ordinal, before a measure word; a practice reference is not taken in
-  练一练 or before a span of time. Each with cases.
-- The loose-line check measures a word of ideographs alone, and page 114's sentence sets its command in brackets, so
-  the line no longer opens.
-- The split-code check looks for a block's last line below the others.
+- 担着 passes after 分, 负 and 重; 头一 is found as an ordinal, before the measure words the rule names; a practice
+  reference is not taken in 练一练, before a named measure word or span of time, or in 回 that begins a word. Each
+  with cases.
+- The loose-line check measures a word holding more than one ideograph, in one run or several, and page 114's
+  sentence sets its command in brackets, so the line no longer opens.
+- The split-code check takes a block as whole on its first page only when its lines follow in order there.
 - The unused build tables and the second opening-marks declaration go.
 - The 第 rule stays as declared; see the design.
 
@@ -42,8 +45,8 @@ None.
 
 - `chinese-prose`: the decided wording is read in the figures too, after a pack command block, and passes an ordinary
   word that holds a replaced word's characters.
-- `layout`: a word of ideographs alone is measured for the loose-line bound, and a split code block is found whatever
-  its first line holds.
+- `layout`: a word holding more than one ideograph is measured for the loose-line bound, and a split code block is
+  found whatever its first line holds or shares with another line.
 
 ## Impact
 
