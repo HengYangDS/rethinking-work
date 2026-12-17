@@ -35,5 +35,5 @@
       every finding has its answer.
 - [x] 3.2 Have the changed passages read and the new trees' commands reviewed, and record both in
       `publication/acceptance/reviews.toml`. Complete when `tests/test_acceptance.py` passes.
-- [ ] 3.3 Build the edition and pass the full proof on the head through host admission. Complete when the PDF
+- [x] 3.3 Build the edition and pass the full proof on the head through host admission. Complete when the PDF
       holds no more than the ceiling, the compile has no warning, and every gate passes.
