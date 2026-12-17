@@ -191,7 +191,8 @@ mkdir -p /tmp/discover/repo/sub && cd /tmp/discover &&
 jq -r 'if .subtype == "compact_boundary"
   then .compactMetadata | "compact \(.trigger) \(.preTokens) -> \(.postTokens)"
   elif .attachment.type? == "instructions"
-  then "instructions: " + ((.attachment.files // []) | map(.path? // "" | split("/")[-1]) | join(" "))
+  then "instructions: " + (.attachment.files // []
+    | map(.path? // "" | split("/")[-1]) | join(" "))
   else empty end' "$f"
 ```
 
