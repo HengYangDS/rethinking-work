@@ -22,7 +22,7 @@ The book's sources, the figures' text among them, SHALL use none of the words th
 #### Scenario: A word holds a replaced word's characters
 
 - **WHEN** an ordinary word holds the characters of a replaced word, as 可能碰到 holds 能碰 and 回头一看 holds 头一
-- **THEN** the rule passes it, and still flags the replaced word standing alone.
+- **THEN** the rule passes it, and flags the replacement only where the style's lists put it: 能碰 standing alone, and 头一 before a measure word the style lists, as in 头一回 and 头一份, unless one of the listed characters precedes it; a 头一 before any other word passes.
 
 #### Scenario: A quoted question
 

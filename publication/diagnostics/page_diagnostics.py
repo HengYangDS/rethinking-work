@@ -338,12 +338,14 @@ def split_code(raws, text, declared):
     the command's line on the first page). `text` is the PDF's text, one string per page. A
     block's lines are found in order by their first characters, since an output line may wrap:
     from its first line to the end of its first page's body, and from the top of the next page's
-    body to its last line. A page's body is its non-empty lines between the running head and the
-    page number."""
+    body to its last line. A page's body is its non-empty lines after the running head, with a
+    final all-digit page number dropped."""
     least = least_lines(declared)
     pages = [[normalized(line) for line in page.splitlines()] for page in text]
-    # The first non-empty line of a page is its running head and the last is its page number.
-    bodies = [[index for index, line in enumerate(page) if line][1:-1] for page in pages]
+    bodies = []
+    for page in pages:
+        lines = [index for index, line in enumerate(page) if line]
+        bodies.append(lines[1:-1] if lines and page[lines[-1]].strip().isdigit() else lines[1:])
     thin, parted = [], []
     for raw in raws:
         if not raw["block"]:
@@ -400,18 +402,12 @@ def split_code(raws, text, declared):
         below = len([index for index in bodies[page] if index <= last])
         if min(above, below) < least:
             thin.append((page, above, below))
-        # A block parts between two commands: the last line on its first page does not end in a
-        # continuation, which would leave the rest of that command on the next page.
+        # A block parts inside a command: the last line on its first page ends in a continuation
+        # (\), which leaves the rest of that command on the next page.
         at, foot = first, ""
         for command in filter(str.strip, raw["text"].split("\n")):
-            found = next(
-                (
-                    index
-                    for index in range(at, len(start))
-                    if normalized(command)[:24] in start[index]
-                ),
-                None,
-            )
+            line = normalized(command)[:24]
+            found = next((i for i in bodies[page - 1] if i >= at and line in start[i]), None)
             if found is None:
                 break
             at, foot = found + 1, command

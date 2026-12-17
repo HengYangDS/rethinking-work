@@ -21,9 +21,9 @@ beyond the one sentence that the corrected loose-line check finds, and the exerc
   that the closing ` ```) ` no longer opens a fence. Markdown's reading of a fence is Vale's, not the repository's,
   so the case that proves it reads prose after a `#pack-code` block, which fails under the old configuration.
 - 头一 is replaced as an ordinal (头一回 for 第一回), so the rule finds 头一 before the measure words it lists and not
-  after the characters it lists that end a word in 头 (开, 里, 前, 外, 上, 下, 后, 尽, 念, 势, 镜, 心). Both lists are
+  after the characters it lists that end a word in 头 (开, 里, 前, 外, 从, 上, 下, 后, 尽, 念, 势, 镜, 心). Both lists are
   heuristics: 头一 before a measure word left out of the list passes (头一两天), and 头一 after a word whose character
-  is left out is flagged (点头一次). Adding each character in turn (开, 里, 前, 外, then 回, 从, 点, 抬) never ends,
+  is left out is flagged (点头一次). Adding each character in turn (开, 里, 前, 外, then 回, 点, 抬) never ends,
   since any word ending in 头 can precede 一; a 头一 whose sense is not told by its characters is left to the reader.
   担着 keeps a lookbehind for the few words that hold it (承担, 分担, 负担, 重担). The practice rule keeps 练 from
   counting where it is a word: after 一 or another number come the measure words and spans of time the rule names, 回
@@ -52,8 +52,8 @@ beyond the one sentence that the corrected loose-line check finds, and the exerc
 ## Risks / Trade-offs
 
 头一 is a heuristic in both directions; the cases hold 头一件, 头一回 and 头一份, and 念头一次次 passes. The corrected
-loose-line check measures 667 more words on the 6a6e77e build; none opens there, and future text set between two
-commands or holding marks may need a rewording as page 114's did. A measure word left out of the practice rule's
+loose-line check measures 1,116 more words (3,949 → 5,065) on the 6a6e77e build; none opens there, and future text
+set between two commands or holding marks may need a rewording as page 114's did. A measure word left out of the practice rule's
 lists is read as a reference, and 练 before a word that is neither a measure word nor a reference is flagged.
 
 ## Review
@@ -67,10 +67,10 @@ A reader that had not seen the Change reviewed 6a6e77e and raised six points, ea
    only where it is a count and not where it begins a word; 道套场轮些身 join the measure words, with cases.
 3. Printed code lines are set apart by blank lines, so the last line looked for from `first + len(wanted) - 1` could
    be another line sharing its first 24 characters. The whole block is now told by its lines following in order; the
-   cases set blank lines between code lines and add a split whose sixth and last lines agree in their start.
+   cases set blank lines between code lines and add a split whose seventh and last lines agree in their start.
 4. A word with marks and one run of ideographs went unmeasured, against the scenario the specification states. The
-   condition is now more than one ideograph, in one run or several; 667 more words are measured on the 6a6e77e build,
-   and none opens.
+   condition is now more than one ideograph, in one run or several; 1,116 more words are measured on the 6a6e77e
+   build, and none opens.
 5. The layout requirement's SHALL named a table and a sample box but not a code block. It now names the code block.
 6. 担着 was still flagged in 这个重担着实不轻. The lookbehind now excludes 重, with a case.
 
