@@ -125,14 +125,15 @@ def out_of_order(times):
 
 
 def main_ref(root=ROOT):
-    """The ref naming the publication peer's `main`: the local branch when the clone has one, else
-    the remote-tracking branch the checkout fetched."""
+    """The ref naming the publication peer's `main`: the remote-tracking branch when the clone
+    has one, else the local branch. A local branch can lag the peer's main, where a fetched
+    release tag sits merged and would then read as outside main."""
     refs = git(
         "for-each-ref", "--format=%(refname)", "refs/heads/main", "refs/remotes/*/main", root=root
     ).stdout.split()
     if not refs:
         raise AssertionError("no ref names main in this clone; fetch main")
-    return "refs/heads/main" if "refs/heads/main" in refs else refs[0]
+    return next((ref for ref in refs if ref.startswith("refs/remotes/")), refs[0])
 
 
 def head_tree(directory):
@@ -207,6 +208,12 @@ def last_release(read, tags):
     return next((name for made, name in tags if made <= read.timestamp()), None)
 
 
+def latest_reviews(reviews):
+    """Every review read at the latest instant: a tie holds all of them, not only the first."""
+    latest = max(review["read"] for review in reviews)
+    return [review for review in reviews if review["read"] == latest]
+
+
 class RecordedReviews(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -271,8 +278,36 @@ class RecordedReviews(unittest.TestCase):
         first = {"read": datetime(2026, 1, 1, tzinfo=UTC), "blocks_against": "v1.0.1"}
         tie = {"read": first["read"], "blocks_against": "v1.0.0"}
         self.assertEqual(out_of_order([first["read"], tie["read"]]), [(first["read"], tie["read"])])
-        latest = max(review["read"] for review in [first, tie])
-        self.assertEqual(len([review for review in [first, tie] if review["read"] == latest]), 2)
+        self.assertEqual(latest_reviews([first, tie]), [first, tie])
+
+    def test_a_local_main_behind_the_peers_main_keeps_the_peers_release(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            person = ["-c", "user.name=t", "-c", "user.email=t@example.invalid"]
+            git("init", "-q", "-b", "main", root=root)
+            git(*person, "commit", "-q", "--allow-empty", "-m", "old main", root=root)
+            git("checkout", "-q", "-b", "release", root=root)
+            git(*person, "commit", "-q", "--allow-empty", "-m", "released", root=root)
+            git("checkout", "-q", "main", root=root)
+            git("update-ref", "refs/remotes/github/main", "release", root=root)
+            key = root / "key"
+            subprocess.run(
+                ["ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-f", str(key)], check=True, **QUIET
+            )
+            signed = ["-c", "gpg.format=ssh", "-c", f"user.signingkey={key}.pub"]
+            git(
+                *person,
+                *signed,
+                "tag",
+                "-s",
+                "-m",
+                "release",
+                "v1.2.2",
+                "refs/remotes/github/main",
+                root=root,
+            )
+            self.assertEqual(main_ref(root), "refs/remotes/github/main")
+            self.assertEqual([name for _, name in releases(root)], ["v1.2.2"])
 
     def test_a_review_of_another_exercise_check_file_does_not_cover(self):
         review = {**self.read, "subject": "HEAD"}
@@ -335,11 +370,9 @@ class RecordedReviews(unittest.TestCase):
         # reviews cover the same trees, every review read at the latest instant is held.
         if not self.covering:
             self.skipTest("no commands review covers the head; the test above fails")
-        latest = max(review["read"] for review in self.covering)
-        tied = [review for review in self.covering if review["read"] == latest]
         tags = releases()
         names = [name for _, name in tags]
-        for review in tied:
+        for review in latest_reviews(self.covering):
             self.assertIn(
                 review["blocks_against"], names, "not a release in this clone; fetch the tags"
             )

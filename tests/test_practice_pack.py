@@ -324,12 +324,21 @@ class EditionArchive(unittest.TestCase):
             )
             odd.unlink()
 
-            # A failed release-assets rerun leaves none of the previous release's attachments.
+            # A release-assets rerun clears the previous release's attachments before any later
+            # step runs; a PDF other than the recorded one is refused after the clearing, and a
+            # rerun that fails leaves none of the previous attachments.
             attached = root / "build/artifacts/release"
             attached.mkdir(parents=True, exist_ok=True)
             (attached / "rethinking-work-0.0.0.tgz").write_bytes(b"an earlier release's archive\n")
             (attached / "SHA256SUMS").write_text("stale\n")
             record.write_text(f'[[release]]\nversion = "{version}"\npdf = "{"0" * 64}"\n')
+            run(["just", *JUSTFILE, "_clear-release-assets"], root, check=True)
+            refused = run(["just", *JUSTFILE, "_read-pdf"], root)
+            self.assertNotEqual(refused.returncode, 0, refused.stdout)
+            self.assertIn("SHA-256", refused.stderr)
+            self.assertEqual(list(attached.iterdir()), [])
+            (attached / "rethinking-work-0.0.0.tgz").write_bytes(b"an earlier release's archive\n")
+            (attached / "SHA256SUMS").write_text("stale\n")
             rerun = run(["just", *JUSTFILE, "release-assets"], root)
             self.assertNotEqual(rerun.returncode, 0, rerun.stdout)
             self.assertEqual(list(attached.iterdir()), [])

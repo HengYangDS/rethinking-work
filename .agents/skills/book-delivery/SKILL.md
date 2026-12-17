@@ -46,7 +46,7 @@ prevents it. The refusal codes are that version's.
    characters, which the formatter does not, and ETHOS refuses it when run alone.
 6. Closeout runs in the checkout of the accepted branch, here the canonical checkout on `dev`. Landing a proved lane
    on `dev` and publishing `dev` need no further word; publishing `main`, a tag or a release needs the owner's word
-   each time, as the acceptance guide's Release section says. Draft the release notes as step 3 says, and cite the
+   each time, as the acceptance guide's Release section says. Draft the release notes as step 5 says, and cite the
    release's steps and conditions from the acceptance guide instead of restating them.
 7. A peer may drop a connection opened seconds after another, and the publication then ends `outcome_unknown` after
    its push: the push may have arrived and started a pipeline, or the connection may have dropped before the peer
