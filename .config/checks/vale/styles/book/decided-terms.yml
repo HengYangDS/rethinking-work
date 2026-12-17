@@ -5,7 +5,8 @@
 # docs/publication-acceptance.md. The last three, the book's own coined names replaced by standard words, are from
 # the readers' review of the book's self-named terms, 2026-12-03 (Change `book-terms`). A key may carry a lookaround
 # that excludes a word holding its characters: 可能碰, 承担着, 分担着 (Vale reads each key as a pattern). 头一 is replaced
-# as an ordinal, so it is found before a measure word (头一件, 头一回) and not after a word ending in 头 (开头一段).
+# as an ordinal, so it is found before the measure words named below (头一件, 头一回) and not after one of the
+# characters that commonly end a word in 头 (开头一段, 回头一看, 念头一次次); a 头一 that is neither is left to the reader.
 extends: substitution
 message: "Use '%s' instead of '%s' (book-wide decision; sources in the rule)."
 level: error
@@ -18,7 +19,7 @@ swap:
   派活: 分派任务
   暗号: 标记词
   落地: 交付
-  (?<![承分负])担着: 承担
+  (?<![承分负重])担着: 承担
   谁定谁担: 谁决定，谁负责
   撑得住: 所能支持
   拍板: 决定
@@ -36,7 +37,7 @@ swap:
   核得了: 结果可以核验
   收得回: 出错可以撤回
   往上搭: 在其上继续工作
-  (?<![开里前外从上后尽])头一(?=[个次回件份步版天年位章批轮条遍句段页行项号名场节]): 第一
+  (?<![开里前外从上后尽念势镜心])头一(?=[个次回件份步版天年位章批轮条遍句段页行项号名场节周张篇种趟遭部]): 第一
   搞定: 完成
   做法卡: 做法清单
   冻结时刻: 时点
@@ -66,8 +67,17 @@ tests:
     input: 由他决定，谁决定，谁负责；询问人确认无法撤回的事，交付以后由他负责。练习后附有做法清单；查询要写明时点；转述走样。
     absent: book.decided-terms
   - name: words that only hold a replaced word's characters pass
-    input: 这条路可能碰到问题。开头一段写明目标。他承担着这份责任。他分担着风险，她负担着家计。回头一看。从头一步步来。点头一笑。
+    input: 这条路可能碰到问题。开头一段写明目标。他承担着这份责任。他分担着风险，她负担着家计。这个重担着实不轻。回头一看。从头一步步来。点头一笑。念头一次次。势头一年。镜头一次。心头一件。
     absent: book.decided-terms
   - name: the narrowed words are still found
-    input: 他能碰到核心数据。他担着风险。头一件事。这是他头一回来。
-    contains: ["'能触及' instead of '能碰'", "'承担' instead of '担着'", "1:16:", "1:24:"]
+    input: 他能碰到核心数据。他担着风险。头一件事。这是他头一回来。头一份。头一周。头一张表。
+    contains:
+      [
+        "'能触及' instead of '能碰'",
+        "'承担' instead of '担着'",
+        "1:16:",
+        "1:24:",
+        "1:29:",
+        "1:33:",
+        "1:37:",
+      ]

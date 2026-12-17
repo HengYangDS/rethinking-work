@@ -54,10 +54,11 @@ not by itself claim editorial acceptance.
   reads the model ruler, which a test runs, and a test holds the release hash check
   (`openspec/changes/archive/2026-12-17-second-audit-fixes/`).
 - The prose check reads the prose after a pack command block, which its closing fence had hidden up to the next code
-  block (40 lines), and the figures' text in `diagrams/`. 担着, 头一 and the practice reference pass 分担着, 回头一看 and
-  先练一练手, and 头一 is found as an ordinal. The loose-line check measures a word of ideographs alone again, and one
-  sentence of chapter 18 is reworded so its line no longer opens; the split-code check finds a heredoc split with its
-  last line alone. The unused hatchling build tables go
+  block (40 lines), and the figures' text in `diagrams/`. 担着, 头一 and the practice reference pass 分担着, 负担着,
+  重担着, 回头一看, 念头一次次, 先练一练手 and 苦练一年, and 头一 is found as an ordinal. The loose-line check measures a
+  word holding more than one ideograph again, and one sentence of chapter 18 is reworded so its line no longer opens;
+  the split-code check finds a heredoc split with its last line alone and a split whose last line shares its first
+  characters with another line. The unused hatchling build tables go
   (`openspec/changes/archive/2026-12-17-third-audit-fixes/`).
 
 ## [1.0.1] - 2026-12-16
