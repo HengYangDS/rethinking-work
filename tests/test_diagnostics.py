@@ -144,7 +144,7 @@ class PageDiagnostics(unittest.TestCase):
             report("check", self.clean),
             "alone: []\n"
             "opened: []\n"
-            "thin: [] least 3\n"
+            "thin: [] parted: [] least 3\n"
             "split blocks: [] least 48 pt\n"
             "short pages (free lines): {} allowed 32 pt\n",
         )
@@ -303,20 +303,27 @@ class SharedRules(unittest.TestCase):
         # the 8f501c3 build did; set 1.06 em a character, it opens past a bound of 0.05 em.
         declared = {"body size": 10.0, "open most": 0.05}
 
-        def page(width):
+        def page(word, width):
             return ElementTree.fromstring(
                 '<page xmlns="http://www.w3.org/1999/xhtml"><line><word xMin="0" '
-                f'xMax="{width}" yMin="0" yMax="10">一行写明</word></line></page>'
+                f'xMax="{width}" yMin="0" yMax="10">{word}</word></line></page>'
             )
 
-        self.assertEqual(page_diagnostics.opened([page(41.8)], declared), [(1, "一行写明")])
-        self.assertEqual(page_diagnostics.opened([page(40.0)], declared), [])
-        # A word holding marks is measured by its ideographs, one run of them included.
-        marked = ElementTree.fromstring(
-            '<page xmlns="http://www.w3.org/1999/xhtml"><line><word xMin="0" '
-            'xMax="84.2" yMin="0" yMax="10">，第三次有了产出</word></line></page>'
+        self.assertEqual(
+            page_diagnostics.opened([page("一行写明", 41.8)], declared), [(1, "一行写明")]
         )
-        self.assertEqual(page_diagnostics.opened([marked], declared), [(1, "，第三次有了产出")])
+        self.assertEqual(page_diagnostics.opened([page("一行写明", 40.0)], declared), [])
+        # A word holding marks is measured by its ideographs, one run of them included.
+        self.assertEqual(
+            page_diagnostics.opened([page("，第三次有了产出", 84.2)], declared),
+            [(1, "，第三次有了产出")],
+        )
+        # Two ideographs are measured too: their count alone gives the denominator.
+        self.assertEqual(page_diagnostics.opened([page("共同", 21.2)], declared), [(1, "共同")])
+        self.assertEqual(page_diagnostics.opened([page("共同", 20.4)], declared), [])
+        # One ideograph with marks is not measured; ideographs in two runs are.
+        self.assertEqual(page_diagnostics.opened([page("，一。", 60.0)], declared), [])
+        self.assertEqual(page_diagnostics.opened([page("甲、乙", 32.0)], declared), [(1, "甲、乙")])
 
     def test_a_heredoc_split_with_its_last_line_alone_is_found(self):
         # A heredoc names its closing word on its first line too; split seven lines and one, the
@@ -334,8 +341,8 @@ class SharedRules(unittest.TestCase):
         self.assertEqual(page_diagnostics.split_code(raws, whole, declared), ([], []))
 
     def test_a_split_block_whose_last_line_shares_its_start_with_another_is_found(self):
-        # The sixth line and the last agree in their first 24 characters; the last is still
-        # looked for only after the lines before it.
+        # The seventh line and the last agree in their first 24 characters; the last is still
+        # looked for only after the lines before it, in a split block and in a whole one.
         def page(number, *lines):
             return "\n".join(["Head", *(part for line in lines for part in (line, "")), "", number])
 
@@ -345,7 +352,45 @@ class SharedRules(unittest.TestCase):
         raws = [{"block": True, "page": 1, "text": "\n".join(lines)}]
         declared = {"split least": 45.0, "line bound": 20.0}
         split = [page("1", *lines[:7]), page("2", lines[7])]
+        whole = [page("1", *lines), page("2", "after")]
+        # Two lines on the next page share their first 24 characters; the later one is the last.
+        deep = [page("1", *lines[:6]), page("2", *lines[6:])]
         self.assertEqual(page_diagnostics.split_code(raws, split, declared), ([(1, 7, 1)], []))
+        self.assertEqual(page_diagnostics.split_code(raws, whole, declared), ([], []))
+        self.assertEqual(page_diagnostics.split_code(raws, deep, declared), ([(1, 6, 2)], []))
+
+    def test_a_split_heredoc_is_counted_through_its_continuation_page(self):
+        # The next page begins with a line holding the closing word; the block's own last line is
+        # found in order among the lines after it, so the 4/4 split is not called thin.
+        def page(number, *lines):
+            return "\n".join(["Head", *(part for line in lines for part in (line, "")), "", number])
+
+        lines = [
+            "cat > a.sh <<'EOF'",
+            "line 2",
+            "line 3",
+            "line 4",
+            "echo EOF",
+            "step 6",
+            "step 7",
+            "EOF",
+        ]
+        raws = [{"block": True, "page": 1, "text": "\n".join(lines)}]
+        declared = {"split least": 45.0, "line bound": 20.0}
+        split = [page("1", *lines[:4]), page("2", *lines[4:])]
+        self.assertEqual(page_diagnostics.split_code(raws, split, declared), ([], []))
+
+    def test_the_page_number_is_not_a_block_line(self):
+        # The block's last output line is 1 alone on the next page; the first page's footer 1 is
+        # not that line, and the split, three lines and one, is reported.
+        def page(number, *lines):
+            return "\n".join(["Head", *(part for line in lines for part in (line, "")), "", number])
+
+        lines = ["print(total)", "step 2", "step 3", "1"]
+        raws = [{"block": True, "page": 1, "text": "\n".join(lines)}]
+        declared = {"split least": 45.0, "line bound": 20.0}
+        split = [page("1", *lines[:3]), page("2", lines[3])]
+        self.assertEqual(page_diagnostics.split_code(raws, split, declared), ([(1, 3, 1)], []))
 
     def test_a_document_without_a_body_line_is_refused(self):
         with self.assertRaisesRegex(SystemExit, "no page has a body line"):

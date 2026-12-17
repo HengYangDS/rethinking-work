@@ -16,13 +16,27 @@
     这家数据源靠谱。])
   want: |
     3:6:book.avoided-words:'靠谱' is not used in the book's prose (book-wide decision, 2026-11-21).
-- name: the prose after a pack command block is read
+- name: the code in a pack command block is skipped and the prose after it read
+  format: typ
+  input: |
+    #pack-code(```sh
+    echo 靠谱
+    ```)
+
+    这家数据源靠谱。
+  want: |
+    5:6:book.avoided-words:'靠谱' is not used in the book's prose (book-wide decision, 2026-11-21).
+- name: prose between two pack command blocks is read
   format: typ
   input: |
     #pack-code(```sh
     echo hi
-    ```)
+    ``` )
 
     这家数据源靠谱。
+
+    #pack-code(```sh
+    echo bye
+    ```)
   want: |
     5:6:book.avoided-words:'靠谱' is not used in the book's prose (book-wide decision, 2026-11-21).
