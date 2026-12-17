@@ -215,7 +215,7 @@ jq -r '.cwd // empty' "$f" | head -1
 
 第二行打印文件里记下的工作目录，应当就是 `~/tools-practice`，副本之外的会话不会选进来。#tabref(<table-runs>, row: [技能])记录了两次试验：委托没有提到技能，两次却都先调用了它，报告按技能要求分四部分。
 
-如果智能体没有调用这份技能，先检查技能描述那一行，它决定选中与否。如果装了 skill-scanner，在 `~/tools-practice` 里另建一个项目副本之外的临时目录，只放这份技能，对它运行 `skill-scanner scan`，结论一行是 `Status: [OK] SAFE`：
+如果智能体没有调用这份技能，先检查技能描述那一行，它决定选中与否。如果装了 skill-scanner，在 `~/tools-practice` 里运行下面的命令。命令在项目副本之外另建一个临时目录，只放这份技能，再对它运行 `skill-scanner scan`，结论一行是 `Status: [OK] SAFE`：
 
 ```sh
 SC=$(mktemp -d) && mkdir -p "$SC/check-export" &&
