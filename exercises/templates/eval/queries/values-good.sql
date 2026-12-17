@@ -4,7 +4,8 @@ WITH available AS (
     SELECT o.*
     FROM source_observations AS o
     JOIN universe AS u USING (security_id)
-    WHERE o.published_at <= TIMESTAMPTZ '2026-11-02 09:00:00+00'
+    WHERE o.event_date = DATE '2026-10-30'
+      AND o.published_at <= TIMESTAMPTZ '2026-11-02 09:00:00+00'
       AND o.ingested_at <= TIMESTAMPTZ '2026-11-02 09:00:00+00'
 ),
 latest AS (

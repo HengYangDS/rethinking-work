@@ -32,6 +32,7 @@ error fails, whatever else it printed, and so does one that runs for more than a
 """
 
 import argparse
+import errno
 import json
 import pathlib
 import re
@@ -39,6 +40,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 
 HERE = pathlib.Path(__file__).resolve().parent
 TABLES = {
@@ -78,10 +80,58 @@ def start(program, *arguments, cwd, timeout):
             stdin=subprocess.DEVNULL,
             capture_output=True,
             text=True,
+            encoding="utf-8",
+            errors="replace",
             timeout=timeout,
         )
     except FileNotFoundError:
         raise Missing(program) from None
+
+
+OUTPUT_LIMIT = 4 * 1024 * 1024
+
+
+def capped(program, arguments, cwd, timeout, limit=OUTPUT_LIMIT):
+    """Run a program reading its output up to `limit` bytes; past it the program is stopped.
+    DuckDB's memory limit does not bound this process, so a query that returns millions of rows
+    would otherwise fill memory here instead of failing that one query."""
+    proc = subprocess.Popen(
+        [program, *arguments],
+        cwd=cwd,
+        stdin=subprocess.DEVNULL,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+    )
+    buffers = {"out": bytearray(), "err": bytearray()}
+    over = threading.Event()
+
+    def pump(stream, buffer):
+        while chunk := stream.read(65536):
+            if len(buffer) + len(chunk) > limit:
+                over.set()
+                proc.kill()
+                return
+            buffer.extend(chunk)
+
+    readers = [
+        threading.Thread(target=pump, args=(proc.stdout, buffers["out"])),
+        threading.Thread(target=pump, args=(proc.stderr, buffers["err"])),
+    ]
+    for reader in readers:
+        reader.start()
+    try:
+        code = proc.wait(timeout=timeout)
+    except subprocess.TimeoutExpired:
+        proc.kill()
+        proc.wait()
+        raise
+    for reader in readers:
+        reader.join()
+    out = buffers["out"].decode("utf-8", "replace")
+    err = buffers["err"].decode("utf-8", "replace")
+    if over.is_set():
+        return subprocess.CompletedProcess(arguments, code, out, err + "\noutput too large")
+    return subprocess.CompletedProcess(arguments, code, out, err)
 
 
 def load(case):
@@ -101,8 +151,9 @@ def load(case):
 
 
 def extract(answer):
-    """The query in an answer: its first fenced block when it has one, else the whole text."""
-    block = re.search(r"```[^\n]*\n(.*?)(?:```|\Z)", answer, re.DOTALL)
+    """The query in an answer: its first fenced block when it has one, else the whole text.
+    A fence counts only on a line of its own, so backticks inside raw SQL do not end a block."""
+    block = re.search(r"(?m)^[ \t]*```[^\n]*\n(.*?)(?:^[ \t]*```|\Z)", answer, re.DOTALL)
     return (block.group(1) if block else answer).strip()
 
 
@@ -110,32 +161,32 @@ def score(case, sql, task="differences"):
     """(passed, reason) for one query against the standard of one task."""
     if not sql.strip():
         return False, "no query"
+    if "\x00" in sql:
+        return False, "query contains a NUL character"
     # -no-init: a reader's own ~/.duckdbrc would print on standard error and fail every query.
     options = ("-no-agent", "-no-init", "-csv", "-nullvalue", "NULL")
     # Safe mode still lets a query write under .tmp in the working directory, so that directory
     # is one of the run's own.
     with tempfile.TemporaryDirectory() as scratch:
         try:
-            run = start(
+            run = capped(
                 "duckdb",
-                *options,
-                "-c",
-                load(case),
-                "-c",
-                ".safe_mode",
-                "-c",
-                sql,
+                [*options, "-c", load(case), "-c", ".safe_mode", "-c", sql],
                 cwd=scratch,
                 timeout=60,
             )
         except subprocess.TimeoutExpired:
             return False, "query timed out"
+        except OSError as error:
+            if error.errno == errno.E2BIG:
+                return False, "query too long to pass as one argument"
+            raise
     if run.returncode != 0 or run.stderr.strip():
         return False, "query failed: " + (run.stderr.strip().splitlines() or ["no message"])[0][:80]
     got = run.stdout.splitlines()
     if not got:
         return False, "no output"
-    want = (pathlib.Path(case) / TASKS[task][0]).read_text().splitlines()
+    want = (pathlib.Path(case) / TASKS[task][0]).read_text(encoding="utf-8").splitlines()
     if got == want:
         return True, "same as expected"
     return False, "columns differ" if got[:1] != want[:1] else "rows differ"
@@ -166,10 +217,18 @@ def ask(brief, host_arguments):
     if not isinstance(reply, dict):
         return "", None, first_line(run.stderr) or first_line(run.stdout)
     cost = reply.get("total_cost_usd")
-    cost = None if cost is None else float(cost)
-    # A host that reports an error (not signed in, a refused call) has given no answer.
-    if reply.get("is_error"):
-        return "", cost, first_line(str(reply.get("result") or ""))
+    try:
+        cost = None if cost is None else float(cost)
+    except TypeError, ValueError, OverflowError:
+        cost = None
+    # A host that reports an error (not signed in, a refused call), or exits non-zero, has given
+    # no answer; the cost it reports, if any, is still kept.
+    if run.returncode != 0 or reply.get("is_error"):
+        return (
+            "",
+            cost,
+            first_line(str(reply.get("result") or "")) or first_line(run.stderr),
+        )
     return str(reply.get("result") or ""), cost, ""
 
 
@@ -185,7 +244,9 @@ def check(case):
             ("known-good", good, True, "same as expected"),
             ("known-bad", bad, False, "rows differ"),
         ):
-            passed, reason = score(case, (HERE / "queries" / query).read_text(), task)
+            passed, reason = score(
+                case, (HERE / "queries" / query).read_text(encoding="utf-8"), task
+            )
             verdicts.append(passed == expected and reason == because)
             verdict, wanted = ("pass" if value else "fail" for value in (passed, expected))
             if not verdicts[-1]:
@@ -199,10 +260,18 @@ def measure(case, repeats, host_arguments):
     for program in ("claude", "duckdb"):
         if shutil.which(program) is None:
             raise Missing(program)
-    passed, reason = score(case, (HERE / "queries" / "known-good.sql").read_text())
+    passed, reason = score(case, (HERE / "queries" / "known-good.sql").read_text(encoding="utf-8"))
     if not passed:
         print(f"the ruler cannot score here: known-good {reason}", file=sys.stderr)
         return 1
+    # Both briefs the comparison needs are read before anything is removed or written.
+    briefs = [
+        (path.stem, path.read_text(encoding="utf-8"))
+        for path in sorted((HERE / "briefs").glob("*.txt"))
+    ]
+    if not briefs:
+        print("no briefs found in briefs/", file=sys.stderr)
+        return 2
     answered = 0
     runs = pathlib.Path("runs")
     runs.mkdir(exist_ok=True)
@@ -210,14 +279,14 @@ def measure(case, repeats, host_arguments):
     # one the results.tsv beside it reports.
     for old in runs.glob("*.sql"):
         old.unlink()
-    with (runs / "results.tsv").open("w") as results:
+    with (runs / "results.tsv").open("w", encoding="utf-8", newline="") as results:
         print("brief\trun\tverdict\treason\tcost_usd", file=results, flush=True)
-        for path in sorted((HERE / "briefs").glob("*.txt")):
+        for stem, brief in briefs:
             passes, cost, unknown, silent = 0, 0.0, 0, 0
             for number in range(1, repeats + 1):
-                answer, spent, why = ask(path.read_text(), host_arguments)
+                answer, spent, why = ask(brief, host_arguments)
                 sql = extract(answer)
-                (runs / f"{path.stem}-{number}.sql").write_text(sql + "\n")
+                (runs / f"{stem}-{number}.sql").write_text(sql + "\n", encoding="utf-8")
                 if answer:
                     passed, reason = score(case, sql)
                 else:
@@ -229,21 +298,26 @@ def measure(case, repeats, host_arguments):
                 shown = "unknown" if spent is None else f"{spent:.4f}"
                 verdict = "pass" if passed else "fail"
                 print(
-                    f"{path.stem}\t{number}\t{verdict}\t{reason}\t{shown}",
+                    f"{stem}\t{number}\t{verdict}\t{clean(reason)}\t{shown}",
                     file=results,
                     flush=True,
                 )
-                print(f"{path.stem:<16}{number}  {verdict}  ({reason})", flush=True)
+                print(f"{stem:<16}{number}  {verdict}  ({reason})", flush=True)
             plural = "s" if unknown > 1 else ""
             least = "at least " if unknown else ""
             note = f"; cost unknown for {unknown} call{plural}" if unknown else ""
             note += f"; {silent} without an answer" if silent else ""
             print(
-                f"{path.stem:<16}{passes}/{repeats} passed, "
+                f"{stem:<16}{passes}/{repeats} passed, "
                 f"{least}{cost:.2f} USD (host's estimate){note}",
                 flush=True,
             )
     return 0 if answered else 1
+
+
+def clean(text):
+    """One TSV field: tabs and line breaks, which a host's message may carry, become spaces."""
+    return " ".join(text.split())
 
 
 def main(arguments):
@@ -257,7 +331,9 @@ def main(arguments):
     )
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument(
-        "--check", action="store_true", help="score each task's known queries; no model is called"
+        "--check",
+        action="store_true",
+        help="score each task's known queries; no model is called",
     )
     mode.add_argument(
         "--ask",
@@ -283,15 +359,15 @@ def main(arguments):
         parser.error(f"{options.case} is not the historical-snapshot case directory")
     if options.ask is not None and options.task != "differences":
         parser.error("--ask gives the briefs, which are written for the differences task")
-    if options.score and not pathlib.Path(options.score).is_file():
-        parser.error(f"{options.score} not found")
+    if options.score is not None and not pathlib.Path(options.score).is_file():
+        parser.error(f"{options.score!r} not found")
     if options.ask is not None and options.ask < 1:
         parser.error("--ask needs a number of at least 1")
     try:
         if options.check:
             return check(options.case)
-        if options.score:
-            answer = extract(pathlib.Path(options.score).read_text())
+        if options.score is not None:
+            answer = extract(pathlib.Path(options.score).read_text(encoding="utf-8"))
             passed, reason = score(options.case, answer, options.task)
             print(f"{'pass' if passed else 'fail'}  ({reason})")
             return 0 if passed else 1

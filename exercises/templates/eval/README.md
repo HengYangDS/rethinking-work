@@ -32,7 +32,7 @@ Python 3 and DuckDB; `--ask` also needs Claude Code signed in.
   each before any run. `TASKS` in `model_ruler.py` names the three.
 - Briefs: `briefs/columns-open.txt` and `briefs/columns-stated.txt` are written
   for `differences` and differ by one paragraph, the one that states the five
-  columns and the three values of `reason`.
+  columns, ascending `security_id` order, and the three values of `reason`.
 
 Run in this directory, with `CASE` set to the path of
 `cases/historical-snapshot/`:

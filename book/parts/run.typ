@@ -96,41 +96,51 @@ Change 'add-snapshot-check' is valid
 
 ```sh
 #!/bin/sh
-PATH=/opt/homebrew/bin:/usr/bin:/bin; export PATH; d=$(date +%F)
+PATH=/opt/homebrew/bin:/usr/bin:/bin; export PATH
+d=$(TZ=Asia/Shanghai date +%F)
 cd /path/to/repo || { echo "no repo $d"; exit 1; }
-awk -v d="$d" '$0 >= d { ok = 1 } END { exit !ok }' trading-days.txt \
+days=$(tr -d '\r' < trading-days.txt | grep -E '^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+test -n "$days" && printf '%s\n' "$days" | awk -v d="$d" '$0 >= d { ok = 1 } END { exit !ok }' \
   || { echo "no calendar for $d"; exit 1; }
-grep -qx "$d" trading-days.txt || { echo "not a trading day $d"; exit 0; }
-mkdir -p runs; duckdb -no-agent -readonly -csv research.duckdb < reconcile.sql \
-  > runs/differences.csv 2> runs/query.err || { echo "query error $d"; exit 1; }
-/opt/homebrew/bin/claude -p "$(cat brief.txt)" \
+printf '%s\n' "$days" | grep -qx "$d" || { echo "not a trading day $d"; exit 0; }
+mkdir -p runs && grep -qiE '^[[:space:]]*(select|with)[[:space:]]' reconcile.sql \
+  || { echo "no query $d"; exit 1; }
+duckdb -no-agent -readonly -csv research.duckdb < reconcile.sql \
+  > runs/differences.tmp 2> runs/query.err \
+  && head -1 runs/differences.tmp | grep -q . \
+  && mv runs/differences.tmp runs/differences.csv \
+  || { echo "query error $d"; exit 1; }
+brief=$(cat brief.txt) && test -n "$brief" || { echo "no brief $d"; exit 1; }
+/opt/homebrew/bin/claude -p "$brief" \
   --permission-mode dontAsk --tools Read --disallowedTools "mcp__*" \
-  --max-turns 8 --max-budget-usd 1 --output-format json \
-  > runs/today.json 2> runs/today.err
+  --strict-mcp-config --max-turns 8 --max-budget-usd 1 --output-format json \
+  > runs/today.json 2> runs/today.err || { echo "run error $d"; exit 1; }
 test -s runs/today.json || { echo "no output $d"; exit 1; }
-jq -e '.is_error == false and .permission_denials == []' runs/today.json \
-  > /dev/null || { echo "run error $d"; exit 1; }
+jq -se 'length == 1 and (.[0] | .is_error == false and .permission_denials == [])' \
+  runs/today.json > /dev/null || { echo "run error $d"; exit 1; }
 echo "ok $d"
 ```
 
 查询每天相同，写在 `reconcile.sql` 里，经过评审，由脚本运行；库以只读方式打开，查询不能在库中建表或视图，中间结果用 `with` 子句。智能体只做每天不同的那一步：读查询的结果，把差异归类，指出哪几处要人去查。不让它运行查询，是因为按命令开头放行，管不住 `duckdb` 启动以后还做什么（#chapref(<boundaries>)）。对#tabref(<table-schedule>)各项，这项任务各取最简做法：
 
-- 什么触发它：时刻表。时刻表分不出交易日，脚本先查 `trading-days.txt`（每行一个日期）：日历缺失或过期（没有当天和以后的日期），以 1 退出；当天不在日历中，正常退出，都输出一句。
+- 什么触发它：时刻表。时刻表分不出交易日，脚本先查 `trading-days.txt`（每行一个日期）：日历缺失或过期（没有当天和以后的日期），以 1 退出；当天不在日历中，正常退出，都输出一句。脚本第二行按 `Asia/Shanghai` 取日期，要与登记的时区一致；日历里只认 `YYYY-MM-DD` 格式的行，行尾的回车符先去掉（从表格导出的文件常带）。查询先写进 `runs/differences.tmp`，确认有表头这一行再改名，出错时不会留下一个空的 `differences.csv`；出错时写入的 `runs/differences.tmp` 同理。
 - 它能花多少：步数、花费各有上限。花费是否到了上限，宿主按自己的估算判断，实际可能超出，要留余量。时间的上限由 Hermes 设定：定时任务的脚本默认限时 3600 秒。
-- 它能触及什么：自带的工具只给读文件这一种（`--tools Read`），接入的 MCP 工具全部停用（`--disallowedTools "mcp__*"`），不另设放行清单；`dontAsk` 档下，工作目录里的文件读得到，之外的被拒绝。个人设置文件和项目设置文件中的放行清单仍然生效，登记定时任务之前要看一遍。
+- 它能触及什么：自带的工具只给读文件这一种（`--tools Read`），接入的 MCP 工具全部停用（`--disallowedTools "mcp__*"`），`--strict-mcp-config` 连个人和项目设置里登记的 MCP 服务也不加载，不另设放行清单；`dontAsk` 档下，工作目录里的文件读得到，之外的被拒绝。个人设置文件和项目设置文件中的放行清单仍然生效，登记定时任务之前要看一遍。
 - 结果存放在哪里，由谁来读：差异在 `runs/differences.csv`，模型交回的结果在 `runs/today.json`，脚本输出的一句由 Hermes 原样送到 `--deliver` 指定之处；本章末“上手”一节用的 `local`，只写进本机的文件。
-- 什么算失败（告诉谁，见下文）：下面六种情形之一。出现一种，脚本就输出一句并以 1 退出，Hermes 记为失败。
+- 什么算失败（告诉谁，见下文）：下面八种情形之一。出现一种，脚本就输出一句并以 1 退出，Hermes 记为失败。
 
-脚本判为失败的六种情形：
+脚本判为失败的八种情形：
 
 - 进不了工作目录。
-- 日历缺失或过期。
-- 查询出错。
-- 宿主没有输出。
-- 结果的 `is_error` 不是 `false`（步数到上限即如此）。
-- `permission_denials` 里有被拒绝的调用，这时 `is_error` 仍是 `false`。
+- 日历缺失、为空或过期（没有任何一行是合法日期，也算缺失）。
+- 没有查询：`reconcile.sql` 缺失或为空，或开头不是 `select`、`with`。
+- 查询出错，或没有写出结果：DuckDB 非零退出，或结果文件是空的（连表头这一行都没有）。
+- 没有委托：`brief.txt` 缺失或为空。
+- 宿主非零退出。
+- 宿主没有输出，或输出不是一个结果对象。
+- 结果的 `is_error` 不是 `false`（步数到上限即如此），或 `permission_denials` 里有被拒绝的调用（这时 `is_error` 仍是 `false`）。
 
-后两种由 `jq -e` 判断，表达式不成立即以非零值退出。成功时也输出一句，否则某天没有消息，分不清是一切正常，还是根本没有运行。这几种只说明这一次是否正常结束；对账对不对，要靠下文的探针，以及该查、查了、通过各多少。
+后两种由 `jq -se` 判断，要求整个文件恰有一个对象，表达式不成立即以非零值退出。成功时也输出一句，否则某天没有消息，分不清是一切正常，还是根本没有运行。这几种只说明这一次是否正常结束；对账对不对，要靠下文的探针，以及该查、查了、通过各多少。
 
 本书用 Hermes#idx("Hermes") 的定时任务（cron）启动这个脚本。Hermes 是一个常驻的智能体（#chapref(<orchestrate>)），它的后台服务称为网关，到时由网关启动任务。一项定时任务由时刻表和任务内容组成。任务内容默认是交给 Hermes 自己的智能体的一段提示，可以附一个脚本；登记时加上 `--no-agent`，脚本本身就是任务内容：Hermes 不调用自己的智能体，把脚本的标准输出原样送达，输出为空就不送。这里用的就是这种写法。脚本放在 `~/.hermes/scripts/` 下，以 `.sh` 结尾的由 bash 运行。
 
@@ -158,11 +168,12 @@ echo "ok $d"
 拿这张表对照前面的脚本。第一行只做到一半：Hermes 记下了每一次运行，查询的差异和模型交回的结果却写进 `runs/differences.csv` 和 `runs/today.json`，下一次运行就会覆盖。第二、三行做到了一部分：委托和查询都写在仓库目录里，但只有查询经过评审，也没有项目说明文件；智能体以 `dontAsk` 档运行，工具只给读文件这一种，无须另设放行清单，步数和花费各有上限，时间靠 Hermes 的默认时限，但没有沙箱。第四行，`--deliver local` 只把脚本输出的那一句写进文件，要改为送到有人接收的地方，还要定下接收告警的人和接管的办法。第五行要求的探针和该查、查了、通过各多少，脚本里还没有。最后两行的尺子和负责人，不在脚本之内，要另行确定。所以这个脚本的结果仍需有人查看。
 
 == 上手
-下面不调用模型，试一试应有产出而没有时，怎样让人知道。在 Hermes 中登记一项 `--no-agent` 任务，脚本只检查产出文件是否存在、是否为空（所需工具见#chapref(<companion>)，网关没有运行也能完成）。若 `~/unattended/runs/` 中留有 `today.json`，先删掉，第一次运行才会报告没有产出。
+下面不调用模型，试一试应有产出而没有时，怎样让人知道。在 Hermes 中登记一项 `--no-agent` 任务，脚本只检查产出文件是否存在、是否为空（所需工具见#chapref(<companion>)，网关没有运行也能完成）。若 `~/unattended/runs/` 中留有 `today.json`，先删掉，第一次运行才会报告没有产出。脚本要有一个只用于这项练习的名字：`~/.hermes/scripts/` 下可能已有同名的脚本，覆盖它会改掉正在用它的任务。先确认这个名字还没有被占用，再写入：
 
 ```sh
-mkdir -p ~/.hermes/scripts ~/unattended/runs
-cat > ~/.hermes/scripts/check-output.sh <<'EOF'
+test ! -e ~/.hermes/scripts/check-output-practice.sh &&
+  mkdir -p ~/.hermes/scripts ~/unattended/runs &&
+  cat > ~/.hermes/scripts/check-output-practice.sh <<'EOF'
 #!/bin/sh
 f="$HOME/unattended/runs/today.json"
 test -s "$f" || echo "no output $(date +%F)"
@@ -170,8 +181,8 @@ EOF
 ```
 
 ```sh
-hermes cron create "30 7 * * 1-5" --name check-output --no-agent \
-  --script check-output.sh --deliver local
+hermes cron create "30 7 * * 1-5" --name check-output-practice --no-agent \
+  --script check-output-practice.sh --deliver local
 ```
 
 输出的第一行是 `Created job: 418c8ad5cc0b`；下面命令和路径里的 `<编号>` 都指它。不必等到预定的时刻，用 `hermes cron run <编号>` 让它现在就运行，再看送达的内容（`cat ~/.hermes/cron/output/<编号>/*.md`）：

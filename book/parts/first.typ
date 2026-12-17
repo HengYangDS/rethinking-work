@@ -10,11 +10,13 @@
 
 #pack-code(```sh
 PACK=@PACK_PATH@
-mkdir ~/first-session && cd ~/first-session &&
+PACK=$(cd "$PACK" && pwd -P) &&
+  rm -rf ~/first-session && mkdir ~/first-session && cd ~/first-session &&
   cp "$PACK/exercises/cases/export-regression/export_bug.py" export.py &&
   cp "$PACK/exercises/cases/export-regression/test_export.py" . &&
   git init -q -b main && git add -A &&
-  git commit -q -m "base: export drops zero returns"
+  git commit -q -m "base: export drops zero returns" &&
+  git tag base
 ```)
 
 复制到新目录、不直接在练习包里修改，是因为练习包自带的检查要求原件 `export_bug.py` 仍然漏掉零收益的行。先提交一次，是为了稍后能看清智能体改了什么，改错了也能恢复。
@@ -76,11 +78,12 @@ claude --permission-mode default
 一是它改了什么：
 
 ```sh
-git diff
-git status --short
+git status --short --untracked-files=all
+git diff base
+git log --oneline base..HEAD
 ```
 
-第一条显示尚未暂存的内容改动；第二条按目录或文件列出有变化之处，已暂存的和新增的也在其中。后面提交时用的 `git add -A` 会把第二条列出的文件全部纳入，所以其中每个文件的改动都要读过：第一条没有显示的已暂存改动，用 `git diff --cached` 查看；新增的文件则要读全文。
+第一条逐个列出尚未纳入版本控制的文件，`--untracked-files=all` 让它不按目录合并；第二条按文件列出相对起始提交 `base` 的全部变化，已暂存和已提交的也在其中；第三条列出起始之后的提交，正常应只有智能体的提交，若它自己提交过也在这里。后面提交时用的 `git add -A` 会把第一条列出的文件全部纳入，所以两份列表中的每个文件都要读过，新增的文件读全文。第三条若不止一条，或出现你未预期的改动，先不要提交，查明原因，不接受时用 `git reset --hard base` 回到起始状态。
 
 这份委托的三次运行记在#chapref(<case-records>)中，每次差异都只有一行：筛选条件原来按真假值判断收益，改成了 `is not None`，只排除空值。你这一次若多出别的改动或文件，每一处都要查明它为什么出现。差异只有一行，也要读懂。同一个条件若被改成 `not in (None, "")`，空字符串也会被排除；委托没有写空字符串算不算空值，现有的两项测试也都不涉及空字符串，这一改动是否正确，无从判断。遇到这样的差异，先把空字符串算不算空值写进约定，再按补充后的约定核对改动。
 
@@ -89,15 +92,16 @@ git status --short
 三是它在整个过程中做了什么。Claude Code 的会话文件放在 `~/.claude/projects/` 下，按启动目录分开存放。下面几段命令用 `jq` 从中提取字段，照原样输入即可。先列出它的每一次工具调用：
 
 ```sh
-f=$(/bin/ls -t ~/.claude/projects/*first-session*/*.jsonl | head -1)
+f=$(/bin/ls -t ~/.claude/projects/*-first-session/*.jsonl | head -1)
 echo "$f"
+jq -r '.cwd // empty' "$f" | head -1
 jq -r 'select(.type=="assistant") | .message.content[]?
   | select(.type=="tool_use")
   | [.name, (.input.command // .input.file_path // .input.pattern // ""
      | tostring | .[0:64])] | @tsv' "$f"
 ```
 
-第一行从目录名含 `first-session` 的目录里取最近修改的会话文件，通常就是刚结束的那次；列出的工具调用若与委托对不上，就是取错了。确认之后把 `echo` 打印的路径记下来：后面几章还会在此目录开新会话，要靠它找回这一次。
+第一行从目录名以 `-first-session` 结尾的目录里取最近修改的会话文件，即 `~/first-session` 的会话，副本 `first-session-copy` 之类的目录不会选进来；第三行打印文件里记下的工作目录，应当就是 `~/first-session`。列出的工具调用若与委托对不上，或工作目录不是这个目录，就是取错了。确认之后把 `echo` 打印的路径记下来：后面几章还会在此目录开新会话，要靠它找回这一次。
 
 `jq` 打印的每一行是一次工具调用：先是工具的名称，再是它运行的命令、涉及的文件或搜索的词，后一项只取前 64 个字符。名称和参数的写法随版本与模型而变：`Skill` 这类没有命令、文件路径或搜索词的调用第二列为空，`mcp__…` 一类把参数放在 `query`、`repo` 里的也是如此。那三次运行中的一次，列出的是下面三行，文件路径有删节：
 
@@ -127,9 +131,10 @@ jq -r 'select(.type=="assistant") | .message.content[]?
 
 报告说做过的每件事、给出的每个结果，都要在两份列表中找到依据：做过的事，看有无对应的工具调用；给出的结果，看工具带回了什么。“两个测试都通过了”，对应最后一次测试运行；结果列表看不到输出末尾的 `OK`，这一项以你自己刚才运行的测试为准。找不到依据的，先把做过的事当作没有做，给出的结果当作未经核实（#chapref(<agent>)有一例）。
 
-确认改动可以接受之后提交，在提交说明中写明理由和排除的做法（即#link(<agent>)[上一章]第六条那份委托提出的空值补零）；再给这次提交加一个名为 `fix` 的标签，后面几章还要用到它。三件事用 `&&` 串起来：提交失败时（如这台机器还没设 git 身份，章首提醒过），后面的命令不执行，标签不会落到别处的提交上。
+确认改动可以接受之后提交，在提交说明中写明理由和排除的做法（即#link(<agent>)[上一章]第六条那份委托提出的空值补零）；再给这次提交加一个名为 `fix` 的标签，后面几章还要用到它。几件事用 `&&` 串起来：第一条核对 `HEAD` 仍是起始提交 `base`，不是就停下，不把标签落到智能体自己的提交上；提交失败时（如这台机器还没设 git 身份，章首提醒过），后面的命令不执行。
 
 ```sh
+test "$(git rev-parse HEAD)" = "$(git rev-parse base)" &&
 git add -A &&
 git commit -q -m "fix: keep zero returns" \
   -m "Zero is a value (the price did not move); None means unknown.
@@ -152,18 +157,20 @@ codex
 git checkout fix~1 -- export.py
 ```
 
-这条命令把旧版同时写进了暂存区，所以 Codex 做完之后，`git diff` 显示的正是它相对旧版的改动。核对之后，再恢复修复后的那一版：
+这条命令把旧版同时写进了暂存区。Codex 做完之后，不论它有没有暂存自己的改动，`git diff fix~1` 都显示工作副本相对旧版的全部改动；再运行 `git rev-parse HEAD`，应当等于 `git rev-parse fix`，即它没有自己提交。核对之后，再恢复修复后的那一版：
 
 ```sh
 git checkout fix -- export.py
 ```
 
-Codex 若还改动或新增了别的文件，也要还原或删除，直到 `git status --short` 再无输出。
+Codex 若还改动或新增了别的文件，也要还原或删除，直到 `git status --short --untracked-files=all` 再无输出。
 
-Codex 的会话记录按日期存放在 `~/.codex/sessions/<年>/<月>/<日>/` 下，每次会话一个以 `rollout-` 开头的 `.jsonl` 文件，格式与 Claude Code 的不同。取最近的一次会话，先确认这次会话的工作目录，再列出工具调用、它写的文字和工具带回的结果：
+Codex 的会话记录按日期存放在 `~/.codex/sessions/<年>/<月>/<日>/` 下，每次会话一个以 `rollout-` 开头的 `.jsonl` 文件，格式与 Claude Code 的不同。下面的第一条命令按修改时间在所有记录里取最新的一个；记录再多，也按文件一个一个列出，不会超出命令行的长度上限。先确认这次会话的工作目录，再列出工具调用、它写的文字和工具带回的结果（还没有任何记录时 `f` 为空，后几条会报错，说明还没有跑过）：
 
 ```sh
-f=$(/bin/ls -t ~/.codex/sessions/*/*/*/rollout-*.jsonl | head -1)
+f=$(find ~/.codex/sessions -name 'rollout-*.jsonl' -type f \
+  -exec stat -f '%m %N' {} + | sort -rn | head -1 | cut -d' ' -f2-)
+echo "$f"
 jq -r 'select(.type=="session_meta") | .payload.cwd' "$f"
 jq -r 'select(.type=="response_item") | .payload
   | select(.type | test("call$"))

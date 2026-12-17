@@ -20,7 +20,9 @@ SELECT COALESCE(a.security_id,s.security_id) AS security_id,
  WHEN s.security_id IS NULL THEN 'missing_in_snapshot'
  ELSE 'value_mismatch' END AS reason,
  s.return_bps-a.return_bps AS snapshot_minus_expected_bps
-FROM accepted a FULL JOIN read_csv_auto('research-snapshot.csv') s
+FROM accepted a FULL JOIN (
+ SELECT * FROM read_csv_auto('research-snapshot.csv') WHERE event_date = DATE '2026-10-30'
+) s
 USING(security_id,event_date)
 WHERE a.security_id IS NULL OR s.security_id IS NULL
 OR a.return_bps IS DISTINCT FROM s.return_bps

@@ -54,7 +54,7 @@ duckdb -no-agent -csv < quality.sql
 
 #question(<q-later>, [换一个条件])把时点推迟到 11 月 3 日 12:00（UTC）。先猜测，再在副本中修改查询并重新运行。`reconcile.sql` 和 `quality.sql` 中，原来的时点各出现两处，一处用于公布时间，一处用于入库时间，两处都要改成这个时刻。
 
-#question(<q-market>, [换一个问题])如果研究员要的是“市场当时已经知道什么”，而不是“系统里当时有什么”，规则应改在哪里？S02 的值变为多少？
+#question(<q-market>, [换一个问题])先在副本中把时点改回 11 月 2 日 09:00（UTC）。如果研究员要的是“市场当时已经知道什么”，而不是“系统里当时有什么”，规则应改在哪里？S02 的值变为多少？
 
 == 练习三：核对谁是谁
 对应#chapref(<model>)：先想清楚错误会出在哪里、会是什么样子，再选择一种能够发现它的比较方法。数据在 `cases/keyed-reconciliation/` 和 `cases/effective-date-mapping/`。

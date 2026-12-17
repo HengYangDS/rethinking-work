@@ -12,5 +12,5 @@ SELECT security_id, trade_date, a.close AS close_a, b.close AS close_b,
             WHEN b.close IS NULL THEN 'empty_in_b'
             ELSE 'values_differ' END AS difference
 FROM a FULL JOIN b USING (security_id, trade_date)
-WHERE a.close IS DISTINCT FROM b.close
+WHERE a.security_id IS NULL OR b.security_id IS NULL OR a.close IS DISTINCT FROM b.close
 ORDER BY security_id, trade_date;

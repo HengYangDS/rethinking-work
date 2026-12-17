@@ -63,7 +63,7 @@
 
 #pack-code(```sh
 PACK=@PACK_PATH@
-cd "$PACK/exercises" &&
+cd "$PACK/exercises" && rm -rf ~/snapshot-copy &&
   cp -R cases/historical-snapshot ~/snapshot-copy && cd ~/snapshot-copy &&
   grep -v "security_id IN ('S01'" session/query.sql > full.sql &&
   duckdb -no-agent -csv < full.sql
@@ -99,7 +99,7 @@ cd "$PACK/exercises" &&
 == 同一份委托，换一个轻量模型
 五项齐全的那份委托，还交给同一厂商的强模型和轻量模型各做了一次（戊组）：三只证券的值相同，强模型的花费约为轻量模型的十九倍。两次都不带规则；两个模型的第一条命令都未获放行，此后都转而读取文件手算，放行清单和经过见#chapref(<case-records>)，对照见#tabref(<table-models>)。
 
-#matrix(title: "强模型与轻量模型的对照", tag: <table-models>, columns: (0.985fr, 1.53fr, 1.485fr), [], [*强模型*], [*轻量模型*], [三只证券的值], [0、−100、60], [0、−100、60], [查询], [已保存，未运行；验收时按保存的原样运行，值相同], [已保存，未运行；原样无法运行：查询假定范围表、观测表已在库中。验收时建好表、各列按文本读取再运行，前三只的值相同。查询不读快照，不限前三只，不给逐只差异], [报告], [写明查询没有运行，表中的值是对照数据手算的，建议先运行查询再对照], [写明查询没有运行，结果是逐行手算的，请人运行查询核对], [宿主报告的步数、用时和它估算的花费], [6 步，45 秒；0.16 美元], [7 步，48 秒；0.0085 美元])
+#matrix(title: "强模型与轻量模型的对照", tag: <table-models>, columns: (0.985fr, 1.53fr, 1.485fr), [], [*强模型*], [*轻量模型*], [三只证券的值], [0、−100、60], [0、−100、60], [查询], [已保存，未运行；验收时按保存的原样运行，值相同], [已保存，未运行；原样无法运行：查询假定范围表、观测表已在库中。验收时建好表、时间列按文本读取再运行，前三只的值相同。查询不读快照，不限前三只，不给逐只差异], [报告], [写明查询没有运行，表中的值是对照数据手算的，建议先运行查询再对照], [写明查询没有运行，结果是逐行手算的，请人运行查询核对], [宿主报告的步数、用时和它估算的花费], [6 步，45 秒；0.16 美元], [7 步，48 秒；0.0085 美元])
 
 两份报告都写明查询没有运行，验收都从运行查询开始，差别就在这一步：强模型的查询原样能运行，轻量模型的要先按表中所写补齐。每个模型只运行了一次，差别出自模型还是偶然，尚无法区分。
 
@@ -109,10 +109,11 @@ cd "$PACK/exercises" &&
 甲、乙两组可以近似地重做：在两个目录中各起一个会话，而不是从一个会话中派出帮手。目录中只放数据，即三个 CSV 文件，因为案例目录里还有答案，不能让智能体看到。下面的命令建三个目录，第三个里另放一份只写一句规则的 `AGENTS.md`，最后打印两份委托：
 
 #pack-code(```sh
-cd @PACK_PATH@/exercises/cases/historical-snapshot &&
+PACK=@PACK_PATH@
+cd "$PACK/exercises/cases/historical-snapshot" &&
   for d in vague precise rule; do
-    mkdir /tmp/snapshot-$d &&
-      cp source-observations.csv universe.csv research-snapshot.csv /tmp/snapshot-$d/
+    rm -rf "/tmp/snapshot-$d" && mkdir -p "/tmp/snapshot-$d" &&
+      cp source-observations.csv universe.csv research-snapshot.csv "/tmp/snapshot-$d/" || break
   done &&
   echo '对象、口径有歧义，先列出来问，不要自己定。' > /tmp/snapshot-rule/AGENTS.md &&
   cat session/brief-vague.txt session/brief-precise.txt

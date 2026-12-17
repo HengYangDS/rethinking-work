@@ -40,12 +40,19 @@ just --justfile publication/justfile exercises
 From the practice pack's folder in an unpacked edition archive, which has no `publication/` directory, run the command
 that the folder's reader note gives; it names the Python line the checks run on.
 
-The check uses the installed tools that the reader note names and installs nothing. It passes only when each
-example shows its stated outcome, the deliberate failures included.
+That command runs `tests/test_exercises.py` only. It covers `cases/`, `assessment/` and the printed copies of the
+`export-regression` agent files; it passes when each of those shows its stated outcome, the deliberate failures
+included. It does not run the rulers under `templates/eval/`: `tests/test_model_ruler.py` (run by the repository's
+`test` task, not shipped in the pack) checks `model_ruler.py --check`, while the promptfoo and Inspect examples in
+`book/parts/evaluate.typ` have no automated check. The check uses the installed tools that the reader note names
+and installs nothing.
 
 ## Add or change an example
 
-Commit an example's inputs, its query or code and its `expected-*` files together. Where a case has a
+Commit an example's inputs, its query or code, and its `expected-*` files together. Where a case has a
 `make_inputs.py`, that file writes the case's input CSV files: change the script, not the files, and run it again
-(`python3 -I make_inputs.py <case directory>`); a check compares a fresh run with the tracked files. The tests read
-`expected-*`; no prose, here or in the book, copies a result.
+from inside the case directory (`python3 -I make_inputs.py .`); a check compares a fresh run with the tracked files.
+Two cases keep their stated results in `expected-*` files; the others keep them as literals in
+`tests/test_exercises.py` (or the case's own test), and `expected-values.csv` is read by
+`tests/test_model_ruler.py`. The tests read those; prose in the book and the assessment sheets also prints some
+results, so when an example's output changes, search for the old value there too.

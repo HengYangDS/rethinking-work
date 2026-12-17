@@ -96,10 +96,10 @@ Server response:
 排查结束后，在那份诊断记录上补写几项：错误在什么情况下出现，关键的差别在哪里，排除了哪些解释，哪个观察支持了最后的结论，修复的办法和复查结果，以及仍未查明的部分。失败时的原始记录也要保留：只有成功的记录，说明不了失败的原因。有了这些，下一个遇到类似情况的人，才能判断是照此处理，还是另行排查。
 
 == 上手
-“连到的是哪个进程”那一例的查法，用在数据上，问的是“打开的是哪一个库？”下面在本机用 DuckDB 做一遍，不调用模型，准备见#chapref(<companion>)。先在一个目录里建库、建表，再换到子目录，用同样的写法去查：
+“连到的是哪个进程”那一例的查法，用在数据上，问的是“打开的是哪一个库？”下面在本机用 DuckDB 做一遍，不调用模型，准备见#chapref(<companion>)。先在一个新建的临时目录里建库、建表，再换到子目录，用同样的写法去查：
 
 ```sh
-mkdir -p ~/db-demo/job && cd ~/db-demo
+D=$(mktemp -d) && mkdir "$D/job" && cd "$D"
 duckdb -no-agent data.duckdb -c "create table prices as select 1 as id;"
 cd job
 duckdb -no-agent data.duckdb -c "select count(*) from prices;"
@@ -112,11 +112,11 @@ duckdb -no-agent -list data.duckdb -c "pragma database_list;"
 /bin/ls -l data.duckdb ../data.duckdb
 ```
 
-第一条命令输出的 `file` 一栏以 `db-demo/job/data.duckdb` 结尾；第二条列出两个同名的文件，子目录里的这一个小得多。这种情形在#chapref(<tools>)出现过：路径上没有文件，DuckDB 打开时不报错，而是新建一个空库。只改路径这一处，把报错那条查询里的 `data.duckdb` 换成 `../data.duckdb` 再查一次，返回 1，第二个解释成立。
+第一条命令输出的 `file` 一栏以 `/job/data.duckdb` 结尾（`job` 前是临时目录的名称）；第二条列出两个同名的文件，子目录里的这一个小得多。这种情形在#chapref(<tools>)出现过：路径上没有文件，DuckDB 打开时不报错，而是新建一个空库。只改路径这一处，把报错那条查询里的 `data.duckdb` 换成 `../data.duckdb` 再查一次，返回 1，第二个解释成立。
 
 报错说的是下游的现象，原因在入口，与“连到的是哪个进程”同一类。若按第一个解释去重建这张表，表会建在那个空库里：报错不再出现，查的却仍然不是原库。
 
-要让这类错误在入口处就报出来，先删除子目录里的空库（`rm data.duckdb`），再在报错的那条查询上加 `-readonly` 运行：只读方式下，DuckDB 不新建库，报的是 `Cannot open database … in read-only mode: database does not exist`。试完用 `cd ~ && rm -r ~/db-demo` 清理。
+要让这类错误在入口处就报出来，先删除子目录里的空库（`rm data.duckdb`），再在报错的那条查询上加 `-readonly` 运行：只读方式下，DuckDB 不新建库，报的是 `Cannot open database … in read-only mode: database does not exist`。试完用 `cd ~ && rm -r "$D"` 清理。
 
 #closing[
 保留报错的原文，而不是对它的转述；对照成功的一次与失败的一次，让两次只差一处；检查若是为这一次专门搭建的，先查检查的条件。工具换过几代，这三条照旧。
