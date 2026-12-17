@@ -18,12 +18,17 @@ The book's sources SHALL use none of the words that the book-wide decisions repl
 #### Scenario: A quotation keeps a speaker's words
 
 - **WHEN** the book quotes a speaker whose own words a rule would flag
-- **THEN** the quotation stands where the declared style skips a speaker's words, and the prose around it is still read.
+- **THEN** the quotation stands where the declared style skips a speaker's words, and the prose around it, every other sample box, figure description and table cell is still read.
 
 #### Scenario: A decision depends on sense
 
 - **WHEN** a decision cannot be told from the words alone
 - **THEN** it is left to the reader, and the rules do not claim it.
+
+#### Scenario: A word holds a replaced word's characters
+
+- **WHEN** an ordinary word holds the characters of a replaced word, as 可能碰到 holds 能碰
+- **THEN** the rule passes it, and still flags the replaced word standing alone.
 
 #### Scenario: A quoted question
 
