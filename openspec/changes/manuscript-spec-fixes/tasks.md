@@ -31,9 +31,9 @@
 
 ## 3. Verify
 
-- [ ] 3.1 Have the whole change read by a reader who did not write it, and answer each finding. Complete when
+- [x] 3.1 Have the whole change read by a reader who did not write it, and answer each finding. Complete when
       every finding has its answer.
-- [ ] 3.2 Have the changed passages read and the new trees' commands reviewed, and record both in
+- [x] 3.2 Have the changed passages read and the new trees' commands reviewed, and record both in
       `publication/acceptance/reviews.toml`. Complete when `tests/test_acceptance.py` passes.
 - [ ] 3.3 Build the edition and pass the full proof on the head through host admission. Complete when the PDF
       holds no more than the ceiling, the compile has no warning, and every gate passes.
