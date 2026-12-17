@@ -48,7 +48,8 @@ None.
 ### Modified Capabilities
 
 - `chinese-prose`: the scenario of an ordinary word holding a replaced word's characters names what the rule
-  flags (能碰 standing alone, and 头一 before a listed measure word) and leaves an unclear 头一 to the reader.
+  flags (能碰 standing alone, and 头一 before a listed measure word, unless a listed character precedes it; a
+  头一 before any other word passes) and claims no sense for it.
 
 ## Impact
 

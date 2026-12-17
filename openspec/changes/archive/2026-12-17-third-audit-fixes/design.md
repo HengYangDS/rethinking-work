@@ -24,7 +24,7 @@ beyond the one sentence that the corrected loose-line check finds, and the exerc
   after the characters it lists that end a word in 头 (开, 里, 前, 外, 从, 上, 下, 后, 尽, 念, 势, 镜, 心). Both lists are
   heuristics: 头一 before a measure word left out of the list passes (头一两天), and 头一 after a word whose character
   is left out is flagged (点头一次). Adding each character in turn (开, 里, 前, 外, then 回, 点, 抬) never ends,
-  since any word ending in 头 can precede 一; a 头一 whose sense is not told by its characters is left to the reader.
+  since any word ending in 头 can precede 一; a 头一 before any other word passes, and the rule claims no sense.
   担着 keeps a lookbehind for the few words that hold it (承担, 分担, 负担, 重担). The practice rule keeps 练 from
   counting where it is a word: after 一 or another number come the measure words and spans of time the rule names, 回
   is a count where it stands alone (练一回) and not where it begins a word (回到, 回头), and 下 is left out only after

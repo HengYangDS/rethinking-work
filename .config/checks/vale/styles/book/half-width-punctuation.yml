@@ -10,10 +10,15 @@ tokens:
   - '(?:^|[^:])[,;:?!]\p{Han}'
   - '\(\p{Han}'
   - '\p{Han}\)'
+  - '\p{Han}\('
+  - '(?<![\w#])\([^()\n]{1,60}\)\p{Han}'
 tests:
   - name: half-width marks against Chinese characters
     input: 数据,结果。见(路径)文件。是否成立?
-    contains: ["'据,'", "'(路'", "'径)'", "'立?'"]
+    contains: ["'据,'", "'见('", "'径)'", "'立?'"]
+  - name: a half-width pair around Latin letters inside a sentence
+    input: 智能体(Agent)的基础。用(Agent)做这件事。
+    contains: ["'体('", "'用('"]
   - name: full-width marks, code and a colon pair pass
-    input: "数据，结果（路径）。用 `a,b` 写。键名是 coding-agent::仓库。"
+    input: "数据，结果（路径）。用 `a,b` 写。键名是 coding-agent::仓库。#(book-pack)中。"
     absent: book.half-width-punctuation
