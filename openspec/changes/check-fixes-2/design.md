@@ -73,13 +73,19 @@ them — and any publication, release or tag authority.
   `publication/acceptance/record.py` at 95% (75 of 77 lines) though the tests only start it with `python -I`,
   and listed `layout_rules.py`, `pdf_pages.py` and `page_diagnostics.py` beside it although neither folder
   has an `__init__.py` (19 files in all). The comment now names both modules under `publication/`.
-- The pytest configuration (astra#2) was confirmed: `.config/checks/pytest/pytest.toml` lies below the root, so
-  a bare `pytest` from the root did not read it and collected `exercises/cases/export-regression/test_export.py`,
-  which fails by design. The settings move to `[tool.pytest.ini_options]` in `pyproject.toml` with
-  `testpaths = ["tests"]`, `python_files = ["test*.py"]`, `pythonpath = ["."]` and the cache under `build/`; the
-  old file is deleted and the justfile runs `python -m pytest --rootdir .` without `--config-file`. A bare
-  collection now takes 150 tests and no fixture; `python -P -m pytest --rootdir . tests/test_references.py`
-  passes 3, which answers neon#19: the import path no longer depends on the configuration folder's depth.
+- The pytest configuration (astra#2) is confirmed and stays at its ETHOS carrier: `.config/checks/pytest/pytest.toml`
+  lies below the root, so a bare `pytest` from the root reads no configuration and collects
+  `exercises/cases/export-regression/test_export.py` (158 tests collected, the fixture's 2 among them). Moving
+  the settings into `pyproject.toml` leaves the paradigm gap
+  `repository_paradigm_embedded_policy:pyproject.toml:tool.pytest`, which keeps `[tool.pytest]` out of package
+  manifests, and the paradigm's root catalogue refuses a config file at the root; the carrier is fixed and
+  passed explicitly. The justfile runs `python -m pytest --config-file .config/checks/pytest/pytest.toml
+--rootdir .` (156 tests collected, no fixture), and `just test` and the proof are the supported runners.
+  neon#19 was refuted by probe: pytest resolves the `paths` type against the config file, so
+  `pythonpath = ["../../.."]` resolves to the repository root and `python -P -m pytest --config-file
+.config/checks/pytest/pytest.toml --rootdir . tests/test_references.py` passes 3. fable#157's comment now names
+  the pattern as the repository's test-module pattern, and fable#158's comment names `--rootdir` as `cache_dir`'s
+  base.
 - Four Vale rules are corrected with cases and `vale test` passes (38 cases in 8 files):
   `appendix-row-pointers` matches `中的` as one word (`(?:中的?|的)?`) instead of one of its characters;
   `derived-chapter-references` and `derived-part-references` drop the 12-character cap and accept `第` inside a

@@ -25,15 +25,3 @@ test = [
   "pytest-cov",
   "pytest-reportlog",
 ]
-
-# The test configuration lives at the root so that a bare `pytest` discovers it and collects only
-# the repository's tests, not the exercise fixtures.
-[tool.pytest.ini_options]
-testpaths = ["tests"]
-# The file pattern of unittest discovery, so that pytest and `just test` run the same files.
-python_files = ["test*.py"]
-# The repository root, so that the tests import the repository's own Python by its package path
-# (publication.diagnostics), as a type checker resolves it from the root.
-pythonpath = ["."]
-addopts = ["-ra"]
-cache_dir = "build/runtime/tool-cache/pytest"

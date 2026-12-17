@@ -30,7 +30,7 @@ python := "python" + python_line
 # The locked test environment on that line; it never builds a package or downloads a Python.
 uv_environment := "--locked --no-build --no-python-downloads --python " + python
 # The test runner, as the proof runs it; a task names the tests it runs.
-pytest_run := "uv run --offline " + uv_environment + " python -m pytest --rootdir ."
+pytest_run := "uv run --offline " + uv_environment + " python -m pytest --config-file .config/checks/pytest/pytest.toml --rootdir ."
 # The tests, as the proof runs them.
 pytest := pytest_run + " tests"
 # The PDF inspection supply, which Homebrew Bundle owns.
