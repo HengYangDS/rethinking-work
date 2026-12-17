@@ -106,8 +106,9 @@ not by itself claim editorial acceptance.
   through its signature block, `release-assets` clears its output first and stages its archive in a per-run
   directory. The rights notices state what their sources grant and name the language icons the edition
   prints; the contributor docs and `.agents` Skills describe the repository as it is; tests close the gaps the
-  audit named, a failed test build removes its temporary folder, and the pytest settings move to
-  `pyproject.toml` (`openspec/changes/archive/2026-12-17-check-fixes-2/`).
+  audit named, a failed test build removes its temporary folder, and the pytest configuration stays at its
+  `.config/checks/pytest/pytest.toml` carrier, which the justfile passes explicitly, with its comments corrected
+  (`openspec/changes/archive/2026-12-17-check-fixes-2/`).
 
 ## [1.0.1] - 2026-12-16
 
