@@ -57,7 +57,7 @@
 
 一条约定写在哪里，取决于它对谁成立（#tabref(<table-instruction-scope>)；依据见#chapref(<case-records>)）：
 
-#matrix(title: "约定写在哪里", tag: <table-instruction-scope>, columns: (0.9fr, 1.25fr, 1.25fr), [*约定的范围*], [*写在哪里*], [*为什么*], [对所有仓库都成立], [两个宿主各自的用户级说明文件], [Codex 不读仓库以外的上层目录], [只属于一个仓库], [这个仓库根目录下的说明文件], [两个宿主在仓库内任何一层启动都读得到（Claude Code 有用户级例外）], [只给 Claude Code], [`CLAUDE.md` 或 `.claude/rules/`], [Codex 不读 `.claude/rules/`])
+#matrix(title: "约定写在哪里", tag: <table-instruction-scope>, columns: (0.9fr, 1.25fr, 1.25fr), [*约定的范围*], [*写在哪里*], [*为什么*], [对所有仓库都成立], [两个宿主各自的用户级说明文件], [Codex 不读仓库以外的上层目录；Claude Code 的用户级文件只在会话从主目录之内启动时读入，规则若要在主目录之外也生效，要另放进项目说明文件], [只属于一个仓库], [这个仓库根目录下的说明文件], [两个宿主在仓库内任何一层启动都读得到（Claude Code 有用户级例外）], [只给 Claude Code], [`CLAUDE.md` 或 `.claude/rules/`], [Codex 不读 `.claude/rules/`])
 
 练习包里就有一份 `exercises/AGENTS.md`，用英文写成，三十多行，照#tabref(<table-agents-md>)的四节写。
 
@@ -84,7 +84,7 @@ semble 还可以作为 MCP 服务运行（MCP 是接入工具的通行协议，#
 
 #pack-code(```sh
 PACK=@PACK_PATH@
-cp -R "$PACK/exercises" ~/search-practice && cd ~/search-practice
+rm -rf ~/search-practice && cp -R "$PACK/exercises" ~/search-practice && cd ~/search-practice &&
 semble search "drop rows whose return is missing" cases \
   --top-k 3 --max-snippet-lines 6 --format text
 ```)
@@ -169,7 +169,7 @@ Expected: a line `Ran … tests`, then `OK`.
 
 用户级 `~/.claude/CLAUDE.md` 存在时，从主目录之内启动不读 `AGENTS.md`（见上文“每次都读的说明文件”）：它要自己读文件才答得出，查工具调用能看到那次读取。要把约定放进启动上下文，改用桌面应用在此目录中开启，或把目录复制到主目录之外再启动——后者同时失去用户级的那条规则。
 
-它若答得出来，信息可能来自启动时读入的说明文件，也可能来自它在会话中用工具读过的文件，包括说明文件本身、修复后的代码和测试。要分清，退出后用#chapref(<first>)中取 `f` 的那一行和列出工具调用的 `jq` 查看：列表里没有读文件的调用，答案就来自启动时读入的说明文件。
+它若答得出来，信息可能来自启动时读入的说明文件，也可能来自它在会话中用工具读过的文件，包括说明文件本身、修复后的代码和测试，或自动加载的记忆索引。要分清，退出后用#chapref(<first>)中取 `f` 的那一行和列出工具调用的 `jq` 查看两处：启动时收到的材料（`instructions` 一行里列了哪些文件），和列表里有没有读文件的调用。两处都指向说明文件，答案才算来自它；要确证，可照下文换一个只写在说明文件里的标记词再问一次。
 
 再看各级目录中的说明文件读入哪几份。建三层目录，各放一份写着标记词的 `AGENTS.md`，只把中间一层做成 Git 仓库，最后进入最里层。目录建在主目录之外，因为那份用户级的 `CLAUDE.md` 只在会话从主目录之内启动时使 `AGENTS.md` 不被读取；放在外面，三个标记词才都读得到：
 
@@ -191,7 +191,7 @@ mkdir -p /tmp/discover/repo/sub && cd /tmp/discover &&
 jq -r 'if .subtype == "compact_boundary"
   then .compactMetadata | "compact \(.trigger) \(.preTokens) -> \(.postTokens)"
   elif .attachment.type? == "instructions"
-  then "instructions: " + (.attachment.files | map(.path | split("/")[-1]) | join(" "))
+  then "instructions: " + ((.attachment.files // []) | map(.path? // "" | split("/")[-1]) | join(" "))
   else empty end' "$f"
 ```
 
@@ -204,10 +204,10 @@ instructions: CLAUDE.md RTK.md AGENTS.md AGENTS.md MEMORY.md
 
 `compact` 一行记压缩的方式和前后 token 数；`instructions` 一行记宿主重新附上的说明文件，每附上一次记一行（启动时也有）。列出哪些文件，取决于机器上有哪些说明文件、会话在哪启动、用哪个宿主：从主目录之内启动的终端会话，Claude Code 只读一份说明文件，外加它导入的，项目里的 `AGENTS.md` 因而不在其中；从别处启动，读到的恰是 `AGENTS.md`。样例里的两个 `AGENTS.md` 都是被导入的；`jq` 只印文件名，要分清就把取值改成完整路径。
 
-看 `compact` 之后那一条 `instructions` 里有没有项目里的 `AGENTS.md`（同名几份的分辨方法见上）：有，就表明这份文件已重新附上，其中关于空值的那一条，压缩之后仍在它眼前；没有，说明这次会话没有读它，要改在主目录之外或桌面应用里重做。只说过一遍的那句话是否还在，要另外核对：打印标着 `isCompactSummary` 的那条消息，逐句对照；它答得出，证明不了摘要里留着它。
+看 `compact` 之后那一条 `instructions` 里有没有项目里的 `AGENTS.md`（同名几份的分辨方法见上）：有，就表明这份文件已重新附上，其中关于空值的那一条，压缩之后仍在它眼前；没有，只说明压缩时没有把它重新附上，它可能是启动时被读入的，要连启动那一条 `instructions` 一起看，并查列表里有没有读文件的调用。只说过一遍的那句话是否还在，要另外核对：打印标着 `isCompactSummary` 的那条消息，逐句对照；它答得出，证明不了摘要里留着它。
 
 ```sh
-jq -r 'select(.isCompactSummary).message.content
+jq -r 'select(.isCompactSummary) | .message?.content? // empty
   | if type=="array" then map(.text? // "")|join("") else . end' "$f"
 ```
 

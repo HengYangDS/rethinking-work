@@ -4,7 +4,7 @@
 
 核对事实的智能体查出，报告中有几处细节在原始记录里并不存在。充当使用者的那一个发现，有几条查询照抄后无法运行；充当评审人的那一个指出了论证和布局上的问题。细节有没有出处、论证是否周全，起草的会话自己不易看出：它读自己写的文字，处处都说得通。查询能不能运行，只有照着做一遍才知道。
 
-这样分头阅读，得到的是三项独立的检查；代价是每一份委托都多出两次转述，交代时和交回时意思都可能走样。这正是#tabref(<table-criteria>)“转述走样”那一行所说；同一张表的“核得过来”也在这里适用：一次能派出几个，取决于交回的结果能核验几份。
+这样分头阅读，得到的是三项独立的检查；代价是每一份委托都多出两次转述，交代时和交回时意思都可能走样。这正是#tabref(<table-criteria>, row: [转述走样])所说；同一张表的#tabref(<table-criteria>, row: [核得过来])也在这里适用：一次能派出几个，取决于交回的结果能核验几份。
 
 == 什么时候值得分头做
 每增加一个智能体，都要多花时间交代、等待、核验并合并结果，token 也随之增加：一家模型厂商报告，单个智能体的 token 用量约为普通对话的四倍，多智能体研究系统约为十五倍（见#chapref(<case-records>)）。以下三种情况，值得这样做。
@@ -70,7 +70,7 @@ git worktree remove ../first-session-doc
 git branch -d doc/contract
 ```
 
-副本中还有未提交的改动时，`git worktree remove` 会拒绝执行，报错信息中写着 `contains modified or untracked files, use --force to delete it`。
+副本中还有未提交的改动时，`git worktree remove` 会拒绝执行，报错信息中写着 `contains modified or untracked files, use --force to delete it`。被 `.gitignore` 或全局忽略规则忽略的文件它不拦，会随副本一起删掉；删之前用 `git -C ../first-session-doc status --ignored --short` 看一眼，有用的先取出来。
 
 几件事并行时，副本、终端和各自的进度分散在几处。Orca#idx("Orca") 是一个桌面应用，把它们集中到一处：`orca repo add` 登记一个仓库，`orca worktree create` 为每件事建一个副本，`orca terminal create` 在副本里开终端运行命令，`orca worktree ps` 汇总每个副本的情况。它的命令行只有在应用运行时才能使用。
 

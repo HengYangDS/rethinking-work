@@ -16,7 +16,10 @@ SELECT * EXCLUDE(rn) FROM (
 SELECT security_id,reason FROM (
  SELECT security_id,'missing_return' AS reason FROM frozen WHERE return_bps IS NULL
  UNION ALL
- SELECT u.security_id,'not_available_at_cutoff' AS reason
+ SELECT u.security_id,
+  CASE WHEN EXISTS (SELECT 1 FROM source s WHERE s.security_id=u.security_id
+   AND s.event_date=DATE '2026-10-30')
+  THEN 'not_available_at_cutoff' ELSE 'no_source_row' END AS reason
  FROM universe u WHERE NOT EXISTS (SELECT 1 FROM frozen f WHERE f.security_id=u.security_id)
  UNION ALL
  SELECT DISTINCT s.security_id,'outside_universe' AS reason

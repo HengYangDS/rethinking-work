@@ -62,36 +62,38 @@ TeamAI 在团队仓库里另有一个报告分支 `teamai-reports`，不放环�
 TeamAI 以 npm 包 `teamai-cli` 发布，安装见#chapref(<companion>)。下面的练习不需要真实的团队，也不连接任何代码托管平台：用一个临时目录充当 `HOME`，用本机的一个裸仓库（不带工作目录）充当团队仓库。`init` 和 `pull` 写进 `HOME` 的钩子和配置，连同下面几条 `git config --global` 的设置，都落在临时目录里；只要没有用环境变量另行指定宿主或 Git 的配置位置，你自己的设置就不受影响。另开一个终端窗口，在其中运行：
 
 ```sh
-S=$(mktemp -d)
-mkdir -p $S/home $S/remote
-export HOME=$S/home
-git config --global user.name "Exp User"
-git config --global user.email exp@example.invalid
-git config --global init.defaultBranch main
-git init --bare -q $S/remote/agent-env.git
+S=$(mktemp -d) && test -n "$S" &&
+mkdir -p "$S/home" "$S/remote" &&
+export HOME="$S/home" &&
+git config --global user.name "Exp User" &&
+git config --global user.email exp@example.invalid &&
+git config --global init.defaultBranch main &&
+git init --bare -q "$S/remote/agent-env.git" &&
 git config --global url."$S/remote/".insteadOf https://git.example.invalid/team/
 ```
+
+各条命令用 `&&` 相连，前一条失败，后面的都不执行；`mktemp` 没建出目录时 `S` 为空，第一条就停住，不会把 `HOME` 改成 `/home`。
 
 最后一行需要解释。`teamai init` 不接受本地路径或 `file://` 地址，会报告 `Invalid Git repo URL`；Git 的 `url.<基准地址>.insteadOf` 在连接之前把这个 `https://` 地址改写为本机裸仓库的路径。`.invalid` 是专为无效地址保留的顶级域名，即使改写没有生效，也连不到任何主机。建一个工作目录，用这个地址初始化，输出中应有一行 `✔ teamai initialized successfully!`：
 
 ```sh
-mkdir $S/ws && cd $S/ws && git init -q
+test -n "$S" && mkdir -p "$S/ws" && cd "$S/ws" && git init -q &&
 teamai init https://git.example.invalid/team/agent-env.git --provider git --agent claude,codex
 ```
 
 先扮演维护团队仓库的人，另克隆一份，加一条规则并推送；回到工作目录，核对，取回，再核对：
 
 ```sh
-git clone -q https://git.example.invalid/team/agent-env.git $S/admin
-cd $S/admin
+git clone -q https://git.example.invalid/team/agent-env.git "$S/admin" &&
+cd "$S/admin" &&
 cat > rules/data-conventions.md <<'EOF'
 # Data conventions
 
 - Zero is a value; null means unknown. Never fill null with zero.
 - Every timestamp carries a time zone.
 EOF
-git add rules && git commit -q -m "Add data conventions rule" && git push -q
-cd $S/ws
+git add rules && git commit -q -m "Add data conventions rule" && git push -q &&
+cd "$S/ws" &&
 teamai status
 teamai pull
 teamai status
@@ -117,11 +119,11 @@ teamai status
 维护团队仓库的人这时也改了这条规则，你再取回：
 
 ```sh
-cd $S/admin
+test -n "$S" && cd "$S/admin" &&
 echo '- A result that cannot be recomputed from its query is not a result.' \
-  >> rules/data-conventions.md
-git commit -q -a -m "Rule: results must be recomputable" && git push -q
-cd $S/ws && teamai pull
+  >> rules/data-conventions.md &&
+git commit -q -a -m "Rule: results must be recomputable" && git push -q &&
+cd "$S/ws" && teamai pull
 ```
 
 这一次，`pull` 保留了你的副本，并给出提示（路径有删节）：
@@ -141,7 +143,7 @@ cat .claude/rules/data-conventions.md
 打印出的文件里，你加的那一行不在了，团队新加的那一行出现了。做完后删除临时目录，再关掉这个终端窗口，因为它的 `HOME` 已经改过：
 
 ```sh
-cd / && rm -rf "$S"
+cd / && test -n "$S" && rm -rf "$S"
 ```
 
 #closing[

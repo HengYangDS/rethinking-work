@@ -5,7 +5,8 @@ WITH available AS (
     SELECT o.*
     FROM source_observations AS o
     JOIN universe AS u USING (security_id)
-    WHERE o.published_at <= TIMESTAMPTZ '2026-11-02 09:00:00+00'
+    WHERE o.event_date = DATE '2026-10-30'
+      AND o.published_at <= TIMESTAMPTZ '2026-11-02 09:00:00+00'
       AND o.ingested_at <= TIMESTAMPTZ '2026-11-02 09:00:00+00'
 ),
 latest AS (
@@ -19,7 +20,10 @@ latest AS (
 SELECT security_id, reason FROM (
     SELECT security_id, 'missing_return' AS reason FROM latest WHERE return_bps IS NULL
     UNION ALL
-    SELECT u.security_id, 'not_available_at_cutoff' AS reason
+    SELECT u.security_id,
+        CASE WHEN EXISTS (SELECT 1 FROM source_observations AS s
+                          WHERE s.security_id = u.security_id AND s.event_date = DATE '2026-10-30')
+             THEN 'not_available_at_cutoff' ELSE 'no_source_row' END AS reason
     FROM universe AS u
     WHERE NOT EXISTS (SELECT 1 FROM latest AS l WHERE l.security_id = u.security_id)
     UNION ALL

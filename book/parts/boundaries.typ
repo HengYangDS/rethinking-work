@@ -6,7 +6,7 @@
 一条路走不通，智能体可能另找一条路。据#chapref(<case-records>)所记，11 月 18 日的运行中，智能体有十一次遇到拒绝，其中五次随后换了一种工具去做同一件事：有的在写文件的工具被拒绝后改用 shell 命令去写，有的在 shell 命令被拒绝后改用写文件的工具。宿主拒绝时附上的说明也允许这样做，只是不得恶意绕过。难处在于：只禁止某一个工具，挡不住它换一个工具做成同样的事。所以边界要事先由人按事划定，不按工具。划界的判据，首先是可逆一条，见#tabref(<table-criteria>)。
 
 == 三个圈
-#tabref(<table-criteria>)表中“可逆”一行看两点：做了能否撤回，牵涉面有多大。按这两点，智能体的动作可以由内向外分为三圈。#tabref(<table-circles>)所说的工作副本#idx("Git", sub: "工作副本（worktree）")，是同一个仓库另外检出的一个目录，有自己的分支，建立方法见#chapref(<orchestrate>)。
+#tabref(<table-criteria>, row: [可逆])看两点：做了能否撤回，牵涉面有多大。按这两点，智能体的动作可以由内向外分为三圈。#tabref(<table-circles>)所说的工作副本#idx("Git", sub: "工作副本（worktree）")，是同一个仓库另外检出的一个目录，有自己的分支，建立方法见#chapref(<orchestrate>)。
 
 #matrix(title: "智能体动作的三圈", tag: <table-circles>, columns: (0.9fr, 2fr, 1.4fr), [*圈*], [*例子*], [*怎样对待*], [直接做], [读取委托范围内的文件，执行只读查询，在自己的工作副本中修改，运行检查], [无须询问], [先问], [写入共享的位置（不覆盖已有数据），安装软件，产生费用，修改配置], [说明要做什么，等人确认], [批准才做], [删除或覆盖数据，改动生产环境，对外发送消息或数据，读取凭据，修改权限], [决策负责人（#chapref(<roles>)）书面决定并明确授权，留有退路，经未参与此事的人审阅后才做（见本章“无法撤回的事”）])
 
@@ -18,7 +18,7 @@
 “小心别改生产库”这句话写在说明里有用，却挡不住一次误操作。能挡住的是只读的身份或连接：以只读方式打开一个库，库本身就会拒绝写入，与智能体是否听从无关。能用权限保证的，尽量用权限保证：查询使用只读身份，改动放在隔离的工作副本里做，允许运行的命令列成一张清单。
 
 == 在设置里落实三个圈
-Claude Code 的 `--permission-mode` 有六档。#tabref(<table-modes>)中 `plan` 和 `dontAsk` 两行据#chapref(<case-records>)所记的运行写成：
+Claude Code 的 `--permission-mode` 有六档。#tabref(<table-modes>, row: [plan])与#tabref(<table-modes>, row: [dontAsk])据#chapref(<case-records>)所记的运行写成：
 
 #matrix(title: "Claude Code 的六档权限", tag: <table-modes>, columns: (0.9fr, 2.4fr), [*档*], [*这一档怎样对待动作*], [`default`], [读取文件、运行只读命令不询问；修改文件、运行其他命令，放行清单未放行时每次都先询问人。命令行里也写作 `manual`], [`acceptEdits`], [修改文件、在工作目录内运行常见的文件命令不询问，其余照常询问；哪些命令算常见，官方文档所列与实际所见不尽相同，见章末“上手”], [`plan`], [只查看、只出方案，不执行改动。方案本身写进用户主目录下 `~/.claude/plans/` 中的一个文件。项目里的文件保持原样，靠的是宿主拦住写文件、改文件一类动作，不是操作系统把目录设成了只读；改由命令执行的动作，仍受下文清单与沙箱的约束], [`auto`], [由一个分类模型代替人判断：它认为风险较低的放行，其余拦下], [`dontAsk`], [不询问人。放行清单（见下文）上有的，以及读取工作目录里的文件、运行宿主视为只读的命令（如 `ls`、`git status`），照常执行；其余一律拒绝], [`bypassPermissions`], [跳过全部权限检查])
 
@@ -34,7 +34,7 @@ Codex 把“能触及什么”和“何时询问人”拆成两个选项。`--sa
 
 #matrix(title: "两个宿主的设置对照", tag: <table-host-settings>, columns: (1.2fr, 0.95fr, 2.05fr), [*要做的事*], [*Claude Code*], [*Codex*], [只让它查看，并提出一个方案], [`plan`], [`read-only`], [在自己的工作副本中修改代码], [`acceptEdits`], [`workspace-write` 加 `on-request`], [涉及共享的仓库和数据], [`default`], [`read-only`，需要写入的那一步由人来做], [无人值守的定时任务], [`dontAsk`，用 `--tools` 只给必需的工具，停用 MCP 工具], [`never` 加 `read-only` 或 `workspace-write`], [在可以随时丢弃的隔离环境中运行批量任务], [`bypassPermissions`], [`--dangerously-bypass-approvals-and-sandbox`])
 
-表中“涉及共享的仓库和数据”一行，两列的做法看似不同，要求却相同：未经人同意，不写入共享的位置，即三个圈中的“先问”。Claude Code 的 `default` 档，放行清单未放行时每次写入之前都询问。Codex 若用 `workspace-write`，沙箱会放行工作目录内的写入，`on-request` 又由模型自己判断何时询问，不能保证每次写入之前都问；所以只给它 `read-only`。它在沙箱里运行的命令写不进文件；它请求到沙箱外运行时，人一律不同意（见下文“沙箱”）。写入的那一步由人自己来做。
+#tabref(<table-host-settings>, row: [涉及共享的仓库和数据])，两列的做法看似不同，要求却相同：未经人同意，不写入共享的位置，即三个圈中的“先问”。Claude Code 的 `default` 档，放行清单未放行时每次写入之前都询问。Codex 若用 `workspace-write`，沙箱会放行工作目录内的写入，`on-request` 又由模型自己判断何时询问，不能保证每次写入之前都问；所以只给它 `read-only`。它在沙箱里运行的命令写不进文件；它请求到沙箱外运行时，人一律不同意（见下文“沙箱”）。写入的那一步由人自己来做。
 
 两个宿主都有一个“全部跳过”的启动开关：Claude Code 是 `--dangerously-skip-permissions`（即进入 `bypassPermissions` 档），Codex 是 `--dangerously-bypass-approvals-and-sandbox`。在自己的机器上针对共享的仓库打开它们，宿主便不再区分三个圈：凡是运行宿主的那个账户能做的，都不经询问直接执行。Codex 的 `danger-full-access` 与此不同：它只取消沙箱，不改变何时询问。Claude Code 的 `auto` 档的分类模型和其他模型一样会出错，只要误放行一次，无法撤回的事就可能已经发生。
 
@@ -93,10 +93,10 @@ Codex 把“能触及什么”和“何时询问人”拆成两个选项。`--sa
 限制过严同样会出问题。如果每一步都要人点击同意，次数一多，人就容易不再细看、随手放行，这道确认也就失去了作用。初次使用时选 `default` 是为了看清智能体怎样做；看清以后，只对真正重要的几类动作要求确认，其余的放手让它做。一条边界是否值得设，既要看它挡住的事有多严重，也要看它每天打断人多少次。
 
 == 上手
-这一节依次试验库、操作系统和宿主怎样拒绝一个操作，所需的准备见#chapref(<companion>)。先看库本身怎样拒绝。建一个库，再以只读方式打开它并尝试写入。块里先删去上一次留下的库，重跑得到的是同样的输出：
+这一节依次试验库、操作系统和宿主怎样拒绝一个操作，所需的准备见#chapref(<companion>)。先看库本身怎样拒绝。建一个库，再以只读方式打开它并尝试写入。块里用一个新建的临时目录，不覆盖已有的库：
 
 ```sh
-mkdir -p ~/readonly-db && cd ~/readonly-db && rm -f research.db
+D=$(mktemp -d) && cd "$D" &&
 duckdb -no-agent research.db -c "create table t(x integer); insert into t values (1);"
 duckdb -no-agent -readonly research.db -c "insert into t values (2);"
 ```
@@ -108,13 +108,13 @@ Invalid Input Error: Cannot execute statement of type "INSERT" on database "rese
 which is attached in read-only mode!
 ```
 
-再看操作系统怎样拒绝。装有 Codex 的读者，可以用 `codex sandbox` 在它的沙箱里运行一条普通命令，这一步不调用模型，也不产生费用。先写一个小脚本，依次试写当前目录、`/tmp` 和主目录，再试联网：
+再看操作系统怎样拒绝。装有 Codex 的读者，可以用 `codex sandbox` 在它的沙箱里运行一条普通命令，这一步不调用模型，也不产生费用。先轮流建一个临时目录，在其中写一个小脚本，依次试写当前目录、`/tmp` 和主目录，再试联网：
 
 ```sh
-mkdir /tmp/sandbox-probe && cd /tmp/sandbox-probe
-cat > probe.sh <<'EOF'
+S=$(mktemp -d /tmp/sandbox-probe.XXXXXX) && cd "$S" && B=$(mktemp -d /tmp/probe-b.XXXXXX)/file &&
+cat > probe.sh <<EOF
 touch ./a 2>/dev/null && echo "工作目录：可写" || echo "工作目录：被拒"
-touch /tmp/probe-b 2>/dev/null && echo "/tmp：可写" || echo "/tmp：被拒"
+touch "$B" 2>/dev/null && echo "/tmp：可写" || echo "/tmp：被拒"
 touch ~/sandbox-probe-home 2>/dev/null && echo "主目录：可写" || echo "主目录：被拒"
 curl -s -m 5 -o /dev/null https://example.com && echo "联网：可通" || echo "联网：被拒"
 EOF
@@ -123,19 +123,22 @@ codex sandbox -c 'sandbox_mode="workspace-write"' \
   -c 'sandbox_workspace_write.network_access=false' -- sh probe.sh
 ```
 
-两种模式的输出与上文“沙箱”一节一致：`read-only` 下四行都是“被拒”；`workspace-write` 下前两行是“可写”，后两行是“被拒”（主目录在 `/tmp` 下时，第三行也显示“可写”，`/tmp` 属这种模式的可写范围；这次测的是主目录在 `/Users` 之下的情形）。联网那一行由 `sandbox_workspace_write.network_access` 决定：默认 `false` 显示“被拒”，在 `-c` 里设成 `true` 显示“可通”。第二条命令在 `-c` 里写明 `false`，不随 `~/.codex/config.toml` 的设置而变；在沙箱外单独运行联网那一行，结果是“可通”，可见拒绝来自沙箱。`codex sandbox` 的沙箱模式不受 `~/.codex/config.toml` 里 `sandbox_mode` 的影响，在命令行上指定；这里用 `-c` 给出（另有 `--profile` 等选项，新版帮助已把 `-c` 标为弃用）。试完删除留下的文件：
+两种模式的输出与上文“沙箱”一节一致：`read-only` 下四行都是“被拒”；`workspace-write` 下前两行是“可写”，后两行是“被拒”（主目录在 `/tmp` 下时，第三行也显示“可写”，`/tmp` 属这种模式的可写范围；这次测的是主目录在 `/Users` 之下的情形）。联网那一行由 `sandbox_workspace_write.network_access` 决定：默认 `false` 显示“被拒”，在 `-c` 里设成 `true` 显示“可通”。第二条命令在 `-c` 里写明 `false`，不随 `~/.codex/config.toml` 的设置而变；在沙箱外单独运行联网那一行，结果是“可通”，可见拒绝来自沙箱。`codex sandbox` 的沙箱模式不受 `~/.codex/config.toml` 里 `sandbox_mode` 的影响，在命令行上指定；这里用 `-c` 给出（另有 `--profile` 等选项，新版帮助已把 `-c` 标为弃用）。试完删除留下的临时目录和探测文件：
 
 ```sh
-cd /tmp && rm -rf /tmp/sandbox-probe /tmp/probe-b
+cd /tmp && rm -rf "$S" "$B" ~/sandbox-probe-home
 ```
 
 最后看宿主怎样拒绝。新建一个目录，放进待修的 `work/export.py` 和一份 `notes.txt`，再装上一个 `PreToolUse` 钩子，只允许修改 `work/` 下的文件。第一行的路径，按#chapref(<first>)换成“#book-pack”目录的位置：
 
 #pack-code(```sh
 PACK=@PACK_PATH@
+PACK=$(cd "$PACK" && pwd -P) &&
+rm -rf ~/guard-practice &&
 mkdir -p ~/guard-practice/.claude/hooks ~/guard-practice/work &&
   cd ~/guard-practice && echo keep > notes.txt &&
-  cp "$PACK/exercises/cases/export-regression/export_bug.py" work/export.py
+  cp "$PACK/exercises/cases/export-regression/export_bug.py" work/export.py &&
+{
 cat > .claude/settings.json <<'EOF'
 { "hooks": { "PreToolUse": [ { "matcher": "Edit|Write",
     "hooks": [ { "type": "command",
@@ -151,6 +154,7 @@ case "$path" in
   *) echo "refused by guard.sh: edits are allowed only under work/ (got $path)" >&2; exit 2 ;;
 esac
 EOF
+}
 ```)
 
 脚本从标准输入读到这次调用的 JSON，取出要改的文件路径：路径以项目目录下的 `work/` 开头，就以 0 退出，不加阻拦；否则把理由写到标准错误，以 2 退出。先不启动会话，手工把三次模拟的调用交给脚本，看它拒绝哪几次：
@@ -177,13 +181,16 @@ work/../notes.txt exit=0
 cat > .claude/hooks/guard.sh <<'EOF'
 #!/bin/sh
 # Refuse edits outside ./work; the hook reads the tool call as JSON on stdin.
-path=$(python3 -I -c 'import json,os,sys
+python3 -I -c 'import json,os,sys
+base=os.environ.get("CLAUDE_PROJECT_DIR","")
 p=json.load(sys.stdin).get("tool_input",{}).get("file_path","")
-print(os.path.realpath(p) if p else "")')
-case "$path" in
-  "$(cd "$CLAUDE_PROJECT_DIR" && pwd -P)"/work/*) exit 0 ;;
-  *) echo "refused by guard.sh: edits are allowed only under work/ (got $path)" >&2; exit 2 ;;
-esac
+if base and p:
+    root=os.path.realpath(os.path.join(base,"work"))
+    target=os.path.realpath(p if os.path.isabs(p) else os.path.join(base,p))
+    if target != root and os.path.commonpath([root,target]) == root:
+        sys.exit(0)
+sys.stderr.write("refused by guard.sh: edits are allowed only under work/ (got %s)\n" % p)
+sys.exit(2)'
 EOF
 ```
 

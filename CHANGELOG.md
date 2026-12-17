@@ -75,6 +75,20 @@ not by itself claim editorial acceptance.
   sentence (智能体(Agent)) unless a letter, digit, underscore or `#` precedes it, and 大半 at the end of a heading
   or a list item, and the archived `paid-review-fixes` proposal and `third-audit-fixes` design state the 头一
   rule as the spec does (`openspec/changes/archive/2026-12-17-fifth-audit-fixes/`).
+- A whole-repository review of the book, exercises and specification prose at 0219016 is answered. Practice
+  blocks clear the directory they name before copying into it or work in one they create, and remove only what
+  they made. The scheduled-check practice's `reconcile.sh` treats a missing query, an empty result, a missing
+  calendar, a non-trading day, Windows line endings and a failed model run as distinct outcomes, and its example
+  job `check-output-practice.sh` is not written over an existing script; `check.sh` reports an absent project
+  directory with exit 2. The exercise queries take keys by presence, the highest revision by revision and row
+  number, a suspension's carried close and the split product exactly, and one event per day; the export skill
+  compares staged and unstaged changes, names the version it tested, and reports conventions and what it did
+  not check, printed in the book character for character. The text corrects a wrong pronoun, an ASCII quote, the
+  sample-size estimate, a missing statement of what an assessment tier means, the standing chapter's cutoff and
+  revision rules, the runs table's legend and counts, three figure edges, the template brief's sections, and
+  claims stronger than their evidence; `model_ruler.py` bounds a child's output and reads a failed call as
+  failed. Seven specification scenarios match the behaviour they describe
+  (`openspec/changes/archive/2026-12-17-manuscript-spec-fixes/`).
 
 ## [1.0.1] - 2026-12-16
 

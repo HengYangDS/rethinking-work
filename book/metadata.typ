@@ -10,11 +10,13 @@
 // from the build (`edition_inputs` in publication/justfile, read from git); a compile given no inputs is a draft.
 #let book-version = read("/VERSION").trim()
 #let book-release = sys.inputs.at("edition", default: "draft") == "release"
+// An input given as an empty string counts as absent: a tag with no tagger date, or `--input date=`, passes "".
 #let book-commit = sys.inputs.at("commit", default: none)
+#let book-commit = if book-commit != none and book-commit != "" { book-commit } else { none }
 #let book-changed = sys.inputs.at("changed", default: "false") == "true"
 #let book-released = sys.inputs.at("released", default: "false") == "true"
 #let book-date = sys.inputs.at("date", default: none)
-#let book-date = if book-date != none {
+#let book-date = if book-date != none and book-date != "" {
   let (year, month, day) = book-date.split("-").map(int)
   datetime(year: year, month: month, day: day)
 }
@@ -24,7 +26,10 @@
 // The edition as the cover and the reader notes name it: the version and the tag's date for a release; for a
 // draft, the version it leads to or, once that version is tagged on another commit, the version it follows, then
 // the commit, and that tracked files differ from it when they do.
-#let book-edition = if book-release { book-version + " 版 · " + book-date-text } else {
+#let book-edition = if book-release {
+  assert(book-date-text != none, message: "a release build needs --input date=YYYY-MM-DD")
+  book-version + " 版 · " + book-date-text
+} else {
   book-version + if book-released { " 之后的草稿" } else { " 草稿" }
   if book-commit != none { " · 提交 " + book-commit }
   if book-changed { "，另有未提交的改动" }

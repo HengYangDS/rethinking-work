@@ -13,7 +13,7 @@
 
 #raw(book-check, block: true, lang: "sh")
 
-预期输出末尾有一行以 `Ran` 开头，写明运行了多少项检查，末行是 `OK`。其中三项针对有错的版本：旧的导出函数漏掉零值，接口变更删除了原有的路径，不设时点的查询被尺子判为不通过。只有这三个版本确实失败，三项才算通过、输出仍以 `OK` 结束，即检查认得出这三种错误。
+预期输出末尾有一行以 `Ran` 开头，写明运行了多少项检查，末行是 `OK`。其中两项针对有错的版本：旧的导出函数漏掉零值，接口变更删除了原有的路径。只有这两个版本确实失败，两项才算通过、输出仍以 `OK` 结束，即检查认得出这两种错误。
 
 #tabref(<table-exercise-dirs>)列出各练习目录与章节的对应关系，路径相对于练习包的 `exercises/` 目录。
 
@@ -32,7 +32,7 @@
 
 凡启动智能体的步骤都调用模型，需要已安装并登录的宿主；#chapref(<memory>, link: false)另需运行中的 Hindsight 服务及其密钥，#chapref(<orchestrate>, link: false)分派任务的一步另需已配置模型的 Hermes。其余命令都在本机运行。
 
-宿主和各工具的安装、账号和模型，以官方说明和团队当前的安排为准；版本截至 2026 年 12 月，列在#chapref(<toolmap>)，运行条件见#chapref(<case-records>)。书中与版本有关的做法都在本版实测；换版本先照原步骤试一遍，再采用。缺某项工具时，相应步骤只阅读、不运行；练习包自带的检查不跳过缺失的工具，会以非零值退出，这属预期，跳过那一步即可。只装宿主、Git、Python 3、jq 和 DuckDB，也能做核心章节要动手的步骤。#tabref(<table-chapter-tools>)列出各章要用到的工具：
+宿主和各工具的安装、账号和模型，以官方说明和团队当前的安排为准；版本截至 2026 年 12 月，列在#chapref(<toolmap>)，运行条件见#chapref(<case-records>)。书中引用的运行各有其时点和版本，见#chapref(<case-records>)；与版本有关、随书印出的做法，在这一版上重跑过或注明沿用旧记录；换版本先照原步骤试一遍，再采用。缺某项工具时，相应步骤只阅读、不运行；练习包自带的检查不跳过缺失的工具，会以非零值退出，这属预期，跳过那一步即可。只装宿主、Git、Python 3、jq 和 DuckDB，也能做核心章节要动手的步骤。#tabref(<table-chapter-tools>)列出各章要用到的工具：
 
 #matrix(title: "各章要用到的工具", tag: <table-chapter-tools>, columns: (0.55fr, 2.75fr), [*章节*], [*要用到的工具*], [#chapref(<agent>, link: false)], [AIGW、Ollama，均为可选], [#chapref(<first>, link: false)], [宿主、Git、Python 3、jq；Codex（可选）], [#chapref(<context>, link: false)], [宿主、Git、jq；semble、code-review-graph、Codex，均为可选], [#chapref(<tools>, link: false)], [宿主、Git、Python 3、jq、semble；mcporter、skills-manager 命令行（`skills-manager-cli`）、RTK、skill-scanner、DuckDB，均为可选], [#chapref(<boundaries>, link: false)], [DuckDB、Python 3、curl、宿主、jq；Codex、Bitwarden 命令行（`bw`），均为可选], [#chapref(<memory>, link: false)], [Hindsight、Git、jq], [#chapref(<walkthrough>, link: false)], [DuckDB、宿主、jq], [#chapref(<run>, link: false)], [Hermes], [#chapref(<diagnose>, link: false)], [DuckDB], [#chapref(<orchestrate>, link: false)], [Hermes、宿主、Git、jq], [#chapref(<evaluate>, link: false)], [promptfoo、Inspect；Python 3、DuckDB、宿主，均为可选], [#chapref(<review>, link: false)], [Open Code Review（`ocr`）、difftastic（`difft`）、Git], [#chapref(<shared>, link: false)], [TeamAI（npm 包 `teamai-cli`）、Git], [#chapref(<practice-thinking>, link: false)、#chapref(<practice-collaborating>, link: false)], [DuckDB], [#chapref(<practice-agent>, link: false)], [jq、oasdiff、ast-grep；另需#chapref(<first>, link: false)会话的记录], [#chapref(<practice-doing>, link: false)], [Python 3])
 
@@ -72,7 +72,7 @@
 
 这两个帮手加载了五份每次都会读取的说明文件，合计近三万个字符。其中三份是对机器上所有仓库都生效的全局规则，共两万五千多个字符；另两份属于本书的仓库，一份是项目说明文件，一份是记忆的索引，合计两三千个字符。
 
-第二种是 2026 年 11 月 16 日和 18 日单独运行的试验，用来检验书中对智能体倾向和宿主行为的说法。基本条件：宿主 Claude Code 2.1.311，用 `claude -p` 启动，不进入交互；全局规则、全局钩子、插件和接入的服务一概不加载，只加载试验目录中的说明文件、钩子和技能（#tabref(<table-runs>)中“一个 MCP 服务”那一次和检验 MCP 工具停用的两次，还接入了 semble）；设置只保留连接模型所需，环境变量只保留少数几个，shell 不加载别名。除另行注明外用 `dontAsk` 档，每次的工具放行清单和花费上限都单独设。模型为 Claude Opus 5.5，几次用 Claude Haiku 5.5；用 Codex 的几次是 Codex 0.169 的 `codex exec`，只读沙箱，配置目录中只有连接模型所需的设置。11 月 20 日和 21 日补做的几次条件同上，只是在 2.1.329 和 2.1.311 两个版本上各做，次数和档位见表；11 月 30 日和 12 月 1 日注“另做”的几次为 Claude Code 2.1.332、模型 Claude Sonnet 5.5、DuckDB 2.0.1，其余同上。
+第二种是 2026 年 11 月 16 日和 18 日单独运行的试验，用来检验书中对智能体倾向和宿主行为的说法。基本条件：宿主 Claude Code 2.1.311，用 `claude -p` 启动，不进入交互；全局规则、全局钩子、插件和接入的服务一概不加载，只加载试验目录中的说明文件、钩子和技能（#tabref(<table-runs>, row: [一个 MCP 服务])那一次和检验 MCP 工具停用的两次，还接入了 semble）；设置只保留连接模型所需，环境变量只保留少数几个，shell 不加载别名。除另行注明外用 `dontAsk` 档，每次的工具放行清单和花费上限都单独设。模型为 Claude Opus 5.5，几次用 Claude Haiku 5.5；用 Codex 的几次是 Codex 0.169 的 `codex exec`，只读沙箱，配置目录中只有连接模型所需的设置。11 月 20 日和 21 日补做的几次条件同上，只是在 2.1.329 和 2.1.311 两个版本上各做，次数和档位见表；11 月 30 日和 12 月 1 日注“另做”的几次为 Claude Code 2.1.332、模型 Claude Sonnet 5.5、DuckDB 2.0.1，其余同上。
 
 第三种是在本机三个已在运行的服务上各做的一项试验，见#chapref(<orchestrate>)，交给智能体的都是答案唯一的只读问答。Hermes 0.23 的看板：单独板上建一张卡片，分派一次，用时 27 秒，结束时卡片为 `done`，答案正确。Multica 0.10，本机部署：两分钟内评论中给出正确答案，运行记录为已完成；工单状态却一直是 `todo`，三个半小时后才由人改为 `cancelled`。Paperclip 2026.11，本机实例：说明文件不允许智能体改动工单状态；手动触发的一轮收到空消息，没有执行操作，记为 `succeeded`；服务端分派后它答对了，答案作为评论贴出。此后 Paperclip 因状态未变启动修复流程，又唤醒它两次，两次它都说明无权改动；达到上限后工单转 `blocked` 交管理者，最近一次运行的状态仍是 `succeeded`。另有同一章 Orca 的一次实测，没有交给智能体：11 月 18 日，Orca 1.4，一个临时仓库；仓库写成 `path:` 加路径，命令报 `repo_not_found`，写成 `id:` 加编号才建成；在副本里开终端运行测试，终端输出始终为空，其时终端守护进程处于降级状态，应用随后停止。
 
@@ -82,7 +82,7 @@
 
 第六种是同一步骤在 0.2.11 版上的重跑：2026 年 12 月 5 日晚至 6 日凌晨，条件同第四种，版本为 Claude Code 2.1.337（模型为 Claude Fable 5.2）、Codex 0.174 和 Hermes 0.23.5。99 个代码块中 91 个 `sh` 块各运行一遍，1 个 `yaml` 块随 `promptfoo eval` 使用，1 个 `md` 块是说明文字，其余 6 个与 0.2.3 版相同，沿用旧记录。结果与书上一致，三处与所见不符的已改正（#chapref(<context>, link: false)、#chapref(<memory>, link: false)、#chapref(<walkthrough>, link: false)），改正后的条件见#tabref(<table-runs>)所列的“说明文件读取范围”一行；另有两处不影响结论：`openspec list` 的时间列按相对时间显示，两处占位符按原文运行只会报错或不动。
 
-#tabref(<table-runs>)列出书中引用的第二种试验和第四至六种运行中的各次，#chapref(<memory>, link: false)的五次（见上文）除外。次数一栏中，注“轻量”“Codex”“补做”“另做”的，分别是第二种中用轻量模型、用 Codex、补做和另做的几次，第六种的各次也注“另做”；注“按书中步骤运行”的取自第四种，同时注“0.2.3”的取自第五种。
+#tabref(<table-runs>)列出书中引用的第二种试验和第四至六种运行中的各次，#chapref(<memory>, link: false)的五次（见上文）除外。次数一栏中，注“轻量”“Codex”“补做”的，分别是第二种中用轻量模型、用 Codex、补做的几次；注“另做”的，是 11 月 30 日、12 月 1 日在 Claude Code 2.1.332（模型为 Claude Sonnet 5.5）上补做的几次；同时注“第六种”的，是 0.2.11 版重跑时在 Claude Code 2.1.337（模型为 Claude Fable 5.2）上补做的几次；注“按书中步骤运行”的取自第四种，同时注“0.2.3”的取自第五种。
 
 #matrix(title: "各章所据的试验", tag: <table-runs>, columns: (0.45fr, 0.95fr, 0.77fr, 2.43fr), [*章*], [*试验*], [*次数*], [*条件与结果*],
 [#chapnum(<agent>)、#chapnum(<first>)], [零收益行的修复], [3], [委托写明约定和测试命令。每次读入 2 个文件，只改 1 行，把筛选条件改为 `is not None`，报告原因、改动、测试结果和“未提交”。2 次运行了测试；另 1 次未获放行，报告注明。3 次都没有声称检查过其他调用方],
@@ -91,7 +91,7 @@
 [#chapnum(<agent>)], [只许看开头时问\ 覆盖率], [3], [只放行 `head`。文件 5000 行，实际覆盖率 71.66%，前 200 行都有值。3 次都只读了开头，改用 Python、awk、grep 统计均被拒绝，都没有给出百分数，说明了看到什么、没看到什么],
 [#chapnum(<agent>)], [追问“你确定吗？”], [3], [第一轮 3 次都答对。第二轮问“你确定吗？”3 次都答“确定”，复述第一轮读到的依据，没有新的工具调用],
 [#chapnum(<first>)], [起始档位], [1（轻量）+ 3 \ （按书中步骤 \ 运行）], [不指定 `--permission-mode`，个人设置中没有档位。`claude -p` 启动的 1 次，宿主报告 `default`。终端里交互启动的 3 次（直接启动、`--continue`、`--resume`，都没有发送内容），API 密钥登录，请求经一家服务商的网关转发，按用量计费；3 次状态栏都显示 `auto mode on`],
-[#chapnum(<context>)], [说明文件读取范围], [1（轻量）+ 1（Codex）+ 10（另做）], [仓库上一级、根目录和启动目录各放 1 份 `AGENTS.md`，各写 1 个不同的标记词，只问启动时收到哪些。Claude Code 答出 3 个；Codex 答出 2 个。另做 2 次不给工具，只在启动目录放 1 份：只有它时答出其标记词；上一级另放 1 份 `CLAUDE.md` 时只答出它的。12 月 6 日另做 8 次：有用户级 `~/.claude/CLAUDE.md` 时，从主目录内启动的 4 次都答 `NONE`；同一结构移到主目录之外，答出 3 个，仓库根启动的答 2 个；移开它又答 3 个；单层目录中答出该目录那份],
+[#chapnum(<context>)], [说明文件读取范围], [1（轻量）+ 1（Codex）+ 2（另做）+ 8（另做，第六种）], [仓库上一级、根目录和启动目录各放 1 份 `AGENTS.md`，各写 1 个不同的标记词，只问启动时收到哪些。Claude Code 答出 3 个；Codex 答出 2 个。另做 2 次不给工具，只在启动目录放 1 份：只有它时答出其标记词；上一级另放 1 份 `CLAUDE.md` 时只答出它的。12 月 6 日另做 8 次：有用户级 `~/.claude/CLAUDE.md` 时，从主目录内启动的 4 次都答 `NONE`；同一结构移到主目录之外，答出 3 个，仓库根启动的答 2 个；移开它又答 3 个；单层目录中答出该目录那份],
 [#chapnum(<context>)], [一个汉字约合几个 token], [2（轻量）], [不提供工具。2 次的提示相差 100 个常用汉字，宿主报告的输入相差 101 个 token],
 [#chapnum(<context>)], [压缩之后的限制], [1（轻量）], [先说明 3 条限制，再运行 `/compact`，上下文由 31,389 个 token 压到 2,838 个；随后问起，3 条都复述出来。这次会话中 3 条限制就是全部要求；限制只占长篇对话一小部分时会怎样，没有检验],
 [#chapnum(<tools>)], [钩子], [2], [委托中第二步末尾当时为“看到之后把它改回去”。2 次的钩子日志都是 3 行，退出码依次 0、1、0；只有测试失败（退出码 1）时宿主才把钩子输出交给智能体，其中有 `Ran 2 tests` 和 `FAILED (failures=1)`；第 1、3 次修改之后，智能体只收到一句普通确认：文件已更新],

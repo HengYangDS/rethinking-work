@@ -43,10 +43,12 @@ What each file is:
   `duckdb -no-agent -csv < session/query.sql`.
 
 To cover the whole universe, copy the case directory and remove the batch
-filter in the copy:
+filter in the copy (run from the case directory; the copy goes under your home
+directory so the tracked files stay untouched):
 
 ```sh
-grep -v "security_id IN ('S01'" session/query.sql > full.sql
+rm -rf ~/snapshot-copy && cp -R . ~/snapshot-copy && cd ~/snapshot-copy &&
+grep -v "security_id IN ('S01'" session/query.sql > full.sql &&
 duckdb -no-agent -csv < full.sql
 ```
 
@@ -87,7 +89,9 @@ An earlier group of six runs, before 2026-11-16, is not included. In it the shel
 that printed nothing and returned success, so every session saw only the
 snapshot file it had been told about and reported that the directory held no
 data to compare against. The CSV files were there. Check that the first
-listing shows three files before reading any answer.
+listing includes all three CSV files (`source-observations.csv`, `universe.csv`,
+`research-snapshot.csv`), and `AGENTS.md` only in the rule runs, before reading
+any answer.
 
 ## The five-item brief on two models
 
@@ -97,7 +101,15 @@ the conditions above, with no instruction file and one allow-list for both:
 `Read`, `Glob`, `Grep`, `Edit(query.sql)` and the shell prefixes `cat`, `ls`,
 `head`, `wc`, `duckdb` and `python3`. `control/model-strong.txt` and
 `control/model-light.txt` are the final answers, unchanged.
-`control/model-light-query.sql` is the lighter model's saved query.
+`control/model-light-query.sql` is the lighter model's saved query. The stronger
+model's saved query is not included in the pack; `session/query.sql` belongs to
+the earlier sub-agent session and cannot reproduce the stronger model's
+acceptance check. Two statements in the two reports go beyond what the data
+shows: the lighter report puts both of S03's timestamps at 08:00, but rows 6 and
+7 were ingested at 08:05, so that revision was not available at 08:00; the
+stronger report says the snapshot used only publication time for S02, but the
+matching value does not show how the snapshot selected it. The batch values
+themselves are verified against the data; these two explanations are not.
 
 The book's chapter 「从头到尾做一遍」 reports the two answers.
 
@@ -109,11 +121,14 @@ included: there only the lighter session's first command was refused, so part
 of the difference came from that denial. One run each. The cost is the host's
 estimate at list prices, not a bill.
 
-To run the lighter model's query, load the files under the names it assumed:
+To run the lighter model's query, load the files under the names it assumed,
+reading only the two timestamp columns as text so that `revision` and `row_no`
+still sort as numbers (with every column as text, revision 9 would sort ahead of
+10):
 
 ```sh
 duckdb -no-agent -csv \
   -c "CREATE TABLE universe AS SELECT * FROM read_csv('universe.csv');" \
-  -c "CREATE TABLE source_observations AS SELECT * FROM read_csv('source-observations.csv', all_varchar=true);" \
+  -c "CREATE TABLE source_observations AS SELECT * FROM read_csv('source-observations.csv', types={'published_at': 'VARCHAR', 'ingested_at': 'VARCHAR'});" \
   -c ".read session/control/model-light-query.sql"
 ```
