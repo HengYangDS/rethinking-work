@@ -60,6 +60,12 @@ not by itself claim editorial acceptance.
   the split-code check finds a heredoc split with its last line alone and a split whose last line shares its first
   characters with another line. The unused hatchling build tables go
   (`openspec/changes/archive/2026-12-17-third-audit-fixes/`).
+- The split-code check reads a page's body lines only and follows a split block's lines onto the next page, so a
+  last output line of `1` is not matched to the first page's footer and a continuation page's `echo EOF` is not taken
+  for the closing line. The loose-line check measures a two-ideograph word; the prose check's pack-code skip ends at
+  the first closing fence whatever whitespace stands around it; 头一 passes after 下, and the practice rule passes
+  多练一点 and reads words beginning 回 such as 回测 as references
+  (`openspec/changes/archive/2026-12-17-paid-review-fixes/`).
 
 ## [1.0.1] - 2026-12-16
 

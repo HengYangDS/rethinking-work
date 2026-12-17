@@ -314,8 +314,7 @@ def opened(pages, declared):
             gaps = [
                 (end - start - size) / (len(text) - 1) - size
                 for start, end, text in words
-                if len(text) > 2
-                and setting_marks.fullmatch(text)
+                if setting_marks.fullmatch(text)
                 and sum(len(run) for run in ideographs.findall(text)) > 1
             ]
             gaps += [
@@ -338,47 +337,69 @@ def split_code(raws, text, declared):
     either page, as (page, lines above, lines below), and those parted inside a command, as (page,
     the command's line on the first page). `text` is the PDF's text, one string per page. A
     block's lines are found in order by their first characters, since an output line may wrap:
-    from its first line to the foot of its first page, and from the top of the next page to its
-    last line."""
+    from its first line to the end of its first page's body, and from the top of the next page's
+    body to its last line. A page's body is its non-empty lines between the running head and the
+    page number."""
     least = least_lines(declared)
     pages = [[normalized(line) for line in page.splitlines()] for page in text]
-    bodies = [[index for index, line in enumerate(page) if line] for page in pages]
+    # The first non-empty line of a page is its running head and the last is its page number.
+    bodies = [[index for index, line in enumerate(page) if line][1:-1] for page in pages]
     thin, parted = [], []
     for raw in raws:
         if not raw["block"]:
             continue
         wanted = [normalized(line)[:24] for line in raw["text"].split("\n") if line.strip()]
-        start = pages[raw["page"] - 1]
-        after = pages[raw["page"]] if raw["page"] < len(pages) else []
-        first = next((index for index, line in enumerate(start) if wanted[0] in line), None)
+        page = raw["page"]
+        start = pages[page - 1]
+        first = next((index for index in bodies[page - 1] if wanted[0] in start[index]), None)
         if first is None:
             continue
-        # The block is whole on this page when its lines follow in order. A line is not looked for
-        # from a fixed place below the first: a heredoc's first line names its closing word too,
-        # and the printed page sets blank lines between the code's lines.
-        at = first
-        for want in wanted[1:]:
-            at = next((index for index in range(at + 1, len(start)) if want in start[index]), None)
+        # The block is whole on its first page when its lines follow in order among its body
+        # lines. A line is not looked for from a fixed place below the first: a heredoc's first
+        # line names its closing word too, and the printed page sets blank lines between the
+        # code's lines.
+        at, left = first, wanted[1:]
+        for number, want in enumerate(left):
+            at = next(
+                (index for index in bodies[page - 1] if index > at and want in start[index]),
+                None,
+            )
             if at is None:
+                left = left[number:]
                 break
         else:
             continue
-        last = next((index for index, line in enumerate(after) if wanted[-1] in line), None)
+        # A split block goes on among the next page's body lines, where the lines left follow in
+        # order; the last of them is the block's last line.
+        if page == len(pages):
+            continue
+        after = pages[page]
+        last = None
+        for want in left:
+            last = next(
+                (
+                    index
+                    for index in bodies[page]
+                    if (last is None or index > last) and want in after[index]
+                ),
+                None,
+            )
+            if last is None:
+                break
         if last is None:
             continue
         # A last line that wraps continues on the lines below it, set further in.
-        kept = text[raw["page"]].splitlines()
+        kept = text[page].splitlines()
         while (
             last + 1 < len(kept)
             and kept[last + 1].startswith("  ")
             and not kept[last + 1].strip().isdigit()
         ):
             last += 1
-        # The foot of a page is its page number; the top of the next is its running head.
-        above = len([index for index in bodies[raw["page"] - 1] if index >= first]) - 1
-        below = len([index for index in bodies[raw["page"]] if index <= last]) - 1
+        above = len([index for index in bodies[page - 1] if index >= first])
+        below = len([index for index in bodies[page] if index <= last])
         if min(above, below) < least:
-            thin.append((raw["page"], above, below))
+            thin.append((page, above, below))
         # A block parts between two commands: the last line on its first page does not end in a
         # continuation, which would leave the rest of that command on the next page.
         at, foot = first, ""
@@ -395,7 +416,7 @@ def split_code(raws, text, declared):
                 break
             at, foot = found + 1, command
         if foot.rstrip().endswith("\\"):
-            parted.append((raw["page"], foot.strip()))
+            parted.append((page, foot.strip()))
     return thin, parted
 
 
@@ -558,8 +579,8 @@ def report_check(book):
     facts, declared, pages = book.facts(), book.declarations(), book.pages()
     print("alone:", alone(page_lines(pages), declared))
     print("opened:", opened(pages, declared))
-    thin, _ = split_code(facts["raws"], book.text(), declared)
-    print("thin:", thin, "least", least_lines(declared))
+    thin, parted = split_code(facts["raws"], book.text(), declared)
+    print("thin:", thin, "parted:", parted, "least", least_lines(declared))
     if not facts["breaks"]:
         raise SystemExit(
             "page_diagnostics: the evaluation marks no heading, figure, table or block, so the"
