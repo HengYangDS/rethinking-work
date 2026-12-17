@@ -130,7 +130,6 @@ DECLARED = {
     "index gutter": "index-gutter.pt()",
     "text width": "text-width.pt()",
     "declared faces": "declared-faces",
-    "opening marks": "opening-marks",
     "number pattern": "number-pattern",
     "language": "language.lang",
 }

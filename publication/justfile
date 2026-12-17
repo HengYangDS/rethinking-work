@@ -253,11 +253,12 @@ format-check:
 format:
     {{prettier}} --write .
 
-# The rules' own cases run first, then the rules over book/; a host's own Vale configuration is not loaded.
+# The rules' own cases run first, then the rules over the book's sources, its figures' text included; a host's own
+# Vale configuration is not loaded.
 [doc("The book's decided wording and decidable punctuation, by the book style in .config/checks/vale.")]
 prose-check:
     vale --no-global --config .config/checks/vale/vale.ini test .config/checks/vale --coverage
-    vale --no-global --config .config/checks/vale/vale.ini book/
+    vale --no-global --config .config/checks/vale/vale.ini book/ diagrams/
 
 check: format-check prose-check test
 

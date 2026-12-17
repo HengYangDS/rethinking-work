@@ -5,7 +5,8 @@ license = "CC-BY-4.0"
 # The Python line .config/mise/config.toml installs, repeated here for uv and ETHOS, which read it from this
 # table; uv refuses an environment whose interpreter falls outside it.
 requires-python = ">=3.14,<3.15"
-# The version is the edition's, read from VERSION when a resolution needs the project's metadata.
+# The project is never built (`package = false`), so it has no version of its own; uv refuses a project table that
+# neither states one nor names it dynamic.
 dynamic = ["version"]
 dependencies = []
 
@@ -24,11 +25,3 @@ test = [
   "pytest-cov",
   "pytest-reportlog",
 ]
-
-[build-system]
-requires = ["hatchling"]
-build-backend = "hatchling.build"
-
-[tool.hatch.version]
-path = "VERSION"
-pattern = "(?P<version>.+)"

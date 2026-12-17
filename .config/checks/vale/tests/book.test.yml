@@ -1,5 +1,5 @@
 # The configuration's own cases: a sample box titled 原话 keeps a speaker's words as said, and the prose after it is
-# still read.
+# still read; so is the prose after a pack command block.
 - name: a speaker's own words are not read, the prose after them is
   format: typ
   input: |
@@ -16,3 +16,13 @@
     这家数据源靠谱。])
   want: |
     3:6:book.avoided-words:'靠谱' is not used in the book's prose (book-wide decision, 2026-11-21).
+- name: the prose after a pack command block is read
+  format: typ
+  input: |
+    #pack-code(```sh
+    echo hi
+    ```)
+
+    这家数据源靠谱。
+  want: |
+    5:6:book.avoided-words:'靠谱' is not used in the book's prose (book-wide decision, 2026-11-21).
