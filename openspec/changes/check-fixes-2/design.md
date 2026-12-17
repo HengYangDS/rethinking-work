@@ -164,7 +164,7 @@ them — and any publication, release or tag authority.
   even when no run exists, adds the retire step the acceptance guide's Release section orders, and merges its two
   ETHOS-invocation steps so its workflow stays at the eight-step limit of the skills gate (fable#2,
   #7, #13, #14, #69, carbon#3, #9, neon#22, #23, astra#3, #145). Both `package.toml` digests are recomputed from
-  the edited files (`book-chinese-prose` `sha256:13c3b739…`, `book-delivery` `sha256:ed36887a2f…`); no test holds
+  the edited files (`book-chinese-prose` `sha256:ea331f3a…`, `book-delivery` `sha256:0c86937e…`); no test holds
   a Skill's stated ETHOS version to the config pin (fable#69's suggestion is left as the pin is read at upgrade).
   `.agents/skills/README.md` repeats each Skill's description scope (fable#12, #14).
 - The `book-decided-terms` style maps `拍板的人` and `有权决定的人` to `决策负责人` and `评审的人` to `评审人`,
@@ -209,7 +209,27 @@ reported only where it is thin.
 
 ## Review
 
-To be filled when an independent review of the Change runs.
+A reader that had not seen the Change reviewed 57dc8cdb in an isolated worktree and raised six points, each
+answered in the Change:
+
+1. `composition.md` named a gate that does not exist: no Vale rule reads `下表`, so the sentence now leaves
+   `下表` followed by a pointer with the editor, and names only the bare `#chapref(...)“……”一行` form as held
+   by `book-prose` (the spec's "A pointer the gate cannot see" governs the rest).
+2. `composition.md`'s two-row example passed no `row`, which `tabref` returns early from without checking a
+   cell; it now uses the book's two-call form `#tabref(<tag>, row: [A])与#tabref(<tag>, row: [B])两行`.
+3. `book-delivery` pointed at release step 3 for drafting the release notes; the rule is in release step 5,
+   and the pointer says so.
+4. `main_ref()` took the local `main` branch over the remote-tracking one, so a local `main` behind the
+   peer's could drop a fetched release tag; it now prefers the remote-tracking branch and falls back to the
+   local one, with a case whose local `main` sits behind `refs/remotes/github/main`.
+5. The tie test restated `max()` and a comprehension over a local list instead of the rule the record check
+   reads; the latest-instant selection is now `latest_reviews()`, called by both tests.
+6. The `release-assets` rerun case failed at `build` before reaching `_read-pdf`; it now calls
+   `_clear-release-assets` then `_read-pdf`, asserts the SHA-256 refusal, and checks the attachments are gone
+   before a rerun that fails leaves none.
+
+The Change also edits one word of the `exercises/` tree, so the head's commands review is recorded in
+`publication/acceptance/reviews.toml` after the answers and before the proof.
 
 ## Migration
 
