@@ -1,6 +1,8 @@
 # GB/T 15834: Chinese text takes full-width punctuation. A comma, semicolon, colon, question mark, exclamation mark
 # or parenthesis set half-width against a Chinese character is decidable; a colon pair such as `name::key` is not
-# punctuation. Code is not read.
+# punctuation. Code is not read. A parenthesis pair is flagged only when it follows no letter, digit or underscore
+# (`用Python(3.12)跑一遍。` passes), since a pack call such as `#(book-pack)中` is Typst; a pair longer than 60
+# characters is not checked.
 extends: existence
 message: "'%s': punctuation against a Chinese character is full-width (GB/T 15834)."
 level: error
@@ -19,6 +21,12 @@ tests:
   - name: a half-width pair around Latin letters inside a sentence
     input: 智能体(Agent)的基础。用(Agent)做这件事。
     contains: ["'体('", "'用('"]
+  - name: a half-width pair after a space inside a sentence
+    input: 使用 (Agent)的接口。
+    contains: ["'(Agent)的'"]
   - name: full-width marks, code and a colon pair pass
     input: "数据，结果（路径）。用 `a,b` 写。键名是 coding-agent::仓库。#(book-pack)中。"
+    absent: book.half-width-punctuation
+  - name: a half-width pair after a Latin word passes
+    input: 用Python(3.12)跑一遍。Smith(2020)的研究。
     absent: book.half-width-punctuation
