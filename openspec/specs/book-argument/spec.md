@@ -84,12 +84,12 @@ The tracked publication source SHALL NOT disclose an internal organization schem
 
 ### Requirement: Behaviour claims grounded in runs
 
-A statement about what a tool, a host or an Agent does SHALL rest on a run recorded on the stated version, on a primary source such as the vendor's documentation, or on reasoning presented as reasoning, and SHALL say which, with the version it was observed on. A claim about an Agent's tendency SHALL state the conditions and the number of runs where the result is used, once. Where repeated runs gave different results, the text SHALL describe what may happen rather than one outcome.
+A statement about what a tool, a host or an Agent does SHALL rest on a run recorded on the stated version, on a primary source such as the vendor's documentation, or on reasoning presented as reasoning, and SHALL say which, with the version it was observed on. A claim about a tendency SHALL state the conditions and number of runs where it is used, once, or its premises and that it was not observed. Disagreeing runs SHALL be described as possible results.
 
 #### Scenario: A tendency is stated
 
 - **WHEN** a chapter states that an Agent tends to do something
-- **THEN** a recorded experiment with stated model, host, conditions and number of runs supports it, or the chapter derives it from how the model works and says so, or the statement is removed.
+- **THEN** a recorded experiment with stated model, host, conditions and number of runs supports it, or the chapter derives it from how the model works, states its premises and says that it was not observed, or the statement is removed.
 
 #### Scenario: A tool changes after the edition
 

@@ -99,11 +99,11 @@ manuscript, the figures, the colophon, the guides and the checks SHALL read them
 
 ### Requirement: No false endings at page feet
 
-The layout SHALL keep what is read as one piece on one page only while it is short. A table or a sample box no taller than six body lines, and a code block of at most six lines, SHALL move to the next page whole; a taller one SHALL continue there, a continued table repeating its header. A section heading SHALL have room for three body lines under it on its page.
+The layout SHALL keep what is read as one piece on one page only while it is short. A table or a sample box no taller than six body lines, and a code block of at most six lines, SHALL move to the next page whole; a taller one SHALL continue there, a continued table repeating its header, when a split keeping the declared least and each row whole is possible, and otherwise SHALL start on the next page whole. A section heading SHALL have room for three body lines under it on its page.
 
 #### Scenario: A tall table meets the foot of a page
 
-- **WHEN** a table or a sample box taller than six body lines does not fit in the space left on a page
+- **WHEN** a table or a sample box taller than six body lines does not fit in the space left on a page, and a split that keeps the declared least on both pages and each row whole is possible
 - **THEN** it begins on that page and continues on the next; a table repeats its header there and keeps each row whole.
 
 #### Scenario: A short block does not fit

@@ -8,7 +8,7 @@ Give each kind of publication input one editable owner, keep reproducible genera
 
 ### Requirement: Cohesive publication inputs
 
-The publication SHALL maintain one editable owner for manuscript meaning, edition identity, presentation, diagram sources, synthetic exercises and reader references. Reproducible generated output SHALL stay outside tracked source.
+The publication SHALL maintain one editable owner for manuscript meaning, edition identity, presentation, diagram sources, synthetic exercises and reader references. Reproducible generated output SHALL stay outside tracked source unless another capability requires a tracked copy and checks it against its editable source.
 
 #### Scenario: Editor follows a figure
 
