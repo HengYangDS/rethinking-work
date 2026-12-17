@@ -197,7 +197,7 @@ ab75b67c…  failed     delivery=nothing sent  job=418c8ad5cc0b  source=direct  
 cc112eff…  completed  delivery=nothing sent  job=418c8ad5cc0b  source=direct  2026-12-14T22:12:48.324545+08:00
 ```
 
-第三次送达的是 `ok` 加日期。所示三行自下而上：第一次没有产出却记为完成，第二次记为失败，下一行写明 `Script exited with code 1`，第三次有了产出才完成。`delivery=` 一栏说明消息去了哪里：`--deliver local` 不往外发，只写进本机的文件，所以是 `nothing sent`。试完用 `hermes cron remove <编号>` 删掉这项任务。
+第三次送达的是 `ok` 加日期。所示三行自下而上：第一次没有产出却记为完成，第二次记为失败（下一行写明 `Script exited with code 1`），第三次有了产出才完成。`delivery=` 一栏说明消息去了哪里：`--deliver local` 不往外发，只写进本机的文件，所以是 `nothing sent`。试完用 `hermes cron remove <编号>` 删掉这项任务。
 
 #closing[
 做完一个长任务，靠的是随时记下做到了哪里，定期对照开头定下的目标。没有等到回报，不等于操作已经停止；应有产出而没有时，要有人知道。

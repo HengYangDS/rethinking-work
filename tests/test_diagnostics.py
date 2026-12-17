@@ -16,6 +16,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from xml.etree import ElementTree
 
 from edition import ROOT
 
@@ -296,6 +297,31 @@ class SharedRules(unittest.TestCase):
         # A line above that starts with a character at that place is another column, not the cell.
         lines = [(1, "共同", 147.38, 100.0), (1, "读）", 152.13, 114.0)]
         self.assertEqual(page_diagnostics.alone(lines, declared), [])
+
+    def test_a_word_of_ideographs_alone_is_measured(self):
+        # A word set between two inline commands holds ideographs alone, as 一行写明 on page 114 of
+        # the 8f501c3 build did; set 1.06 em a character, it opens past a bound of 0.05 em.
+        declared = {"body size": 10.0, "open most": 0.05}
+
+        def page(width):
+            return ElementTree.fromstring(
+                '<page xmlns="http://www.w3.org/1999/xhtml"><line><word xMin="0" '
+                f'xMax="{width}" yMin="0" yMax="10">一行写明</word></line></page>'
+            )
+
+        self.assertEqual(page_diagnostics.opened([page(41.8)], declared), [(1, "一行写明")])
+        self.assertEqual(page_diagnostics.opened([page(40.0)], declared), [])
+
+    def test_a_heredoc_split_with_its_last_line_alone_is_found(self):
+        # A heredoc names its closing word on its first line too; split seven lines and one, the
+        # one is still found on the next page, and a whole one is not reported.
+        lines = ["cat > a.sh <<'EOF'", *(f"line {number}" for number in range(2, 8)), "EOF"]
+        raws = [{"block": True, "page": 1, "text": "\n".join(lines)}]
+        declared = {"split least": 45.0, "line bound": 20.0}
+        split = ["\n".join(["Head", *lines[:7], "", "1"]), "\n".join(["Head", "EOF", "", "2"])]
+        whole = ["\n".join(["Head", *lines, "", "1"]), "\n".join(["Head", "after", "", "2"])]
+        self.assertEqual(page_diagnostics.split_code(raws, split, declared), ([(1, 7, 1)], []))
+        self.assertEqual(page_diagnostics.split_code(raws, whole, declared), ([], []))
 
     def test_a_document_without_a_body_line_is_refused(self):
         with self.assertRaisesRegex(SystemExit, "no page has a body line"):
