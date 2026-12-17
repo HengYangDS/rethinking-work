@@ -52,7 +52,7 @@ not by itself claim editorial acceptance.
   rules reach any appendix letter and a ninth practice. A week range such as 第 2～3 周 keeps its unit on its line, with the
   reading-paths table's first column narrowed so the book keeps 200 pages, a lead-in that ends with a quotation mark and a colon stays with its block, and figure 7 fits the text block. Coverage
   reads the model ruler, which a test runs, and a test holds the release hash check
-  (`openspec/changes/archive/2026-12-16-second-audit-fixes/`).
+  (`openspec/changes/archive/2026-12-17-second-audit-fixes/`).
 
 ## [1.0.1] - 2026-12-16
 
