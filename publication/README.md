@@ -3,8 +3,8 @@
 **When to use:** You are changing how a page is set, how the edition is built or checked, what a runner supplies,
 the reader notes, the review records or the rights notices.
 
-The route: the list below names the owner of each part of this directory; [Tasks](#tasks) names each recipe;
-[Source CI](#source-ci) names what the peer runs; the sections on [reader spacing](#reader-spacing-rhythm) and
+The route: the list below names the owner of each part of this directory; [Tasks](#tasks) names the main recipes,
+and `just --justfile publication/justfile` lists all; [Source CI](#source-ci) names what the peer runs; the sections on [reader spacing](#reader-spacing-rhythm) and
 [page diagnostics](#page-diagnostics) carry their own rules.
 
 This directory owns the book's presentation, its build and check tasks, their supply, the reader notes of the
@@ -52,6 +52,9 @@ checkout with no release date, so a release reading reads the PDF of `pdf "" <ta
 its own output. `pdf 2` lays the book out on two threads.
 `record-review` and `record-release` write the review record
 ([edition acceptance](../docs/publication-acceptance.md)); `release-assets` builds a release's attachments on a checkout of its tag.
+`format` and `format-check` run Prettier over the repository's formatted inputs, `prose-check` runs the book's
+decided wording and punctuation rules alone, and `test-proof` runs the same tests as `test` with the proof's
+coverage reports.
 
 ## Source CI
 
@@ -66,8 +69,8 @@ Every job takes its supply the same way: `mise install --locked` installs the to
 font archive the supply names (its address `<name>.url`, its checksum `ci-<name>.sha256` and its faces'
 `<name>-faces.sha256`) into a folder of the account's cache, which every task names to Typst as a font path, and the
 Typst packages into the package cache that Typst reports, each checked against those lists and
-[typst-packages.sha256](supply/typst-packages.sha256), synchronizes the locked test environment and checks the PDF tools
-of [brewfile](brewfile). Supply that matches is kept. The faces and the packages live outside the checkout, whose
+[typst-packages.sha256](supply/typst-packages.sha256), synchronizes the locked test environment and installs the PDF
+tools of [brewfile](brewfile) when they are missing (checking them otherwise). Supply that matches is kept. The faces and the packages live outside the checkout, whose
 ignored files a runner may remove when a job starts, and the account's font folder is not written. A verification job
 then runs the full proof, `mise exec --locked -- ethos prove --host --execute --full`, and keeps its report as an
 artifact; a publication job runs `ci-artifacts` and keeps the PDF and the edition archive. Each publication job takes
@@ -84,7 +87,10 @@ proof, or the built artifacts, at that commit on that platform; it does not cert
 
 ## Supply
 
-Homebrew owns the host installation; the tasks install nothing and run the executors their environment selects. Mise
+Homebrew owns the host installation; the tasks themselves install nothing and run the executors their environment
+selects. `ci-supply` and `test-env` are the exceptions: `ci-supply` downloads the font archives and the Typst
+packages into their caches, syncs the test environment and runs `brew bundle install` when the PDF tools are missing,
+and `test-env` syncs the locked test environment. Mise
 binds the tools to the versions of [config.toml](../.config/mise/config.toml) through its lock. Poppler supplies
 `pdfinfo` and `pdftotext` for the PDF checks: [brewfile](brewfile) declares it, `pdf-tool` checks its presence with
 Homebrew Bundle and runs the requested command in that bundle's environment, and `pdf-tools-check` checks both
@@ -107,9 +113,12 @@ The faces are declared once in [style.typ](layout/style.typ) (`declared-faces`),
 | Libertinus Serif  | Symbols in code that the code faces lack | Embedded font of the locked Typst                      |
 
 The [font notices](rights/third-party-notices.md#authored-publication-fonts) distinguish standalone font files from
-PDF embedding. Every face is pinned: the supply's by their checksums, the code faces by the locked Typst. Another
-file of a face, such as another release installed on the host, can change wrapping and page count with identical
-source. The edition's date comes from git once (`edition_inputs`: the release tag's date, or a draft's commit date)
+PDF embedding. The two supplies differ: `ci-supply` checks each face it places in its cache against the
+`<name>-faces.sha256` manifest, while a face installed through a Homebrew cask is not checked against it, and the
+test compares the PDF's embedded faces with `declared-faces` by family name, not by file hash. The code faces are
+the embedded fonts of the locked Typst, and a face of the same family installed on the host can be used in its
+place. Another file of a face, such as another release installed on the host, can change wrapping and page count
+with identical source. The edition's date comes from git once (`edition_inputs`: the release tag's date, or a draft's commit date)
 and sets the document date and the PDF timestamps.
 
 ## Reader spacing rhythm
@@ -130,8 +139,9 @@ hand.
 
 [diagnostics/page_diagnostics.py](diagnostics/page_diagnostics.py) reports a built candidate's pages: one ledger row
 per chapter, the free body lines a page has left, the paragraph tails that would give up a line, and five layout
-rules, from one evaluation of the book. The rules are the module's own functions, which `test_layout.py` calls on its
-own build, so the report and the test apply one reading of each. `just --justfile publication/justfile diagnostics`
+rules, from one evaluation of the book. The rules are written once, in [layout_rules.py](diagnostics/layout_rules.py)
+beside the report, and `test_layout.py` calls the same functions on its own build, so the report and the test apply
+one reading of each. `just --justfile publication/justfile diagnostics`
 prints the ledger and the rules together; `ledger` prints the ledger alone, or, given a ledger saved from an earlier
 build, only what changed. Both refuse a PDF whose compile warned, since a layout that did not converge warns and
 its page numbers are those of an earlier pass. The ledger's `row N` is the ledger's row — the practice chapters, the
@@ -142,5 +152,6 @@ for `test`. How the repository builds and delivers the edition, and where each s
 **Terms**
 
 - **Supply** means what a build or check reads from outside the checkout: the tools Mise binds at the versions of
-  `config.toml`, the Typst packages, the faces and the PDF tools; the packages and faces are pinned by checksum,
-  the PDF tools are not, and [Source CI](#source-ci) says how a runner gets it.
+  `config.toml`, the Typst packages, the faces and the PDF tools; the packages and the fonts that `ci-supply`
+  places in its cache are pinned by checksum, while the PDF tools and a face installed through Homebrew are not,
+  and [Source CI](#source-ci) says how a runner gets it.

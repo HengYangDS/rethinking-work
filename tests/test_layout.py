@@ -20,18 +20,48 @@ def code_lines_not_whole(raws, text):
 
     A PDF viewer copies a visual line break as a newline, so such a line cannot be copied as
     printed. A line counts as whole when it appears on one line of its page, or of the next page,
-    where a block may continue.
+    where a block may continue; each printed line answers for one source line only, matched in
+    order, so an intact copy elsewhere on the page does not answer for a wrapped one.
     """
     pages = [[normalized(line) for line in page.splitlines()] for page in text.split("\f")]
-    found = []
+    used, found = set(), []
     for raw in raws:
         if not raw["block"] or not raw["lang"]:
             continue
+        page = raw["page"]
+        window = [
+            (number, index, printed)
+            for number in (page, page + 1)
+            if 1 <= number <= len(pages)
+            for index, printed in enumerate(pages[number - 1])
+        ]
+        cursor = (page, 0)
         for line in filter(str.strip, raw["text"].split("\n")):
-            near = pages[raw["page"] - 1 : raw["page"] + 1]
-            if not any(normalized(line) in printed for page in near for printed in page):
-                found.append((raw["page"], line))
+            want = normalized(line)
+            match = next(
+                (
+                    (number, index)
+                    for number, index, printed in window
+                    if (number, index) >= cursor and (number, index) not in used and want in printed
+                ),
+                None,
+            )
+            if match is None:
+                found.append((page, line))
+            else:
+                used.add(match)
+                cursor = (match[0], match[1] + 1)
     return found
+
+
+class CodeLinesWhole(unittest.TestCase):
+    def test_an_intact_copy_does_not_answer_for_a_wrapped_line(self):
+        raws = [
+            {"block": True, "lang": "sh", "page": 1, "text": "echo hello"},
+            {"block": True, "lang": "sh", "page": 1, "text": "echo hello"},
+        ]
+        text = "Head\necho\nhello\nother\necho hello\n1\f"
+        self.assertEqual(code_lines_not_whole(raws, text), [(1, "echo hello")])
 
 
 class EditionLayout(edition.Edition):
@@ -284,12 +314,9 @@ SPECIMEN_PREAMBLE = """#import "/publication/layout/packages.typ": neat-book
 """
 
 
-def specimen_pages(parts):
-    """Compile the parts of a specimen in the edition's layout and return the pages of its PDF.
-
-    Any message of the compiler fails the specimen: a warning says that the layout did not settle or
-    that the PDF hides something.
-    """
+def specimen_compilation(parts):
+    """Compile the parts of a specimen in the edition's layout: the finished compile and, when it
+    succeeded without a message, the pages of its PDF."""
     workspace = ROOT / "build/runtime/work"
     workspace.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="specimen-", dir=workspace) as scratch:
@@ -298,9 +325,21 @@ def specimen_pages(parts):
         command = ["typst", "compile", "--root", str(ROOT), str(source), str(pdf)]
         compiled = subprocess.run(command, cwd=ROOT, **QUIET, check=False)
         if compiled.returncode or compiled.stderr:
-            raise AssertionError(f"typst compile of the specimen:\n{compiled.stderr}")
+            return compiled, None
         layout = edition.read_pdf("pdftotext", "-bbox-layout", str(pdf), "-").stdout
-    return ET.fromstring(layout).findall(".//pdf:page", NS)
+    return compiled, ET.fromstring(layout).findall(".//pdf:page", NS)
+
+
+def specimen_pages(parts):
+    """Compile the parts of a specimen in the edition's layout and return the pages of its PDF.
+
+    Any message of the compiler fails the specimen: a warning says that the layout did not settle or
+    that the PDF hides something.
+    """
+    compiled, pages = specimen_compilation(parts)
+    if pages is None:
+        raise AssertionError(f"typst compile of the specimen:\n{compiled.stderr}")
+    return pages
 
 
 def specimen_steps(end):
@@ -413,14 +452,29 @@ class QuestionAnswerPairs(unittest.TestCase):
         and an answer whose label marks something that is not a question."""
         specimen_pages([QUESTION, ANSWER])
         unpaired = {
-            "a question without an answer": [QUESTION],
-            "an answer without a question": [ANSWER],
-            "two answers to one question": [QUESTION, ANSWER, ANSWER],
-            "an answer to a heading": ["== 标题 <q-a>", ANSWER],
+            "a question without an answer": (
+                [QUESTION],
+                "label `<q-a-answer>` does not exist in the document",
+            ),
+            "an answer without a question": (
+                [ANSWER],
+                "label `<q-a>` does not exist in the document",
+            ),
+            "two answers to one question": (
+                [QUESTION, ANSWER, ANSWER],
+                "label `<q-a-answer>` occurs multiple times in the document",
+            ),
+            "an answer to a heading": (
+                ["== 标题 <q-a>", ANSWER],
+                "answer: <q-a> does not mark a question",
+            ),
         }
-        for case, parts in unpaired.items():
-            with self.subTest(case), self.assertRaises(AssertionError):
-                specimen_pages(parts)
+        for case, (parts, message) in unpaired.items():
+            with self.subTest(case):
+                compiled, pages = specimen_compilation(parts)
+                self.assertNotEqual(compiled.returncode, 0, compiled.stderr)
+                self.assertIsNone(pages)
+                self.assertIn(message, compiled.stderr)
 
 
 QUOTE_LINES = (("甲“乙”丙", 5), ("甲：“乙”，丙", 6), ("甲“乙。”丙", 5.5), ("甲”；“乙", 4))

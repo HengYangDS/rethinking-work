@@ -53,20 +53,27 @@ pipeline files are rewritten with `ethos lane project`; [Contributing](../CONTRI
 when. An upgrade of a Typst package or a face changes its declaration and its checksum in `publication/supply/` in
 one change. `.config/mise/locks/` holds the npm tool's own per-version lock; it is supply, not a declaration.
 
-Everything that can change a page's bytes is pinned by checksum: the Typst packages the layout imports
-(`publication/supply/typst-packages.sha256`) and the faces the body, headings and code are set in
-(`publication/supply/*-faces.sha256`). The reason is narrow: another release of the same face, or a face fetched from
-another source, changes wrapping and the page count from identical source. A test holds the built PDF to the declared
-faces, and a test fails when the compile reads a package file that the manifest does not pin.
+The Typst packages the layout imports (`publication/supply/typst-packages.sha256`) and the faces the body and
+headings are set in (`publication/supply/*-faces.sha256`) are pinned by checksum; the code faces are the embedded
+fonts of the locked Typst. `ci-supply` verifies the packages and the faces it places in its cache against those
+manifests, while a face installed through Homebrew is not checked against them. The reason is narrow: another release
+of the same face, or a face fetched from another source, changes wrapping and the page count from identical source.
+A test holds the built PDF's embedded faces to the declared families by name, not by file hash, and another fails when
+the compile reads a package file that the manifest does not list.
 
 ## The edition's identity comes from Git
 
 `VERSION` owns the version number and nothing else does. `edition_inputs` in `publication/justfile` derives the
-edition's identity once, for every compile, test and archive: a checkout at the commit a signed tag `v<VERSION>` names,
-with no tracked file changed, is that version's release edition, dated by the tag; any other build is a draft, named
-and dated by its commit. No date is written by hand, and the cover, the PDF's file name and both reader notes of the
-edition archive therefore state what the tag states. The identity makes a build the release edition; it does not
-make it an accepted one.
+edition's identity once, for every compile, test and archive: a checkout at the commit of a tag `v<VERSION>` that
+carries a signature block, with no tracked file changed, is that version's release edition, dated by the tag; any
+other build is a draft, named and dated by its commit. The build reads that the signature block is present, not the
+signature itself; `tests/test_acceptance.py` holds a release tag to its signature and date. The PDF's file name comes
+from the book's title and `VERSION`, and the archive's from the project name and `VERSION`, so a draft of a tagged
+version carries the release's names; the cover and both reader notes of the edition archive state whether the build
+is the release or a draft. The one build outside this rule is the release reading's
+`just --justfile publication/justfile pdf "" <tag date>` (edition acceptance, step 2), which sets the release edition
+and the tag's date directly before the tag exists; `release-assets` refuses a PDF whose SHA-256 differs from the one
+the reading recorded. The identity makes a build the release edition; it does not make it an accepted one.
 
 ## A build is not an acceptance
 
@@ -77,7 +84,8 @@ accepted edition, and a published release.
   successful compile proves that the source compiles.
 - **The proof.** `.ethos/profile.toml` declares the gates the full proof runs, the tests among them. The publication
   peer runs the same proof and also builds the edition's artifacts on every push to `dev`, `main`, a `proposal/` branch
-  or a release tag, and on merge requests: GitHub on its hosted macOS runner. A push to a lane branch runs nothing. A
+  or a release tag, on pull requests that target `dev` or `main`, and on manual dispatch: GitHub on its hosted macOS
+  runner. A push to a lane branch runs nothing. A
   passing job is the proof, or the artifacts, at that commit on that platform, and it does not certify typography or
   approve an edition.
 - **Acceptance.** [Edition acceptance](publication-acceptance.md) states what a candidate must pass before delivery:

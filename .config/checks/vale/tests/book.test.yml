@@ -8,6 +8,40 @@
     后文仍然靠谱。
   want: |
     3:5:book.avoided-words:'靠谱' is not used in the book's prose (book-wide decision, 2026-11-21).
+- name: the note's forms without a space, as a trailing block, with nested brackets and across paragraphs are all skipped
+  format: typ
+  input: |
+    #note("原话",[靠不靠谱。])
+
+    后文仍然靠谱。
+  want: |
+    3:5:book.avoided-words:'靠谱' is not used in the book's prose (book-wide decision, 2026-11-21).
+- name: a note with a trailing content block is skipped
+  format: typ
+  input: |
+    #note("原话")[帮我看看靠不靠谱。]
+
+    后文仍然靠谱。
+  want: |
+    3:5:book.avoided-words:'靠谱' is not used in the book's prose (book-wide decision, 2026-11-21).
+- name: a note with nested brackets is skipped
+  format: typ
+  input: |
+    #note("原话", [他说#emph[靠谱]。])
+
+    后文仍然靠谱。
+  want: |
+    3:5:book.avoided-words:'靠谱' is not used in the book's prose (book-wide decision, 2026-11-21).
+- name: a note spanning paragraphs is skipped
+  format: typ
+  input: |
+    #note("原话", [第一段靠不靠谱。
+
+    第二段也靠谱。])
+
+    后文仍然靠谱。
+  want: |
+    5:5:book.avoided-words:'靠谱' is not used in the book's prose (book-wide decision, 2026-11-21).
 - name: a sample box of another title is read, across its paragraphs
   format: typ
   input: |
@@ -32,6 +66,20 @@
     #pack-code(```sh
     echo hi
     ``` )
+
+    这家数据源靠谱。
+
+    #pack-code(```sh
+    echo bye
+    ```)
+  want: |
+    5:6:book.avoided-words:'靠谱' is not used in the book's prose (book-wide decision, 2026-11-21).
+- name: a pack command block with a trailing comma is skipped and the prose between it and the next is read
+  format: typ
+  input: |
+    #pack-code(```sh
+    echo hi
+    ```,)
 
     这家数据源靠谱。
 

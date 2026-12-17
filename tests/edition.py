@@ -219,6 +219,15 @@ def build():
     workspace.mkdir(parents=True, exist_ok=True)
     scratch = tempfile.TemporaryDirectory(prefix="publication-tests-", dir=workspace)
     atexit.register(scratch.cleanup)
+    try:
+        return _build(scratch)
+    except BaseException:
+        scratch.cleanup()
+        raise
+
+
+def _build(scratch):
+    """The one compile and evaluation, in the scratch folder that `build` removes on failure."""
     pdf = Path(scratch.name) / "edition.pdf"
     deps = Path(scratch.name) / "inputs.json"
     # The compile and the evaluation are independent; they run side by side. A fact that fails to

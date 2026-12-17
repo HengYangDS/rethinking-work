@@ -7,7 +7,7 @@ message: "'%s' is written by hand; derive it with a part-reference call."
 level: error
 nonword: true
 tokens:
-  - "第[一二三四五六七八九十、至第]{1,12}部(?!分)"
+  - "第[一二三四五六七八九十、至第]+部(?!分)"
 tests:
   - name: written part references are found, single, listed and as a range
     input: 见第三部与第三、四部；第二至第五部各附一组。

@@ -12,8 +12,10 @@ set script-interpreter := ['/bin/bash', '-euo', 'pipefail']
 # is tagged elsewhere, a draft after it. No date is written by hand.
 edition_inputs := ```
     version=$(tr -d '[:space:]' < VERSION)
-    if [ "$(git tag --points-at HEAD --list "v$version")" = "v$version" ] && git diff --quiet HEAD; then
-        echo "--input edition=release --input date=$(git for-each-ref --format='%(taggerdate:short)' "refs/tags/v$version")"
+    # The tag's date is read only through its signature block: a lightweight or unsigned tag names no release.
+    tag_date=$(git for-each-ref --points-at=HEAD --format='%(if)%(contents:signature)%(then)%(taggerdate:short)%(end)' "refs/tags/v$version")
+    if [ -n "$tag_date" ] && git diff --quiet HEAD; then
+        echo "--input edition=release --input date=$tag_date"
     else
         changed=false; git diff --quiet HEAD || changed=true
         released=false; git rev-parse --quiet --verify "refs/tags/v$version" >/dev/null && released=true
@@ -28,7 +30,7 @@ python := "python" + python_line
 # The locked test environment on that line; it never builds a package or downloads a Python.
 uv_environment := "--locked --no-build --no-python-downloads --python " + python
 # The test runner, as the proof runs it; a task names the tests it runs.
-pytest_run := "uv run --offline " + uv_environment + " python -m pytest --config-file .config/checks/pytest/pytest.toml --rootdir ."
+pytest_run := "uv run --offline " + uv_environment + " python -m pytest --rootdir ."
 # The tests, as the proof runs them.
 pytest := pytest_run + " tests"
 # The PDF inspection supply, which Homebrew Bundle owns.
@@ -39,6 +41,8 @@ project := "rethinking-work"
 # The build's outputs, named once; the tests and the Forge jobs read the folders they lie in.
 pdf := "build/artifacts/pdf/" + project + ".pdf"
 compile_log := parent_directory(pdf) + "/compile.log"
+compile_inputs := parent_directory(pdf) + "/compile.inputs"
+compile_deps := parent_directory(pdf) + "/compile.deps"
 archive := "build/artifacts/edition/" + project + "-" + trim(read("VERSION")) + ".tgz"
 
 default:
@@ -63,10 +67,12 @@ pdf-tool +arguments: _pdf-tools-installed
 pdf-tools-check: (pdf-tool "pdfinfo" "-v") (pdf-tool "pdftotext" "-v")
 
 # Build only; this command grants no editorial approval or publication. `jobs` caps the threads Typst lays the book
-# out on, by default one per CPU. The compiler's messages are kept in the compile log beside the PDF, which the page
-# reports read; the log is touched last, so a PDF newer than it was built some other way. `release` names the day the
-# tag will carry (YYYY-MM-DD) and builds the release edition of this head before the tag exists, for the release
-# reading (docs/publication-acceptance.md, step 2); the tag's build gives the same bytes.
+# out on, by default one per CPU. Beside the PDF lie the compiler's messages (`compile.log`, touched last, so a PDF
+# newer than it was built some other way), the inputs it compiled with (`compile.inputs`) and the files it read
+# (`compile.deps`); the page reports and the archive read that record, not the checkout, so they describe the PDF's
+# edition and refuse a build whose sources changed. `release` names the day the tag will carry (YYYY-MM-DD) and
+# builds the release edition of this head before the tag exists, for the release reading
+# (docs/publication-acceptance.md, step 2); the tag's build gives the same bytes.
 [doc("Build the candidate PDF, on `jobs` threads if given, as the release of the given date if `release` is set.")]
 [script]
 pdf jobs="" release="":
@@ -74,13 +80,23 @@ pdf jobs="" release="":
         echo "release must be the tag's date as YYYY-MM-DD, not {{quote(release)}}" >&2
         exit 2
     fi
+    if [ -n {{quote(release)}} ]; then
+        input_args=(--input edition=release --input {{quote("date=" + release)}})
+    else
+        input_args=({{edition_inputs}})
+    fi
     mkdir -p "{{parent_directory(pdf)}}"
-    # A failed compile leaves no PDF behind, so no page report reads the previous one.
-    rm -f "{{pdf}}"
+    # A failed compile leaves no PDF or build record behind, so no page report reads the previous one.
+    rm -f "{{pdf}}" "{{compile_log}}" "{{compile_inputs}}" "{{compile_deps}}"
     status=0
-    typst compile {{ if jobs == "" { "" } else { "--jobs " + quote(jobs) } }} --root . {{ if release == "" { edition_inputs } else { "--input edition=release --input " + quote("date=" + release) } }} book/main.typ "{{pdf}}" 2> "{{compile_log}}" || status=$?
+    typst compile {{ if jobs == "" { "" } else { "--jobs " + quote(jobs) } }} --root . "${input_args[@]}" book/main.typ "{{pdf}}" --deps "{{compile_deps}}" 2> "{{compile_log}}" || status=$?
     cat "{{compile_log}}" >&2
     touch "{{compile_log}}"
+    if [ $status -eq 0 ]; then
+        printf '%s\n' "${input_args[*]}" > "{{compile_inputs}}"
+    else
+        rm -f "{{compile_inputs}}" "{{compile_deps}}"
+    fi
     exit $status
 
 build: pdf
@@ -97,19 +113,37 @@ render:
 # the printed chapter number.
 [doc("The candidate's page ledger and five early layout rules: a report for a person, not a substitute for `test`.")]
 diagnostics: pdf-tools-check _settled
-    {{python}} -I publication/diagnostics/page_diagnostics.py all "{{pdf}}" {{edition_inputs}}
+    {{python}} -I publication/diagnostics/page_diagnostics.py all "{{pdf}}" $(cat "{{compile_inputs}}")
 
 # An editor saves the ledger of one build as the baseline of the next.
 [doc("Print the candidate's chapter ledger, or only what changed against a baseline ledger.")]
 ledger baseline="": pdf-tools-check _settled
-    {{python}} -I publication/diagnostics/page_diagnostics.py ledger "{{pdf}}" {{edition_inputs}} {{ if baseline == "" { "" } else { "--baseline " + quote(baseline) } }}
+    {{python}} -I publication/diagnostics/page_diagnostics.py ledger "{{pdf}}" $(cat "{{compile_inputs}}") {{ if baseline == "" { "" } else { "--baseline " + quote(baseline) } }}
 
-# A page report reads a compile without warnings: a layout that did not converge warns, and its page numbers are
-# those of an earlier pass.
+# A page report reads a compile without warnings from the sources it was built from: a layout that did not converge
+# warns, and its page numbers are those of an earlier pass. The build record beside the PDF keeps the inputs the
+# compile used and the files it read; a source edited or removed since the build is refused by name.
+[script]
 _settled:
-    test -f "{{pdf}}" || { echo "No candidate PDF at {{pdf}}: run \`just --justfile publication/justfile pdf\` first." >&2; exit 1; }
-    test -f "{{compile_log}}" && ! test "{{pdf}}" -nt "{{compile_log}}" || { echo "{{pdf}} is newer than its compile log {{compile_log}}, or the log is missing: build it with the pdf task." >&2; exit 1; }
-    ! grep -q '^warning:' "{{compile_log}}" || { echo "The compile of {{pdf}} warned (see {{compile_log}}); a page report needs a compile without warnings." >&2; exit 3; }
+    pdf="{{pdf}}"
+    test -f "$pdf" || { echo "No candidate PDF at $pdf: run \`just --justfile publication/justfile pdf\` first." >&2; exit 1; }
+    test -f "{{compile_log}}" && ! test "$pdf" -nt "{{compile_log}}" || { echo "$pdf is newer than its compile log {{compile_log}}, or the log is missing: build it with the pdf task." >&2; exit 1; }
+    ! grep -q '^warning:' "{{compile_log}}" || { echo "The compile of $pdf warned (see {{compile_log}}); a page report needs a compile without warnings." >&2; exit 3; }
+    test -f "{{compile_inputs}}" && test -f "{{compile_deps}}" || { echo "The build record of $pdf is incomplete: build it with the pdf task." >&2; exit 1; }
+    {{python}} -I -c '
+    import json, sys
+    from pathlib import Path
+
+    pdf, record = Path(sys.argv[1]), Path(sys.argv[2])
+    inputs = json.loads(record.read_text(encoding="utf-8"))["inputs"]
+    stale = [
+        name
+        for name in inputs
+        if not Path(name).is_file() or Path(name).stat().st_mtime_ns > pdf.stat().st_mtime_ns
+    ]
+    if stale:
+        sys.exit(f"{pdf} was built from files that changed since: " + ", ".join(stale) + "; build it again with the pdf task.")
+    ' "$pdf" "{{compile_deps}}"
 
 # The tests, run as the proof runs them, without its reports.
 test: pdf-tools-check
@@ -130,21 +164,27 @@ exercises:
 # The archive's files lie in one folder, whose names and reader notes are filled from the edition's declared facts
 # (book/metadata.typ), its commit and the number of exercise checks. A gzipped tar, the format of the owner's other
 # repositories: entries sorted, dated to the edition, owned by no host user, without extended attributes, and names
-# beyond ASCII in pax headers as UTF-8, so a rebuild of one commit gives the same bytes.
+# beyond ASCII in pax headers as UTF-8, so a rebuild of one commit gives the same bytes. The PDF must be the settled
+# build record of this checkout, and its inputs are the record's: an archive never pairs a PDF with other sources.
 [doc("One edition archive: the PDF, the licence's text, the tracked teaching inputs and a checksum list.")]
 [script]
-edition-archive:
+edition-archive: _settled
     export TZ=UTC
     pdf="{{pdf}}"
-    test -f "$pdf" || { echo "No PDF at $pdf: build it first." >&2; exit 1; }
+    read -r -a input_args < "{{compile_inputs}}"
     # The edition's declared facts, read once as shell variables; a failed evaluation stops the task here.
-    facts=$(typst eval --root . {{edition_inputs}} 'import "/book/metadata.typ": *; (edition: book-edition, stamp: book-date.display("[year][month][day]") + "0000", title: book-title, author: book-author, file: book-pdf, pack: book-pack, note: book-note, sums: book-sums, companion: book-companion, tools: book-pack-tools, tests: book-checks, check: book-check)' --format json | {{python}} -c 'import json, shlex, sys; print("\n".join(f"{k}={shlex.quote(v)}" for k, v in json.load(sys.stdin).items()))')
+    facts=$(typst eval --root . "${input_args[@]}" 'import "/book/metadata.typ": *; (edition: book-edition, stamp: book-date.display("[year][month][day]") + "0000", title: book-title, author: book-author, file: book-pdf, pack: book-pack, note: book-note, sums: book-sums, companion: book-companion, tools: book-pack-tools, tests: book-checks, check: book-check)' --format json | {{python}} -c 'import json, shlex, sys; print("\n".join(f"{k}={shlex.quote(v)}" for k, v in json.load(sys.stdin).items()))')
     eval "$facts"
     commit=$(git rev-parse HEAD)
     checks=$(grep -c '^    def test_' "$tests")
-    work=build/runtime/work/edition-archive
-    rm -rf "$work"; mkdir -p "$work" "{{parent_directory(archive)}}"
-    trap 'rm -r "$work"' EXIT
+    # A tracked name containing a newline cannot travel through the line-sorted lists below.
+    while IFS= read -r -d '' name; do
+        case "$name" in *$'\n'*) echo "A tracked input name contains a newline: $name" >&2; exit 1 ;; esac
+    done < <(git ls-files --error-unmatch -z VERSION LICENSE exercises "$tests")
+    mkdir -p build/runtime/work "{{parent_directory(archive)}}"
+    work=$(mktemp -d build/runtime/work/edition-archive.XXXXXX)
+    staged=$(mktemp "{{parent_directory(archive)}}/edition.XXXXXX")
+    trap 'rm -rf "$work" "$staged"' EXIT
     folder="$work/$title"
     mkdir -p "$folder/$pack"
     # --error-unmatch: a declared input that Git does not track stops the task, instead of an archive without it.
@@ -164,21 +204,26 @@ edition-archive:
     find "$work" -type f -exec chmod 644 {} +
     find "$work" -type d -exec chmod 755 {} +
     find "$work" -exec touch -t "$stamp" {} +
-    archive="{{archive}}"
-    (cd "$work" && find "$title" | LC_ALL=C sort) | COPYFILE_DISABLE=1 tar --create --gzip --file "$archive" --directory "$work" --no-recursion --files-from - --uid 0 --gid 0 --uname '' --gname '' --no-xattrs --no-acls --no-fflags --no-mac-metadata --options gzip:!timestamp
+    (cd "$work" && find "$title" | LC_ALL=C sort) | COPYFILE_DISABLE=1 tar --create --gzip --file "$staged" --directory "$work" --no-recursion --files-from - --uid 0 --gid 0 --uname '' --gname '' --no-xattrs --no-acls --no-fflags --no-mac-metadata --options gzip:!timestamp
+    # The archive appears whole or not at all: the rename replaces any earlier build of it.
+    mv -f "$staged" "{{archive}}"
 
 # Step 5 of the release (docs/publication-acceptance.md): the edition archive and a SHA256SUMS file listing its SHA-256,
 # for a release edition only. The one line printed is the release's title: the book's declared title and its version.
 [doc("Build a release's two attachments into build/artifacts/release/ and print the release's title.")]
 [script]
-release-assets: _release-edition build _read-pdf edition-archive
+release-assets: _release-edition _clear-release-assets build _read-pdf edition-archive
     out=build/artifacts/release
-    rm -rf "$out"
-    mkdir -p "$out"
     cp "{{archive}}" "$out/"
     (cd "$out" && shasum --algorithm 256 "{{file_name(archive)}}" > SHA256SUMS)
     title=$(typst eval --root . {{edition_inputs}} 'import "/book/metadata.typ": book-title; book-title' --format json | {{python}} -c 'import json, sys; print(json.load(sys.stdin))')
     echo "$title {{trim(read("VERSION"))}}"
+
+# The attachments are written fresh: a rerun that fails at any later step leaves none of the previous ones.
+[script]
+_clear-release-assets:
+    rm -rf build/artifacts/release
+    mkdir -p build/artifacts/release
 
 # The PDF that ships is the one the release reading read: its SHA-256 is the [[release]] entry's (step 2). It runs
 # before the archive is built, so a mismatch leaves no attachment.
@@ -253,12 +298,12 @@ format-check:
 format:
     {{prettier}} --write .
 
-# The rules' own cases run first, then the rules over the book's sources, its figures' text included; a host's own
-# Vale configuration is not loaded.
+# The rules' own cases run first, then the rules over every governed path: the book's sources, its figures' text
+# included, the exercises' Chinese pages and the Chinese reader notes; a host's own Vale configuration is not loaded.
 [doc("The book's decided wording and decidable punctuation, by the book style in .config/checks/vale.")]
 prose-check:
     vale --no-global --config .config/checks/vale/vale.ini test .config/checks/vale --coverage
-    vale --no-global --config .config/checks/vale/vale.ini book/ diagrams/
+    vale --no-global --config .config/checks/vale/vale.ini book/ diagrams/ exercises/ publication/notes/
 
 check: format-check prose-check test
 

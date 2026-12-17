@@ -12,6 +12,9 @@
 #chapter[= 第一章 甲]
 第一章的第一行正文。
 第一章的第二行正文。
+#if seeded [
+  #par[甲甲#h(7pt)乙乙]
+]
 
 #pagebreak()
 #chapter[= 第二章 乙]

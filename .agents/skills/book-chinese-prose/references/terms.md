@@ -25,15 +25,17 @@ the reader go back and count, and a list says it more plainly.
 
 ## Evaluation (`book/parts/talent.typ`, after the department guidelines)
 
-| 名称               | 指什么                                                           | 不写成                   |
-| ------------------ | ---------------------------------------------------------------- | ------------------------ |
-| 评定等级           | 一个人在一个评定周期内、对照本职级要求的表现，S、A、B、C、D 五档 | 字母、档位（指人时）     |
-| 评定周期           | 两次评定之间的一段时间                                           | 一期（首次出现须先说明） |
-| 职级               | 专业序列上的位置，器、术、法、道四段八级                         | 级别、等级               |
-| 能力要求、职责范围 | 一个职级写明的能力与职责                                         | 显出的能力、可担的责任   |
-| 通过验收并投入使用 | 成果验收合格并实际使用                                           | 被验收并使用             |
-| 带教人             | 负责指导成员的人                                                 | 带教                     |
-| 改进计划           | 为达到某几项要求而书面约定的目标、支持和期限                     | 改进期（单独使用时）     |
+The chapter names only what it uses and leaves the rest to the department's guidelines, which are not tracked here
+(「各段的名称、职级和条件以工作规范为准，本书不另立一套」): grades and their letters, tier names, and capability
+and duty lists are the guidelines' names, not the book's. These names are used as the guidelines use them:
+
+| 名称               | 指什么                                       | 不写成                   |
+| ------------------ | -------------------------------------------- | ------------------------ |
+| 评定周期           | 两次评定之间的一段时间                       | 一期（首次出现须先说明） |
+| 职级               | 专业序列上的位置                             | 级别、等级               |
+| 通过验收并投入使用 | 成果验收合格并实际使用                       | 被验收并使用             |
+| 带教人             | 负责指导成员的人                             | 带教（指人时）           |
+| 改进计划           | 为达到某几项要求而书面约定的目标、支持和期限 | 改进期（单独使用时）     |
 
 ## Everyday working words
 
@@ -44,7 +46,13 @@ the reader go back and count, and a list says it more plainly.
 | 合入                     | 落地（指提交）   |
 | 完整验证                 | 证明（指 proof） |
 
+Where a sense-qualified row here and an unconditional Vale swap overlap on 落地, the sense decides: a commit is 合入,
+and the Vale style's 落地 → 交付 covers the rest.
+
 ## Words used across chapters
 
 A word the book uses in one sense across chapters, such as 最可能错在哪里 or 询问人, is changed everywhere or nowhere: the
 editor decides for the whole book, because changing one place would split the term.
+
+「弄明白」 and 「做出来」 are the book's names for the two steps of its argument: a person understands why, and a result
+is produced. In that sense they stay; outside it the text uses 理解、查明 and 做完、做到.

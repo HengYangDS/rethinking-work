@@ -13,12 +13,12 @@ ticket.
     page_diagnostics.py all PDF
         the ledger and the five rules in one invocation
 
-The five rules are written once, as the functions below that tests/test_layout.py also calls on
-its own build, with the document facts (FACTS) and the declarations (DECLARED) named here, which
-tests/edition.py evaluates with its own. `check` applies them to a PDF already built: it compiles
-no PDF, though its evaluation of the book's facts lays the book out once, so the manuscript and the
-inputs must be those the PDF was built from. It is not a substitute for the test, which holds more
-rules than these five.
+The five rules are written once, in `layout_rules.py` beside this module, which tests/test_layout.py
+also calls on its own build; the page read is in `pdf_pages.py`. The document facts (FACTS) and the
+declarations (DECLARED) are named here, and tests/edition.py evaluates them with its own. `check`
+applies the rules to a PDF already built: it compiles no PDF, though its evaluation of the book's
+facts lays the book out once, so the manuscript and the inputs must be those the PDF was built
+from. It is not a substitute for the test, which holds more rules than these five.
 
 `row N` is the ledger's row: the practice chapters, the closing and the appendices count. It is
 not the printed chapter number.
@@ -40,12 +40,37 @@ import re
 import subprocess
 import sys
 import xml.etree.ElementTree as ET
-from itertools import pairwise
 from pathlib import Path
 
-NS = {"pdf": "http://www.w3.org/1999/xhtml"}
-# The Han characters the rules count as ideographs: the CJK Unified Ideographs block.
-IDEOGRAPHS = "\u4e00-\u9fff"
+# The module runs under `python -I`, which leaves the script's directory and the repository root
+# off `sys.path`; the root is added so the sibling modules import by the package path the tests
+# use.
+if __package__ in (None, ""):
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+
+from publication.diagnostics.layout_rules import (
+    alone,
+    least_lines,
+    opened,
+    short_pages,
+    split_blocks,
+    split_code,
+)
+from publication.diagnostics.layout_rules import body_top as body_top
+from publication.diagnostics.layout_rules import opening_blocks as opening_blocks
+from publication.diagnostics.pdf_pages import IDEOGRAPHS as IDEOGRAPHS
+from publication.diagnostics.pdf_pages import (
+    NS,
+    body_lines,
+    body_range,
+    feet_of,
+    foot,
+    lowest,
+    page_lines,
+)
+from publication.diagnostics.pdf_pages import bbox_lines as bbox_lines
+from publication.diagnostics.pdf_pages import normalized as normalized
+
 # Where an element is set: its page, and its place on that page in pt from the top-left corner.
 PLACE = (
     "(page:it.location().page(), x:it.location().position().x.pt(),"
@@ -184,10 +209,8 @@ class Book:
 
     def text_lines(self, number):
         """One page's text lines as `pdftotext -layout` prints them: head and number dropped."""
-        lines = [line for line in self.text()[number - 1].splitlines() if line.strip()]
-        if lines and lines[-1].strip().isdigit():
-            lines = lines[:-1]
-        return lines[1:] if lines else lines
+        lines = self.text()[number - 1].splitlines()
+        return [lines[index] for index in body_range(lines)]
 
     def feet(self):
         """The lowest body line's bottom on each page with one, computed once: one invocation
@@ -195,265 +218,6 @@ class Book:
         if self._feet is None:
             self._feet = feet_of(self.pages())
         return self._feet
-
-
-# --- one page of the PDF, as `pdftotext -bbox-layout` gives it
-
-
-def bbox_lines(page):
-    """One page's lines, top to bottom, as (text, left, top, bottom)."""
-    return sorted(
-        (
-            (
-                "".join(word.text or "" for word in line.findall("pdf:word", NS)),
-                float(line.get("xMin")),
-                float(line.get("yMin")),
-                float(line.get("yMax")),
-            )
-            for line in page.findall(".//pdf:line", NS)
-        ),
-        key=lambda item: item[2],
-    )
-
-
-def page_lines(pages):
-    """Every line of the pages as (page, text, left, top), the first page numbered 1."""
-    return [
-        (number, text, left, top)
-        for number, page in enumerate(pages, 1)
-        for text, left, top, _ in bbox_lines(page)
-    ]
-
-
-def body_lines(page):
-    """One page's body as (text, top, bottom): lines after the running head, number dropped."""
-    lines = [line for line in bbox_lines(page) if line[0].strip()]
-    if lines and lines[-1][0].strip().isdigit():
-        lines = lines[:-1]
-    return [(text, top, bottom) for text, _, top, bottom in lines[1:]]
-
-
-def feet_of(pages):
-    """The bottom of the lowest body line on each page that has one, by page number."""
-    return {
-        number: max(bottom for _, _, bottom in body)
-        for number, page in enumerate(pages, 1)
-        if (body := body_lines(page))
-    }
-
-
-def foot(feet, page):
-    """One page's lowest body line from feet_of's map, refusing a page that has none by name: a
-    figure measured from it would be meaningless, and the retired scripts answered 0 or a
-    traceback."""
-    if page not in feet:
-        raise SystemExit(f"page_diagnostics: page {page} has no body line, so it has no foot")
-    return feet[page]
-
-
-def lowest(feet):
-    """The lowest body line on any page, which is the body's bottom edge."""
-    if not feet:
-        raise SystemExit("page_diagnostics: no page has a body line")
-    return max(feet.values())
-
-
-def normalized(line):
-    return re.sub(r"\s+", " ", line).strip()
-
-
-# --- the five rules: each returns what breaks it, and nothing when the edition holds it
-
-
-def alone(lines, declared):
-    """Lines that hold one Han character alone, with any closing marks, set directly under a line
-    that starts at the same left edge: a paragraph, table cell or sample box wrapped to leave it
-    there. A cell that holds one character has no such line above it. A line that begins with an
-    opening mark hangs that mark's blank half, at most half an em, past the edge. `lines` as
-    page_lines."""
-    bound = declared["line bound"]
-    single = re.compile(f"[{IDEOGRAPHS}][{re.escape(declared['closing marks'])}]*")
-    opening = tuple(declared["opening marks"])
-
-    def same_edge(text, x, left):
-        hang = declared["body size"] / 2 if text.startswith(opening) else 0
-        return left - hang - 1 < x < left + 1
-
-    return sorted(
-        (page, text)
-        for page, text, left, top in lines
-        if single.fullmatch(text)
-        and any(
-            other == page and same_edge(above, x, left) and 0 < top - y <= bound
-            for other, above, x, y in lines
-        )
-    )
-
-
-def opened(pages, declared):
-    """Justified lines that open the space between two Chinese characters of the body text past the
-    declared bound, past which a line reads as letter-spaced. Each ideograph is one em wide, so a
-    run of them gives the opening by its width, and two words that meet at ideographs give it by
-    their gap. Body text is told by its size; code keeps its spaces."""
-    size = declared["body size"]
-    ideographs = re.compile(f"[{IDEOGRAPHS}]+")
-    # The class is the book's punctuation, quotation marks included, as the printed line gives it.
-    setting_marks = re.compile(f"[{IDEOGRAPHS}\u3000-\u303f\uff00-\uffef\u201c\u201d\u2018\u2019]+")
-    found = []
-    for number, page in enumerate(pages, 1):
-        for line in page.findall(".//pdf:line", NS):
-            words = [
-                (float(word.get("xMin")), float(word.get("xMax")), word.text or "")
-                if abs(float(word.get("yMax")) - float(word.get("yMin")) - size) < 0.1
-                else (0, 0, "")
-                for word in line.findall("pdf:word", NS)
-            ]
-            # A word of ideographs and Chinese punctuation is set one em per character, or less
-            # where punctuation is compressed, so its width bounds the opening from below. A word
-            # is measured once it holds more than one ideograph, in one run or in several.
-            gaps = [
-                (end - start - size) / (len(text) - 1) - size
-                for start, end, text in words
-                if setting_marks.fullmatch(text)
-                and sum(len(run) for run in ideographs.findall(text)) > 1
-            ]
-            gaps += [
-                following - before
-                for (_, before, text), (following, _, other) in pairwise(words)
-                if ideographs.match(other) and ideographs.match(text[-1:])
-            ]
-            if gaps and max(gaps) > declared["open most"] * size:
-                found.append((number, "".join(word[-1] for word in words)[:24]))
-    return found
-
-
-def least_lines(declared):
-    """The least part a split block keeps on each page, in printed lines."""
-    return round(declared["split least"] / declared["line bound"] + 0.5)
-
-
-def split_code(raws, text, declared):
-    """Code blocks split across two pages: those with fewer printed lines than the least part on
-    either page, as (page, lines above, lines below), and those parted inside a command, as (page,
-    the command's line on the first page). `text` is the PDF's text, one string per page. A
-    block's lines are found in order where the printed line starts them, since an output line may
-    wrap: from its first line, looked for after the last line of the block before it on that
-    page, to the end of its first page's body, and from the top of the next body to its last line.
-    A page's body is its non-empty lines after the running head, with a final all-digit page
-    number dropped."""
-    least = least_lines(declared)
-    pages = [[normalized(line) for line in page.splitlines()] for page in text]
-    bodies = []
-    for page in pages:
-        lines = [index for index, line in enumerate(page) if line]
-        bodies.append(lines[1:-1] if lines and page[lines[-1]].strip().isdigit() else lines[1:])
-
-    def starts(want, printed):
-        return want.startswith(printed)
-
-    def seek(body, first, want, lines):
-        return next((i for i in body if i >= first and starts(want, lines[i])), None)
-
-    thin, parted = [], []
-    seen = {}
-    for raw in raws:
-        if not raw["block"]:
-            continue
-        wanted = [normalized(line) for line in raw["text"].split("\n") if line.strip()]
-        page = raw["page"]
-        start = pages[page - 1]
-        first = seek(bodies[page - 1], seen.get(page - 1, 0), wanted[0], start)
-        if first is None:
-            continue
-        # The block is whole on its first page when its lines follow in order among its body
-        # lines. A line is not looked for from a fixed place below the first: a heredoc's first
-        # line names its closing word too, and the printed page sets blank lines between the
-        # code's lines. A block starts after the last line of the block before it on its page,
-        # so an earlier block opening alike is not its anchor.
-        at, left = first, wanted[1:]
-        for number, want in enumerate(left):
-            found = seek(bodies[page - 1], at + 1, want, start)
-            if found is None:
-                left = left[number:]
-                break
-            at = found
-        seen[page - 1] = at + 1
-        if not left:
-            continue
-        # A split block goes on among the next page's body lines, where the lines left follow in
-        # order; the last of them is the block's last line.
-        if page == len(pages):
-            continue
-        after = pages[page]
-        last = None
-        for want in left:
-            last = seek(bodies[page], 0 if last is None else last + 1, want, after)
-            if last is None:
-                break
-        if last is None:
-            continue
-        # A last line that wraps continues on the lines below it, set further in.
-        kept = text[page].splitlines()
-        while (
-            last + 1 < len(kept)
-            and kept[last + 1].startswith("  ")
-            and not kept[last + 1].strip().isdigit()
-        ):
-            last += 1
-        seen[page] = last + 1
-        above = len([index for index in bodies[page - 1] if index >= first])
-        below = len([index for index in bodies[page] if index <= last])
-        if min(above, below) < least:
-            thin.append((page, above, below))
-        # A block parts inside a command: the last line on its first page ends in a continuation
-        # (\), which leaves the rest of that command on the next page.
-        at, foot = first, ""
-        for command in filter(str.strip, raw["text"].split("\n")):
-            found = seek(bodies[page - 1], at, normalized(command), start)
-            if found is None:
-                break
-            at, foot = found + 1, command
-        if foot.rstrip().endswith("\\"):
-            parted.append((page, foot.strip()))
-    return thin, parted
-
-
-def body_top(facts):
-    """The body's top edge: the highest place a heading, figure, table or block is set."""
-    return min(item["y"] for item in facts["breaks"])
-
-
-def opening_blocks(facts):
-    """The pages that a table, sample box, card or introducing paragraph opens."""
-    top = body_top(facts)
-    return {block["page"] for block in facts["blocks"] if block["y"] - top < 1}
-
-
-def short_pages(facts, feet, declared):
-    """Pages left short before a page that a block opens, by more than the layout declares for a
-    block that moved whole, as {page: pt left}. A short table, sample box or card moves to the next
-    page whole, and a tall one continues there; a paragraph that introduces a block moves with it.
-    The rule holds no number of its own. A chapter never opens with such a block."""
-    bottom = lowest(feet)
-    return {
-        number - 1: bottom - feet[number - 1]
-        for number in sorted(opening_blocks(facts))
-        if number - 1 in feet and bottom - feet[number - 1] > declared["whole allowance"]
-    }
-
-
-def split_blocks(facts, feet, declared):
-    """Marked blocks that continue on the next page with a part below the declared least, as (page,
-    pt): from the start mark to the lowest body line of its page, and from the top of the next page
-    to the end mark."""
-    top = body_top(facts)
-    return sorted(
-        (start["page"], round(part))
-        for start, end in zip(facts["block starts"], facts["block ends"], strict=True)
-        if start["page"] != end["page"]
-        for part in (foot(feet, start["page"]) - start["y"], end["y"] - top)
-        if part < declared["split least"]
-    )
 
 
 def ledger_rows(book):
@@ -479,10 +243,11 @@ def ledger_rows(book):
 
 def read_rows(path):
     """A ledger file's rows, every one checked to be a ledger row and a bad one refused by name: a
-    row read wrongly would be reported as a change in pages."""
+    row read wrongly would be reported as a change in pages. Only a blank line and the total-pages
+    header stand outside the rows; every other line must be one."""
     rows = []
     for number, line in enumerate(Path(path).read_text(encoding="utf-8").splitlines(), 1):
-        if not (line and line[0].isdigit()):
+        if not line.strip() or re.fullmatch(r"total pages \d+", line.strip()):
             continue
         cells = line.split("\t")
         if len(cells) != 6 or not all(cells[at].isdigit() for at in (0, 2, 3, 4, 5)):
@@ -522,9 +287,20 @@ def report_slack(book, ledger, each, wanted):
     A chapter is numbered by the ledger row's own number, not by its place in the file: a
     baseline holds only the rows whose pages changed, and counting those would renumber every
     chapter after a missing one."""
-    book.page_total()
+    total = book.page_total()
     step = book.declarations()["body line"]
     rows = [(int(cells[0]), int(cells[2]), int(cells[3])) for cells in read_rows(ledger)]
+    for chapter, first, last in rows:
+        if not 1 <= first <= last <= total:
+            raise SystemExit(
+                f"page_diagnostics: {ledger} row {chapter} pages {first}-{last}"
+                f" are not within 1-{total}"
+            )
+    unknown = sorted(wanted - {chapter for chapter, _, _ in rows})
+    if unknown:
+        raise SystemExit(
+            f"page_diagnostics: {ledger} has no chapter {', '.join(map(str, unknown))}"
+        )
     feet = book.feet()
     floor = lowest(feet)
     for chapter, first, last in rows:
@@ -604,52 +380,61 @@ def typst_input(text):
     return (name, value)
 
 
-def main(argv=None):
-    # A global option may stand before or after the command: the same declaration serves both, with
-    # no default, and the defaults are filled after parsing, so a value given before the command
-    # survives the subcommand's own parse.
-    shared = argparse.ArgumentParser(add_help=False)
-    shared.add_argument(
+def global_options(target, input_dest):
+    """The options every command takes, so one may stand before or after its command."""
+    target.add_argument(
         "--root",
         default=argparse.SUPPRESS,
         help="the repository root (default: this module's repository)",
     )
-    shared.add_argument(
+    target.add_argument(
         "--main",
         default=argparse.SUPPRESS,
         help="the manuscript the book is built from (book/main.typ)",
     )
-    shared.add_argument(
+    target.add_argument(
         "--style",
         default=argparse.SUPPRESS,
         help="the module declaring the layout (publication/layout/style.typ)",
     )
-    shared.add_argument(
+    target.add_argument(
         "--input",
+        dest=input_dest,
         action="append",
         type=typst_input,
         default=argparse.SUPPRESS,
         metavar="NAME=VALUE",
         help="a Typst input, as the build received it",
     )
+
+
+def main(argv=None):
+    # A global option may stand before or after the command: the same declarations serve both, with
+    # no default, and the defaults are filled after parsing, so a value given before the command
+    # survives the subcommand's own parse. The inputs of the two sides are kept under two names and
+    # joined afterwards, so the command's parse does not replace the inputs given before it.
+    before = argparse.ArgumentParser(add_help=False)
+    global_options(before, "input")
+    after = argparse.ArgumentParser(add_help=False)
+    global_options(after, "input_after")
     parser = argparse.ArgumentParser(
         prog="page_diagnostics.py",
         description="The pages of a built edition: chapter pages, free lines, tails, layout rules.",
         formatter_class=argparse.RawDescriptionHelpFormatter,
-        parents=[shared],
+        parents=[before],
     )
     commands = parser.add_subparsers(dest="command", required=True)
 
     ledger = commands.add_parser(
         "ledger",
-        parents=[shared],
+        parents=[after],
         help="one row per chapter, or only what a baseline's pages changed",
     )
     ledger.add_argument("pdf")
     ledger.add_argument("--baseline", default=None)
 
     slack = commands.add_parser(
-        "slack", parents=[shared], help="free body lines on a chapter's last page"
+        "slack", parents=[after], help="free body lines on a chapter's last page"
     )
     slack.add_argument("pdf")
     slack.add_argument("ledger")
@@ -658,7 +443,7 @@ def main(argv=None):
 
     tails = commands.add_parser(
         "tails",
-        parents=[shared],
+        parents=[after],
         help="a page range's free lines and short paragraph tails",
     )
     tails.add_argument("pdf")
@@ -666,11 +451,11 @@ def main(argv=None):
     tails.add_argument("last", type=int)
     tails.add_argument("most", nargs="?", type=int, default=14)
 
-    check = commands.add_parser("check", parents=[shared], help="five layout rules, one line each")
+    check = commands.add_parser("check", parents=[after], help="five layout rules, one line each")
     check.add_argument("pdf")
 
     everything = commands.add_parser(
-        "all", parents=[shared], help="the ledger and the five rules in one invocation"
+        "all", parents=[after], help="the ledger and the five rules in one invocation"
     )
     everything.add_argument("pdf")
 
@@ -683,6 +468,7 @@ def main(argv=None):
     ):
         if not hasattr(options, name):
             setattr(options, name, value)
+    options.input = [*options.input, *getattr(options, "input_after", [])]
     named = [options.pdf, getattr(options, "baseline", None), getattr(options, "ledger", None)]
     for path in filter(None, named):
         if not Path(path).is_file():

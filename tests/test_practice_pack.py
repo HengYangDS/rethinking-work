@@ -2,6 +2,7 @@
 
 import functools
 import hashlib
+import json
 import os
 import re
 import shlex
@@ -12,6 +13,7 @@ import tarfile
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from edition import QUIET, ROOT, evaluate
 
@@ -40,10 +42,11 @@ def run(arguments, cwd, **options):
 
 
 def reader_environment():
-    """Return this environment without the test environment's own programs.
+    """Return this environment without the test environment's own programs or Python paths.
 
     Under the proof the tests run inside the locked test environment, whose interpreter would
-    otherwise answer the reader's command and could import the test packages. A reader has neither.
+    otherwise answer the reader's command and could import the test packages. A reader's Python
+    reads no PYTHONPATH, no PYTHONHOME and no user site-packages.
     """
     environment = dict(os.environ)
     if sys.prefix != sys.base_prefix:
@@ -54,7 +57,19 @@ def reader_environment():
             if os.path.realpath(entry) != own
         )
         environment.pop("VIRTUAL_ENV", None)
+    for name in ("PYTHONPATH", "PYTHONHOME"):
+        environment.pop(name, None)
+    environment["PYTHONNOUSERSITE"] = "1"
     return environment
+
+
+class ReaderEnvironment(unittest.TestCase):
+    def test_the_reader_environment_reads_no_inherited_python_path(self):
+        with mock.patch.dict(os.environ, {"PYTHONPATH": "/inherited", "PYTHONHOME": "/inherited"}):
+            environment = reader_environment()
+        self.assertNotIn("PYTHONPATH", environment)
+        self.assertNotIn("PYTHONHOME", environment)
+        self.assertEqual(environment.get("PYTHONNOUSERSITE"), "1")
 
 
 class EditionArchive(unittest.TestCase):
@@ -113,6 +128,12 @@ class EditionArchive(unittest.TestCase):
             pdf = named["pdf"]
             pdf.parent.mkdir(parents=True)
             pdf.write_bytes(b"%PDF-1.7 stand-in for the built edition\n")
+            # The build record the pdf task leaves beside the PDF; the archive reads it.
+            (pdf.parent / "compile.log").write_text("")
+            (pdf.parent / "compile.inputs").write_text(inputs.stdout + "\n")
+            (pdf.parent / "compile.deps").write_text(
+                json.dumps({"inputs": ["book/metadata.typ", "VERSION"], "outputs": [pdf.name]})
+            )
             # An earlier release's archive, built here and never attached: this build leaves it.
             earlier = named["archive"].parent / "rethinking-work-0.0.0.tgz"
             earlier.parent.mkdir(parents=True, exist_ok=True)
@@ -195,15 +216,53 @@ class EditionArchive(unittest.TestCase):
             self.assertIn(f"Ran {count} tests", result.stderr)
             self.assertIn("OK", result.stderr)
             self.assertIn(f"Ran {count} tests", note)
-            self.assertFalse((root / "build/runtime/work/edition-archive").exists())
+            self.assertEqual(
+                list((root / "build/runtime/work").glob("edition-archive.*")),
+                [],
+                "a staging folder was left behind",
+            )
 
-            # Tagged v<VERSION>, the same commit is that version's edition, dated by its tag.
+            # Only a signed tag names a release edition: an unsigned annotated tag and a
+            # lightweight tag both leave the build a draft.
             tagged = {**identity, "GIT_COMMITTER_DATE": "2026-01-02T08:00:00+08:00"}
+            for options in (["--annotate", "--no-sign"], []):
+                run(
+                    ["git", "tag", *options, "-m", "edition", f"v{version}"],
+                    root,
+                    check=True,
+                    env=tagged,
+                )
+                probed = run(
+                    ["just", *JUSTFILE, "--evaluate", "edition_inputs"], root, check=True
+                ).stdout
+                self.assertNotIn("edition=release", probed, options)
+                run(["git", "tag", "--delete", f"v{version}"], root, check=True, env=identity)
+            key = root / "signing-key"
+            subprocess.run(
+                ["ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-f", str(key)], check=True, **QUIET
+            )
             run(
-                ["git", "tag", "--annotate", "--no-sign", "-m", "edition", f"v{version}"],
+                [
+                    "git",
+                    "-c",
+                    "gpg.format=ssh",
+                    "-c",
+                    f"user.signingkey={key}.pub",
+                    "tag",
+                    "--sign",
+                    "-m",
+                    "edition",
+                    f"v{version}",
+                ],
                 root,
                 check=True,
                 env=tagged,
+            )
+            # The tag's build records the release's inputs; the archive reads its facts from
+            # that record.
+            (pdf.parent / "compile.inputs").write_text(
+                run(["just", *JUSTFILE, "--evaluate", "edition_inputs"], root, check=True).stdout
+                + "\n"
             )
             released = run(["just", *JUSTFILE, "edition-archive"], root)
             self.assertEqual(released.returncode, 0, released.stderr)
@@ -224,6 +283,56 @@ class EditionArchive(unittest.TestCase):
                 record.write_text(f'[[release]]\nversion = "{version}"\npdf = "{recorded}"\n')
                 checked = run(["just", *JUSTFILE, "_read-pdf"], root)
                 self.assertEqual(checked.returncode, code, checked.stderr)
+
+            # A source removed after the build leaves the PDF unsettled: no archive from it.
+            shared = root / "book/metadata.typ"
+            kept = shared.stat()
+            try:
+                os.utime(shared, None)
+                stale = run(["just", *JUSTFILE, "edition-archive"], root)
+                self.assertNotEqual(stale.returncode, 0, stale.stdout)
+                self.assertIn("book/metadata.typ", stale.stderr)
+                shared.unlink()
+                missing = run(["just", *JUSTFILE, "edition-archive"], root)
+                self.assertNotEqual(missing.returncode, 0, missing.stdout)
+                self.assertIn("book/metadata.typ", missing.stderr)
+            finally:
+                shared.write_bytes((ROOT / "book/metadata.typ").read_bytes())
+                os.utime(shared, (kept.st_atime, kept.st_mtime))
+            deps = pdf.parent / "compile.deps"
+            deps.unlink()
+            incomplete = run(["just", *JUSTFILE, "edition-archive"], root)
+            self.assertNotEqual(incomplete.returncode, 0, incomplete.stdout)
+            self.assertIn("build record", incomplete.stderr)
+            deps.write_text(
+                json.dumps({"inputs": ["book/metadata.typ", "VERSION"], "outputs": [pdf.name]})
+            )
+
+            # A tracked input whose name contains a newline is refused before staging.
+            odd = root / "exercises/odd\nname.txt"
+            odd.parent.mkdir(parents=True, exist_ok=True)
+            odd.write_text("odd name\n")
+            run(["git", "add", "--", str(odd.relative_to(root))], root, check=True, env=identity)
+            refused = run(["just", *JUSTFILE, "edition-archive"], root)
+            self.assertNotEqual(refused.returncode, 0, refused.stdout)
+            self.assertIn("newline", refused.stderr)
+            run(
+                ["git", "rm", "--cached", "--quiet", "--", str(odd.relative_to(root))],
+                root,
+                check=True,
+                env=identity,
+            )
+            odd.unlink()
+
+            # A failed release-assets rerun leaves none of the previous release's attachments.
+            attached = root / "build/artifacts/release"
+            attached.mkdir(parents=True, exist_ok=True)
+            (attached / "rethinking-work-0.0.0.tgz").write_bytes(b"an earlier release's archive\n")
+            (attached / "SHA256SUMS").write_text("stale\n")
+            record.write_text(f'[[release]]\nversion = "{version}"\npdf = "{"0" * 64}"\n')
+            rerun = run(["just", *JUSTFILE, "release-assets"], root)
+            self.assertNotEqual(rerun.returncode, 0, rerun.stdout)
+            self.assertEqual(list(attached.iterdir()), [])
 
 
 if __name__ == "__main__":

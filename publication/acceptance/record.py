@@ -25,23 +25,39 @@ import subprocess
 import sys
 import tomllib
 from pathlib import Path
+from typing import Any, NoReturn
 
 RECORD = Path("publication/acceptance/reviews.toml")
 REVIEWS = {"commands", "reading"}
-ENTRY = re.compile(r"(?m)^(?=\[\[)")
+ENTRY = re.compile(r"(?m)^[ \t]*(?=\[\[)")
 
 
-def refuse(reason):
+def refuse(reason: str) -> NoReturn:
     print(f"record.py: refused: {reason}", file=sys.stderr)
     sys.exit(2)
+
+
+def loaded(text: str, what: str) -> dict[str, Any]:
+    """TOML read from text; a document that does not parse is refused, not a traceback."""
+    try:
+        return tomllib.loads(text)
+    except tomllib.TOMLDecodeError as bad:
+        refuse(f"{what} is not valid TOML: {bad}")
 
 
 def tables(text, kinds):
     """The tables a fields file holds, refused unless they are arrays of the given kinds only."""
     if "#" in text:
         refuse("the fields file holds a comment; the record keeps fields only")
-    data = tomllib.loads(text)
-    if not data or not set(data) <= kinds or not all(isinstance(v, list) for v in data.values()):
+    data = loaded(text, "the fields file")
+    if (
+        not data
+        or not set(data) <= kinds
+        or not all(
+            isinstance(rows, list) and rows and all(isinstance(row, dict) for row in rows)
+            for rows in data.values()
+        )
+    ):
         refuse(f"the fields file must hold only [[{']] or [['.join(sorted(kinds))}]] tables")
     return data
 
@@ -51,14 +67,22 @@ def entries(text):
     header, *blocks = ENTRY.split(text)
     found = []
     for block in blocks:
-        ((kind, rows),) = tomllib.loads(block).items()
+        data = loaded(block, "the record")
+        if len(data) != 1:
+            refuse("a record entry must hold one table")
+        ((kind, rows),) = data.items()
+        if not (isinstance(rows, list) and len(rows) == 1 and isinstance(rows[0], dict)):
+            refuse("a record entry must hold one [[table]]")
         found.append((block.strip("\n"), kind, rows[0]))
     return header, found
 
 
 def write(record, header, blocks):
+    """Write the record by a file beside it renamed over it: a failed write leaves the old one."""
     head = header.rstrip("\n") + "\n\n" if header.strip() else ""
-    record.write_text(head + "\n\n".join(blocks) + "\n", encoding="utf-8")
+    temporary = record.with_name(record.name + ".tmp")
+    temporary.write_text(head + "\n\n".join(blocks) + "\n", encoding="utf-8")
+    temporary.replace(record)
 
 
 def review(root, fields):

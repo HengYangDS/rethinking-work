@@ -17,7 +17,21 @@ RELATIVE = re.compile(r"#link\(<([a-z-]+)>\)\[(上一章|下一章)\]")
 RELATIVE_PART = re.compile(r'#partrel\("(?:上一部|下一部)", "[^"]+"\)')
 
 
+def expected_neighbour(order, index, word):
+    """The chapter a relative word names from the chapter at `index`, or None past either end."""
+    if word == "上一章":
+        return order[index - 1] if index > 0 else None
+    return order[index + 1] if index + 1 < len(order) else None
+
+
 class RelativeReferences(unittest.TestCase):
+    def test_a_relative_reference_past_either_end_has_no_neighbour(self):
+        order = ["first", "second"]
+        self.assertEqual(expected_neighbour(order, 0, "上一章"), None)
+        self.assertEqual(expected_neighbour(order, 1, "下一章"), None)
+        self.assertEqual(expected_neighbour(order, 0, "下一章"), "second")
+        self.assertEqual(expected_neighbour(order, 1, "上一章"), "first")
+
     def test_previous_and_next_chapter_point_at_their_neighbours(self):
         manuscript = (ROOT / "book/manuscript.typ").read_text(encoding="utf-8")
         # The front matter's include, then each part's declared files, in reading order.
@@ -36,7 +50,7 @@ class RelativeReferences(unittest.TestCase):
                 target, word = match.groups()
                 own = [label for start, label in openings if start < match.start()][-1]
                 index = order.index(own)
-                expected = order[index - 1] if word == "上一章" else order[index + 1]
+                expected = expected_neighbour(order, index, word)
                 seen += 1
                 if target != expected:
                     wrong.append((path.name, word, target, expected))

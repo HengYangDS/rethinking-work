@@ -13,9 +13,12 @@ See docs/publication-acceptance.md.
 
 import re
 import subprocess
+import tempfile
 import tomllib
 import unittest
-from datetime import datetime
+from datetime import UTC, datetime
+from itertools import pairwise
+from pathlib import Path
 
 from edition import QUIET, ROOT
 
@@ -39,30 +42,97 @@ FIELDS = {
     "release": {"version", "pdf"} | REVIEW,
 }
 COMMIT = r"[0-9a-f]{7,40}"
+HEX40 = r"[0-9a-f]{40}"
+HEX64 = r"[0-9a-f]{64}"
+# Each kind's string fields in their shapes: a release always records the PDF's SHA-256, while a
+# commands review of printed text alone may hold "none".
 SHAPES = {
-    "book": r"[0-9a-f]{40}",
-    "exercises": r"[0-9a-f]{40}",
-    # A review read before the notes were reviewed with the trees records none.
-    "notes": r"[0-9a-f]{40}|none",
-    "python": r"\d+\.\d+",
-    "subject": COMMIT,
-    "against": COMMIT,
-    "prose_against": COMMIT,
-    "blocks_against": r"v\d+\.\d+\.\d+",
-    "pdf": r"[0-9a-f]{64}|none",
-    "version": r"\d+\.\d+\.\d+",
-    "verdict": r"no finding|settled",
+    "commands": {
+        "book": HEX40,
+        "exercises": HEX40,
+        # A review read before the notes were reviewed with the trees records none.
+        "notes": f"{HEX40}|none",
+        "python": r"\d+\.\d+",
+        "subject": COMMIT,
+        "blocks_against": r"v\d+\.\d+\.\d+",
+        "prose_against": COMMIT,
+        "pdf": f"{HEX64}|none",
+        "verdict": r"no finding|settled",
+    },
+    "reading": {
+        "book": HEX40,
+        "subject": COMMIT,
+        "against": COMMIT,
+        "verdict": r"no finding|settled",
+    },
+    "release": {
+        "version": r"\d+\.\d+\.\d+",
+        "pdf": HEX64,
+        "verdict": r"no finding|settled",
+    },
 }
 
 
-def git(*args, check=True):
-    """A git command run at the repository root."""
+def git(*args, root=ROOT, check=True):
+    """A git command run at a repository root."""
     return subprocess.run(
         ["git", *args],
-        cwd=ROOT,
+        cwd=root,
         check=check,
         **QUIET,
     )
+
+
+def blob_at(commit, path, root=ROOT):
+    """The blob of one tracked path at a commit, or None when the commit is not in this clone."""
+    found = git("rev-parse", f"{commit}:{path}", root=root, check=False)
+    return found.stdout.strip() or None
+
+
+def check_file():
+    """The exercise check file the reader note counts its tests from, as book/metadata.typ
+    declares it."""
+    declared = git("show", "HEAD:book/metadata.typ").stdout
+    match = re.search(r'(?m)^#let book-checks = "([^"]+)"', declared)
+    if match is None:
+        raise AssertionError("book/metadata.typ declares no book-checks file")
+    return match.group(1)
+
+
+def shape_problems(kind, entry):
+    """The string fields of an entry that hold a value outside the shape its kind declares."""
+    return [
+        field
+        for field, shape in SHAPES[kind].items()
+        if field in entry
+        and not (isinstance(entry[field], str) and re.fullmatch(shape, entry[field]))
+    ]
+
+
+def comments_in_entries(text):
+    """The line numbers of `#` inside the record's entries; the header above the first entry may
+    hold comments."""
+    lines = text.splitlines()
+    first = next(
+        (index for index, line in enumerate(lines) if line.lstrip().startswith("[[")), len(lines)
+    )
+    return [number for number, line in enumerate(lines[first:], first + 1) if "#" in line]
+
+
+def out_of_order(times):
+    """The adjacent pairs of review times that do not come strictly after one another."""
+    return [(before, after) for before, after in pairwise(times) if after <= before]
+
+
+def main_ref(root=ROOT):
+    """The ref naming the publication peer's `main`: the local branch when the clone has one, else
+    the remote-tracking branch the checkout fetched."""
+    refs = git(
+        "for-each-ref", "--format=%(refname)", "refs/heads/main", "refs/remotes/*/main", root=root
+    ).stdout.split()
+    if not refs:
+        raise AssertionError("no ref names main in this clone; fetch main")
+    return "refs/heads/main" if "refs/heads/main" in refs else refs[0]
 
 
 def head_tree(directory):
@@ -78,17 +148,19 @@ def head_python_line():
     return tomllib.loads(declared)["tools"]["python"]
 
 
-def release_tags():
-    """Every tag named like a release, newest first: its tag date (None for a tag that carries
-    none) and whether it carries a signature. The CI's checkout fetches every tag
-    (`fetch-depth: 0`)."""
+def version_tags(root=ROOT, merged=None):
+    """Every tag named like a version, newest first: its tag date (None for a tag that carries
+    none) and whether it carries a signature. `merged` keeps only tags on that ref. The CI's
+    checkout fetches every tag (`fetch-depth: 0`)."""
     signed = "%(if)%(contents:signature)%(then)signed%(else)unsigned%(end)"
     tags = git(
         "for-each-ref",
+        *([f"--merged={merged}"] if merged else []),
         "--sort=-version:refname",
         "--sort=-taggerdate",
         f"--format=%(taggerdate:unix) %(refname:lstrip=2) {signed}",
         "refs/tags/v[0-9]*",
+        root=root,
     ).stdout.split("\n")
     found = []
     for line in filter(None, tags):
@@ -98,19 +170,33 @@ def release_tags():
     return found
 
 
-def releases():
-    """The tags that are releases: the ones that carry a signature and a tag date."""
-    return [(made, name) for made, name, state in release_tags() if made and state == "signed"]
+def releases(root=ROOT):
+    """The tags that are releases: the signed, dated version tags on `main`, the one branch a
+    version is released from; a signed tag on a lane is not a release (edition-delivery)."""
+    return [
+        (made, name)
+        for made, name, state in version_tags(root, merged=main_ref(root))
+        if made and state == "signed"
+    ]
 
 
-def unreadable_releases():
+def unreadable_releases(root=ROOT):
     """Release-named tags no check can read as a release. Skipping one would let a head pass
     against an older release's baseline, so the check that reads the baseline names it."""
     return [
         f"{name} ({'no signature' if state != 'signed' else 'no tag date'})"
-        for made, name, state in release_tags()
+        for made, name, state in version_tags(root)
         if not made or state != "signed"
     ]
+
+
+def covers(review, read, checks):
+    """Whether a commands review covers the head: its recorded trees, notes and Python line are
+    the head's, and the declared exercise check file, whose test count the reader note prints, is
+    the same at the reviewed commit as at the head."""
+    return all(review.get(name) == value for name, value in read.items()) and (
+        blob_at(review["subject"], check_file()) == checks
+    )
 
 
 def last_release(read, tags):
@@ -131,10 +217,9 @@ class RecordedReviews(unittest.TestCase):
             "notes": head_tree("publication/notes"),
             "python": head_python_line(),
         }
+        cls.checks = blob_at("HEAD", check_file())
         cls.covering = [
-            review
-            for review in cls.record["commands"]
-            if all(review.get(name) == value for name, value in cls.read.items())
+            review for review in cls.record["commands"] if covers(review, cls.read, cls.checks)
         ]
 
     def test_the_record_holds_only_its_kinds(self):
@@ -143,13 +228,75 @@ class RecordedReviews(unittest.TestCase):
 
     def test_an_entry_holds_exactly_its_fields_in_their_shapes(self):
         for kind, fields in FIELDS.items():
+            self.assertEqual(set(SHAPES[kind]), fields - {"read", "settled", "declined"})
             for entry in self.record.get(kind, []):
                 with self.subTest(kind=kind, entry=entry.get("subject", entry.get("version"))):
                     self.assertEqual(set(entry), fields)
-                    for field, shape in SHAPES.items():
-                        if field in entry:
-                            self.assertIsInstance(entry[field], str, field)
-                            self.assertRegex(entry[field], rf"\A(?:{shape})\Z", field)
+                    self.assertEqual(shape_problems(kind, entry), [])
+
+    def test_a_release_entry_records_the_pdf_digest(self):
+        release = {
+            "version": "1.2.3",
+            "pdf": "none",
+            "read": datetime(2026, 1, 1, tzinfo=UTC),
+            "verdict": "no finding",
+            "settled": 0,
+            "declined": 0,
+        }
+        self.assertEqual(shape_problems("release", release), ["pdf"])
+        commands = {
+            "book": "0" * 40,
+            "exercises": "0" * 40,
+            "notes": "none",
+            "python": "3.14",
+            "subject": "aaaaaaa",
+            "blocks_against": "v1.0.0",
+            "prose_against": "aaaaaaa",
+            "pdf": "none",
+            "read": release["read"],
+            "verdict": "no finding",
+            "settled": 0,
+            "declined": 0,
+        }
+        self.assertEqual(shape_problems("commands", commands), [])
+
+    def test_the_record_holds_no_comment_inside_an_entry(self):
+        text = RECORD.read_text(encoding="utf-8")
+        self.assertEqual(comments_in_entries(text), [])
+        self.assertIn("declined = 0", text)
+        edited = text.replace("declined = 0", "declined = 0 # see /local/reviewer/findings.txt", 1)
+        self.assertEqual(len(comments_in_entries(edited)), 1)
+
+    def test_a_review_tied_at_the_latest_instant_is_held_with_its_tie(self):
+        first = {"read": datetime(2026, 1, 1, tzinfo=UTC), "blocks_against": "v1.0.1"}
+        tie = {"read": first["read"], "blocks_against": "v1.0.0"}
+        self.assertEqual(out_of_order([first["read"], tie["read"]]), [(first["read"], tie["read"])])
+        latest = max(review["read"] for review in [first, tie])
+        self.assertEqual(len([review for review in [first, tie] if review["read"] == latest]), 2)
+
+    def test_a_review_of_another_exercise_check_file_does_not_cover(self):
+        review = {**self.read, "subject": "HEAD"}
+        self.assertTrue(covers(review, self.read, self.checks))
+        older = {**self.read, "subject": "29ffabd4b410ecd51c3b7554f3fda817e154f966"}
+        self.assertFalse(covers(older, self.read, self.checks))
+
+    def test_a_signed_version_tag_outside_main_is_not_a_release(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            person = ["-c", "user.name=t", "-c", "user.email=t@example.invalid"]
+            git("init", "-q", "-b", "main", root=root)
+            git(*person, "commit", "-q", "--allow-empty", "-m", "main", root=root)
+            git("checkout", "-q", "-b", "lane", root=root)
+            git(*person, "commit", "-q", "--allow-empty", "-m", "lane", root=root)
+            key = root / "key"
+            subprocess.run(
+                ["ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-f", str(key)], check=True, **QUIET
+            )
+            signed = ["-c", "gpg.format=ssh", "-c", f"user.signingkey={key}.pub"]
+            git(*person, *signed, "tag", "-s", "-m", "lane", "v1.2.3", root=root)
+            git(*person, *signed, "tag", "-s", "-m", "main", "v1.2.2", "main", root=root)
+            self.assertEqual([name for _, name in releases(root)], ["v1.2.2"])
+            self.assertEqual(unreadable_releases(root), [])
 
     def test_a_verdict_agrees_with_its_points(self):
         # "no finding" counts no point; "settled" counts each point settled, or declined with its
@@ -177,23 +324,26 @@ class RecordedReviews(unittest.TestCase):
 
     def test_commands_reviews_are_recorded_in_the_order_they_were_read(self):
         # A record copied whole from an older one carries the older time and its baseline; the
-        # order of reading shows it.
+        # order of reading shows it, and two reviews read at one instant hide the second behind
+        # the first.
         times = [review["read"] for review in self.record["commands"]]
-        self.assertEqual(times, sorted(times))
+        self.assertEqual(out_of_order(times), [])
 
     def test_the_latest_commands_review_of_the_head_names_the_last_release(self):
         # "Run every changed command, old against new": the old commands are the last release's.
         # A baseline copied from an older record names an older tag and fails here. When later
-        # reviews cover the same trees, only the one read last is held.
+        # reviews cover the same trees, every review read at the latest instant is held.
         if not self.covering:
             self.skipTest("no commands review covers the head; the test above fails")
-        review = max(self.covering, key=lambda item: item["read"])
+        latest = max(review["read"] for review in self.covering)
+        tied = [review for review in self.covering if review["read"] == latest]
         tags = releases()
         names = [name for _, name in tags]
-        self.assertIn(
-            review["blocks_against"], names, "not a release in this clone; fetch the tags"
-        )
-        self.assertEqual(review["blocks_against"], last_release(review["read"], tags))
+        for review in tied:
+            self.assertIn(
+                review["blocks_against"], names, "not a release in this clone; fetch the tags"
+            )
+            self.assertEqual(review["blocks_against"], last_release(review["read"], tags))
 
     def test_every_release_tag_carries_a_signature_and_a_date(self):
         # A lightness or unsigned tag named like a release is invisible to `releases()`, so a head

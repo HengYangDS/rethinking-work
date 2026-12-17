@@ -10,11 +10,11 @@ Write what a person does, learns, contributes and where they go next. The standa
 machine that processes them. Words that treat a person as an item handled (「给他一个字母」「定为 D」「人员筛选」「名额」
 「档位」「更换」「替换」 for a person) stay only inside a definition that needs them; around it, speak of the person.
 
-| 原文                                            | 方向                                                      |
-| ----------------------------------------------- | --------------------------------------------------------- |
-| 每一个字母，都要有查得到原件的记录。            | 每一个评定结论，都要有查得到原件的记录。                  |
-| 一个人的评定等级，用 S、A、B、C、D 五个字母表示 | 评定等级分 S、A、B、C、D 五档，说的是一个人这一周期的表现 |
-| 做事的一方可以更换                              | 同事之间写接替、接手；只说智能体时仍写更换                |
+| 原文                                            | 方向                                                                         |
+| ----------------------------------------------- | ---------------------------------------------------------------------------- |
+| 每一个字母，都要有查得到原件的记录。            | 每一个评定结论，都要有查得到原件的记录。                                     |
+| 一个人的评定等级，用 S、A、B、C、D 五个字母表示 | 说清这一周期里他的工作在多大范围上可以依靠；档的名称与条件照部门的工作规范写 |
+| 做事的一方可以更换                              | 同事之间写接替、接手；只说智能体时仍写更换                                   |
 
 ## 2. Purpose before mechanism
 
@@ -28,17 +28,17 @@ Where a person falls short, the book says what the department provides (a clear 
 before what it requires. Recognition is named plainly: 认可、奖励、机会、信任、晋升. Name 奖惩 where it is meant; do not
 dress a penalty as care, and do not turn care into a penalty clause.
 
-| 原文                                                                                           | 方向                                                                                                                   |
-| ---------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| C 之后，职级不变。下一期……期末同一项仍然不足，本人与有权决定的人约定改进期。D 之后，立即约定。 | 先说部门做什么：哪几项还要别人补上关键判断，就为这几项定目标、配带教人、期中当面谈一次；仍未补上，再书面约定改进计划。 |
-| 同一条底线一期内越过两次，定为 D                                                               | 先说为什么：这几条底线是同事之间能够相互依靠的前提；再说规则。                                                         |
+| 原文                                                       | 方向                                                                                                                           |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| 下一期……期末同一项仍然不足，本人与有权决定的人约定改进期。 | 先说部门做什么：还差的判断，为这几项定目标、配辅导、期中当面谈一次；仍未补上，再书面约定改进计划；职级与档照部门的工作规范写。 |
+| 同一条底线一期内越过两次，定为 D                           | 先说为什么：这几条底线是同事之间能够相互依靠的前提；再说规则。                                                                 |
 
 ## 4. Proportion: a book, not a rulebook
 
 The department guidelines hold the procedure. The book gives the principle, the main rule, one worked case, and
-where the rest is written. Edge cases that only an evaluator on the day needs (which period a late result counts in,
-when a count restarts, how ties between three evaluators are compared) are said once and briefly, or left to the
-guidelines with a pointer.
+where the rest is written. Edge cases that only an evaluator on the day needs (the counting rules, tie-breaks and
+the rest of the procedure) are left to the guidelines with a pointer; the book names grades, tiers and their
+conditions only as the guidelines state them.
 
 ## 5. Custom and common sense
 

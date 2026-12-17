@@ -10,8 +10,8 @@ relations: {}
 **When to use:** A candidate is to be judged, qualified, delivered or released, and you need what it must pass,
 who reads it and how a release is made.
 
-**Applies to:** the reviewers and the lane's editor who qualify an edition, narrower than
-[Contributing](../CONTRIBUTING.md)'s every contributor.
+**Applies to:** every contributor; the duties of the reviewers, the lane's editor and the owner are named in each
+rule where they bind, as [Contributing](../CONTRIBUTING.md#how-to-read-a-rule) states.
 
 The route: the observable requirements belong to the [OpenSpec specifications](../openspec/specs/), one per
 capability — qualifying an edition is in `editorial-acceptance` and releasing it in `edition-delivery`. The states
@@ -31,8 +31,9 @@ against 44 items and two model families checked each other without converging:
 
 - The owner reads the result and accepts it or not. A model's verdict, from one model or several, is not an
   acceptance and does not drive revision; the book is not edited round after round toward a model's count.
-- What can be checked mechanically is checked by the repository's gates on every commit: pages, references, numbers,
-  printed commands, first person, declared internal names. A check that is missing is added there.
+- What can be checked mechanically is checked by the repository's gates in the proof and on the peer: pages,
+  references, numbers, printed commands. A check that is missing is added there. First-person narration and declared
+  internal names have no gate and stay with the reader.
 - Judgement work is done once per stage, in order (structure and argument, wording, copyediting, proof), and a
   finished stage is not measured again. A model may list candidate problems for a stage; the owner or the editor
   settles each.
@@ -116,7 +117,7 @@ meaning. Fix those findings, then have a different reader read the changed
 passages and verify them against the records. A whole-book impression or a
 fact check does not stand in for this reading.
 
-The readers work from the repository skill `book-chinese-prose` (`.agents/skills/`), whose reading brief names five lenses: translated or wrong Chinese, coldness toward people, behaviour unlike people, unclear sentences, and word choice and composition. A passage
+The readers work from the repository skill `book-chinese-prose` (`.agents/skills/`), whose reading brief names six lenses: translated or wrong Chinese, coldness toward people, behaviour unlike people, unclear sentences, word choice and composition, and machine-made wording. A passage
 about colleagues is read for whether the person is its subject, its purpose comes before its mechanism, and its support
 before its requirement.
 
@@ -263,12 +264,13 @@ each time, and landing a proved lane on `dev` does not.
 
 1. In the lane, set `VERSION`, give the version a section in `CHANGELOG.md` dated the day the tag is to be made, as
    the cover prints the tag's date (a release that slips to a later day redates it), write `CITATION.cff` with the
-   `citation` task, record the reviews of the final `book/` and `exercises/` trees and reader notes in
-   `publication/acceptance/reviews.toml`, complete the release Change's tasks and archive it.
+   `citation` task, and record the reviews of the final `book/` and `exercises/` trees and reader notes in
+   `publication/acceptance/reviews.toml`.
 2. Read the release PDF built at that head, `just --justfile publication/justfile pdf "" <tag date>`: the cover and
    its edition line, the colophon and the printed blocks; record the reading as the `[[release]]` entry in place of
    the previous release's, and remove the reviews read before the reviews of this release's trees; the
-   `record-release` task does both.
+   `record-release` task does both. Then complete the release Change's tasks and archive it; the archive waits for
+   that record because `record-release` rewrites a tracked file.
 3. Prove the head with the full proof, land it on `dev`, and publish `dev` and then `main` to the peer, one receipt
    each.
 4. Tag it with `ethos land --release`, a signed `v<VERSION>` on that head. A clean checkout of the tag builds the

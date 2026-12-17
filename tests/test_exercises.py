@@ -97,7 +97,7 @@ class CompanionExercises(unittest.TestCase):
             "unittest",
             "-v",
             "test_export.py",
-            env=os.environ | {"EXPORT_MODULE": "export_bug"},
+            env=os.environ | {"EXPORT_MODULE": "export_bug", "PYTHON_COLORS": "0"},
         )
         self.assertEqual(result.returncode, 1, result.stderr)
         self.assertIn(
@@ -117,11 +117,28 @@ class CompanionExercises(unittest.TestCase):
             "unittest",
             "-v",
             "test_export.py",
-            env=os.environ | {"EXPORT_MODULE": "export_fixed"},
+            env=os.environ | {"EXPORT_MODULE": "export_fixed", "PYTHON_COLORS": "0"},
         )
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("Ran 2 tests", result.stderr)
         self.assertTrue(result.stderr.rstrip().endswith("OK"), result.stderr)
+
+    def test_the_export_checks_pass_under_a_forced_colour_environment(self):
+        for method in (
+            "test_original_export_fails_only_the_nonmissing_return_contract",
+            "test_fixed_export_passes_both_contracts",
+        ):
+            with self.subTest(method=method):
+                result = run(
+                    EXERCISES.parent,
+                    sys.executable,
+                    "-B",
+                    "-m",
+                    "unittest",
+                    f"tests.test_exercises.CompanionExercises.{method}",
+                    env=os.environ | {"FORCE_COLOR": "1"},
+                )
+                self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_structural_search_finds_the_selected_expression(self):
         result = run(
@@ -325,7 +342,7 @@ class CompanionExercises(unittest.TestCase):
                 )
 
     def test_agent_instructions_match_the_pack(self):
-        text = (EXERCISES / "AGENTS.md").read_text()
+        text = (EXERCISES / "AGENTS.md").read_text(encoding="utf-8")
         for name in (
             "cases",
             "templates",
@@ -335,6 +352,20 @@ class CompanionExercises(unittest.TestCase):
             with self.subTest(name=name):
                 self.assertIn(name, text)
                 self.assertTrue(any(EXERCISES.glob(name)))
+
+    def test_the_instructions_are_read_in_utf8_under_a_non_utf8_locale(self):
+        locale = {"LC_ALL": "C", "LANG": "C", "PYTHONCOERCECLOCALE": "0", "PYTHONUTF8": "0"}
+        result = run(
+            EXERCISES.parent,
+            sys.executable,
+            "-B",
+            "-m",
+            "unittest",
+            "tests.test_exercises.CompanionExercises.test_agent_instructions_match_the_pack",
+            env=os.environ | locale,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertTrue(result.stderr.rstrip().endswith("OK"), result.stderr)
 
     def test_every_question_has_its_reference_view(self):
         def headings(path):

@@ -1,7 +1,7 @@
 """The page diagnostics on a small built fixture.
 
 The fixture is one three-chapter manuscript built twice (`tests/fixtures/diagnostics`): clean, and
-with a violation of each rule the report checks that a fixture can hold. Each case runs the
+with a violation of each rule the report checks. Each case runs the
 module as a contributor runs it — on a built PDF, with its own root, manuscript and layout — and
 reads the lines it prints. The fixture is set in the supply's body face alone, found through
 `TYPST_FONT_PATHS` with system fonts ignored, so its layout does not depend on the host.
@@ -16,11 +16,8 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
-from xml.etree import ElementTree
 
 from edition import ROOT
-
-from publication.diagnostics import page_diagnostics
 
 FIXTURE = ROOT / "tests/fixtures/diagnostics"
 MODULE = ROOT / "publication/diagnostics/page_diagnostics.py"
@@ -157,6 +154,7 @@ class PageDiagnostics(unittest.TestCase):
     def test_each_rule_names_its_page(self):
         output = report("check", self.seeded, seeded=True)
         self.assertIn("alone: [(2, '中。')]", output)
+        self.assertIn("opened: [(1, '甲甲乙乙')]", output)
         self.assertRegex(output, r"(?m)^thin: \[\(4, ")
         self.assertRegex(output, r"(?m)^split blocks: \[\(6, ")
         self.assertRegex(output, r"(?m)^short pages \(free lines\): \{8: ")
@@ -198,6 +196,25 @@ class PageDiagnostics(unittest.TestCase):
             self.assertNotEqual(status, 0)
             self.assertIn(f"page_diagnostics: {broken} line 1 is not a ledger row", stderr)
 
+    def test_a_row_whose_number_is_not_a_digit_is_refused_by_name(self):
+        unnumbered = Path(self.folder.name) / "unnumbered.tsv"
+        unnumbered.write_text("x\t第一章 甲\t1\t1\t1\t3\n", encoding="utf-8")
+        status, stderr = fails("slack", self.clean, unnumbered)
+        self.assertNotEqual(status, 0)
+        self.assertIn(f"page_diagnostics: {unnumbered} line 1 is not a ledger row", stderr)
+
+    def test_a_slack_ledger_outside_the_pdf_is_refused_by_name(self):
+        beyond = Path(self.folder.name) / "beyond.tsv"
+        beyond.write_text("3\t第三章 丙\t3\t5\t3\t2\n", encoding="utf-8")
+        status, stderr = fails("slack", self.clean, beyond)
+        self.assertNotEqual(status, 0)
+        self.assertIn(f"page_diagnostics: {beyond} row 3 pages 3-5 are not within 1-4", stderr)
+
+    def test_an_unknown_chapter_in_slack_is_refused(self):
+        status, stderr = fails("slack", self.clean, self.ledger, "9")
+        self.assertNotEqual(status, 0)
+        self.assertIn(f"page_diagnostics: {self.ledger} has no chapter 9", stderr)
+
     def test_a_baseline_whose_row_names_another_chapter_is_refused(self):
         moved = Path(self.folder.name) / "moved.tsv"
         moved.write_text("1\t第一章 甲\t1\t1\t1\t3\n2\t第三章 丙\t2\t2\t1\t2\n", encoding="utf-8")
@@ -235,6 +252,30 @@ class PageDiagnostics(unittest.TestCase):
         ).stdout
         self.assertEqual(before, report("ledger", self.clean))
 
+    def test_inputs_given_on_both_sides_of_the_command_are_both_passed(self):
+        mixed = subprocess.run(
+            [
+                sys.executable,
+                "-I",
+                str(MODULE),
+                "--input",
+                "seeded=true",
+                "check",
+                str(self.seeded),
+                "--input",
+                "edition=proof",
+                "--root",
+                str(FIXTURE),
+                "--main",
+                "book.typ",
+                "--style",
+                "layout/style.typ",
+            ],
+            check=True,
+            **QUIET,
+        ).stdout
+        self.assertEqual(mixed, report("check", self.seeded, seeded=True))
+
     def test_one_invocation_reads_the_page_boxes_once(self):
         folder = Path(self.folder.name) / "boxes"
         folder.mkdir()
@@ -266,238 +307,3 @@ class PageDiagnostics(unittest.TestCase):
         )
         output = report("check", self.seeded, root=root, seeded=True)
         self.assertIn("split blocks: [] least 0 pt", output)
-
-
-class SharedRules(unittest.TestCase):
-    """The shared rules refuse by name a page they cannot measure, as the report did before them."""
-
-    FACTS = {
-        "breaks": [{"page": 1, "y": 20.0}],
-        "blocks": [{"page": 2, "y": 20.0}],
-        "block starts": [{"page": 1, "y": 120.0}],
-        "block ends": [{"page": 2, "y": 60.0}],
-    }
-    DECLARED = {"split least": 45.0, "whole allowance": 32.0}
-
-    def test_a_split_block_from_a_page_without_a_body_line_is_refused(self):
-        with self.assertRaisesRegex(SystemExit, "page 1 has no body line"):
-            page_diagnostics.split_blocks(self.FACTS, {2: 180.0}, self.DECLARED)
-
-    def test_a_character_alone_under_a_hanging_opening_mark_is_found(self):
-        # A cell wrapped to （共 / 读）: the line above starts with an opening mark, which hangs its
-        # blank half past the cell's edge, as page 180 of the 1.0.1 edition set it.
-        declared = {
-            "line bound": 20.0,
-            "body size": 9.5,
-            "closing marks": "，。）",
-            "opening marks": "（“",
-        }
-        lines = [(1, "（共", 147.38, 100.0), (1, "读）", 152.13, 114.0)]
-        self.assertEqual(page_diagnostics.alone(lines, declared), [(1, "读）")])
-        # A line above that starts with a character at that place is another column, not the cell.
-        lines = [(1, "共同", 147.38, 100.0), (1, "读）", 152.13, 114.0)]
-        self.assertEqual(page_diagnostics.alone(lines, declared), [])
-
-    def test_a_word_of_ideographs_alone_is_measured(self):
-        # A word set between two inline commands holds ideographs alone, as 一行写明 on page 114 of
-        # the 8f501c3 build did; set 1.06 em a character, it opens past a bound of 0.05 em.
-        declared = {"body size": 10.0, "open most": 0.05}
-
-        def page(word, width):
-            return ElementTree.fromstring(
-                '<page xmlns="http://www.w3.org/1999/xhtml"><line><word xMin="0" '
-                f'xMax="{width}" yMin="0" yMax="10">{word}</word></line></page>'
-            )
-
-        self.assertEqual(
-            page_diagnostics.opened([page("一行写明", 41.8)], declared), [(1, "一行写明")]
-        )
-        self.assertEqual(page_diagnostics.opened([page("一行写明", 40.0)], declared), [])
-        # A word holding marks is measured by its ideographs, one run of them included.
-        self.assertEqual(
-            page_diagnostics.opened([page("，第三次有了产出", 84.2)], declared),
-            [(1, "，第三次有了产出")],
-        )
-        # Two ideographs are measured too: their count alone gives the denominator.
-        self.assertEqual(page_diagnostics.opened([page("共同", 21.2)], declared), [(1, "共同")])
-        self.assertEqual(page_diagnostics.opened([page("共同", 20.4)], declared), [])
-        # One ideograph with marks is not measured; ideographs in two runs are.
-        self.assertEqual(page_diagnostics.opened([page("，一。", 60.0)], declared), [])
-        self.assertEqual(page_diagnostics.opened([page("甲、乙", 32.0)], declared), [(1, "甲、乙")])
-
-    def test_a_heredoc_split_with_its_last_line_alone_is_found(self):
-        # A heredoc names its closing word on its first line too; split seven lines and one, the
-        # one is still found on the next page, and a whole one is not reported. The printed page
-        # sets a blank line between the code's lines.
-        def page(number, *lines):
-            return "\n".join(["Head", *(part for line in lines for part in (line, "")), "", number])
-
-        lines = ["cat > a.sh <<'EOF'", *(f"line {number}" for number in range(2, 8)), "EOF"]
-        raws = [{"block": True, "page": 1, "text": "\n".join(lines)}]
-        declared = {"split least": 45.0, "line bound": 20.0}
-        split = [page("1", *lines[:7]), page("2", "EOF")]
-        whole = [page("1", *lines), page("2", "after")]
-        self.assertEqual(page_diagnostics.split_code(raws, split, declared), ([(1, 7, 1)], []))
-        self.assertEqual(page_diagnostics.split_code(raws, whole, declared), ([], []))
-
-    def test_a_split_block_whose_last_line_shares_its_start_with_another_is_found(self):
-        # The seventh line and the last agree in their first 24 characters; the last is still
-        # looked for only after the lines before it, in a split block and in a whole one.
-        def page(number, *lines):
-            return "\n".join(["Head", *(part for line in lines for part in (line, "")), "", number])
-
-        shared = 'result = frame.groupby("weekday")'
-        steps = [f"step {number}" for number in range(2, 7)]
-        lines = ["#!/bin/sh", *steps, shared, shared + ".mean()"]
-        raws = [{"block": True, "page": 1, "text": "\n".join(lines)}]
-        declared = {"split least": 45.0, "line bound": 20.0}
-        split = [page("1", *lines[:7]), page("2", lines[7])]
-        whole = [page("1", *lines), page("2", "after")]
-        # Two lines on the next page share their first 24 characters; the later one is the last.
-        deep = [page("1", *lines[:6]), page("2", *lines[6:])]
-        self.assertEqual(page_diagnostics.split_code(raws, split, declared), ([(1, 7, 1)], []))
-        self.assertEqual(page_diagnostics.split_code(raws, whole, declared), ([], []))
-        self.assertEqual(page_diagnostics.split_code(raws, deep, declared), ([(1, 6, 2)], []))
-
-    def test_a_split_heredoc_is_counted_through_its_continuation_page(self):
-        # The next page begins with a line holding the closing word; the block's own last line is
-        # found in order among the lines after it, so the 4/4 split is not called thin.
-        def page(number, *lines):
-            return "\n".join(["Head", *(part for line in lines for part in (line, "")), "", number])
-
-        lines = [
-            "cat > a.sh <<'EOF'",
-            "line 2",
-            "line 3",
-            "line 4",
-            "echo EOF",
-            "step 6",
-            "step 7",
-            "EOF",
-        ]
-        raws = [{"block": True, "page": 1, "text": "\n".join(lines)}]
-        declared = {"split least": 45.0, "line bound": 20.0}
-        split = [page("1", *lines[:4]), page("2", *lines[4:])]
-        self.assertEqual(page_diagnostics.split_code(raws, split, declared), ([], []))
-
-    def test_the_page_number_is_not_a_block_line(self):
-        # The block's last output line is 1 alone on the next page; the first page's footer 1 is
-        # not that line, and the split, three lines and one, is reported.
-        def page(number, *lines):
-            return "\n".join(["Head", *(part for line in lines for part in (line, "")), "", number])
-
-        lines = ["print(total)", "step 2", "step 3", "1"]
-        raws = [{"block": True, "page": 1, "text": "\n".join(lines)}]
-        declared = {"split least": 45.0, "line bound": 20.0}
-        split = [page("1", *lines[:3]), page("2", lines[3])]
-        self.assertEqual(page_diagnostics.split_code(raws, split, declared), ([(1, 3, 1)], []))
-
-    def test_a_block_line_is_not_found_in_a_sentence_above_it(self):
-        # A sentence above the block names its first command; the block's lines are matched where
-        # the printed line starts them, so the thin 2/4 split is still found.
-        def page(number, *lines):
-            return "\n".join(["Head", *(part for line in lines for part in (line, "")), "", number])
-
-        block = ["ollama list", *(f"line {number}" for number in range(2, 7))]
-        raws = [{"block": True, "page": 1, "text": "\n".join(block)}]
-        declared = {"split least": 45.0, "line bound": 20.0}
-        split = [page("1", "运行 ollama list 查看模型。", *block[:2]), page("2", *block[2:])]
-        self.assertEqual(page_diagnostics.split_code(raws, split, declared), ([(1, 2, 4)], []))
-
-    def test_a_block_line_is_not_found_in_an_earlier_block_sharing_its_start(self):
-        # Two blocks open with the same command, alike in their first 24 characters; the second
-        # block's first line is its own, so its thin 2/4 split is still found.
-        def page(number, *lines):
-            return "\n".join(["Head", *(part for line in lines for part in (line, "")), "", number])
-
-        first = ["python3 model_ruler.py --local --out a.json", "line 2"]
-        second = [
-            "python3 model_ruler.py --local --out b.json",
-            *(f"line {n}" for n in range(2, 7)),
-        ]
-        raws = [
-            {"block": True, "page": 1, "text": "\n".join(first)},
-            {"block": True, "page": 1, "text": "\n".join(second)},
-        ]
-        declared = {"split least": 45.0, "line bound": 20.0}
-        split = [page("1", *first, *second[:2]), page("2", *second[2:])]
-        self.assertEqual(page_diagnostics.split_code(raws, split, declared), ([(1, 2, 4)], []))
-
-    def test_a_block_is_not_anchored_to_an_earlier_block_opening_with_its_prefix(self):
-        # The block above holds one line that is the start of the next block's first line; the
-        # next block starts after that line, so its thin 2/4 split is still found.
-        def page(number, *lines):
-            return "\n".join(["Head", *(part for line in lines for part in (line, "")), "", number])
-
-        first = ["ollama list"]
-        second = ["ollama list --verbose", *(f"line {n}" for n in range(2, 7))]
-        raws = [
-            {"block": True, "page": 1, "text": "\n".join(first)},
-            {"block": True, "page": 1, "text": "\n".join(second)},
-        ]
-        declared = {"split least": 45.0, "line bound": 20.0}
-        split = [page("1", *first, *second[:2]), page("2", *second[2:])]
-        self.assertEqual(page_diagnostics.split_code(raws, split, declared), ([(1, 2, 4)], []))
-
-    def test_a_block_sharing_its_first_line_with_an_earlier_block_is_found(self):
-        # Two blocks open with the same line; the second block starts after the first one ends,
-        # so its thin 2/4 split is still found.
-        def page(number, *lines):
-            return "\n".join(["Head", *(part for line in lines for part in (line, "")), "", number])
-
-        first = ["def export_rows(rows):", "    return rows"]
-        second = ["def export_rows(rows):", *(f"    line {n}" for n in range(2, 7))]
-        raws = [
-            {"block": True, "page": 1, "text": "\n".join(first)},
-            {"block": True, "page": 1, "text": "\n".join(second)},
-        ]
-        declared = {"split least": 45.0, "line bound": 20.0}
-        split = [page("1", *first, *second[:2]), page("2", *second[2:])]
-        self.assertEqual(page_diagnostics.split_code(raws, split, declared), ([(1, 2, 4)], []))
-
-    def test_a_command_wrapped_inside_its_first_page_is_found_parted(self):
-        # The printed page wraps the command before 24 characters; the wrapped line still ends in
-        # a continuation and the rest of the command is on the next page.
-        def page(number, *lines):
-            return "\n".join(["Head", *(part for line in lines for part in (line, "")), "", number])
-
-        lines = ["echo one two three four five six \\", "echo next"]
-        raws = [{"block": True, "page": 1, "text": "\n".join(lines)}]
-        declared = {"split least": 45.0, "line bound": 20.0}
-        split = [page("1", "echo one two", "three four five six \\"), page("2", "echo next")]
-        whole = [
-            page("1", "echo one two", "three four five six \\", "echo next"),
-            page("2", "after"),
-        ]
-        self.assertEqual(
-            page_diagnostics.split_code(raws, split, declared),
-            ([(1, 2, 1)], [(1, "echo one two three four five six \\")]),
-        )
-        self.assertEqual(page_diagnostics.split_code(raws, whole, declared), ([], []))
-
-    def test_a_parted_command_is_not_hidden_by_the_page_number(self):
-        # The first page's footer reads 1 as the block's next line does; the command scan stops at
-        # the first page's body and reports the line that ends in a continuation.
-        def page(number, *lines):
-            return "\n".join(["Head", *(part for line in lines for part in (line, "")), "", number])
-
-        lines = ["echo a", "echo b", "echo one \\", "1", "echo c", "echo d", "echo e"]
-        raws = [{"block": True, "page": 1, "text": "\n".join(lines)}]
-        declared = {"split least": 45.0, "line bound": 20.0}
-        split = [page("1", *lines[:3]), page("2", *lines[3:])]
-        self.assertEqual(
-            page_diagnostics.split_code(raws, split, declared), ([], [(1, "echo one \\")])
-        )
-
-    def test_a_page_without_a_page_number_keeps_its_last_body_line(self):
-        # The first page has no printed page number; its last line is a body line, so a block
-        # whole on it is not reported split.
-        lines = ["line1", "line2", "line3", "line4"]
-        raws = [{"block": True, "page": 1, "text": "\n".join(lines)}]
-        declared = {"split least": 45.0, "line bound": 20.0}
-        pages = ["\n".join(["Head", *lines]), "\n".join(["Head", "line4", "other", "2"])]
-        self.assertEqual(page_diagnostics.split_code(raws, pages, declared), ([], []))
-
-    def test_a_document_without_a_body_line_is_refused(self):
-        with self.assertRaisesRegex(SystemExit, "no page has a body line"):
-            page_diagnostics.short_pages(self.FACTS, {}, self.DECLARED)

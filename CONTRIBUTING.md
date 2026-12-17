@@ -150,7 +150,9 @@ it is known, search that chapter's file for its words, not the whole repository.
 Choose the check from the edit's effect. Each recipe is declared once in `publication/justfile`;
 [Build a candidate](README.md#build-a-candidate) shows the four you need first.
 
-- Guide text: `format-check` and the OpenSpec validation; do not rebuild unchanged inputs.
+- Guide text: `format-check` and the OpenSpec validation; an edit to the reader's section of README.md or the
+  errata form also runs `tests/test_front_door.py`, which holds them to `book/metadata.typ`; do not rebuild
+  unchanged inputs.
 - Book or publication inputs: the `check` recipe, which includes `prose-check`, the book's decided wording and
   punctuation; `build` compiles a candidate, figures included. This covers `book/` as well as `publication/`,
   whose paths the README's [source map](README.md#read-and-edit) separates.
