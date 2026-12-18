@@ -44,7 +44,7 @@ Run from the repository root as `just --justfile publication/justfile <task>`. `
 included, and grants no editorial approval; `test` runs the publication and exercise checks; `exercises` runs only the
 companion checks, without the PDF (see the [exercises](../exercises/README.md#check-every-example)); `edition-archive`
 packages the PDF and the tracked exercises as one versioned `.tgz`; `citation` writes `CITATION.cff` from its form
-and the edition's declarations; `check` runs formatting, the prose rules and the tests; `test-env` installs the locked
+and the edition's declarations; `check` runs formatting, the prose rules, the Python lint and the tests; `test-env` installs the locked
 test environment on the declared Python line; `ci-supply` gives a CI account its fonts, Typst packages, test
 environment and PDF tools; `ci-artifacts` builds the PDF and the archive and prints their hashes. `render` writes
 every page as an image for review, after removing the previous render's images: the edition `pdf` builds at the same

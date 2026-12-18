@@ -30,7 +30,7 @@ QUIET = {
 }
 
 
-def compile_fixture(pdf, seeded):
+def compile_fixture(pdf, seeded, root=FIXTURE):
     """One build of the fixture on one thread; a warning (a face not found) fails it."""
     built = subprocess.run(
         check=True,
@@ -40,10 +40,10 @@ def compile_fixture(pdf, seeded):
             "--jobs",
             "1",
             "--root",
-            str(FIXTURE),
+            str(root),
             "--input",
             f"seeded={'true' if seeded else 'false'}",
-            str(FIXTURE / "book.typ"),
+            str(root / "book.typ"),
             str(pdf),
         ],
         **QUIET,
@@ -103,25 +103,25 @@ class PageDiagnostics(unittest.TestCase):
     def test_one_row_per_chapter(self):
         self.assertEqual(
             report("ledger", self.clean),
-            # Page 4 stands outside every chapter, so chapter 3 ends on page 3.
-            "total pages 4\n"
+            # Pages 3 and 5 stand outside every chapter: a part page and the colophon.
+            "total pages 5\n"
             "1\t第一章 甲\t1\t1\t1\t3\n"
             "2\t第二章 乙\t2\t2\t1\t2\n"
-            "3\t第三章 丙\t3\t3\t1\t2\n",
+            "3\t第三章 丙\t4\t4\t1\t2\n",
         )
 
     def test_a_baseline_names_only_the_changed_row(self):
         baseline = Path(self.folder.name) / "changed.tsv"
         baseline.write_text(
             "\n".join(
-                ("1\t第一章 甲\t1\t1\t1\t3", "2\t第二章 乙\t2\t2\t1\t2", "3\t第三章 丙\t3\t3\t2\t2")
+                ("1\t第一章 甲\t1\t1\t1\t3", "2\t第二章 乙\t2\t2\t1\t2", "3\t第三章 丙\t4\t4\t2\t2")
             )
             + "\n",
             encoding="utf-8",
         )
         self.assertEqual(
             report("ledger", self.clean, "--baseline", baseline),
-            "total pages 4\n  row 3 第三章 丙: pages 2 -> 1, last-page lines 2 -> 2 (p. 3-3)\n",
+            "total pages 5\n  row 3 第三章 丙: pages 2 -> 1, last-page lines 2 -> 2 (p. 4-4)\n",
         )
 
     def test_free_lines_and_a_paragraph_tail(self):
@@ -149,15 +149,15 @@ class PageDiagnostics(unittest.TestCase):
     def test_all_prints_the_ledger_before_the_five_rules(self):
         together = report("all", self.clean)
         self.assertEqual(together, report("ledger", self.clean) + report("check", self.clean))
-        self.assertTrue(together.startswith("total pages 4\n"))
+        self.assertTrue(together.startswith("total pages 5\n"))
 
     def test_each_rule_names_its_page(self):
         output = report("check", self.seeded, seeded=True)
-        self.assertIn("alone: [(2, '中。')]", output)
+        self.assertIn("alone: [(2, '中。'), (11, '中。')]", output)
         self.assertIn("opened: [(1, '甲甲乙乙')]", output)
-        self.assertRegex(output, r"(?m)^thin: \[\(4, ")
-        self.assertRegex(output, r"(?m)^split blocks: \[\(6, ")
-        self.assertRegex(output, r"(?m)^short pages \(free lines\): \{8: ")
+        self.assertRegex(output, r"(?m)^thin: \[\(5, ")
+        self.assertRegex(output, r"(?m)^split blocks: \[\(7, ")
+        self.assertRegex(output, r"(?m)^short pages \(free lines\): \{9: ")
 
     def test_every_length_is_read_from_the_layout(self):
         root = Path(self.folder.name) / "lengths"
@@ -205,10 +205,10 @@ class PageDiagnostics(unittest.TestCase):
 
     def test_a_slack_ledger_outside_the_pdf_is_refused_by_name(self):
         beyond = Path(self.folder.name) / "beyond.tsv"
-        beyond.write_text("3\t第三章 丙\t3\t5\t3\t2\n", encoding="utf-8")
+        beyond.write_text("3\t第三章 丙\t4\t6\t3\t2\n", encoding="utf-8")
         status, stderr = fails("slack", self.clean, beyond)
         self.assertNotEqual(status, 0)
-        self.assertIn(f"page_diagnostics: {beyond} row 3 pages 3-5 are not within 1-4", stderr)
+        self.assertIn(f"page_diagnostics: {beyond} row 3 pages 4-6 are not within 1-5", stderr)
 
     def test_an_unknown_chapter_in_slack_is_refused(self):
         status, stderr = fails("slack", self.clean, self.ledger, "9")
@@ -224,10 +224,10 @@ class PageDiagnostics(unittest.TestCase):
 
     def test_a_ledger_missing_a_chapter_numbers_by_the_book(self):
         missing = Path(self.folder.name) / "missing.tsv"
-        missing.write_text("1\t第一章 甲\t1\t1\t1\t3\n3\t第三章 丙\t3\t3\t1\t2\n", encoding="utf-8")
+        missing.write_text("1\t第一章 甲\t1\t1\t1\t3\n3\t第三章 丙\t4\t4\t1\t2\n", encoding="utf-8")
         slack = report("slack", self.clean, missing)
         self.assertIn("ch#1\tp.1-1\tfree 0.0 lines", slack)
-        self.assertIn("ch#3\tp.3-3\tfree ", slack)
+        self.assertIn("ch#3\tp.4-4\tfree ", slack)
         self.assertNotIn("ch#2", slack)
 
     def test_a_global_option_works_before_and_after_the_command(self):
@@ -307,3 +307,39 @@ class PageDiagnostics(unittest.TestCase):
         )
         output = report("check", self.seeded, root=root, seeded=True)
         self.assertIn("split blocks: [] least 0 pt", output)
+
+    def test_open_most_is_read_from_the_layout(self):
+        root = Path(self.folder.name) / "open-most"
+        shutil.copytree(FIXTURE, root)
+        style = root / "layout/style.typ"
+        text = style.read_text(encoding="utf-8")
+        old, new = "#let open-most = 0.5em", "#let open-most = 0.8em"
+        self.assertIn(old, text)
+        style.write_text(text.replace(old, new), encoding="utf-8")
+        self.assertIn("opened: [(1, '甲甲乙乙')]", report("check", self.seeded, seeded=True))
+        self.assertIn("opened: []", report("check", self.seeded, root=root, seeded=True))
+
+    def test_opening_marks_are_read_from_the_layout(self):
+        root = Path(self.folder.name) / "opening-marks"
+        shutil.copytree(FIXTURE, root)
+        style = root / "layout/style.typ"
+        text = style.read_text(encoding="utf-8")
+        old, new = '#let opening-marks = "“', '#let opening-marks = "'
+        self.assertIn(old, text)
+        style.write_text(text.replace(old, new), encoding="utf-8")
+        self.assertIn(
+            "alone: [(2, '中。'), (11, '中。')]", report("check", self.seeded, seeded=True)
+        )
+        self.assertIn("alone: [(2, '中。')]", report("check", self.seeded, root=root, seeded=True))
+
+    def test_body_size_is_read_from_the_layout(self):
+        root = Path(self.folder.name) / "body-size"
+        shutil.copytree(FIXTURE, root)
+        style = root / "layout/style.typ"
+        text = style.read_text(encoding="utf-8")
+        old, new = "#let body-size = 10pt", "#let body-size = 8pt"
+        self.assertIn(old, text)
+        style.write_text(text.replace(old, new), encoding="utf-8")
+        pdf = Path(self.folder.name) / "body-size.pdf"
+        compile_fixture(pdf, seeded=True, root=root)
+        self.assertIn("opened: [(1, '甲甲乙乙')]", report("check", pdf, root=root, seeded=True))

@@ -1,5 +1,5 @@
 // The three ways to work on one thing, read as a comparison: each way says when it applies and what the person
-// looks at while it lasts. The chapter states the three in separate sentences across two paragraphs; the figure
+// looks at while it lasts. The chapter states the three in separate sentences across three paragraphs; the figure
 // puts them in one view, so that a reader can tell which way the state of the work calls for.
 #import "/publication/layout/figures.typ": figure-diagram, figure-node as n, figure-edge as e, figure-label as l
 #let w = 43mm

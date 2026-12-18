@@ -298,6 +298,11 @@ format-check:
 format:
     {{prettier}} --write .
 
+# The Python format and lint policy in .config/checks/ruff/ruff.toml, read from the repository root.
+lint:
+    ruff check --config .config/checks/ruff/ruff.toml .
+    ruff format --check --config .config/checks/ruff/ruff.toml .
+
 # The rules' own cases run first, then the rules over every governed path: the book's sources, its figures' text
 # included, the exercises' Chinese pages and the Chinese reader notes; a host's own Vale configuration is not loaded.
 [doc("The book's decided wording and decidable punctuation, by the book style in .config/checks/vale.")]
@@ -305,7 +310,7 @@ prose-check:
     vale --no-global --config .config/checks/vale/vale.ini test .config/checks/vale --coverage
     vale --no-global --config .config/checks/vale/vale.ini book/ diagrams/ exercises/ publication/notes/
 
-check: format-check prose-check test
+check: format-check prose-check lint test
 
 # Build the PDF and the edition archive and print their identities, as a Forge job keeps them.
 ci-artifacts: build edition-archive
