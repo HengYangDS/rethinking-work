@@ -39,4 +39,4 @@
       `tests/test_acceptance.py` and the page report shows no layout rule broken.
 - [x] 5.2 Have the whole change reviewed by a reader that has not seen it, and answer each finding. Complete when
       every finding has its answer.
-- [ ] 5.3 Run the full proof on the head through host admission. Complete when every gate passes.
+- [x] 5.3 Run the full proof on the head through host admission. Complete when every gate passes.
