@@ -274,6 +274,12 @@ def measure(case, repeats, host_arguments):
         return 2
     answered = 0
     runs = pathlib.Path("runs")
+    if runs.is_symlink():
+        print(
+            "the runs folder is a symbolic link; refusing to remove or write through it",
+            file=sys.stderr,
+        )
+        return 2
     runs.mkdir(exist_ok=True)
     # The previous run's queries go before this one's arrive, so no reader takes an old query for
     # one the results.tsv beside it reports.

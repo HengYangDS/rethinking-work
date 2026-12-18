@@ -439,6 +439,114 @@ class LeadInSpacing(unittest.TestCase):
         self.assertEqual(linked, plain)
         self.assertEqual(set(plain), {True, False})
 
+    def test_a_bold_lead_in_with_an_opening_mark_stays_with_its_block(self):
+        # A paragraph that opens inside an element with an opening mark takes back the half cell
+        # and is then kept with the block it introduces, as any other lead-in. Above the lead-in,
+        # a block leaves the page shorter by steps around the height of the lead-in and its code
+        # block; wherever the code block moves to the next page, the lead-in moves with it.
+        parts = []
+        for short in range(20, 81, 4):
+            parts += [
+                f"#block(breakable: false, height: 100% - {short}pt)[上文]",
+                "*“引出”*如下：",
+                "```sh\necho one\necho two\n```",
+                "#pagebreak()",
+            ]
+        pages = [
+            "".join(word.text or "" for word in page.findall(".//pdf:word", NS))
+            for page in specimen_pages(parts)
+        ]
+        self.assertEqual(sum(page.count("引出") for page in pages), len(range(20, 81, 4)))
+        alone = [n for n, page in enumerate(pages, 1) if "引出" in page and "echo" not in page]
+        self.assertEqual(alone, [], "pages where the lead-in stands without its block")
+
+    def test_a_bold_lead_in_with_an_opening_mark_steps_as_a_paragraph(self):
+        # The lead-in's line is read at the word 「如下」, set in the same face in both
+        # specimens: the bold 「引出」 opening the shifted paragraph sits higher in its cell.
+        def gaps(lead_in):
+            page = specimen_pages(["上文一段。", lead_in, "```sh\necho one\n```"])[0]
+            ys = {}
+            for line in page.findall(".//pdf:line", NS):
+                for word in line.findall("pdf:word", NS):
+                    for key in ("上文", "如下", "echo"):
+                        if key in (word.text or ""):
+                            ys[key] = float(word.get("yMin"))
+            return round(ys["如下"] - ys["上文"], 1), round(ys["echo"] - ys["如下"], 1)
+
+        self.assertEqual(gaps("*“引出”*如下："), gaps("引出如下："))
+
+
+class Closing(unittest.TestCase):
+    def test_a_chapter_closing_stays_with_the_paragraph_before_it(self):
+        # The closing block is kept whole, and the paragraph before it moves with it: where the
+        # paragraph fits at the foot of a page and the closing does not, the closing is not left
+        # on a page of its own.
+        parts = []
+        for short in range(20, 81, 4):
+            parts += [
+                f"#block(breakable: false, height: 100% - {short}pt)[上文]",
+                "结束前的一段。",
+                "#closing[结束语一行。]",
+                "#pagebreak()",
+            ]
+        pages = [
+            "".join(word.text or "" for word in page.findall(".//pdf:word", NS))
+            for page in specimen_pages(parts)
+        ]
+        self.assertEqual(sum(page.count("结束语") for page in pages), len(range(20, 81, 4)))
+        alone = [n for n, page in enumerate(pages, 1) if "结束语" in page and "结束前" not in page]
+        self.assertEqual(alone, [], "pages where the closing stands without its paragraph")
+
+    def test_the_paragraph_before_a_closing_keeps_its_step(self):
+        def y(page, text):
+            for line in page.findall(".//pdf:line", NS):
+                words = line.findall("pdf:word", NS)
+                if text in "".join(w.text or "" for w in words):
+                    return float(words[0].get("yMin"))
+            raise AssertionError(text)
+
+        before = specimen_pages(["上文一段。", "结束前的一段。", "普通段落。"])[0]
+        closed = specimen_pages(["上文一段。", "结束前的一段。", "#closing[结束语一行。]"])[0]
+        self.assertEqual(
+            round(y(closed, "结束前") - y(closed, "上文"), 1),
+            round(y(before, "结束前") - y(before, "上文"), 1),
+        )
+
+
+class ReferenceTargets(unittest.TestCase):
+    CHAPTER = '= 标题\n#metadata((kind: "chapter", mark: "01"))<chapter-navigation>'
+    TABLE = (
+        '#matrix(title: "表题", tag: <t-ref>, columns: (1fr, 1fr), [*状态*], [*次序*], [成功], [1])'
+    )
+
+    def test_a_row_pointer_names_a_data_row_and_not_a_column_heading(self):
+        specimen_pages([self.CHAPTER, self.TABLE, "#tabref(<t-ref>, row: [成功])"])
+        compiled, pages = specimen_compilation(
+            [self.CHAPTER, self.TABLE, "#tabref(<t-ref>, row: [状态])"]
+        )
+        self.assertNotEqual(compiled.returncode, 0, compiled.stderr)
+        self.assertIsNone(pages)
+        self.assertIn('tabref: no cell of the table <t-ref> reads "状态"', compiled.stderr)
+
+    def test_a_figure_reference_names_an_image_figure(self):
+        compiled, pages = specimen_compilation(
+            [self.CHAPTER, "#figure(table(columns: 1, [甲], [乙]))<t-fig>", "#figref(<t-fig>)"]
+        )
+        self.assertNotEqual(compiled.returncode, 0, compiled.stderr)
+        self.assertIsNone(pages)
+        self.assertIn("figref: <t-fig> does not mark an image figure", compiled.stderr)
+
+    def test_an_index_subentry_needs_a_parent_key(self):
+        specimen_pages(
+            ['说明#idx("甲", sub: "乙")。', '#book-index(("甲": "jia3", "甲/乙": "yi3"))']
+        )
+        compiled, pages = specimen_compilation(
+            ['说明#idx("甲", sub: "乙")。', '#book-index(("甲/乙": "yi3"))']
+        )
+        self.assertNotEqual(compiled.returncode, 0, compiled.stderr)
+        self.assertIsNone(pages)
+        self.assertIn('index: no parent sort key for "甲"', compiled.stderr)
+
 
 # Lines of Han characters and runs of marks around a curly quotation mark, with each line's width in
 # cells (W3C clreq: each mark a full cell, two marks side by side one and a half).

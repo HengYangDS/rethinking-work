@@ -162,6 +162,28 @@ class ModelRuler(unittest.TestCase):
             reported = sorted(f"{brief}-{number}.sql" for brief, number, *_ in rows[1:])
             self.assertEqual(sorted(path.name for path in runs.glob("*.sql")), reported)
 
+    def test_refuses_a_runs_folder_that_is_a_symbolic_link(self):
+        query = (QUERIES / "known-good.sql").read_text()
+        reply = {"result": "```sql\n" + query + "```", "total_cost_usd": 0.0}
+        with tempfile.TemporaryDirectory() as scratch:
+            folder = Path(scratch) / "bin"
+            env = self.stand_in(folder, reply)
+            (folder / "duckdb").symlink_to(shutil.which("duckdb"))
+            target = Path(scratch) / "elsewhere"
+            target.mkdir()
+            sentinel = target / "keep-1.sql"
+            sentinel.write_text("select 1;\n")
+            work = Path(scratch) / "work"
+            work.mkdir()
+            (work / "runs").symlink_to(target, target_is_directory=True)
+            result = self.ruler("--ask", "1", cwd=work, env=env)
+            self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+            self.assertIn("symbolic link", result.stderr)
+            calls = folder / "calls"
+            self.assertEqual(len(calls.read_text().splitlines()) if calls.exists() else 0, 0)
+            self.assertEqual(sorted(path.name for path in target.iterdir()), ["keep-1.sql"])
+            self.assertEqual(sentinel.read_text(), "select 1;\n")
+
     def test_briefs_describe_the_tables_it_loads(self):
         loaded = {
             table: re.findall(r"'(\w+)': '(\w+)'", columns)

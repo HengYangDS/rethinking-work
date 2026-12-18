@@ -118,7 +118,16 @@ jq -r .agentType "${f%.jsonl}"/subagents/*.meta.json
 
 然后算一笔账：写委托花了多长时间，核验花了多长时间，自己直接做需要多长时间。这笔账，算的就是“什么时候值得分头做”。
 
-再到 Hermes 的看板上派出一张卡片。先建一块单独的板，不动默认的；再建一张卡片，正文就是委托：只读，问什么，交回什么。命令如下：
+再到 Hermes 的看板上派出一张卡片。卡片一建好就是就绪状态，并且已经指派；网关每 60 秒巡一遍所有看板，自动派出就绪的卡片，派出时工作进程随即启动、调用模型。网关如果在运行，卡片可能在预览之前就被领走，`--dry-run` 也就看不到它。所以建卡之前先查网关，在运行就先停掉：
+
+```sh
+hermes cron status
+hermes gateway stop
+```
+
+`hermes cron status` 显示 `✗ No scheduler is serving profile 'default' — its cron jobs will NOT fire` 时，网关没有运行，第二条命令不必执行；显示 `✓ Gateway is running — cron jobs will fire automatically` 时，网关在运行，用 `hermes gateway stop` 停掉，等核对过预览再重新启动。
+
+再建一块单独的板，不动默认的；再建一张卡片，正文就是委托：只读，问什么，交回什么。命令如下：
 
 ```sh
 hermes kanban boards create book-exp
@@ -140,9 +149,9 @@ Spawned:      1
   - t_089d6919  ->  default  @ - (dry)
 ```
 
-`--assignee default` 把卡片交给 Hermes 中名为 `default` 的配置（profile），分派时以这个配置启动工作进程；`--max-retries 1` 表示第一次失败就停下，不再重试（这个 1 指只尝试一次）；`--dry-run` 只列出将要派出的卡片，不启动任何进程。确认 `Spawned` 一行的值为 1，其下列出的正是这张卡片和 `default`。
+`--assignee default` 把卡片交给 Hermes 中名为 `default` 的配置（profile），分派时以这个配置启动工作进程；`--max-retries 1` 表示第一次失败就停下，不再重试（这个 1 指只尝试一次）；`--dry-run` 只列出将要派出的卡片，不启动任何进程。确认 `Spawned` 一行的值为 1，其下列出的正是这张卡片和 `default`；如果为 0，先回看网关是否在运行，卡片可能已被网关领走。
 
-真正派出时，Hermes 会同时启动网关；网关一启动，已登记的定时任务就会按时运行，像#chapref(<run>)的 `reconcile` 这样调用模型的任务，每运行一次都有花费。所以先用 `hermes cron list` 查看登记了哪些任务，再真正派出；等工作进程结束，查看这张卡片：
+真正派出时，Hermes 会顺带启动网关；网关一启动，已登记的定时任务就会按时运行。像#chapref(<run>)的 `reconcile` 这样调用模型的任务，每运行一次都有花费；所以真正派出之前，先用 `hermes cron list` 查看登记了哪些任务，其中有调用模型的任务，就先用 `hermes cron pause <编号>` 暂停，用不着了就用 `hermes cron remove <编号>` 删除。派出时网关随之启动，其余的任务仍会按时运行。等工作进程结束，查看这张卡片：
 
 ```sh
 hermes kanban --board book-exp dispatch --max 1
@@ -162,11 +171,13 @@ Runs (1):
   #1   completed    @default  27s  2026-11-18 15:17
 ```
 
-核对三处。摘要里的数值与#chapref(<walkthrough>)按入库时间得到的 S02 的值是否一致，给出的理由是否也依据入库时间。事件中是否依次有认领（`claimed`）、启动工作进程（`spawned`）和完成（`completed`）。状态 `done` 是哪个进程标记的，可对照最后一条事件 `worker_result` 的全文。最后把这块板归档（`rm` 只把板移进归档目录，并不删除，输出中写明了恢复的办法）：
+核对三处。摘要里的数值与#chapref(<walkthrough>)按入库时间得到的 S02 的值是否一致，给出的理由是否也依据入库时间。事件中是否依次有认领（`claimed`）、启动工作进程（`spawned`）、工作进程交回结果（`worker_result`）和完成（`completed`）。状态 `done` 是哪个进程标记的，可对照 `worker_result` 事件的全文。最后把这块板归档（`rm` 只把板移进归档目录，并不删除，输出中写明了恢复的办法）：
 
 ```sh
 hermes kanban boards rm book-exp
 ```
+
+网关不随板归档而停下。练习完毕，再用 `hermes cron status` 查看一次，在运行就用 `hermes gateway stop` 停掉；此前用 `hermes cron pause` 暂停的任务，需要的话用 `hermes cron resume <编号>` 恢复。
 
 #closing[
 看板、网关、工作进程，一代代在换；换不掉的是三条：一个文件在同一时间只有一个写入者；无论派出多少帮手，责任都不随之分出去；验收看交回的原文和差异，不看状态那一栏。
