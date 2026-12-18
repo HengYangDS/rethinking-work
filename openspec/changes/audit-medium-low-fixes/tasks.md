@@ -34,9 +34,9 @@
 
 ## 6. Verify
 
-- [ ] 6.1 Have the whole change reviewed by a reader that has not seen it, and answer each finding. Complete
+- [x] 6.1 Have the whole change reviewed by a reader that has not seen it, and answer each finding. Complete
       when every finding has its answer.
-- [ ] 6.2 After `layout-book-ruler-fixes` lands, rebase on `dev` and record one commands review of the merged
+- [x] 6.2 After `layout-book-ruler-fixes` lands, rebase on `dev` and record one commands review of the merged
       head, and a reading of its changed `book/` comment, each by a reader who did not write it, through
       `record-review`. Complete when `tests/test_acceptance.py` passes.
 - [ ] 6.3 Build the edition and run the full proof on the head through host admission. Complete when the

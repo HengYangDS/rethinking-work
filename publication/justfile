@@ -8,8 +8,8 @@ set script-interpreter := ['/bin/bash', '-euo', 'pipefail']
 
 # The edition's identity comes from git, read once here for every compile, test and archive: a checkout at the
 # commit that the signed tag v<VERSION> names, with no tracked file changed, is that version's edition dated by its
-# tag; any other build is a draft, named and dated by its commit: a draft of the version, or, once that version
-# is tagged elsewhere, a draft after it. No date is written by hand.
+# tag; any other build is a draft, named and dated by its commit: a draft of the version, or, once a tag
+# v<VERSION> exists, a draft after it. No date is written by hand.
 edition_inputs := ```
     version=$(tr -d '[:space:]' < VERSION)
     # The tag's date is read only through its signature block: a lightweight or unsigned tag names no release.
