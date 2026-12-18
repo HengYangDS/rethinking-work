@@ -47,8 +47,9 @@ To change one, edit the declaration, run `mise lock`, and commit the declaration
 declaration in one change, as [source-verification](../openspec/specs/source-verification/spec.md) requires;
 ETHOS's own releases are admitted once published, and ETHOS is selected through its GitHub pin, so a locked install
 checks each archive against that release's attestation beside its checksum. A Python-line change also updates
-`requires-python` in
-`pyproject.toml` and needs the command review [edition acceptance](publication-acceptance.md) names. The generated
+`requires-python` in `pyproject.toml` and `target-version` in `.config/checks/ruff/ruff.toml`, which
+`tests/test_standard_library.py` holds to the Python line, and needs the command review
+[edition acceptance](publication-acceptance.md) names. The generated
 pipeline files are rewritten with `ethos lane project`; [Contributing](../CONTRIBUTING.md#verify-the-change) says
 when. An upgrade of a Typst package or a face changes its declaration and its checksum in `publication/supply/` in
 one change. `.config/mise/locks/` holds the npm tool's own per-version lock; it is supply, not a declaration.
