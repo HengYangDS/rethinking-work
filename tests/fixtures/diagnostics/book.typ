@@ -1,13 +1,19 @@
 // A three-chapter fixture for the page reports: `--input seeded=true` adds one violation of each rule the reports
-// check. The page is small, so that the fixture's few lines reach a page break where the test puts it. The face is
-// the supply's body face alone, so the test builds it with system fonts ignored and gets one layout on any host.
+// check but parted, which no seeded line ends in a backslash. The page is small, so that the fixture's few lines
+// reach a page break where the test puts it. Body text is the supply's body face alone, so the test builds it with
+// system fonts ignored and gets one layout on any host; the seeded raw block is set in Typst's own DejaVu Sans Mono.
 #import "layout/style.typ": *
 
 #let seeded = sys.inputs.at("seeded", default: "false") == "true"
 
 #set page(width: 220pt, height: 200pt, margin: 20pt, numbering: "1", header: [fixture])
-#set text(size: body-size, font: "Noto Serif CJK SC")
-#set par(leading: body-line - body-size, spacing: space, first-line-indent: 0pt, justify: false)
+#set text(size: body-size, font: "Noto Serif CJK SC", top-edge: .8em, bottom-edge: -.2em)
+#set par(
+  leading: body-line - body-size,
+  spacing: 2 * body-line - body-size,
+  first-line-indent: 0pt,
+  justify: false,
+)
 
 #chapter[= 第一章 甲]
 第一章的第一行正文。
@@ -29,11 +35,11 @@
 第三章的正文。
 #if seeded [
   #pagebreak()
-  甲甲甲甲甲甲甲甲#linebreak()乙乙乙乙乙乙乙乙#linebreak()丙丙丙丙丙丙丙丙#linebreak()丁丁丁丁丁丁丁丁#linebreak()戊戊戊戊戊戊戊戊#linebreak()己己己己己己己己#linebreak()庚庚庚庚庚庚庚庚#linebreak()辛辛辛辛辛辛辛辛#linebreak()壬壬壬壬壬壬壬壬#linebreak()癸癸癸癸癸癸癸癸
+  甲甲甲甲甲甲甲甲#linebreak()乙乙乙乙乙乙乙乙#linebreak()丙丙丙丙丙丙丙丙#linebreak()丁丁丁丁丁丁丁丁#linebreak()戊戊戊戊戊戊戊戊#linebreak()己己己己己己己己#linebreak()庚庚庚庚庚庚庚庚
   #raw("one\ntwo\nthree\nfour\nfive\nsix", block: true, lang: "text")
 
   #pagebreak()
-  丑丑丑丑丑丑丑丑#linebreak()寅寅寅寅寅寅寅寅#linebreak()卯卯卯卯卯卯卯卯#linebreak()辰辰辰辰辰辰辰辰#linebreak()巳巳巳巳巳巳巳巳#linebreak()午午午午午午午午#linebreak()未未未未未未未未#linebreak()申申申申申申申申#linebreak()酉酉酉酉酉酉酉酉#linebreak()戌戌戌戌戌戌戌戌#linebreak()亥亥亥亥亥亥亥亥
+  丑丑丑丑丑丑丑丑#linebreak()寅寅寅寅寅寅寅寅#linebreak()卯卯卯卯卯卯卯卯#linebreak()辰辰辰辰辰辰辰辰#linebreak()巳巳巳巳巳巳巳巳#linebreak()午午午午午午午午#linebreak()未未未未未未未未#linebreak()申申申申申申申申
   #whole-block[甲乙丙丁#linebreak()戊己庚辛#linebreak()壬癸子丑#linebreak()寅卯辰巳]
 
   #pagebreak()

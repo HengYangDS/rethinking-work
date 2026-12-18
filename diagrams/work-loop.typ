@@ -1,4 +1,5 @@
-// Task, action, tool result, correction and stopping: the loop runs down the middle, its exits to the left.
+// Task, action, tool result, correction and stopping: the loop runs between the middle and the right column;
+// delivery leaves at the foot, the two early stops to the left.
 #import "/publication/layout/figures.typ": figure-diagram, figure-node as n, figure-edge as e, figure-label as l
 #let w = 30mm
 #let body = figure-diagram(spacing: (22mm, 6mm),

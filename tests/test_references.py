@@ -11,7 +11,8 @@ import unittest
 
 from edition import ROOT
 
-OPENING = re.compile(r"#chapter\(.*?\)<([a-z-]+)>", re.S)
+OPENING = re.compile(r"#chapter\((.*?)\)<([a-z-]+)>", re.S)
+KIND = re.compile(r'kind:\s*"([a-z]+)"')
 RELATIVE = re.compile(r"#link\(<([a-z-]+)>\)\[(上一章|下一章)\]")
 # A relative part reference names its part, and the layout checks it (`partrel`).
 RELATIVE_PART = re.compile(r'#partrel\("(?:上一部|下一部)", "[^"]+"\)')
@@ -22,6 +23,13 @@ def expected_neighbour(order, index, word):
     if word == "上一章":
         return order[index - 1] if index > 0 else None
     return order[index + 1] if index + 1 < len(order) else None
+
+
+def openings(text):
+    """Each chapter opening in `text`: its place, its label and its kind, by default `chapter`."""
+    for match in OPENING.finditer(text):
+        kind = KIND.search(match.group(1))
+        yield match.start(), match.group(2), kind.group(1) if kind else "chapter"
 
 
 class RelativeReferences(unittest.TestCase):
@@ -40,17 +48,25 @@ class RelativeReferences(unittest.TestCase):
             for files in re.findall(r"files: \(([^)]*)\)", manuscript)
             for name in re.findall(r'"([^"]+)"', files)
         ]
-        files = [ROOT / "book" / name for name in names]
-        sources = {path: path.read_text(encoding="utf-8") for path in files}
-        order = [label for text in sources.values() for label in OPENING.findall(text)]
+        # Only `chapter` openings are numbered 第 N 章; the other kinds have their own names.
+        order = [
+            label
+            for name in names
+            for _, label, kind in openings((ROOT / "book" / name).read_text(encoding="utf-8"))
+            if kind == "chapter"
+        ]
+        # Every Typst file under book/, as the part test below reads: the manuscript's order only
+        # lists the files it includes.
+        book = ROOT / "book"
+        sources = {path: path.read_text(encoding="utf-8") for path in book.rglob("*.typ")}
         wrong, seen = [], 0
         for path, text in sources.items():
-            openings = [(match.start(), match.group(1)) for match in OPENING.finditer(text)]
             for match in RELATIVE.finditer(text):
                 target, word = match.groups()
-                own = [label for start, label in openings if start < match.start()][-1]
-                index = order.index(own)
-                expected = expected_neighbour(order, index, word)
+                before = [label for start, label, _ in openings(text) if start < match.start()]
+                own = before[-1] if before else None
+                index = order.index(own) if own in order else None
+                expected = expected_neighbour(order, index, word) if index is not None else None
                 seen += 1
                 if target != expected:
                     wrong.append((path.name, word, target, expected))

@@ -24,6 +24,7 @@ import re
 import subprocess
 import sys
 import tomllib
+from datetime import datetime
 from pathlib import Path
 from typing import Any, NoReturn
 
@@ -46,28 +47,29 @@ def loaded(text: str, what: str) -> dict[str, Any]:
 
 
 def tables(text, kinds):
-    """The tables a fields file holds, refused unless they are arrays of the given kinds only."""
+    """The tables a fields file holds, refused unless each is a `[[kind]]` table of the given
+    kinds."""
     if "#" in text:
         refuse("the fields file holds a comment; the record keeps fields only")
-    data = loaded(text, "the fields file")
-    if (
-        not data
-        or not set(data) <= kinds
-        or not all(
-            isinstance(rows, list) and rows and all(isinstance(row, dict) for row in rows)
-            for rows in data.values()
-        )
-    ):
+    header, found = entries(text, "the fields file")
+    if header.strip():
+        refuse("the fields file must start each entry on a [[ line")
+    if not found or not {kind for _, kind, _ in found} <= kinds:
         refuse(f"the fields file must hold only [[{']] or [['.join(sorted(kinds))}]] tables")
+    data: dict[str, list[dict[str, Any]]] = {}
+    for _, kind, row in found:
+        data.setdefault(kind, []).append(row)
     return data
 
 
-def entries(text):
+def entries(text, what="the record"):
     """The record's header and its entries, each as its text from its `[[` line to the next."""
     header, *blocks = ENTRY.split(text)
+    if loaded(header, what) if header.strip() else {}:
+        refuse(f"{what} holds a table that does not start on a [[ line")
     found = []
     for block in blocks:
-        data = loaded(block, "the record")
+        data = loaded(block, what)
         if len(data) != 1:
             refuse("a record entry must hold one table")
         ((kind, rows),) = data.items()
@@ -108,9 +110,13 @@ def release(root, fields):
     record = root / RECORD
     header, found = entries(record.read_text(encoding="utf-8"))
     reviews = [(block, entry) for block, kind, entry in found if kind in REVIEWS]
-    if any("read" not in entry for _, entry in reviews):
+    if any(
+        not isinstance(entry.get("read"), datetime) or entry["read"].utcoffset() is None
+        for _, entry in reviews
+    ):
         refuse(
-            "a review in the record has no read, and a release keeps reviews by when they were read"
+            "a review in the record has no read with a UTC offset, and a release keeps reviews "
+            "by when they were read"
         )
     first = min((entry["read"] for _, entry in reviews if entry.get("book") == book), default=None)
     if run.returncode or first is None:

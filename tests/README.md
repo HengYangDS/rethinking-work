@@ -19,8 +19,9 @@ The proof runs them through the gate that
 
 The checks read every document fact from one evaluation of the book, run beside
 the one compile of the PDF, and each view of the PDF once. That evaluation is
-one layout of the book, and each check must spend less than half of its CPU
-time: a check that lays out the book again fails the run. Every tool they run
+one layout of the book, and each check of an `edition.Edition` subclass must
+spend less than half of its CPU time: such a check that lays out the book again
+fails the run. Every tool they run
 has the deadline that `QUIET` in `edition.py` declares. A fact that fails to
 evaluate fails every check, with Typst's message pointing at it.
 
@@ -28,22 +29,30 @@ The checks compare visible attribution, PDF Info and XMP to contextual edition
 metadata, including title, subject, author, keywords, language and date.
 They require native manuscript content
 and every diagram in `diagrams/` drawn once, by a figure with an alternative
-text, and reject private host paths in portable inputs. Navigation checks require the
+text, and reject private host paths in portable inputs (a home directory on
+macOS, Linux or Windows, or `/private/tmp/`). Navigation checks require the
 contents to list every chapter in reading order, the chapters to follow the parts that `book/manuscript.typ` declares
 (numbered chapters without a gap, each part's chapters together, a practice closing its part, appendices from A),
 each numbered part to open on its title page just before its first chapter, the 做法清单 cards to be numbered in reading
 order, each practice chapter to declare its time and completion mark before its first question, the
-practice chapters to name exercise cases that exist, the hook settings and skill printed in the
-tools chapter to equal the exercise files, the printed hook script to pass on
-the fixed export and fail on the old one, and the back matter to state the
-book's sources and limits. A layout check requires that the page before a table
+practice chapters together to mention every exercise case directory that
+exists, and the back matter to state the book's sources and limits. A layout check requires that the page before a table
 or a sample box is short by no more than a whole block allows. A specimen check
-requires that a practice question and its answer compile only as a pair. A check of the printed shell blocks
-requires what a reader's pasting needs: no word beginning with `#` outside
-quotes and here-documents, a wait after a line that starts a background
-process, and a removal command after each registered scheduled job. They
+requires that a practice question and its answer compile only as a pair. Table checks require every repeated column head on a later page
+to stand under 表 N（续）, the index to print its entries in the declared
+sort-key order with subentries under their parents, and the contents to link
+to the preface and the chapters in reading order. They
 require no new test environment or model service, and import only what
 [standard library only](#standard-library-only) allows.
+
+[test_printed_code.py](test_printed_code.py) holds the code the book prints, from the
+same build. A printed command needs what a reader's pasting needs: no word
+beginning with `#` outside quotes and here-documents in any line, a wait after a
+background start within the block, and a removal command in the same chapter
+after each registered scheduled job; no printed block leaves a pack token
+unfilled. The hook settings and skill printed in the tools chapter equal the
+exercise files, and the printed hook script passes on the fixed export and fails
+on the old one.
 
 [test_front_door.py](test_front_door.py) holds README.md's first section, the reader's, to
 `book/metadata.typ`: the release and issue pages of the declared address, linked or printed, the declared
@@ -51,8 +60,10 @@ title, subtitle, author, companion appendix title and the names of the archive's
 the archive's name as `publication/justfile` builds it, inline links only, and every repository path the
 section links to, tracked under its exact name. It also holds the errata form that route names to the four fields
 its requirement pins, a required edition version, page, printed text and correction, the issue-template
-configuration to disabling blank issues and the template folder to holding no template beside the form, and
-`CITATION.cff` to what the `citation` task of `publication/justfile` writes.
+configuration to disabling blank issues and the template folder to holding no template beside the form,
+`CITATION.cff` to what the `citation` task of `publication/justfile` writes,
+and `CHANGELOG.md` to citing only archived Change paths the tree holds and
+tracked files under `build/evidence/`.
 
 [test_references.py](test_references.py) holds the relative chapter references,
 上一章 and 下一章, to the manuscript's order; references by number are derived in
@@ -68,6 +79,9 @@ unchanged.
 [test_profile.py](test_profile.py) holds [the proof profile](../.ethos/profile.toml) to
 its own declarations: the gates a proof runs are exactly the gates it declares, each
 once, and the code-correctness map names declared gates.
+[test_skills.py](test_skills.py) holds [the Skills' activation record](../.agents/skills/activation.toml)
+to the files it names: each declared path, package manifest and pre-read exists, and each
+path glob matches a file.
 [test_rights.py](test_rights.py) holds [the rights notices](../publication/rights) to their
 sources: the quoted Neat Book notice is the pinned original byte for byte, and the notices
 name every face the layout declares and every package the manifest pins.
@@ -99,7 +113,8 @@ through existing DuckDB, Python, ast-grep and oasdiff installations. Run
 build. The normal `test` and `check` tasks discover these checks too.
 Missing executors fail the checks; the task does not install or skip them.
 
-The checks compare complete CSV headers, rows, NULL fields and ordering; require
+The checks compare complete CSV headers, rows, NULL fields and ordering for the
+cases that export rows, and the selected values of the others; require
 the accepted cutoff values and 4/6 coverage; retain the old export's specific
 failure alongside the corrected and empty-input controls; and verify structural
 search and both changed and unchanged API comparisons. An arbitrary nonzero
@@ -115,7 +130,7 @@ not independent reader learning, production root cause or investment validity.
 model: its three tasks' known queries, the query inside an answer, the tables a
 returned query may see, and a stand-in host on PATH wherever a call is needed,
 so no case reaches a real model or spends money. It is a module of its own
-because the exercises file had reached the repository's ceiling on module size.
+because its stand-in host is a concern separate from the companion exercises.
 
 [test_practice_pack.py](test_practice_pack.py) builds the edition archive from a
 minimal copy, reads it back, and runs the extracted exercises the way a reader

@@ -2,6 +2,11 @@
 **/.git/**
 # Native generated lock bytes are owned by Mise, not the prose formatter.
 **/aube-lock.yaml
+**/.config/mise/locks/**
+# Files another command writes whole: the citation files by the citation task, the workflow by
+# `ethos lane project`, whose `--check` refuses any drift the formatter would create.
+**/*.cff
+**/.github/workflows/verify.yml
 # Native test environments and caches are derived, not authored source.
 **/.venv/**
 **/.pytest_cache/**

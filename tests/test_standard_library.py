@@ -21,6 +21,7 @@ OWN = ROOT / "publication"
 # The tests, the exercise cases they run in subprocesses, and that Python. Templates are run by
 # readers with tools they install for the purpose; the tests run only the model ruler among them.
 TREES = (ROOT / "tests", ROOT / "exercises/cases", OWN)
+RUN_BY_TESTS = (ROOT / "exercises/templates/eval/model_ruler.py",)
 
 
 def imported_modules(path):
@@ -58,6 +59,11 @@ class StandardLibraryOnly(unittest.TestCase):
                 for module in imported_modules(path):
                     if module not in sys.stdlib_module_names and module not in beside:
                         outside.append(f"{path.relative_to(ROOT)}: {module}")
+        for path in RUN_BY_TESTS:
+            beside = modules_in(path.parent)
+            for module in imported_modules(path):
+                if module not in sys.stdlib_module_names and module not in beside:
+                    outside.append(f"{path.relative_to(ROOT)}: {module}")
         self.assertFalse(outside, "imports outside the standard library:\n" + "\n".join(outside))
 
 
