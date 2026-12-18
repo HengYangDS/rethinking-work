@@ -15,6 +15,16 @@ The book's sources, the figures' text among them, SHALL use none of the words th
 - **WHEN** a change brings a replaced or avoided word, or half-width punctuation against a Chinese character, into the book's prose
 - **THEN** the gate fails and names the file, the line and the decided form.
 
+#### Scenario: A parenthesis pair the gate leaves to the reader
+
+- **WHEN** a half-width parenthesis pair follows an ASCII letter, digit, underscore or `#`, as in 用Python(3.12)跑一遍。 and Smith(2020)的研究。, or holds more than 60 non-parenthesis characters on one line after a space
+- **THEN** the gate passes it, while a half-width parenthesis beside a Chinese character still fails, and so do a pair after an accented Latin letter as Café(2020)的研究 and a mixed-width pair as 智能体（Agent)的基础。.
+
+#### Scenario: A colon pair is not punctuation
+
+- **WHEN** a Chinese character stands before a colon pair such as 主题::键
+- **THEN** the gate does not flag it as half-width punctuation.
+
 #### Scenario: A quotation keeps a speaker's words
 
 - **WHEN** the book quotes a speaker whose own words a rule would flag
@@ -102,7 +112,7 @@ Chinese prose SHALL reach its point through a concrete situation, in standard wr
 #### Scenario: An agent writes, edits or reads the book's Chinese
 
 - **WHEN** an agent writes, revises or cold-reads the book's Chinese
-- **THEN** it works from the repository skill `book-chinese-prose`, whose terms, translated forms, human voice and reading brief are the standard, and a reading marks translated or wrong Chinese, coldness toward people, behaviour unlike people, unclear sentences, and word choice or composition below the standard.
+- **THEN** it works from the repository skill `book-chinese-prose`, whose terms, translated forms, human voice and reading brief are the standard, and a reading marks translated or wrong Chinese, coldness toward people, behaviour unlike people, unclear sentences, word choice or composition, and machine-made wording below the standard.
 
 ### Requirement: A pointer to a table row names the table
 
