@@ -280,8 +280,10 @@ class PublicationInputs(edition.Edition):
                 self.assertEqual(
                     opening["page"], mark["page"] - 1, "not the page before its first chapter"
                 )
-                self.assertNotIn(
-                    opening["page"], chapter_pages, "a chapter opens on the title page"
+                self.assertEqual(
+                    [page for page in chapter_pages if page == opening["page"]],
+                    [],
+                    "the chapters that open on the title page",
                 )
                 # The page below its running head, which names the part too.
                 bound = edition.declared()["top margin"]
@@ -472,13 +474,10 @@ class PublicationInputs(edition.Edition):
                 " ".join(item["text"] for item in raws if mark["page"] <= item["page"] < end)
             )
         self.assertTrue(intervals, "no practice chapter")
-        for case in sorted((ROOT / "exercises/cases").iterdir()):
-            if case.is_dir():
-                with self.subTest(case=case.name):
-                    self.assertTrue(
-                        any(f"cases/{case.name}/" in named for named in intervals),
-                        "no practice chapter names the case",
-                    )
+        # The cases the practice chapters name are exactly the case directories.
+        named = {case for text in intervals for case in re.findall(r"cases/([a-z0-9-]+)/", text)}
+        cases = {case.name for case in (ROOT / "exercises/cases").iterdir() if case.is_dir()}
+        self.assertEqual(named, cases)
 
     def test_each_chapter_opener_can_return_to_contents(self):
         openers = self.fact("openers")

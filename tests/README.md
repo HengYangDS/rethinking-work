@@ -1,8 +1,9 @@
 # Publication-input checks
 
-[test_publication.py](test_publication.py) checks the edition's identity, inputs,
-navigation and printed commands, and [test_layout.py](test_layout.py) how it is
-set: lines, paragraphs, tables, sample boxes and code. Both use the installed
+[test_publication.py](test_publication.py) checks the edition's identity, inputs
+and navigation, [test_printed_code.py](test_printed_code.py) the code it prints, and
+[test_layout.py](test_layout.py) how it is set: lines, paragraphs, tables, sample
+boxes and code. All three use the installed
 Typst reader on the actual document through [edition.py](edition.py), which
 builds it once per test process. Five layout rules are written once in
 [layout_rules.py](../publication/diagnostics/layout_rules.py), with the document

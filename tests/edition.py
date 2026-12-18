@@ -97,9 +97,7 @@ FACTS = {
     # Each part's title page: the number and name its head carries, and the page it opens on.
     "part openings": "query(<part-opening>).map(it => (number: it.value.number,"
     " name: it.value.name, page: it.location().page()))",
-    "closing page": "query(<closing>).first().location().page()",
     "colophon page": "query(<colophon>).first().location().page()",
-    "practice page": "query(<practice-thinking>).first().location().page()",
     "openers": "query(heading.where(level: 1, outlined: true)).map(it => it.location().page())",
     "contents returns": "query(link).filter(it => it.dest == <contents>)"
     ".map(it => it.location().page())",

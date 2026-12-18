@@ -25,7 +25,8 @@ names; this test holds the committed file to what the task writes now, so a rele
 declaration that leaves it behind fails here.
 
 A citation in CHANGELOG.md is a path under `openspec/changes/` or `build/evidence/` anywhere inside
-an inline code span or an inline link target, with or without a leading `./`; a link target may
+an inline code span, an inline link target or a reference definition's target, with or without a
+leading `./`; a link target may
 carry a forge address, read from its `/blob/<ref>/` or `/tree/<ref>/` onward. Each cited Change is
 at its archive folder: a tracked one, or the one a Change this tree still holds active will take.
 A Change's current path is refused, since it moves at the archive, and so is any citation under
@@ -41,6 +42,7 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path, PurePosixPath
+from unittest import mock
 from urllib.parse import unquote, urlsplit
 
 from edition import QUIET, ROOT, evaluate, tracked
@@ -50,7 +52,7 @@ FORGE_PAGES = ("releases", "issues")
 ADDRESS = r"https?://[A-Za-z0-9._~:/?#@!$&'*+,;=%-]+"
 # A printed address may omit the scheme; the part before the first slash is a dotted host.
 BARE_ADDRESS = (
-    r"(?<![\w/@.:-])[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+(?:/[A-Za-z0-9._~:/?#@!$&'*+,;=%-]*)?"
+    r"(?<![A-Za-z0-9_/@.:-])[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+(?:/[A-Za-z0-9._~:/?#@!$&'*+,;=%-]*)?"
 )
 TRAILING = ".,;:!?*_~'"
 
@@ -166,6 +168,7 @@ class ReaderSection(unittest.TestCase):
     def test_a_printed_forge_address_without_a_scheme_is_held_like_a_link(self):
         other = "github.com/other/repo/releases"
         self.assertEqual(printed_addresses(f"见 {other}。"), ["https://" + other])
+        self.assertEqual(printed_addresses(f"在发布页{other}下载"), ["https://" + other])
 
     def test_another_name_is_not_the_archive_the_justfile_builds(self):
         version = (ROOT / "VERSION").read_text(encoding="utf-8").strip()
@@ -335,20 +338,16 @@ class Changelog(unittest.TestCase):
         )
 
     def test_an_active_change_holds_only_the_files_it_has(self):
-        active = [
-            path
-            for path in sorted(tracked())
-            if path.startswith("openspec/changes/")
-            and not path.startswith("openspec/changes/archive/")
-        ]
-        if not active:
-            self.skipTest("no active Change is tracked")
-        name, rest = active[0].split("/", 3)[2:]
-        archive = f"openspec/changes/archive/2026-12-17-{name}"
-        self.assertEqual(unresolved_citations(f"[a]({archive}/{rest})"), [])
-        self.assertEqual(
-            unresolved_citations(f"`{archive}/{rest}missing.md`"), [f"{archive}/{rest}missing.md"]
-        )
+        # A tree that holds one active Change, `example`, with its proposal and design.
+        held = {"openspec/changes/example/proposal.md", "openspec/changes/example/design.md"}
+        archive = "openspec/changes/archive/2026-12-17-example"
+        with mock.patch(f"{__name__}.tracked", return_value=held):
+            self.assertEqual(
+                unresolved_citations(
+                    f"[a]({archive}/) [b]({archive}/design.md) `{archive}/missing.md`"
+                ),
+                [f"{archive}/missing.md"],
+            )
 
     def test_sentence_punctuation_after_a_citation_is_left_out(self):
         self.assertEqual(

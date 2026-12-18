@@ -141,7 +141,7 @@ not by itself claim editorial acceptance.
 - The remaining medium and low findings of the whole-repository review of 2026-12-17 are answered outside the
   manuscript. The page report names a tool it cannot run and keeps a split block's least part in whole lines; the
   acceptance record writer refuses a table that does not start on a `[[` line and a review read without a UTC offset.
-  The test helper resolves the PDF tools one name at a time, reads Git's file list as bytes, keeps a failed build
+  The edition archive refuses a PDF built with inputs other than the checkout's. The test helper resolves the PDF tools one name at a time, reads Git's file list as bytes, keeps a failed build
   for every caller and gives the compile only what is left of its minute. The tests hold what their descriptions
   say: Linux and Windows home directories as well as macOS ones, a background start on a block's last line, every
   registered job with its removal in the same chapter, repeated table heads under 表 N（续）, the index in its sort
