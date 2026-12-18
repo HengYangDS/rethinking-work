@@ -24,7 +24,7 @@
   str(book-date.year()) + " 年 " + str(book-date.month()) + " 月 " + str(book-date.day()) + " 日"
 }
 // The edition as the cover and the reader notes name it: the version and the tag's date for a release; for a
-// draft, the version it leads to or, once that version is tagged on another commit, the version it follows, then
+// draft, the version it leads to or, once a `v<VERSION>` tag exists, the version it follows, then
 // the commit, and that tracked files differ from it when they do.
 #let book-edition = if book-release {
   assert(book-date-text != none, message: "a release build needs --input date=YYYY-MM-DD")
