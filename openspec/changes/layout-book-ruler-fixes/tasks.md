@@ -34,7 +34,7 @@
 
 ## 5. Acceptance and proof
 
-- [ ] 5.1 Build the edition, check its page count against the ceiling and run the page diagnostics, and record the
+- [x] 5.1 Build the edition, check its page count against the ceiling and run the page diagnostics, and record the
       reading and commands reviews in `publication/acceptance/reviews.toml`. Complete when the records pass
       `tests/test_acceptance.py` and the page report shows no layout rule broken.
 - [ ] 5.2 Have the whole change reviewed by a reader that has not seen it, and answer each finding. Complete when
