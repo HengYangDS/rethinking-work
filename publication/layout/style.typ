@@ -226,24 +226,45 @@
   // next block's own step applies. Its mark lets layout checks bound the room it leaves when it moves.
   // Codly sets each line of code as a paragraph of its own; such a paragraph is left as it is.
   show par: it => context {
-    let pieces = text-pieces(it.body)
-    let words = joined(pieces)
     let first = if it.body.has("children") { it.body.children.at(0, default: none) } else { it.body }
     if text.font.first() == lower(code-face.first()) {
       it
-    } else if (first != none and repr(first.func()) == "tag"
-      and opening-marks.contains(words.clusters().at(0, default: " "))) {
-      // A paragraph that opens inside an element (bold, emphasis, a link) with an opening mark: the element's
-      // boundary keeps the weak half cell before the mark from going at the start, so the paragraph takes it back.
-      par(h(-0.5em) + it.body)
-    } else if introduces(words) {
-      step-above(pieces)
-      block(sticky: true, above: 0pt, below: 0pt, [#metadata(none)<lead-in>#it])
-      last-set.update("lead-in")
-    } else {
-      step-above(pieces)
+    } else if (first != none and repr(first.func()) == "h"
+      and first.at("amount", default: none) == -0.5em) {
+      // The paragraph shifted by the opening-mark branch below, shown again: the half cell is already taken.
       it
-      last-set.update("paragraph")
+    } else {
+      let pieces = text-pieces(it.body)
+      let words = joined(pieces)
+      // A paragraph that opens inside an element (bold, emphasis, a link) with an opening mark: the element's
+      // boundary keeps the weak half cell before the mark from going at the start, so the paragraph takes it
+      // back, and then runs the same lead-in and state logic as any other paragraph.
+      let shown = if (first != none and repr(first.func()) == "tag"
+        and opening-marks.contains(words.clusters().at(0, default: " "))) {
+        par(h(-0.5em) + it.body)
+      } else {
+        it
+      }
+      // A paragraph directly before a chapter's closing block sticks to it, so that the closing is not set
+      // on a page of its own again. `sticky` holds a block to the block after it; the closing itself cannot
+      // hold to the block before it.
+      let closing-block = query(selector(<closing-block>).after(here())).at(0, default: none)
+      if closing-block != none {
+        let before = query(selector(par).before(closing-block.location())).last(default: none)
+        if (before != none and before.location().position() == here().position()
+          and before.location().page() == here().page()) {
+          shown = block(sticky: true, shown)
+        }
+      }
+      if introduces(words) {
+        step-above(pieces)
+        block(sticky: true, above: 0pt, below: 0pt, [#metadata(none)<lead-in>#shown])
+        last-set.update("lead-in")
+      } else {
+        step-above(pieces)
+        shown
+        last-set.update("paragraph")
+      }
     }
   }
   // A block records itself before what it holds as well as after, so that its own first paragraph
@@ -305,8 +326,8 @@
 }]
 // A reference to a chapter, a practice or an appendix is derived from the number its opening
 // takes from the reading order, so a reordering changes every reference with it. `chapref` writes 第三章, 练一 or
-// 附录 D, linked unless `link: false`; several targets give 第九、第十章. `chapnum` writes the
-// opening's number, linked, as the tables list it.
+// 附录 D, linked unless `link: false`, and names one target; `chaprun` writes several targets as 第九、第十章.
+// `chapnum` writes the opening's number, linked, as the tables list it.
 #let chapter-number(target) = {
   let page = locate(target).page()
   let mark = query(<chapter-navigation>).find(it => it.location().page() == page)
@@ -554,8 +575,8 @@
   let named = if place and home.location() != opening(here()).location() { chapter-name(chapter-label(home)) }
   let number = link(tag)[#(named)表~#table-number.at(tag).first()]
   if row == none { return number }
-  let cells = query(selector(table).after(tag)).first().children
-    .map(c => if c.func() == table.header { c.children } else { (c,) }).flatten()
+  // Only the body cells take part: a column heading is not a row.
+  let cells = query(selector(table).after(tag)).first().children.filter(c => c.func() != table.header)
   let name = plain-text(row).trim()
   if not cells.any(c => { let cell = plain-text(c.body).trim(); cell == name or cell.starts-with(name + "（") }) {
     panic("tabref: no cell of the table " + repr(tag) + " reads " + repr(name))
@@ -566,7 +587,10 @@
 // same opening is cited by its number alone. `place: false` leaves the place out where the sentence has just named it.
 #let figref(tag, place: true) = context {
   let marked = query(tag)
-  if marked.len() == 0 { panic("figref: " + repr(tag) + " does not mark a figure") }
+  if (marked.len() != 1 or marked.first().func() != figure
+    or marked.first().at("kind", default: none) != image) {
+    panic("figref: " + repr(tag) + " does not mark an image figure")
+  }
   let opening(at) = query(selector(<chapter-navigation>).before(at)).last()
   let home = opening(marked.first().location())
   let named = if place and home.location() != opening(here()).location() { chapter-name(chapter-label(home)) }
@@ -585,6 +609,11 @@
   let name(m) = if m.value.sub == none { m.value.entry } else { m.value.entry + "/" + m.value.sub }
   let named = marks.map(name).dedup()
   for n in named { if n not in keys { panic("index: no sort key for " + repr(n)) } }
+  for m in marks {
+    if m.value.sub != none and m.value.entry not in keys {
+      panic("index: no parent sort key for " + repr(m.value.entry))
+    }
+  }
   for n in keys.keys() {
     if n not in named and not named.any(it => it.starts-with(n + "/")) { panic("index: no mark for " + repr(n)) }
   }

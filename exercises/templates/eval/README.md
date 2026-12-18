@@ -56,7 +56,9 @@ model has no tool and writes from the brief. It first removes every `.sql` file
 in `./runs`, an earlier run's or one you saved there, so keep your own queries
 elsewhere; then it writes each returned query and a `results.tsv` there, so the
 queries in the folder are the ones `results.tsv` reports, and prints one line per
-call and one per brief. Arguments after `--` go to the host, for example `-- --model <id>`.
+call and one per brief. When `runs` is a symbolic link, it refuses the run with
+exit status 2 before removing or writing anything. Arguments after `--` go to
+the host, for example `-- --model <id>`.
 `--score` scores one file, a query or an answer that holds one in a fenced
 block, against the task `--task` names (`differences` when none is named), and
 calls no model. `--ask` gives the briefs, so it runs for `differences` only.
