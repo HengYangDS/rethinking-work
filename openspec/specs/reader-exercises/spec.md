@@ -144,7 +144,8 @@ A hands-on instruction SHALL state the prerequisite it assumes, give the command
 
 Before an `--ask` run writes its queries, the ruler SHALL remove every `.sql` file in its `runs` folder, and its README
 SHALL say so, so that the queries in the folder are the ones its `results.tsv` reports. A run refused before its first
-call SHALL leave the folder as it was.
+call SHALL leave the folder as it was. When `runs` is a symbolic link, the ruler SHALL refuse the run before it removes
+or writes anything, and its README SHALL say so.
 
 #### Scenario: A second run asks fewer times
 
@@ -155,3 +156,8 @@ call SHALL leave the folder as it was.
 
 - **WHEN** an `--ask` run is refused because the host or DuckDB is missing
 - **THEN** the ruler makes no call and creates no `runs` folder.
+
+#### Scenario: The runs folder is a symbolic link
+
+- **WHEN** an `--ask` run starts in a directory whose `runs` is a symbolic link to another directory
+- **THEN** it exits with status 2, makes no call, removes no `.sql` file in the target, and writes no `results.tsv` there.
