@@ -60,7 +60,7 @@
 
 ## 7. Verify
 
-- [ ] 7.1 Have the whole change reviewed by a reader that has not seen it, and answer each finding. Complete
+- [x] 7.1 Have the whole change reviewed by a reader that has not seen it, and answer each finding. Complete
       when every finding has its answer.
-- [ ] 7.2 Build the edition and run the full proof on the head through host admission. Complete when the build
+- [x] 7.2 Build the edition and run the full proof on the head through host admission. Complete when the build
       has no more pages than the ceiling and every gate passes.
