@@ -1,21 +1,17 @@
 # A reference to a part is derived (`#partref`, `#partspan`, `#part-chapters` in publication/layout/style.typ), as a
-# chapter's is, so that a reordering of the parts in book/manuscript.typ changes it too. 第一部分 is a word, not a
-# reference; the lookahead excludes it and consumes nothing. A 部 followed by 分别, 分为 or 分成 is a part reference
-# (第三、四部分别讲…), whereas 部分 alone is the word. 部 is also a classifier (第二部小说, 第一部手机); the common
-# nouns that follow it are excluded and stand for the other classifier uses. Kept apart from the chapter rule, whose
-# matches a lookaround token would set aside.
+# chapter's is, so that a reordering of the parts in book/manuscript.typ changes it too. The tokens hold the written
+# forms, so 第一部分 and a classifier use such as 第二部小说 are found as well; a form the prose comes to use is listed
+# under exceptions, as in decided-terms. Kept apart from the chapter rule, so that each names the call that derives
+# its reference.
 extends: existence
 message: "'%s' is written by hand; derive it with a part-reference call."
 level: error
 nonword: true
 tokens:
-  - "第[一二三四五六七八九十、至到和与及第]+两?部(?!分(?![别为成])|小说|作品|著作|电影|影片|手机|法律|电视剧|纪录片)"
-  - "第 ?[0-9]{1,3} ?部(?!分(?![别为成])|小说|作品|著作|电影|影片|手机|法律|电视剧|纪录片)"
+  - "第[一二三四五六七八九十、至到和与及第]+两?部"
+  - "第 ?[0-9]{1,3} ?部"
 tests:
   - name: written part references are found, single, listed and as a range
     input: 见第三部与第三、四部；第二至第五部各附一组；第三、四部分别讲智能体与委托；第二到五部各附一组；第三、四两部讲的做法；见第3部。
     contains:
       ["'第三部'", "'第三、四部'", "'第二至第五部'", "'第二到五部'", "'第三、四两部'", "'第3部'"]
-  - name: a section, a listed form ending in 部分 and a classifier noun are not parts
-    input: 第一部分讲定义。第二至第五部分各讲一层。这是他写的第二部小说。团队的第一部手机。
-    absent: book.derived-part-references

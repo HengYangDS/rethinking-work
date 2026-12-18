@@ -198,7 +198,7 @@ class RecordWriter(unittest.TestCase):
         written = self.run_writer("review", self.later)
         self.assertEqual(written.returncode, 0, written.stderr)
         self.assertNotEqual(self.record.stat().st_ino, before)
-        self.assertFalse(self.record.with_name(self.record.name + ".tmp").exists())
+        self.assertEqual([path.name for path in self.record.parent.iterdir()], [self.record.name])
 
     def test_a_release_of_an_unreviewed_tree_is_refused(self):
         (self.root / "book/main.typ").write_text("changed\n")

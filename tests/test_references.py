@@ -13,6 +13,7 @@ from edition import ROOT
 
 OPENING = re.compile(r"#chapter\((.*?)\)<([a-z-]+)>", re.S)
 KIND = re.compile(r'kind:\s*"([a-z]+)"')
+MARK = re.compile(r"\bmark:")
 RELATIVE = re.compile(r"#link\(<([a-z-]+)>\)\[(上一章|下一章)\]")
 # A relative part reference names its part, and the layout checks it (`partrel`).
 RELATIVE_PART = re.compile(r'#partrel\("(?:上一部|下一部)", "[^"]+"\)')
@@ -26,10 +27,12 @@ def expected_neighbour(order, index, word):
 
 
 def openings(text):
-    """Each chapter opening in `text`: its place, its label and its kind, by default `chapter`."""
+    """Each chapter opening in `text`: its place, its label and its kind, by default `chapter`.
+    An opening with its own mark (the closing, the afterword, the index) is of kind `mark`."""
     for match in OPENING.finditer(text):
         kind = KIND.search(match.group(1))
-        yield match.start(), match.group(2), kind.group(1) if kind else "chapter"
+        named = "mark" if MARK.search(match.group(1)) else kind.group(1) if kind else "chapter"
+        yield match.start(), match.group(2), named
 
 
 class RelativeReferences(unittest.TestCase):
@@ -87,7 +90,7 @@ class RelativeReferences(unittest.TestCase):
         plain = [
             (path.name, word)
             for path, text in sorted(sources.items())
-            for word in re.findall("(?:上一部|下一部)(?!分)", RELATIVE_PART.sub("", text))
+            for word in re.findall("上一部|下一部", RELATIVE_PART.sub("", text))
         ]
         self.assertEqual(plain, [])
 

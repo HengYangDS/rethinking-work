@@ -1,12 +1,13 @@
 # GB/T 15834: Chinese text takes full-width punctuation. A comma, semicolon, colon, question mark, exclamation mark
 # or parenthesis set half-width against a Chinese character is decidable; a colon pair such as `主题::键` is not
-# punctuation. Code is not read. A half-width `(` after a Chinese character and a half-width `)` before one are
-# flagged; a pair opened with either width, holding at most 60 non-parenthesis characters on one line and closed by
-# a half-width `)` before a Chinese character, is flagged unless it follows an ASCII letter, digit, underscore or
-# `#`: `用Python(3.12)跑一遍。` and `Smith(2020)的研究。` pass, while `Café(2020)的研究` does not, since the boundary
-# is ASCII (`\w` in regexp2's ECMAScript mode admits only ASCII letters, digits and underscore), and a pack call
-# such as `#(book-pack)中` is Typst. A lone half-width `)` before a Chinese character with no `(` before it is
-# outside the rule, since `#fn(...)中文` reads the same. The 60-character limit applies to the pair pattern only.
+# punctuation. Code is not read. A half-width `(` on either side of a Chinese character and a half-width `)` after
+# one are flagged. A pair opened with either width, holding at most 60 non-parenthesis characters on one line and
+# closed by a half-width `)` before a Chinese character, is flagged unless it follows an ASCII letter, digit,
+# underscore or `#`: `用Python(3.12)跑一遍。` and `Smith(2020)的研究。` pass, while `Café(2020)的研究` does not, since
+# the boundary is ASCII (`\w` in regexp2's ECMAScript mode admits only ASCII letters, digits and underscore), and a
+# pack call such as `#(book-pack)中` is Typst. The exemption and the 60-character limit belong to the pair pattern
+# only, so `v1(旧版)中` is still flagged at `(旧` and `版)`. A lone half-width `)` before a Chinese character with no
+# Chinese character before it is outside the rule, since `#fn(...)中文` reads the same.
 extends: existence
 message: "'%s': punctuation against a Chinese character is full-width (GB/T 15834)."
 level: error

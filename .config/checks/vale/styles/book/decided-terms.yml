@@ -1,40 +1,40 @@
 # Words the book has replaced, each by the one form it uses. Source: the book-wide decisions of the whole-book
 # review, 2026-11-21 (editing brief), and its standard's list of spoken register (5, 遣词造句), same day. A decision
 # that depends on sense (可 as a conjunction, 默认 for a document's order, 带宽 as a loose word, 轮 for a host's
-# turn, 弄明白 and 做出来 outside the chapters that argue with them) is left to the reader; see
+# turn, 弄明白 and 做出来 outside the sense the Skill's terms give them) is left to the reader; see
 # docs/publication-acceptance.md. 做法卡, 冻结时刻, 截止时刻 and 转述有损 were the book's own coined names, replaced
 # in Change `book-terms` (2026-12-03) by 做法清单 (first drafted as 要点) and 转述走样, and, with 截止时点 and then
-# 时点, by the cold-read revisions of 2026-12-05 (Change `cold-read-revisions`). A key may carry a lookaround that
-# excludes a word holding its characters: 可能碰, 承担着, 分担着, 当做通用, 有着落差, 降落地点 (Vale reads each key
-# as a pattern). 头一 is replaced as an ordinal, so it is found before the measure words named below (头一件, 头一回)
-# and not after one of the characters that commonly end a word in 头 (开头一段, 回头一看, 念头一次次, 下头一段);
-# a 头一 before anything but a listed measure word passes, and the rule does not tell by sense a 头一 it flags.
+# 时点, by the cold-read revisions of 2026-12-05 (Change `cold-read-revisions`). Each key is the replaced word, and
+# Vale reports the longest key that matches (拍板的人 before 拍板). A word the prose uses that holds a replaced word,
+# as 评审的人 holds 审的人, is listed under exceptions and spanned by its key, so that Vale passes exactly that form;
+# any other such word is found until it is listed the same way. tests/test_prose_gate.py holds each listed form to
+# its key and to the prose.
 extends: substitution
 message: "Use '%s' instead of '%s' (book-wide decision; sources in the rule)."
 level: error
 nonword: true
 swap:
   征询人: 询问人
-  (?<![可功能智性技才本效机职潜])能碰(?!巧): 能触及
+  能碰: 能触及
   收不回的: 无法撤回的
   写回纠正: 写入纠正
   派活: 分派任务
   暗号: 标记词
-  (?<![降坐掉散跌滑])落地(?!窗|页): 交付
-  (?<![承分负重])担着: 承担
+  落地: 交付
+  担着: 承担
   谁定谁担: 谁决定，谁负责
   撑得住: 所能支持
   拍板的人: 决策负责人
-  拍板(?!的人): 决定
+  拍板: 决定
   有权的人: 决策负责人
   有权决定的人: 决策负责人
-  (?<!评)审的人: 评审人
-  有着落(?![差后实]): 有人负责
+  评?审的人: 评审人
+  有着落: 有人负责
   做进去: 固化进系统
   做进系统: 固化进系统
   跑通: 确认能正常运行
-  做通(?![用知常信讯俗]): 完整做成
-  没比上(?![次回届轮一个周月年午半]): 未能比对
+  做通: 完整做成
+  没比上: 未能比对
   归他管: 由他负责
   心里有数: 凭未成文的经验
   随册: 随书
@@ -42,13 +42,15 @@ swap:
   核得了: 结果可以核验
   收得回: 出错可以撤回
   往上搭: 在其上继续工作
-  (?<![开里前外从上下后尽念势镜心回手到口点带源牵埋抬摇])头一(?=[个次回件份步版天年位章批轮条遍句段页行项号名场节周张篇种趟遭部道本列栏组笔眼课题层类封关期代]): 第一
+  头一: 第一
   搞定: 完成
   做法卡: 做法清单
   冻结时刻: 时点
   截止时刻: 时点
   截止时点: 时点
   转述有损: 转述走样
+exceptions:
+  - 评审的人
 tests:
   - name: replaced words are named with their replacement
     input: 由他来拍板，谁定谁担；这件事要落地。
@@ -80,27 +82,12 @@ tests:
         "'决定' instead of '拍板'",
         "'评审人' instead of '审的人'",
       ]
-  - name: the reviewer phrase with 评 before it passes
+  - name: the listed form passes
     input: 评审的人也要读懂改动。
     absent: book.decided-terms
   - name: the replacements themselves pass
     input: 由他决定，谁决定，谁负责；询问人确认无法撤回的事，交付以后由他负责。练习后附有做法清单；查询要写明时点；转述走样。
     absent: book.decided-terms
-  - name: words that only hold a replaced word's characters pass
-    input: 这条路可能碰到问题。这项功能碰巧可用。人工智能碰到这种输入。性能碰到瓶颈。把它当做通用工具。叫做通用模型。做通知。两者之间有着落差。这里有着落后的流程。降落地点。掉落地上。散落地面。落地窗。落地页。这一版没比上次快。结果没比上一轮好。开头一段写明目标。他承担着这份责任。他分担着风险，她负担着家计。这个重担着实不轻。回头一看。回头一次。回头一句。手头一份。口头一句。点头一次。下头一段写明目标。念头一次次。势头一年。镜头一次。心头一件。
-    absent: book.decided-terms
-  - name: the narrowed words are still found
-    input: 他能碰到核心数据。他担着风险。头一件事。这是他头一回来。头一份。头一周。头一张表。头一道题。头一本书。
-    contains:
-      [
-        "'能触及' instead of '能碰'",
-        "'承担' instead of '担着'",
-        "'第一' instead of '头一'",
-        "1:16:",
-        "1:24:",
-        "1:29:",
-        "1:33:",
-        "1:37:",
-        "1:42:",
-        "1:47:",
-      ]
+  - name: a replaced word is found inside a word that is not listed
+    input: 这条路可能碰到问题，开头一段写明目标，他承担着这份责任。
+    contains: ["'能触及' instead of '能碰'", "'第一' instead of '头一'", "'承担' instead of '担着'"]

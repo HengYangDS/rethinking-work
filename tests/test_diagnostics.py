@@ -30,11 +30,20 @@ QUIET = {
 }
 
 
+def ran(arguments, **options):
+    """A run that must succeed: its result, or a failure that carries what it wrote."""
+    built = subprocess.run(arguments, check=False, **(QUIET | options))
+    if built.returncode != 0:
+        raise AssertionError(
+            f"exit {built.returncode}: {built.stderr.strip() or built.stdout.strip()}"
+        )
+    return built
+
+
 def compile_fixture(pdf, seeded, root=FIXTURE):
     """One build of the fixture on one thread; a warning (a face not found) fails it."""
-    built = subprocess.run(
-        check=True,
-        args=[
+    built = ran(
+        [
             "typst",
             "compile",
             "--jobs",
@@ -45,8 +54,7 @@ def compile_fixture(pdf, seeded, root=FIXTURE):
             f"seeded={'true' if seeded else 'false'}",
             str(root / "book.typ"),
             str(pdf),
-        ],
-        **QUIET,
+        ]
     )
     if "warning:" in built.stderr:
         raise AssertionError(f"the fixture built with a warning:\n{built.stderr}")
@@ -73,14 +81,7 @@ def command_line(command, arguments, root, style, seeded):
 
 def report(command, *arguments, root=FIXTURE, style="layout/style.typ", seeded=False):
     """One report, as the module runs for a contributor."""
-    built = subprocess.run(
-        command_line(command, arguments, root, style, seeded), check=False, **QUIET
-    )
-    if built.returncode != 0:
-        raise AssertionError(
-            f"exit {built.returncode}: {built.stderr.strip() or built.stdout.strip()}"
-        )
-    return built.stdout
+    return ran(command_line(command, arguments, root, style, seeded)).stdout
 
 
 def fails(command, *arguments, root=FIXTURE, style="layout/style.typ", seeded=False):
@@ -231,12 +232,12 @@ class PageDiagnostics(unittest.TestCase):
         missing = Path(self.folder.name) / "missing.tsv"
         missing.write_text("1\t第一章 甲\t1\t1\t1\t3\n3\t第三章 丙\t4\t4\t1\t2\n", encoding="utf-8")
         slack = report("slack", self.clean, missing)
+        rows = [line.split("\t")[:2] for line in slack.splitlines() if line.startswith("ch#")]
+        self.assertEqual(rows, [["ch#1", "p.1-1"], ["ch#3", "p.4-4"]])
         self.assertIn("ch#1\tp.1-1\tfree 0.0 lines", slack)
-        self.assertIn("ch#3\tp.4-4\tfree ", slack)
-        self.assertNotIn("ch#2", slack)
 
     def test_a_global_option_works_before_and_after_the_command(self):
-        before = subprocess.run(
+        before = ran(
             [
                 sys.executable,
                 "-I",
@@ -251,14 +252,12 @@ class PageDiagnostics(unittest.TestCase):
                 "seeded=false",
                 "ledger",
                 str(self.clean),
-            ],
-            check=True,
-            **QUIET,
+            ]
         ).stdout
         self.assertEqual(before, report("ledger", self.clean))
 
     def test_inputs_given_on_both_sides_of_the_command_are_both_passed(self):
-        mixed = subprocess.run(
+        mixed = ran(
             [
                 sys.executable,
                 "-I",
@@ -275,9 +274,7 @@ class PageDiagnostics(unittest.TestCase):
                 "book.typ",
                 "--style",
                 "layout/style.typ",
-            ],
-            check=True,
-            **QUIET,
+            ]
         ).stdout
         self.assertEqual(mixed, report("check", self.seeded, seeded=True))
 
@@ -291,10 +288,9 @@ class PageDiagnostics(unittest.TestCase):
             encoding="utf-8",
         )
         wrapper.chmod(0o755)
-        output = subprocess.run(
+        output = ran(
             command_line("all", (self.clean,), FIXTURE, "layout/style.typ", False),
-            check=True,
-            **{**QUIET, "env": {**QUIET["env"], "PATH": f"{folder}:{QUIET['env']['PATH']}"}},
+            env={**QUIET["env"], "PATH": f"{folder}:{QUIET['env']['PATH']}"},
         ).stdout
         self.assertEqual(output, report("all", self.clean))
         calls = log.read_text(encoding="utf-8").splitlines()

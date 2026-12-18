@@ -1,11 +1,16 @@
 [tool.coverage.run]
 branch = true
 # The product Python the tests run, not only their own code: `publication` holds the diagnostics
-# report and the acceptance record writer (2026-12-12). `patch` traces a Python subprocess that
-# inherits the environment; one started with `-I` ignores it and stays unmeasured.
+# report and the acceptance record writer, the second run only as a subprocess, which `patch` traces
+# (2026-12-12).
 source = ["tests", "exercises", "publication"]
 # Of the templates, only the ruler is run by a test (tests/test_model_ruler.py); the zero task is run by readers with
 # their own tools.
 omit = ["exercises/templates/eval/zero_task.py"]
 patch = ["subprocess"]
 relative_files = false
+
+[tool.coverage.report]
+# publication/diagnostics, publication/acceptance and the exercise folders hold no __init__.py; without
+# this a module there that no test imports is left out of the report instead of shown at 0%.
+include_namespace_packages = true

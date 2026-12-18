@@ -1,5 +1,6 @@
 """Build the edition archive from a minimal copy, read it back and run its extracted exercises."""
 
+import calendar
 import functools
 import hashlib
 import json
@@ -11,8 +12,8 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+import time
 import unittest
-from datetime import datetime
 from pathlib import Path
 from unittest import mock
 
@@ -32,8 +33,7 @@ def archive_names():
     """The archive's names and the reader's command, as book/metadata.typ declares them."""
     return evaluate(
         '{ import "/book/metadata.typ": *; (folder: book-title, pdf: book-pdf, pack: book-pack,'
-        " note: book-note, sums: book-sums, checks: book-checks, check: book-check,"
-        ' stamp: book-date.display("[year][month][day]") + "0000") }',
+        " note: book-note, sums: book-sums, checks: book-checks, check: book-check) }",
         inputs=(),
         within=None,
     )
@@ -69,9 +69,8 @@ class ReaderEnvironment(unittest.TestCase):
     def test_the_reader_environment_reads_no_inherited_python_path(self):
         with mock.patch.dict(os.environ, {"PYTHONPATH": "/inherited", "PYTHONHOME": "/inherited"}):
             environment = reader_environment()
-        self.assertNotIn("PYTHONPATH", environment)
-        self.assertNotIn("PYTHONHOME", environment)
-        self.assertEqual(environment.get("PYTHONNOUSERSITE"), "1")
+        python = {name: value for name, value in environment.items() if name.startswith("PYTHON")}
+        self.assertEqual(python, {"PYTHONNOUSERSITE": "1"})
 
 
 class EditionArchive(unittest.TestCase):
@@ -153,9 +152,16 @@ class EditionArchive(unittest.TestCase):
             self.assertEqual(rebuilt.returncode, 0, rebuilt.stderr)
             self.assertEqual(archive.read_bytes(), first, "the archive is not reproducible")
 
-            # The gzip header carries no timestamp, and every entry is dated to the edition.
+            # The gzip header carries no timestamp, and every entry is dated to the edition's day,
+            # read from the inputs the build recorded and set in UTC as the task sets it.
             self.assertEqual(archive.read_bytes()[4:8], b"\0\0\0\0")
-            stamp = int(datetime.strptime(names["stamp"], "%Y%m%d%H%M%S").timestamp())
+            day = evaluate(
+                '{ import "/book/metadata.typ": book-date;'
+                ' book-date.display("[year]-[month]-[day]") }',
+                inputs=tuple(inputs.stdout.split()),
+                within=None,
+            )
+            stamp = calendar.timegm(time.strptime(day, "%Y-%m-%d"))
             extracted = root / "extracted"
             with tarfile.open(archive, "r:gz") as package:
                 members = package.getmembers()
@@ -200,11 +206,15 @@ class EditionArchive(unittest.TestCase):
                 )
 
             # The fixture's commit carries no tag v<VERSION>: both notes call the archive a draft
-            # and name its commit.
-            for note in (folder / note_name, folder / pack / note_name):
-                text = note.read_text(encoding="utf-8")
-                self.assertIn(f"{version} 草稿 · 提交 {named_commit}", text, note.name)
-                self.assertNotRegex(text, r"@[A-Z_]+@")
+            # and name its commit, and every token of their templates is filled.
+            draft_edition = f"{version} 草稿 · 提交 {named_commit}"
+            drafts = {
+                name: (folder / name).read_text(encoding="utf-8")
+                for name in (note_name, f"{pack}/{note_name}")
+            }
+            for name, text in drafts.items():
+                self.assertIn(draft_edition, text, name)
+                self.assertEqual(re.findall(r"@[A-Z_]+@", text), [], name)
             self.assertIn(commit, (folder / note_name).read_text(encoding="utf-8"))
             self.assertIn(names["pdf"], (folder / note_name).read_text(encoding="utf-8"))
 
@@ -232,6 +242,8 @@ class EditionArchive(unittest.TestCase):
 
             # Only a signed tag names a release edition: an unsigned annotated tag and a
             # lightweight tag both leave the build a draft.
+            self.assertIn("--input released=false", inputs.stdout)
+            tagged_draft = inputs.stdout.replace("released=false", "released=true").split()
             tagged = {**identity, "GIT_COMMITTER_DATE": "2026-01-02T08:00:00+08:00"}
             for options in (["--annotate", "--no-sign"], []):
                 run(
@@ -243,7 +255,8 @@ class EditionArchive(unittest.TestCase):
                 probed = run(
                     ["just", *JUSTFILE, "--evaluate", "edition_inputs"], root, check=True
                 ).stdout
-                self.assertNotIn("edition=release", probed, options)
+                # The draft's inputs, now naming the version as tagged.
+                self.assertEqual(probed.split(), tagged_draft, options)
                 run(["git", "tag", "--delete", f"v{version}"], root, check=True, env=identity)
             key = root / "signing-key"
             subprocess.run(
@@ -279,9 +292,10 @@ class EditionArchive(unittest.TestCase):
                     name: package.extractfile(f"{folder_name}/{name}").read().decode("utf-8")
                     for name in (note_name, f"{pack}/{note_name}")
                 }
+            # The release's notes are the draft's, with the release named where the draft was.
             for name, text in notes.items():
-                self.assertIn(f"{version} 版 · 2026 年 1 月 2 日", text, name)
-                self.assertNotIn("草稿", text, name)
+                released_edition = f"{version} 版 · 2026 年 1 月 2 日"
+                self.assertEqual(text, drafts[name].replace(draft_edition, released_edition), name)
 
             # The tag ships only the PDF its release reading read: `_read-pdf` refuses any other.
             record = root / "publication/acceptance/reviews.toml"

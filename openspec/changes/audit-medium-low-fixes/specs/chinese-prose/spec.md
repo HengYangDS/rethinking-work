@@ -31,13 +31,13 @@ The book's sources, the figures' text among them, SHALL use none of the words th
 
 #### Scenario: A word holds a replaced word's characters
 
-- **WHEN** an ordinary word holds the characters of a replaced word, as 可能碰到 holds 能碰 and 回头一看 holds 头一
-- **THEN** the rule passes it, and flags the replacement only where the style's lists put it: 能碰 unless 可 precedes it, and 头一 before a measure word or counter the style lists, as in 头一回 and 头一份, unless one of the listed characters precedes it; a 头一 before any other word passes.
+- **WHEN** a word the prose uses holds the characters of a replaced or avoided word, as 评审的人 holds 审的人 and 更强的模型 holds 强的模型
+- **THEN** the rule lists that word under its declared exceptions and the gate passes exactly the listed words, while every other word that holds the replaced one, such as 可能碰到 or 开头一段, is found until it is listed; a check holds each listed word to one of the rule's patterns and to the prose the gate reads.
 
 #### Scenario: A quoted question
 
 - **WHEN** the book quotes the words asked after 问, 追问 or 反问
-- **THEN** the question mark stands inside the quotation marks and no mark follows the closing one, while a question used as a name takes none.
+- **THEN** the question mark stands inside the quotation marks and no mark follows the closing one, while a question used as a name takes none; the declared style holds no rule for it, and the reader checks it.
 
 ### Requirement: Chinese prose
 
@@ -112,12 +112,12 @@ Chinese prose SHALL reach its point through a concrete situation, in standard wr
 
 Where the book points from a reference to a row of an appendix's table by the row's quoted name, it SHALL write 「表中」 between the reference and the name, in the form the book's declared style holds.
 
-The gate that reads the book's prose SHALL refuse a reference call followed directly, or with 「的」 or 「中」 before the name, by a quoted name and a count of rows (一行 to 五行, or 几行) without 「表中」.
+The prose gate SHALL refuse a closing bracket, as a reference call ends, followed directly or after spaces, 「中」, 「中的」 or 「的」 by quoted names of one to thirty characters joined by 和, 与, 及 or 、 and a count of rows (一行 to 五行 or 几行, with 那 or 这 before it or not) without 「表中」.
 
 #### Scenario: A row is pointed to without the table
 
-- **WHEN** a change writes a reference call, directly or with 「的」 or 「中」, followed by a quoted row name and 「一行」, without 「表中」
-- **THEN** the gate fails and names the file, the line and the decided form.
+- **WHEN** a change writes a reference call, directly or with a space, 「的」 or 「中」, followed by a quoted row name and 「一行」 or 「那一行」, without 「表中」
+- **THEN** the gate fails and names the file, the line and the decided form; since Vale passes the rule the call's closing bracket and not its name, it does so after any closing bracket.
 
 #### Scenario: A paragraph of the same appendix is pointed to
 
@@ -126,6 +126,6 @@ The gate that reads the book's prose SHALL refuse a reference call followed dire
 
 #### Scenario: A pointer the gate cannot see
 
-- **WHEN** a pointer has no reference call before it, a space after the call, a name longer than thirty characters,
-  or 「这一行」
+- **WHEN** a pointer has no closing bracket before it, a name longer than thirty characters, words other than 那 or
+  这 between the name and its count, or a count other than 一 to 五 or 几
 - **THEN** the gate does not decide it, and the Skill's editing rule governs it.

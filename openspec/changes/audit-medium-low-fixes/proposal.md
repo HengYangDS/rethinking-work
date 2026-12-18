@@ -16,6 +16,8 @@ point be fixed.
 - The test suite holds what its names, docstrings and `tests/README.md` say: the diagnostics fixture, the
   edition and publication helpers, the exercise, reference, publication, front-door, record, practice-pack,
   standard-library and diagnostics tests.
+- The Vale rules name only the decided forms, and the words of the prose that hold one are declared
+  exceptions held to the prose; the tests that held an absence state the whole result instead.
 - The Vale rules and their cases read what their comments and the prose spec say; the coverage, Ruff,
   Prettier, Mise, CI and profile configuration is left at its owner or corrected where its comment or
   check does not hold.
@@ -40,5 +42,6 @@ None.
 
 Tests, fixtures and test documentation under `tests/`; the diagnostics, acceptance-record and justfile
 sources under `publication/`; `.config/` checks and configuration; the `.agents` Skills and contributor
-documentation; `diagrams/`; the five specifications through this Change's deltas; and `CHANGELOG.md`. The
-book's text, the exercises and the layout are unchanged.
+documentation; `diagrams/`; the five specifications through this Change's deltas; `CHANGELOG.md`; and one
+commands review in `publication/acceptance/reviews.toml`, since the exercise check file changes. The book's
+text, the exercises and the layout are unchanged.

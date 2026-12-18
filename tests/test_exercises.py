@@ -247,7 +247,8 @@ class CompanionExercises(unittest.TestCase):
 
     def test_a_cutoff_read_as_a_naive_timestamp_shows_in_shanghai(self):
         # Between Shanghai's 09:00 read as a naive local time (01:00 UTC) and the UTC cutoff lies
-        # 05:00 UTC. A revision published then must stay out of the accepted rows in both zones.
+        # 05:00 UTC. A revision published then is accepted at the cutoff in both zones, and its
+        # value differs from the snapshot's, so S03 joins the differences.
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
             for name in (
@@ -273,7 +274,8 @@ class CompanionExercises(unittest.TestCase):
                     )
                     self.assertEqual(result.returncode, 0, result.stderr)
                     answers[timezone] = csv_rows(result.stdout)
-            self.assertNotEqual(answers["UTC"], plain, "the added revision changes nothing")
+            revised = ["S03", "999", "60", "value_mismatch", "-939"]
+            self.assertEqual(answers["UTC"], [*plain[:3], revised, *plain[3:]])
             self.assertEqual(answers["Asia/Shanghai"], answers["UTC"])
 
     def test_source_selection_changes_only_when_decisive_evidence_changes(self):

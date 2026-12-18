@@ -104,7 +104,8 @@ def forge_addresses():
     return [
         address.rstrip("/")
         for address in link_targets() + printed_addresses(reader_section())
-        if set(FORGE_PAGES) & set(PurePosixPath(urlsplit(address).path).parts)
+        if urlsplit(address).netloc
+        and set(FORGE_PAGES) & set(PurePosixPath(urlsplit(address).path).parts)
     ]
 
 
@@ -165,7 +166,6 @@ class ReaderSection(unittest.TestCase):
     def test_a_printed_forge_address_without_a_scheme_is_held_like_a_link(self):
         other = "github.com/other/repo/releases"
         self.assertEqual(printed_addresses(f"见 {other}。"), ["https://" + other])
-        self.assertNotIn("https://" + other, forge_addresses())
 
     def test_another_name_is_not_the_archive_the_justfile_builds(self):
         version = (ROOT / "VERSION").read_text(encoding="utf-8").strip()
@@ -244,9 +244,11 @@ class CitationFile(unittest.TestCase):
 
 
 def citation_scopes(text):
-    """Each inline code span and each inline link target in a text."""
-    for span, bracketed, bare in re.findall(r"`([^`]+)`|\]\(\s*(?:<([^>]*)>|([^)\s]+))", text):
+    """Each inline code span, inline link target and reference definition's target in a text."""
+    inline = r"`([^`]+)`|\]\(\s*(?:<([^>]*)>|([^)\s]+))"
+    for span, bracketed, bare in re.findall(inline, text):
         yield span or bracketed or bare
+    yield from re.findall(r"(?m)^ {0,3}\[[^\]]+\]:\s*<?([^>\s]+)", text)
 
 
 def unresolved_citations(text):
@@ -290,6 +292,12 @@ class Changelog(unittest.TestCase):
                 "see `./build/evidence/run.json` and [a record](./build/evidence/run.json)"
             ),
             ["build/evidence/run.json", "build/evidence/run.json"],
+        )
+
+    def test_a_reference_definition_citing_local_evidence_is_refused(self):
+        self.assertEqual(
+            unresolved_citations("see [the run][1].\n\n[1]: build/evidence/run.json\n"),
+            ["build/evidence/run.json"],
         )
 
     def test_a_path_after_text_in_a_code_span_is_read(self):
