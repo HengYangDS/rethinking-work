@@ -1,4 +1,4 @@
-"""Exercise the native PDF-tool prerequisite without changing installed supply."""
+"""Exercise the native PDF-tool prerequisite, pdfinfo and pdftotext, without changing supply."""
 
 import os
 import shutil
@@ -33,14 +33,23 @@ class PdfToolPrerequisite(unittest.TestCase):
             source.write_text("PDF inspection fixture\n")
             compile_ = ["typst", "compile", str(source), str(pdf)]
             subprocess.run(compile_, cwd=root, env=environment, check=True, **QUIET)
-            read = ["just", "--justfile", "publication/justfile", "pdf-tool", "pdftotext", "-bbox"]
+            tool = ["just", "--justfile", "publication/justfile", "pdf-tool"]
             result = subprocess.run(
-                [*read, str(pdf), "-"], cwd=root, env=environment, check=False, **QUIET
+                [*tool, "pdftotext", "-bbox", str(pdf), "-"],
+                cwd=root,
+                env=environment,
+                check=False,
+                **QUIET,
+            )
+            info = subprocess.run(
+                [*tool, "pdfinfo", str(pdf)], cwd=root, env=environment, check=False, **QUIET
             )
         self.assertEqual(result.returncode, 0, result.stderr)
         document = ET.fromstring(result.stdout)
         words = document.findall(".//{http://www.w3.org/1999/xhtml}word")
         self.assertEqual(" ".join(word.text for word in words), "PDF inspection fixture")
+        self.assertEqual(info.returncode, 0, info.stderr)
+        self.assertRegex(info.stdout, r"(?m)^Pages:\s+1$")
 
 
 if __name__ == "__main__":

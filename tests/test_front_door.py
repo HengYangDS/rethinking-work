@@ -14,22 +14,24 @@ file among them. Links are read in their inline form, and README.md may use no o
 address printed in the section is held like a link. The other appendix title it quotes is not a
 declaration; that title and the rest of the prose are read, not tested.
 
-The errata form the section's route names is held to the two fields its requirement pins: a required
-edition version and page.
+The errata form the section's route names is held to the four fields its requirement pins, each
+required: the edition's version, the page, the text as printed and the correction. The
+issue-template configuration is held to disabling blank issues and the template folder to holding no
+template beside the form, so the form is the issue page's only route.
 
 CITATION.cff is the citation GitHub offers beside the front page. The `citation` task of
 `publication/justfile` writes it from publication/citation.cff and the declarations that file
 names; this test holds the committed file to what the task writes now, so a release or a changed
 declaration that leaves it behind fails here.
 
-A citation in CHANGELOG.md is an inline code span or an inline link target, with an optional
-leading `./`, that names a path under `openspec/changes/` or `build/evidence/`. Each cited
-Change is at its archive folder: a tracked one,
-or the one a Change this tree still holds active will take. A Change's current path is refused,
-since it moves at the archive, and so is any citation under `build/evidence/`, which a clone does
-not hold. A path check cannot tell two archives of one name apart, so a citation of the wrong date
-passes. A file outside `openspec/changes/` that an older entry names and a later change removed is
-history, not checked.
+A citation in CHANGELOG.md is a path under `openspec/changes/` or `build/evidence/` anywhere inside
+an inline code span or an inline link target, with or without a leading `./`; a link target may
+carry a forge address, read from its `/blob/<ref>/` or `/tree/<ref>/` onward. Each cited Change is
+at its archive folder: a tracked one, or the one a Change this tree still holds active will take.
+A Change's current path is refused, since it moves at the archive, and so is any citation under
+`build/evidence/`, which a clone does not hold. A path check cannot tell two archives of one name
+apart, so a citation of the wrong date passes. A file outside `openspec/changes/` that an older
+entry names and a later change removed is history, not checked.
 """
 
 import functools
@@ -179,15 +181,33 @@ class ReaderSection(unittest.TestCase):
     def test_every_link_is_inline(self):
         self.assertNotRegex(readme(), r"(?m)^ {0,3}\[[^\]]+\]:")
 
-    def test_the_errata_form_requires_the_edition_version_and_page(self):
+    def test_the_errata_form_requires_the_edition_version_page_text_and_correction(self):
         form = ROOT / ".github/ISSUE_TEMPLATE/errata.yml"
         self.assertTrue(
             form.is_file(),
             f"the errata form the front page's errata route names is missing: {form}",
         )
         fields = errata_fields()
-        for name in ("version", "page"):
+        for name in ("version", "page", "printed", "correction"):
             self.assertTrue(fields.get(name), f"the errata form's {name} field is not required")
+
+    def test_the_issue_page_opens_no_issue_without_the_form(self):
+        config = ROOT / ".github/ISSUE_TEMPLATE/config.yml"
+        self.assertTrue(
+            config.is_file(),
+            f"the issue-template configuration is missing: {config}",
+        )
+        self.assertRegex(
+            config.read_text(encoding="utf-8"),
+            r"(?m)^blank_issues_enabled:\s*['\"]?(?i:false)['\"]?\s*(?:#.*)?$",
+            f"the issue-template configuration allows a blank issue: {config}",
+        )
+        templates = sorted(path.name for path in config.parent.iterdir())
+        self.assertEqual(
+            templates,
+            ["config.yml", "errata.yml"],
+            f"the issue page offers a route besides the errata form: {config.parent}",
+        )
 
 
 class CitationFile(unittest.TestCase):
@@ -209,16 +229,24 @@ class CitationFile(unittest.TestCase):
             )
 
 
+def citation_scopes(text):
+    """Each inline code span and each inline link target in a text."""
+    for span, bracketed, bare in re.findall(r"`([^`]+)`|\]\(\s*(?:<([^>]*)>|([^)\s]+))", text):
+        yield span or bracketed or bare
+
+
 def unresolved_citations(text):
     """Citations of a Change or local evidence that a clone does not hold."""
     unresolved = []
-    cited_paths = r"(?:`|\]\()(?:\./)?((?:openspec/changes/|build/evidence/)[^`)\s]+)"
-    for cited in re.findall(cited_paths, text):
-        archived = re.match(r"openspec/changes/archive/\d{4}-\d{2}-\d{2}-([^/]+)", cited)
-        # An entry may name the archive folder a Change still active in this tree will take.
-        active = archived and is_tracked(f"openspec/changes/{archived.group(1)}/proposal.md")
-        if not (archived and (is_tracked(cited) or active)):
-            unresolved.append(cited)
+    cited_paths = r"(?:\./)?((?:openspec/changes/|build/evidence/)[^\s`)\]]+)"
+    for scope in citation_scopes(text):
+        for cited in re.findall(cited_paths, scope):
+            cited = re.split(r"[?#]", cited, maxsplit=1)[0].rstrip(".,;:。，；：、")
+            archived = re.match(r"openspec/changes/archive/\d{4}-\d{2}-\d{2}-([^/]+)", cited)
+            # An entry may name the archive folder a Change still active in this tree will take.
+            active = archived and is_tracked(f"openspec/changes/{archived.group(1)}/proposal.md")
+            if not (archived and (is_tracked(cited) or active)):
+                unresolved.append(cited)
     return unresolved
 
 
@@ -237,6 +265,48 @@ class Changelog(unittest.TestCase):
                 "see `./build/evidence/run.json` and [a record](./build/evidence/run.json)"
             ),
             ["build/evidence/run.json", "build/evidence/run.json"],
+        )
+
+    def test_a_path_after_text_in_a_code_span_is_read(self):
+        self.assertEqual(
+            unresolved_citations("run `cat build/evidence/ci/verification.json` to see it"),
+            ["build/evidence/ci/verification.json"],
+        )
+
+    def test_an_angle_bracketed_link_target_is_read(self):
+        self.assertEqual(
+            unresolved_citations("[a record](<build/evidence/ci/verification.json>)"),
+            ["build/evidence/ci/verification.json"],
+        )
+
+    def test_a_forge_address_is_read_from_its_blob_or_tree_segment(self):
+        archived = next(
+            path
+            for path in sorted(tracked())
+            if path.startswith("openspec/changes/archive/") and path.endswith("/proposal.md")
+        )
+        self.assertEqual(
+            unresolved_citations(f"[a Change](https://github.com/o/r/blob/main/{archived})"), []
+        )
+        self.assertEqual(
+            unresolved_citations(f"[a Change](https://github.com/o/r/tree/main/{archived}.)"), []
+        )
+        self.assertEqual(
+            unresolved_citations(f"[a Change](https://github.com/o/r/blob/main/{archived}#L1)"), []
+        )
+        self.assertEqual(
+            unresolved_citations(
+                "[a record](https://github.com/o/r/blob/main/build/evidence/run.json)"
+            ),
+            ["build/evidence/run.json"],
+        )
+
+    def test_sentence_punctuation_after_a_citation_is_left_out(self):
+        self.assertEqual(
+            unresolved_citations("see `build/evidence/run.json.`"), ["build/evidence/run.json"]
+        )
+        self.assertEqual(
+            unresolved_citations("见 `build/evidence/run.json。`"), ["build/evidence/run.json"]
         )
 
 

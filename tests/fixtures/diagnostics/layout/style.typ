@@ -21,3 +21,6 @@
 
 // A page outside every chapter, as a part's title page or the colophon is: no ledger row counts it.
 #let part-page(body) = [#pagebreak()#metadata(none)<part-opening>#body]
+
+// The colophon, a page outside every chapter after them all, as the book's is: no ledger row counts it.
+#let colophon(body) = [#pagebreak()#metadata(none)<colophon>#body]
