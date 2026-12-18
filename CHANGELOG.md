@@ -108,7 +108,7 @@ not by itself claim editorial acceptance.
   prints; the contributor docs and `.agents` Skills describe the repository as it is; tests close the gaps the
   audit named, a failed test build removes its temporary folder, and the pytest configuration stays at its
   `.config/checks/pytest/pytest.toml` carrier, which the justfile passes explicitly, with its comments corrected
-  (`openspec/changes/archive/2026-12-17-check-fixes-2/`).
+  (`openspec/changes/archive/2026-12-18-check-fixes-2/`).
 
 ## [1.0.1] - 2026-12-16
 
