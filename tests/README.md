@@ -63,11 +63,16 @@ its requirement pins, a required edition version, page, printed text and correct
 configuration to disabling blank issues and the template folder to holding no template beside the form,
 `CITATION.cff` to what the `citation` task of `publication/justfile` writes,
 and `CHANGELOG.md` to citing only archived Change paths the tree holds and
-tracked files under `build/evidence/`.
+nothing under `build/evidence/`.
 
 [test_references.py](test_references.py) holds the relative chapter references,
-上一章 and 下一章, to the manuscript's order; references by number are derived in
-the layout and need no check.
+上一章 and 下一章, to the manuscript's order, and every relative part reference, 上一部
+or 下一部, to a `#partrel` call, which the layout checks; references by number are
+derived in the layout and need no check.
+[test_prose_gate.py](test_prose_gate.py) holds the prose gate's allowances to the prose it
+reads: each word a rule of the Vale style lists under `exceptions` is spanned by one of that
+rule's patterns and used in the files the `prose-check` task reads, and each fence line of the
+Typst sources has a shape that the block skip in `vale.ini` covers.
 [test_acceptance.py](test_acceptance.py) fails a head whose book text,
 exercises or reader notes no recorded review covers; the records and their format are in
 [reviews.toml](../publication/acceptance/reviews.toml).
@@ -149,9 +154,11 @@ directory; a test, and a file under `publication/`, may also import the reposito
 own Python by its `publication` package path, which this test holds the same way.
 The proof runs the tests in the locked test environment, where pytest and its
 plugins can be imported, while readers run the exercise contracts with a plain
-Python. A module named at run time is not read here. The archive test covers
-that case: it runs the reader's exercise command in the extracted edition with
-the locked environment removed from `PATH`, so the contracts run under the
-host's Python as they do for a reader. `exercises/templates/` is outside both
-checks: readers run those files with tools they install for the purpose, and only
-the model ruler is run by a test.
+Python. A module named at run time is not read here. [The archive
+test](test_practice_pack.py) covers it on the paths the reader's command runs: it
+runs that command in the extracted edition with the locked environment removed
+from `PATH` and no Python path inherited, so the contracts run under the host's
+Python, with its own site-packages, as they do for a reader; the whole check has two
+minutes, and each tool in it keeps the exercises' one-minute limit. Readers run
+`exercises/templates/` with tools they install for the purpose, so the archive test
+does not run it; this test reads only the model ruler there, which a test runs.

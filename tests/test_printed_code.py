@@ -97,24 +97,22 @@ class PrintedCode(edition.Edition):
                     unwaited.append(item["page"])
         self.assertEqual(commented, {}, "pages with a `#` word in a command, by line of the block")
         self.assertEqual(unwaited, [], "pages where a background start is not followed by a wait")
-        marks = sorted(self.fact("chapter marks"), key=lambda m: (m["page"], m["y"]))
-        registered = [
-            index for index, item in blocks for _ in range(item["text"].count("hermes cron create"))
-        ]
+        # Each registration is matched by a later removal in the same chapter, in reading order.
+        starts = sorted(mark["page"] for mark in self.fact("chapter marks"))
+        commands = {index for index, _ in blocks}
+        open_jobs, registered = {}, 0
+        for index, item in enumerate(raws):
+            chapter = sum(1 for page in starts if page <= item["page"])
+            pending = open_jobs.setdefault(chapter, [])
+            found = re.finditer(r"hermes cron (create|remove)", item["text"])
+            for verb in (match.group(1) for match in found):
+                if verb == "create" and index in commands:
+                    pending.append(item["page"])
+                    registered += 1
+                elif verb == "remove" and pending:
+                    pending.pop(0)
         self.assertTrue(registered)
-        kept = []
-        for start, end in zip(registered, registered[1:] + [len(raws)], strict=True):
-            page = raws[start]["page"]
-            chapter_end = next(
-                (mark["page"] for mark in marks if mark["page"] > page), float("inf")
-            )
-            inside = [
-                item
-                for item in raws[start:end]
-                if item["page"] < chapter_end and "hermes cron remove" in item["text"]
-            ]
-            if not inside:
-                kept.append(page)
+        kept = [page for pending in open_jobs.values() for page in pending]
         self.assertEqual(kept, [], "pages that register a scheduled job which nothing removes")
 
     def test_printed_hook_and_skill_match_the_pack_and_the_hook_script_runs(self):

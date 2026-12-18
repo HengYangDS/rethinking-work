@@ -172,6 +172,9 @@ edition-archive: _settled
     export TZ=UTC
     pdf="{{pdf}}"
     read -r -a input_args < "{{compile_inputs}}"
+    # The PDF is this checkout's edition: the build recorded exactly the inputs this commit and tree give, so the
+    # notes' commit and the exercises copied below are the ones the PDF was built with.
+    [ "${input_args[*]}" = {{quote(edition_inputs)}} ] || { echo "$pdf was built as ${input_args[*]}, not as this checkout's edition ({{edition_inputs}}): build it again with the pdf task." >&2; exit 1; }
     # The edition's declared facts, read once as shell variables; a failed evaluation stops the task here.
     facts=$(typst eval --root . "${input_args[@]}" 'import "/book/metadata.typ": *; (edition: book-edition, stamp: book-date.display("[year][month][day]") + "0000", title: book-title, author: book-author, file: book-pdf, pack: book-pack, note: book-note, sums: book-sums, companion: book-companion, tools: book-pack-tools, tests: book-checks, check: book-check)' --format json | {{python}} -c 'import json, shlex, sys; print("\n".join(f"{k}={shlex.quote(v)}" for k, v in json.load(sys.stdin).items()))')
     eval "$facts"

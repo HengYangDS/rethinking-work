@@ -11,17 +11,17 @@ tokens:
   - "\\)\\s*(?:中的?|的)?“[^”]{1,30}”(?:[和与及、]“[^”]{1,30}”)*[那这]?[一两三四五几]行"
 tests:
   - name: a row pointer without the table is found
-    input: "条件见#chapref(<case-records>)“一个 MCP 服务”一行，另见#chapref(<case-records>, link: false)的“歧义先问”和“被拒之后”两行，#chapref(<case-records>)中“钩子”一行，#chapref(<case-records>)中的“可逆”一行，#chapref(<case-records>) “钩子”一行，#chapref(<case-records>)中“钩子”与“钩子的报告”两行，#chapref(<case-records>)“核得过来”那一行。"
-    contains:
-      [
-        "“一个 MCP 服务”一行'",
-        "“被拒之后”两行'",
-        "中“钩子”一行'",
-        "中的“可逆”一行'",
-        "“钩子”一行'",
-        "“钩子的报告”两行'",
-        "“核得过来”那一行'",
-      ]
+    input: "条件见#chapref(<case-records>)“一个 MCP 服务”一行，另见#chapref(<case-records>, link: false)的“歧义先问”和“被拒之后”两行，#chapref(<case-records>)中“钩子”一行，#chapref(<case-records>)中的“可逆”一行。"
+    contains: ["“一个 MCP 服务”一行'", "“被拒之后”两行'", "中“钩子”一行'", "中的“可逆”一行'"]
+  - name: a row pointer after a space is found
+    input: "见#chapref(<case-records>, link: false) “钩子”一行。"
+    contains: ["') “钩子”一行'"]
+  - name: row names joined by 与 are found
+    input: "见#chapref(<case-records>)中“钩子”与“钩子的报告”两行。"
+    contains: ["')中“钩子”与“钩子的报告”两行'"]
+  - name: a count after 那 is found
+    input: "见#chapref(<case-records>)“核得过来”那一行。"
+    contains: ["')“核得过来”那一行'"]
   - name: a row pointer that names the table passes
     input: "条件见#chapref(<case-records>)表中“一个 MCP 服务”一行，以及#chapref(<case-records>)的第二种运行和表中“歧义先问”一行，#chapref(<case-records>, link: false)表中“钩子”一行。"
     absent: book.appendix-row-pointers

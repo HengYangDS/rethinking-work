@@ -44,8 +44,8 @@ follows is that practice for word choice and sentence making (遣词造句) and 
   title quoted in the same way is found by the same search.
 - **Prose or table.** A table when items are compared on the same dimensions; prose when reasoning joins them.
 - **A pointer to a table row.** A chapter that points to a row of a table writes the pointer through
-  `#tabref(<tag>, row: [...])` (for two rows, `#tabref(<tag>, row: [A])与#tabref(<tag>, row: [B])两行`), which
-  prints the table's number and checks the row name at compile time; a pointer to a paragraph of an appendix
+  `#tabref(<tag>, row: [...])` (for two rows, `#tabref(<tag>, row: [A])与#tabref(<tag>, row: [B])`), which
+  prints the table's number and 一行 after the row name and checks the name at compile time; a pointer to a paragraph of an appendix
   carries no row name. Where the sentence already speaks of another table (下表), end that sentence first. The
   `book-prose` gate holds the bare `#chapref(...)“……”一行` form that omits the table; the forms it cannot see,
   `下表` followed by a pointer without a sentence break among them, stay with the editor and the reader

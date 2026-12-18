@@ -1,58 +1,17 @@
 # A reference to a practice, 练一, is derived too (`#chapref(<label>)`), as its number is (`chapter(kind: "practice")`
-# counts it in reading order), up to a ninth. 练 is also a word (训练一遍, 再练一个, 熟练一点, 演练一次, 教练一般先示范,
-# 练一下, 练一练, 苦练一年, 练一道题, 再多练一些, 多练一点); the characters before and after such words are excluded by
-# lookarounds, which consume nothing, so adjacent references are each found. A numeral followed by another numeral or by
-# a count's measure word (分, 小, 整, 题, 组, 种, 项, 步, 条, 样, 呢, 页, 本, 节, 趟, 篇, 句, 支, 首, or one of
-# 遍个次年天月周番阵段道套场轮些身) is a count. A character that begins a word (遍历, 手动, 手工, 轮流, 套用) is not
-# one of those measure words, and 回 before a word (回到, 回头, 回测) is not a count; 回 stands as one alone (练一回).
-# 下 is excluded after any numeral as a count when it does not begin a word (练三下), and after 一 with the same
-# guard, since 练二下方 is a reference; 点 and 会儿 are excluded only after 一, while 下方, 下面, 点明 and 点出 begin
-# words; a 练一下 the measure leaves before 方面文表图一 is read as a reference and has to be reworded. Kept apart from
-# the chapter rule, whose matches a lookaround token would set aside.
+# counts it in reading order), up to a ninth. The token holds the written form, so a word that holds it, such as
+# 训练一遍 or 练一下, is found as well; a form the prose comes to use is listed under exceptions, as in decided-terms.
+# Kept apart from the chapter rule, so that each names the call that derives its reference.
 extends: existence
 message: "'%s' is written by hand; derive it with #chapref(<label>)."
 level: error
 nonword: true
 tokens:
-  - "(?<![训再熟演教])练(?:一(?!下(?![方面文表图一])|练|点(?![明出])|会儿)|[二三四五六七八九])(?![遍](?!历)|[个次年天月周番阵段道场些身页本节趟篇句支首二三四五六七八九十百千万两半分小题组种项步条样整呢]|下(?![方面文表图一])|手(?![动工])|套(?!用)|轮(?!流)|回(?![到来去想答头顾归家报复声忆应馈落升退转环旋眸测看查溯滚传]))"
+  - "练[一二三四五六七八九]"
 tests:
   - name: written practice references are found, at the start and side by side
-    input: 练一的五个练习。见练一与练三。练五也是。见练二下方的表。练二回到上一章。练一会用到这个文件。练二回测了这组数据。见练一下方的表。练二遍历每一行。练三手动核对一遍。练四轮流做。练二套用练一的数据。练一下面列出五个步骤。练一点明了对象和目的。练三手工核对。练六也是。练七也是。练八也是。练九也是。见练一下文。见练一下表。见练一下图。练一下一步。见练一点出的说明。
-    contains:
-      [
-        "1:1:",
-        "1:10:",
-        "1:13:",
-        "1:16:",
-        "1:22:",
-        "1:29:",
-        "1:37:",
-        "1:47:",
-        "1:58:",
-        "1:65:",
-        "1:73:",
-        "1:82:",
-        "1:88:",
-        "1:92:",
-        "1:98:",
-        "1:109:",
-        "1:120:",
-        "1:127:",
-        "1:132:",
-        "1:137:",
-        "1:142:",
-        "1:148:",
-        "1:154:",
-        "1:160:",
-        "1:165:",
-        "1:172:",
-      ]
-  - name: the word 练 is not a reference
-    input: 换一个更强的模型或者训练一遍都无法弥补。再练一个。熟练一点。演练一次。先练一下手。先练一练手。苦练一年。练三年。再多练一些。多练一点。练一道题。排练一场。练一套拳。练一轮。苦练一身本领。练一会儿。练一回就熟了。像教练一样。
-    absent: book.derived-practice-references
-  - name: the word before 练 is not part of a reference
-    input: 训练一般需要时间。再练一支曲子。再练一上午。熟练一般需要多年。演练一结束就复盘。教练一般先示范。
-    absent: book.derived-practice-references
-  - name: a count after 练 is not a reference
-    input: 每天练五分钟。练一小时。练一整天。练一题。练一组。练一种。练一步。练一条。练一样。练一半。练一项。练一呢？练三十遍才熟。多练三四遍。练一两次就会了。练三下。练一百次。练几遍。练一个动作。练一次。练一年。练一天。练一月。练一周。练一番。练一阵。练一段。练一道题。练一场。练一些。练一身本事。练一手好字。练一套拳。练一轮。练一遍就熟。练二遍。练三遍。练四遍。练五遍。练六遍。练七遍。练八遍。练九遍。练十遍。练一千遍。练一万遍。练两遍。练一二次。练二三十遍。练四五遍。练五六遍。练六七遍。练七八遍。练八九遍。练一页字。练一本字帖。练一节课。练一趟。练一篇。练一句。练一支曲子。练一首歌。
-    absent: book.derived-practice-references
+    input: 练一的五个练习。见练一与练三。练九也是。
+    contains: ["1:1:", "1:10:", "1:13:", "1:16:", "'练九'"]
+  - name: a word that holds the written form is found
+    input: 先练一下手，训练一遍。
+    contains: ["1:2:", "1:8:"]

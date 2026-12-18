@@ -9,6 +9,9 @@ from xml.etree import ElementTree
 
 from publication.diagnostics import page_diagnostics
 
+# The split-code rule's declarations as a layout gives them: a block's least part, a line's bound.
+SPLIT = {"split least": 45.0, "line bound": 20.0}
+
 
 def code_page(number, *lines):
     """One printed page of a code fixture: a running head, the lines with a blank line between,
@@ -79,11 +82,10 @@ class SharedRules(unittest.TestCase):
         # sets a blank line between the code's lines.
         lines = ["cat > a.sh <<'EOF'", *(f"line {number}" for number in range(2, 8)), "EOF"]
         raws = [{"block": True, "page": 1, "text": "\n".join(lines)}]
-        declared = {"split least": 45.0, "line bound": 20.0}
         split = [code_page("1", *lines[:7]), code_page("2", "EOF")]
         whole = [code_page("1", *lines), code_page("2", "after")]
-        self.assertEqual(page_diagnostics.split_code(raws, split, declared), ([(1, 7, 1)], []))
-        self.assertEqual(page_diagnostics.split_code(raws, whole, declared), ([], []))
+        self.assertEqual(page_diagnostics.split_code(raws, split, SPLIT), ([(1, 7, 1)], []))
+        self.assertEqual(page_diagnostics.split_code(raws, whole, SPLIT), ([], []))
 
     def test_a_split_block_whose_last_line_shares_its_start_with_another_is_found(self):
         # The seventh line and the last agree in their first 24 characters; the last is still
@@ -92,14 +94,13 @@ class SharedRules(unittest.TestCase):
         steps = [f"step {number}" for number in range(2, 7)]
         lines = ["#!/bin/sh", *steps, shared, shared + ".mean()"]
         raws = [{"block": True, "page": 1, "text": "\n".join(lines)}]
-        declared = {"split least": 45.0, "line bound": 20.0}
         split = [code_page("1", *lines[:7]), code_page("2", lines[7])]
         whole = [code_page("1", *lines), code_page("2", "after")]
         # Two lines on the next page share their first 24 characters; the later one is the last.
         deep = [code_page("1", *lines[:6]), code_page("2", *lines[6:])]
-        self.assertEqual(page_diagnostics.split_code(raws, split, declared), ([(1, 7, 1)], []))
-        self.assertEqual(page_diagnostics.split_code(raws, whole, declared), ([], []))
-        self.assertEqual(page_diagnostics.split_code(raws, deep, declared), ([(1, 6, 2)], []))
+        self.assertEqual(page_diagnostics.split_code(raws, split, SPLIT), ([(1, 7, 1)], []))
+        self.assertEqual(page_diagnostics.split_code(raws, whole, SPLIT), ([], []))
+        self.assertEqual(page_diagnostics.split_code(raws, deep, SPLIT), ([(1, 6, 2)], []))
 
     def test_a_split_heredoc_is_counted_through_its_continuation_page(self):
         # The next page begins with a line holding the closing word; the block's own last line is
@@ -115,30 +116,27 @@ class SharedRules(unittest.TestCase):
             "EOF",
         ]
         raws = [{"block": True, "page": 1, "text": "\n".join(lines)}]
-        declared = {"split least": 45.0, "line bound": 20.0}
         split = [code_page("1", *lines[:4]), code_page("2", *lines[4:])]
-        self.assertEqual(page_diagnostics.split_code(raws, split, declared), ([], []))
+        self.assertEqual(page_diagnostics.split_code(raws, split, SPLIT), ([], []))
 
     def test_the_page_number_is_not_a_block_line(self):
         # The block's last output line is 1 alone on the next page; the first page's footer 1 is
         # not that line, and the split, three lines and one, is reported.
         lines = ["print(total)", "step 2", "step 3", "1"]
         raws = [{"block": True, "page": 1, "text": "\n".join(lines)}]
-        declared = {"split least": 45.0, "line bound": 20.0}
         split = [code_page("1", *lines[:3]), code_page("2", lines[3])]
-        self.assertEqual(page_diagnostics.split_code(raws, split, declared), ([(1, 3, 1)], []))
+        self.assertEqual(page_diagnostics.split_code(raws, split, SPLIT), ([(1, 3, 1)], []))
 
     def test_a_block_line_is_not_found_in_a_sentence_above_it(self):
         # A sentence above the block names its first command; the block's lines are matched where
         # the printed line starts them, so the thin 2/4 split is still found.
         block = ["ollama list", *(f"line {number}" for number in range(2, 7))]
         raws = [{"block": True, "page": 1, "text": "\n".join(block)}]
-        declared = {"split least": 45.0, "line bound": 20.0}
         split = [
             code_page("1", "运行 ollama list 查看模型。", *block[:2]),
             code_page("2", *block[2:]),
         ]
-        self.assertEqual(page_diagnostics.split_code(raws, split, declared), ([(1, 2, 4)], []))
+        self.assertEqual(page_diagnostics.split_code(raws, split, SPLIT), ([(1, 2, 4)], []))
 
     def test_a_block_line_is_not_found_in_an_earlier_block_sharing_its_start(self):
         # Two blocks open with the same command, alike in their first 24 characters; the second
@@ -152,9 +150,8 @@ class SharedRules(unittest.TestCase):
             {"block": True, "page": 1, "text": "\n".join(first)},
             {"block": True, "page": 1, "text": "\n".join(second)},
         ]
-        declared = {"split least": 45.0, "line bound": 20.0}
         split = [code_page("1", *first, *second[:2]), code_page("2", *second[2:])]
-        self.assertEqual(page_diagnostics.split_code(raws, split, declared), ([(1, 2, 4)], []))
+        self.assertEqual(page_diagnostics.split_code(raws, split, SPLIT), ([(1, 2, 4)], []))
 
     def test_a_block_is_not_anchored_to_an_earlier_block_opening_with_its_prefix(self):
         # The block above holds one line that is the start of the next block's first line; the
@@ -165,9 +162,8 @@ class SharedRules(unittest.TestCase):
             {"block": True, "page": 1, "text": "\n".join(first)},
             {"block": True, "page": 1, "text": "\n".join(second)},
         ]
-        declared = {"split least": 45.0, "line bound": 20.0}
         split = [code_page("1", *first, *second[:2]), code_page("2", *second[2:])]
-        self.assertEqual(page_diagnostics.split_code(raws, split, declared), ([(1, 2, 4)], []))
+        self.assertEqual(page_diagnostics.split_code(raws, split, SPLIT), ([(1, 2, 4)], []))
 
     def test_a_block_sharing_its_first_line_with_an_earlier_block_is_found(self):
         # Two blocks open with the same line; the second block starts after the first one ends,
@@ -178,16 +174,14 @@ class SharedRules(unittest.TestCase):
             {"block": True, "page": 1, "text": "\n".join(first)},
             {"block": True, "page": 1, "text": "\n".join(second)},
         ]
-        declared = {"split least": 45.0, "line bound": 20.0}
         split = [code_page("1", *first, *second[:2]), code_page("2", *second[2:])]
-        self.assertEqual(page_diagnostics.split_code(raws, split, declared), ([(1, 2, 4)], []))
+        self.assertEqual(page_diagnostics.split_code(raws, split, SPLIT), ([(1, 2, 4)], []))
 
     def test_a_command_wrapped_inside_its_first_page_is_found_parted(self):
         # The printed page wraps the command before 24 characters; the wrapped line still ends in
         # a continuation and the rest of the command is on the next page.
         lines = ["echo one two three four five six \\", "echo next"]
         raws = [{"block": True, "page": 1, "text": "\n".join(lines)}]
-        declared = {"split least": 45.0, "line bound": 20.0}
         split = [
             code_page("1", "echo one two", "three four five six \\"),
             code_page("2", "echo next"),
@@ -197,20 +191,19 @@ class SharedRules(unittest.TestCase):
             code_page("2", "after"),
         ]
         self.assertEqual(
-            page_diagnostics.split_code(raws, split, declared),
+            page_diagnostics.split_code(raws, split, SPLIT),
             ([(1, 2, 1)], [(1, "echo one two three four five six \\")]),
         )
-        self.assertEqual(page_diagnostics.split_code(raws, whole, declared), ([], []))
+        self.assertEqual(page_diagnostics.split_code(raws, whole, SPLIT), ([], []))
 
     def test_a_parted_command_is_not_hidden_by_the_page_number(self):
         # The first page's footer reads 1 as the block's next line does; the command scan stops at
         # the first page's body and reports the line that ends in a continuation.
         lines = ["echo a", "echo b", "echo one \\", "1", "echo c", "echo d", "echo e"]
         raws = [{"block": True, "page": 1, "text": "\n".join(lines)}]
-        declared = {"split least": 45.0, "line bound": 20.0}
         split = [code_page("1", *lines[:3]), code_page("2", *lines[3:])]
         self.assertEqual(
-            page_diagnostics.split_code(raws, split, declared), ([], [(1, "echo one \\")])
+            page_diagnostics.split_code(raws, split, SPLIT), ([], [(1, "echo one \\")])
         )
 
     def test_a_page_without_a_page_number_keeps_its_last_body_line(self):
@@ -218,17 +211,15 @@ class SharedRules(unittest.TestCase):
         # whole on it is not reported split.
         lines = ["line1", "line2", "line3", "line4"]
         raws = [{"block": True, "page": 1, "text": "\n".join(lines)}]
-        declared = {"split least": 45.0, "line bound": 20.0}
         pages = ["\n".join(["Head", *lines]), "\n".join(["Head", "line4", "other", "2"])]
-        self.assertEqual(page_diagnostics.split_code(raws, pages, declared), ([], []))
+        self.assertEqual(page_diagnostics.split_code(raws, pages, SPLIT), ([], []))
 
     def test_a_whole_block_is_not_reported_split_by_a_line_repeated_later(self):
         # The block's second line also stands on the next page; the whole block is skipped on its
         # first page and is not reported split.
         raws = [{"block": True, "page": 1, "text": "cd demo\nls"}]
-        declared = {"split least": 45.0, "line bound": 20.0}
         pages = [code_page("1", "cd demo", "ls"), code_page("2", "ls", "other")]
-        self.assertEqual(page_diagnostics.split_code(raws, pages, declared), ([], []))
+        self.assertEqual(page_diagnostics.split_code(raws, pages, SPLIT), ([], []))
 
     def test_a_whole_block_leaves_the_next_page_s_cursor_before_a_block_there(self):
         # A whole block on page 1 whose lines recur on page 2 does not move that page's cursor: a
@@ -239,22 +230,20 @@ class SharedRules(unittest.TestCase):
             {"block": True, "page": 1, "text": "\n".join(first)},
             {"block": True, "page": 2, "text": "\n".join(second)},
         ]
-        declared = {"split least": 45.0, "line bound": 20.0}
         pages = [
             code_page("1", *first),
             code_page("2", *second[:2]),
             code_page("3", *second[2:]),
         ]
-        self.assertEqual(page_diagnostics.split_code(raws, pages, declared), ([(2, 2, 4)], []))
+        self.assertEqual(page_diagnostics.split_code(raws, pages, SPLIT), ([(2, 2, 4)], []))
 
     def test_a_prose_word_that_begins_the_first_line_is_not_its_anchor(self):
         # A printed body line `echo` above the block opening `echo hello` does not complete that
         # line, so the block's own first line is its anchor and its thin 2/4 split is found.
         block = ["echo hello", *(f"echo {n}" for n in range(2, 7))]
         raws = [{"block": True, "page": 1, "text": "\n".join(block)}]
-        declared = {"split least": 45.0, "line bound": 20.0}
         pages = [code_page("1", "echo", *block[:2]), code_page("2", *block[2:])]
-        self.assertEqual(page_diagnostics.split_code(raws, pages, declared), ([(1, 2, 4)], []))
+        self.assertEqual(page_diagnostics.split_code(raws, pages, SPLIT), ([(1, 2, 4)], []))
 
     def test_a_block_below_a_wrapped_line_does_not_anchor_on_its_continuation(self):
         # The block above prints its one line over two printed lines; the next block opens with a
@@ -266,12 +255,11 @@ class SharedRules(unittest.TestCase):
             {"block": True, "page": 1, "text": "\n".join(first)},
             {"block": True, "page": 1, "text": "\n".join(second)},
         ]
-        declared = {"split least": 45.0, "line bound": 20.0}
         pages = [
             code_page("1", "echo one two", "three four", *second[:2]),
             code_page("2", *second[2:]),
         ]
-        self.assertEqual(page_diagnostics.split_code(raws, pages, declared), ([(1, 2, 4)], []))
+        self.assertEqual(page_diagnostics.split_code(raws, pages, SPLIT), ([(1, 2, 4)], []))
 
     def test_a_block_with_no_printed_line_is_skipped(self):
         # A whitespace-only block has no line to find; it is skipped and the block after it is
@@ -281,22 +269,20 @@ class SharedRules(unittest.TestCase):
             {"block": True, "page": 1, "text": "   \n\t"},
             {"block": True, "page": 1, "text": "\n".join(lines)},
         ]
-        declared = {"split least": 45.0, "line bound": 20.0}
         pages = [code_page("1", *lines[:2]), code_page("2", *lines[2:])]
-        self.assertEqual(page_diagnostics.split_code(raws, pages, declared), ([(1, 2, 4)], []))
+        self.assertEqual(page_diagnostics.split_code(raws, pages, SPLIT), ([(1, 2, 4)], []))
 
     def test_a_block_spanning_three_pages_is_reported_at_each_thin_end(self):
         # One printed line on page 1, ten on page 2, one on page 3: each boundary is thin.
         lines = [f"line {n}" for n in range(1, 13)]
         raws = [{"block": True, "page": 1, "text": "\n".join(lines)}]
-        declared = {"split least": 45.0, "line bound": 20.0}
         pages = [
             code_page("1", lines[0]),
             code_page("2", *lines[1:11]),
             code_page("3", lines[11]),
         ]
         self.assertEqual(
-            page_diagnostics.split_code(raws, pages, declared),
+            page_diagnostics.split_code(raws, pages, SPLIT),
             ([(1, 1, 10), (2, 10, 1)], []),
         )
 
@@ -309,13 +295,12 @@ class SharedRules(unittest.TestCase):
             {"block": True, "page": 1, "text": "\n".join(a)},
             {"block": True, "page": 2, "text": "\n".join(b)},
         ]
-        declared = {"split least": 45.0, "line bound": 20.0}
         pages = [
             code_page("1", *a[:3]),
             code_page("2", *a[3:], *b[:2]),
             code_page("3", *b[2:]),
         ]
-        self.assertEqual(page_diagnostics.split_code(raws, pages, declared), ([(2, 2, 4)], []))
+        self.assertEqual(page_diagnostics.split_code(raws, pages, SPLIT), ([(2, 2, 4)], []))
 
     def test_the_least_part_is_the_smallest_whole_lines_covering_split_least(self):
         least = page_diagnostics.least_lines

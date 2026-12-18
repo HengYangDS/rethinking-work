@@ -70,9 +70,9 @@ not by itself claim editorial acceptance.
   (`openspec/changes/archive/2026-12-17-paid-review-fixes/`).
 - The split-code check matches a block line only where the printed line starts it, and looks for each block
   after the last line of the block before it on the same page, so a lead-in sentence that names the command or an
-  earlier block opening with the same line no longer hides a thin split, and a command that wraps on its first
-  page still counts as parted. The prose check flags a half-width parenthesis pair around Latin letters inside a
-  sentence (智能体(Agent)) unless a letter, digit, underscore or `#` precedes it, and 大半 at the end of a heading
+  earlier block opening with the same line no longer hides a thin split, and a command whose first-page line wraps
+  and ends in a continuation, with the rest on the next page, still counts as parted. The prose check flags a
+  half-width parenthesis pair around Latin letters before a Chinese character (智能体(Agent)的) unless a letter, digit, underscore or `#` precedes it, and 大半 at the end of a heading
   or a list item, and the archived `paid-review-fixes` proposal and `third-audit-fixes` design state the 头一
   rule as the spec does (`openspec/changes/archive/2026-12-17-fifth-audit-fixes/`).
 - A whole-repository review of the book, exercises and specification prose at 0219016 is answered. Practice
@@ -138,6 +138,22 @@ not by itself claim editorial acceptance.
   measure word and digit; three diagrams give the chapter's three paragraphs, draw the context's middle source through one
   vertex, and name the helpers' wide boxes' width with the hand-off edge starting at its node
   (`openspec/changes/archive/2026-12-18-audit-residual-fixes/`).
+- The remaining medium and low findings of the whole-repository review of 2026-12-17 are answered outside the
+  manuscript. The page report names a tool it cannot run and keeps a split block's least part in whole lines; the
+  acceptance record writer refuses a table that does not start on a `[[` line and a review read without a UTC offset.
+  The test helper resolves the PDF tools one name at a time, reads Git's file list as bytes, keeps a failed build
+  for every caller and gives the compile only what is left of its minute. The tests hold what their descriptions
+  say: Linux and Windows home directories as well as macOS ones, a background start on a block's last line, every
+  registered job with its removal in the same chapter, repeated table heads under 表 N（续）, the index in its sort
+  order, part pages that print their number and name, and the edition archive's dates; the printed-code checks move
+  to `tests/test_printed_code.py`, and `tests/test_skills.py` holds the Skills' activation record to the files it
+  names. A test that held an absence now states the whole result: the chapters a report lists, the reader's Python
+  settings, a released note as its draft with the release named, the part pages as the numbered parts. The Vale
+  rules name only the decided forms, Arabic chapter and part numbers among them, and the words the prose uses that
+  hold one, 更强的模型, 大半年 and 评审的人, are declared exceptions; `tests/test_prose_gate.py` holds each exception
+  to its rule and to the prose, and each fence line of the Typst sources to a shape the prose check skips. The ruler
+  diagram is redrawn without a crossing, the reconcile diagram's two set-aside arrows say what each sets aside, and
+  the work-loop diagram's comment states its layout (`openspec/changes/archive/2026-12-19-audit-medium-low-fixes/`).
 
 ## [1.0.1] - 2026-12-16
 

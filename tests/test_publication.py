@@ -9,6 +9,10 @@ import xml.etree.ElementTree as ET
 import edition
 from edition import BACK_MATTER_SECTIONS, ROOT
 
+# A path private to one host: a home directory on macOS, Linux or Windows, and macOS's temporary
+# folder. A portable input names none; a reader's own paths differ.
+PRIVATE_PATH = re.compile(rb"/Users/[^/]+/|/home/[^/]+/|/private/tmp/|C:\\Users\\[^\\]+\\")
+
 
 def page_pieces(page, gap=None):
     """A page's words as the pieces a reader sees, top to bottom and left to right, each with the x
@@ -81,6 +85,12 @@ def index_entries(page, columns, text_width, gutter):
             else:
                 found.append(text)
     return found
+
+
+class PrivatePaths(unittest.TestCase):
+    def test_each_host_root_is_a_private_path(self):
+        written = [rb"/Users/a/x", rb"/home/a/x", rb"/private/tmp/x", rb"C:\Users\a\x"]
+        self.assertEqual([bool(PRIVATE_PATH.search(path)) for path in written], [True] * 4)
 
 
 class PublicationInputs(edition.Edition):
@@ -224,11 +234,7 @@ class PublicationInputs(edition.Edition):
         roots = ("book/", "publication/", "diagrams/", "exercises/")
         for name in sorted(edition.tracked()):
             if name.startswith(roots):
-                self.assertNotRegex(
-                    (ROOT / name).read_bytes(),
-                    rb"/Users/[^/]+/|/home/[^/]+/|/private/tmp/|C:\\\\Users\\\\[^\\\\]+\\\\",
-                    name,
-                )
+                self.assertNotRegex((ROOT / name).read_bytes(), PRIVATE_PATH, name)
 
     def test_chapters_follow_the_declared_parts(self):
         # The parts in `book/manuscript.typ` give the reading order, and the order the numbers
@@ -266,23 +272,27 @@ class PublicationInputs(edition.Edition):
         first = {}
         for mark in marks:
             first.setdefault(mark["part"], mark)
-        for name, mark in first.items():
-            opening = openings.pop(name, None)
+        numbered = [name for name, mark in first.items() if mark["numbered"]]
+        self.assertEqual(sorted(openings), sorted(numbered), "the parts with a title page")
+        for name in numbered:
+            opening, mark = openings[name], first[name]
             with self.subTest(part=name):
-                if not mark["numbered"]:
-                    self.assertIsNone(opening, "the unnumbered group opens on no title page")
-                    continue
-                self.assertIsNotNone(opening, "no title page")
                 self.assertEqual(
                     opening["page"], mark["page"] - 1, "not the page before its first chapter"
                 )
                 self.assertNotIn(
                     opening["page"], chapter_pages, "a chapter opens on the title page"
                 )
-                printed = "".join(visual_lines(self.pages()[opening["page"] - 1])).replace(" ", "")
+                # The page below its running head, which names the part too.
+                bound = edition.declared()["top margin"]
+                printed = "".join(
+                    word.text or ""
+                    for line in self.pages()[opening["page"] - 1].findall(".//pdf:line", edition.NS)
+                    if float(line.get("yMax")) >= bound
+                    for word in line.findall("pdf:word", edition.NS)
+                ).replace(" ", "")
                 self.assertIn(f"第{opening['number']}部", printed)
                 self.assertIn(opening["name"].replace(" ", ""), printed)
-        self.assertEqual(openings, {}, "title pages of no part")
 
     def test_checklists_are_numbered_in_reading_order(self):
         # Every card is a 做法清单 with its number, the numbers run 1, 2, 3… in reading order,
@@ -398,7 +408,7 @@ class PublicationInputs(edition.Edition):
                 heading = f"表{number}{table['title'].replace(' ', '')}"
                 self.assertIn(heading, pages[table["page"] - 1])
         # A continued page of table N stands after N starts and no later than N + 1 starts;
-        # where a table's column heads stand again on a later page, the label stands with them.
+        # a page before N + 1 starts on which N's whole head row stands again is such a page.
         for page, lines in enumerate(pages, 1):
             joined = "".join(lines).replace(" ", "")
             for number in re.findall(r"表(\d+)（续）", joined):
@@ -407,12 +417,13 @@ class PublicationInputs(edition.Edition):
                     self.assertLess(tables[n - 1]["page"], page)
                     if n < len(tables):
                         self.assertLessEqual(page, tables[n]["page"])
+            rows = [line.replace(" ", "") for line in lines]
             for n, heads in enumerate(heads_of_tables, 1):
-                if page <= tables[n - 1]["page"]:
-                    continue
-                if any(head.replace(" ", "") in joined for head in heads if head.strip()):
+                after = tables[n]["page"] if n < len(tables) else len(pages) + 1
+                head_row = "".join(heads).replace(" ", "")
+                if tables[n - 1]["page"] < page < after and head_row in rows:
                     with self.subTest(page=page, table=n):
-                        self.assertIn(f"表{n}（续）", joined, "a repeated header has no label")
+                        self.assertIn(f"表{n}（续）", joined, "a repeated head row has no label")
 
     def test_index_lists_each_entry_with_the_pages_of_its_marks(self):
         # Each entry of the index, and each entry under another, stands in a column of the index
@@ -442,10 +453,11 @@ class PublicationInputs(edition.Edition):
             marks = [m for m in index["marks"] if m["entry"] == entry and (m["sub"] or "") == sub]
             pages = "，".join(str(page) for page in sorted({m["page"] for m in marks}))
             wanted_entries.append((sub or entry).replace(" ", "") + pages)
-        with self.subTest(entry="order"):
-            self.assertEqual(
-                [entry.replace(" ", "") for entry in listed], wanted_entries, "index order"
-            )
+        # The index page also prints its running head, title, letter heads and folio; the
+        # entries are the pieces that read as a declared entry with its pages.
+        wanted = set(wanted_entries)
+        printed = [entry.replace(" ", "") for entry in listed]
+        self.assertEqual([entry for entry in printed if entry in wanted], wanted_entries)
 
     def test_practice_chapters_name_their_exercise_cases(self):
         marks = sorted(self.fact("chapter marks"), key=lambda m: (m["page"], m["y"]))
