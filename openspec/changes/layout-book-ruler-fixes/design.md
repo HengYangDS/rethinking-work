@@ -99,6 +99,8 @@ and reworded), the missing distinction after the exercise between a gateway that
 (now stated), the event order in the verification sentence (now `completed` before `worker_result`), and the
 repeated 再建 (now 先建 … 再建 …).
 
+A reader of f639b2ee raised four points on the same walkthrough, all taken: the gateway stop rule was stated twice in adjacent paragraphs (the lead-in now ends at 查网关 and the paragraph after the block maps each output to its command); 「回看」 at the `Spawned` line named looking back at past output rather than querying the gateway again (now 再查一次); 「巡一遍」 (now 巡检一遍); and 「领走」 in two new sentences (now 认领, the event name the section later uses).
+
 The closing check first compared `here()` positions and pages, which fed layout back into itself and left the
 compile with five unconverged-layout warnings; comparing the paragraph's own location instead gives a compile with
 no warning and a 210-page edition, within the declared page ceiling.
