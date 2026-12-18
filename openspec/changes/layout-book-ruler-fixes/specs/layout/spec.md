@@ -50,15 +50,25 @@ fits at the foot of a page and the closing block does not.
 - **WHEN** the paragraph before a chapter's closing block fits at the foot of a page and the closing block does not
 - **THEN** the paragraph moves with the closing block to the next page, and keeps its step above.
 
+#### Scenario: A block stands between the paragraph and the closing
+
+- **WHEN** another block stands between a paragraph and a chapter's closing block
+- **THEN** the paragraph stays on the page it reaches on its own, as it does with no closing after it.
+
+#### Scenario: The paragraph before the closing opens inside an element
+
+- **WHEN** the paragraph directly before a chapter's closing block opens inside bold, emphasis or a link with an opening mark
+- **THEN** it moves with the closing block to the next page as any other paragraph before a closing.
+
 ### Requirement: References name what they mark
 
 A reference to a table row SHALL name a data row of the table and SHALL fail the build when the name matches only a
-column heading. A reference to a figure SHALL name exactly one label that marks an image figure and SHALL fail the
-build when the label marks another kind of figure, a table or several elements.
+column heading or a table footer cell. A reference to a figure SHALL name exactly one label that marks an image
+figure and SHALL fail the build when the label marks another kind of figure, a table or several elements.
 
-#### Scenario: A row pointer names a column heading
+#### Scenario: A row pointer names a column heading or footer cell
 
-- **WHEN** `tabref` is called with a row that only a heading cell of the table holds
+- **WHEN** `tabref` is called with a row that only a heading cell or a footer cell of the table holds
 - **THEN** the build fails and names the row.
 
 #### Scenario: A figure reference names a target of another kind
