@@ -109,6 +109,16 @@ not by itself claim editorial acceptance.
   audit named, a failed test build removes its temporary folder, and the pytest configuration stays at its
   `.config/checks/pytest/pytest.toml` carrier, which the justfile passes explicitly, with its comments corrected
   (`openspec/changes/archive/2026-12-18-check-fixes-2/`).
+- The layout helpers do what their comments state and keep what they mark: a lead-in that opens inside an element
+  with an opening mark takes back its half cell and steps as any other lead-in; the paragraph directly before a
+  chapter's closing sticks to it — and only that paragraph — so the closing does not stand on a page of its own
+  again; `tabref` refuses a column heading or footer cell as a row, `figref` requires one mark on an image
+  figure, and `book-index` fails when a subentry's parent entry has no sort key; and the `chapref` comment names
+  `chaprun` and its output. The Hermes kanban walkthrough checks `hermes cron status` and stops a running gateway
+  before creating a card, pauses or removes model-calling cron jobs before the real dispatch, checks the gateway
+  again after the exercise, and lists the events in the order they are recorded, `completed` before
+  `worker_result`. The model ruler refuses a `runs` folder that is a symbolic link before removing or writing
+  anything (`openspec/changes/archive/2026-12-18-layout-book-ruler-fixes/`).
 
 ## [1.0.1] - 2026-12-16
 

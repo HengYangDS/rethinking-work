@@ -3,20 +3,22 @@
 - [x] 1.1 Restructure `show par` so a paragraph that opens inside an element with an opening mark takes the half cell
       first and then runs the same lead-in and state logic as other prose. Complete when the page-height specimen
       with a bold opening-mark lead-in finds no page where it stands without its block and steps as a paragraph.
-- [x] 1.2 Keep the paragraph before a chapter's closing with the closing block. Complete when the page-height
-      specimen finds no page where the closing stands without that paragraph, and the paragraph keeps its step.
-- [x] 1.3 Refuse a column heading as a `tabref` row, require `figref` to mark one image figure, and fail
-      `book-index` when a subentry's parent entry has no sort key. Complete when each new specimen fails on the old
-      helper and passes on the new one.
+- [x] 1.2 Keep the paragraph directly before a chapter's closing with the closing block, and no other. Complete
+      when the page-height specimen finds no page where the closing stands without that paragraph, the paragraph
+      keeps its step, a block between them leaves it in place, and an opening-mark paragraph before the closing
+      stays with it.
+- [x] 1.3 Refuse a column heading or footer cell as a `tabref` row, require `figref` to mark one image figure, and
+      fail `book-index` when a subentry's parent entry has no sort key. Complete when each new specimen fails on
+      the old helper and passes on the new one.
 - [x] 1.4 Correct the `chapref` comment to name `chaprun` and its output `第九、十章`. Complete when the comment
       reads so.
 
 ## 2. Hermes walkthrough
 
 - [x] 2.1 State the gateway precondition before the card is created, the cron-job step before the real dispatch and
-      the gateway check after the exercise; list `worker_result` before `completed`. Complete when the passage names
-      `hermes cron status`, `hermes gateway stop`, `hermes cron list`, `hermes cron pause`, `hermes cron remove` and
-      `hermes cron resume`, and the event sentence agrees with itself.
+      the gateway check after the exercise; list the events as recorded, `completed` before `worker_result`. Complete
+      when the passage names `hermes cron status`, `hermes gateway stop`, `hermes cron list`, `hermes cron pause`,
+      `hermes cron remove` and `hermes cron resume`, and the event sentence agrees with itself.
 
 ## 3. Model ruler
 

@@ -224,15 +224,39 @@
   // introduces. Set after a paragraph, it takes the paragraph step above it; after any other block it
   // takes none, so that block's own step below applies, as it does for any paragraph; below it, the
   // next block's own step applies. Its mark lets layout checks bound the room it leaves when it moves.
+  // A paragraph directly before a chapter's closing block sticks to it, so that the closing is not set on a
+  // page of its own again. `sticky` holds a block to the block after it; the closing itself cannot hold to the
+  // block before it. Only the last block-level element before the closing sticks: when another block stands
+  // between, the paragraph stays where it is. Locations are compared, not positions: here() moves with a sticky
+  // block as it shifts, so a position comparison never settles.
+  let stick-to-closing(body, own) = {
+    let closing-block = query(selector(<closing-block>).after(own)).at(0, default: none)
+    if closing-block == none { return body }
+    let before = query(
+      selector(par)
+        .or(selector(table))
+        .or(selector(list))
+        .or(selector(enum))
+        .or(selector(raw.where(block: true)))
+        .or(selector(heading))
+        .or(selector(figure))
+        .before(closing-block.location())
+    ).last(default: none)
+    if before != none and before.location() == own { block(sticky: true, body) } else { body }
+  }
   // Codly sets each line of code as a paragraph of its own; such a paragraph is left as it is.
   show par: it => context {
     let first = if it.body.has("children") { it.body.children.at(0, default: none) } else { it.body }
+    let second = if it.body.has("children") { it.body.children.at(1, default: none) } else { none }
     if text.font.first() == lower(code-face.first()) {
       it
     } else if (first != none and repr(first.func()) == "h"
-      and first.at("amount", default: none) == -0.5em) {
-      // The paragraph shifted by the opening-mark branch below, shown again: the half cell is already taken.
-      it
+      and first.at("amount", default: none) == -0.5em
+      and second != none and repr(second.func()) == "metadata"
+      and second.at("value", default: none) == "shifted-par") {
+      // The paragraph shifted by the opening-mark branch below, shown again: the half cell is already taken,
+      // and this is the paragraph the layout places, so it is the one compared with the closing's neighbour.
+      stick-to-closing(it, it.location())
     } else {
       let pieces = text-pieces(it.body)
       let words = joined(pieces)
@@ -241,20 +265,9 @@
       // back, and then runs the same lead-in and state logic as any other paragraph.
       let shown = if (first != none and repr(first.func()) == "tag"
         and opening-marks.contains(words.clusters().at(0, default: " "))) {
-        par(h(-0.5em) + it.body)
+        par(h(-0.5em) + metadata("shifted-par") + it.body)
       } else {
-        it
-      }
-      // A paragraph directly before a chapter's closing block sticks to it, so that the closing is not set
-      // on a page of its own again. `sticky` holds a block to the block after it; the closing itself cannot
-      // hold to the block before it.
-      let closing-block = query(selector(<closing-block>).after(here())).at(0, default: none)
-      if closing-block != none {
-        let before = query(selector(par).before(closing-block.location())).last(default: none)
-        if (before != none and before.location().position() == here().position()
-          and before.location().page() == here().page()) {
-          shown = block(sticky: true, shown)
-        }
+        stick-to-closing(it, it.location())
       }
       if introduces(words) {
         step-above(pieces)
@@ -575,8 +588,8 @@
   let named = if place and home.location() != opening(here()).location() { chapter-name(chapter-label(home)) }
   let number = link(tag)[#(named)表~#table-number.at(tag).first()]
   if row == none { return number }
-  // Only the body cells take part: a column heading is not a row.
-  let cells = query(selector(table).after(tag)).first().children.filter(c => c.func() != table.header)
+  // Only the body cells take part: a column heading or footer is not a row.
+  let cells = query(selector(table).after(tag)).first().children.filter(c => c.func() == table.cell)
   let name = plain-text(row).trim()
   if not cells.any(c => { let cell = plain-text(c.body).trim(); cell == name or cell.starts-with(name + "（") }) {
     panic("tabref: no cell of the table " + repr(tag) + " reads " + repr(name))
