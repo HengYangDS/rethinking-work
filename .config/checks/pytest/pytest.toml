@@ -2,9 +2,12 @@
 testpaths = ["tests"]
 # The pattern of a test module: unittest's default, `test*.py`.
 python_files = ["test*.py"]
-# The repository root, relative to this file, so that the tests import the repository's own Python
-# by its package path (publication.diagnostics), as a type checker resolves it from the root.
-pythonpath = ["../../.."]
+# The root directory, here the repository root, which the justfile passes as `--rootdir .`, so that
+# the tests import the repository's own Python by its package path (publication.diagnostics), as a
+# type checker resolves it from the root.
+pythonpath = ["."]
 addopts = ["-ra"]
 # Relative to the root directory, which the justfile passes as --rootdir; the folder is ignored by Git.
+# pytest reads cache_dir against the root directory, so a run without `--rootdir .` writes the cache
+# beside this file instead.
 cache_dir = "build/runtime/tool-cache/pytest"

@@ -1,30 +1,36 @@
 # Words the book does not use in its prose, where more than one replacement fits the sense. Source as for
-# decided-terms: 东西; 强模型 and 轻量模型, not 强的模型 or 轻的模型 (a comparison such as 更强的模型 stays); 多半 and
-# 大半 in the sense of "mostly" (大半年 and 大半天 stay); 靠谱, spoken register.
+# decided-terms: 东西 (not the directional compounds 东西方, 东西向, 东西部 and the like); 强模型 and 轻量模型, not
+# 强的模型 or 轻的模型 (a comparison such as 更强的模型 or 很强的模型 stays); 多半 and 大半 in the sense of "mostly"
+# (大半年, 大半夜 and 大半辈子 stay); 靠谱, spoken register.
 extends: existence
 message: "'%s' is not used in the book's prose (book-wide decision, 2026-11-21)."
 level: error
 nonword: true
 tokens:
-  - "东西"
-  - "(?<![更较最])强的模型"
-  - "(?<![更较最])轻的模型"
+  - "东西(?![方向部侧两南北面头走])"
+  - "(?<![更较最再很够越多样])强的模型"
+  - "(?<![更较最再很够越多样])轻的模型"
   - "多半"
-  - "大半(?![年天])"
+  - "大半(?![年天夜个辈生])"
   - "靠谱"
 tests:
   - name: avoided words are found
     input: 这些东西交给强的模型，大半是对的，也很靠谱。
-    contains: ["'东西'", "强的模型'", "'大半'", "'靠谱'"]
+    contains: ["'东西'", "'强的模型'", "'大半'", "'靠谱'"]
   - name: an avoided word beside another is still found
     input: 大半东西
     contains: ["'大半'", "'东西'"]
-  - name: a comparison and a fixed phrase pass
-    input: 换一个更强的模型，等了大半年，强模型和轻量模型各做一次。
+  - name: the other avoided words are found
+    input: 轻的模型做这件事多半不快。
+    contains: ["'轻的模型'", "'多半'"]
+  - name: a comparison, a fixed phrase and a directional compound pass
+    input: 换一个更强的模型或较轻的模型，最强的模型也会出错，再强的模型也一样。等了大半年，熬过大半夜，忙了大半个月，用了大半辈子。东西方的出版传统、东西向的路、东西两侧和东西部各有不同。
     absent: book.avoided-words
-  - name: 大半 at the end of a heading or a list item is found
+  - name: 大半 at the end of a heading is found
     input: |-
-      == 占了大半
-
+      # 占了大半
+    contains: ["1:5:", "'大半'"]
+  - name: 大半 at the end of a list item is found
+    input: |-
       - 占了大半
-    contains: ["1:6:", "3:5:", "'大半'"]
+    contains: ["1:5:", "'大半'"]

@@ -1,17 +1,19 @@
 # GB/T 15834: Chinese text takes full-width punctuation. A comma, semicolon, colon, question mark, exclamation mark
 # or parenthesis set half-width against a Chinese character is decidable; a colon pair such as `主题::键` is not
-# punctuation. Code is not read. A half-width `(` or `)` next to a Chinese character is always flagged. A pair opened
-# with either width, holding at most 60 non-parenthesis characters on one line and closed by a half-width `)` before
-# a Chinese character, is flagged unless it follows an ASCII letter, digit, underscore or `#`: `用Python(3.12)跑一遍。`
-# and `Smith(2020)的研究。` pass, while `Café(2020)的研究` does not, since the boundary is ASCII; a pack call such as
-# `#(book-pack)中` is Typst. The 60-character limit applies to this pair pattern only.
+# punctuation. Code is not read. A half-width `(` after a Chinese character and a half-width `)` before one are
+# flagged; a pair opened with either width, holding at most 60 non-parenthesis characters on one line and closed by
+# a half-width `)` before a Chinese character, is flagged unless it follows an ASCII letter, digit, underscore or
+# `#`: `用Python(3.12)跑一遍。` and `Smith(2020)的研究。` pass, while `Café(2020)的研究` does not, since the boundary
+# is ASCII (`\w` in regexp2's ECMAScript mode admits only ASCII letters, digits and underscore), and a pack call
+# such as `#(book-pack)中` is Typst. A lone half-width `)` before a Chinese character with no `(` before it is
+# outside the rule, since `#fn(...)中文` reads the same. The 60-character limit applies to the pair pattern only.
 extends: existence
 message: "'%s': punctuation against a Chinese character is full-width (GB/T 15834)."
 level: error
 nonword: true
 tokens:
   - '\p{Han}(?:[,;?!]|:(?!:))'
-  - '(?:^|[^:])[,;:?!]\p{Han}'
+  - '(?:[,;?!]|(?<!:):)\p{Han}'
   - '\(\p{Han}'
   - '\p{Han}\)'
   - '\p{Han}\('
@@ -20,9 +22,15 @@ tests:
   - name: half-width marks against Chinese characters
     input: 数据,结果。见(路径)文件。是否成立?
     contains: ["'据,'", "'见('", "'径)'", "'立?'"]
+  - name: a mark after a non-Chinese character and before a Chinese one
+    input: 用 Agent,结果。见 README:说明。好;走!对?
+    contains: ["',结'", "':说'", "'好;'", "'走!'", "'对?'"]
+  - name: a colon pair is not punctuation
+    input: 键名是 coding-agent::仓库，主题::键。
+    absent: book.half-width-punctuation
   - name: a half-width opening parenthesis before a Chinese character after a Latin word
-    input: 用Agent(智能体v2)做这件事。
-    contains: ["'(智'"]
+    input: 用Agent(智能体v2)做这件事。使用 (中文写成的句子。
+    contains: ["'(智'", "'(中'"]
   - name: a half-width pair around Latin letters inside a sentence
     input: 智能体(Agent)的基础。用(Agent)做这件事。
     contains: ["'体('", "'用('"]

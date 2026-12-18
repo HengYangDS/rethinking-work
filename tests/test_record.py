@@ -6,6 +6,7 @@ first reviewed; a refusal writes nothing. The cases run it as a subprocess on a 
 repository, as the proof's tests run the diagnostics module.
 """
 
+import os
 import subprocess
 import sys
 import tempfile
@@ -41,6 +42,15 @@ class RecordWriter(unittest.TestCase):
         (self.root / "book").mkdir()
         (self.root / "book/main.typ").write_text("text\n")
         (self.root / "VERSION").write_text("1.2.3\n")
+        self.environment = {
+            **os.environ,
+            "GIT_CONFIG_GLOBAL": os.devnull,
+            "GIT_CONFIG_NOSYSTEM": "1",
+            "GIT_AUTHOR_NAME": "t",
+            "GIT_AUTHOR_EMAIL": "t@example.invalid",
+            "GIT_COMMITTER_NAME": "t",
+            "GIT_COMMITTER_EMAIL": "t@example.invalid",
+        }
         self.git("init", "--quiet")
         self.git("add", ".")
         self.git(
@@ -99,7 +109,12 @@ class RecordWriter(unittest.TestCase):
         )
 
     def git(self, *args):
-        return subprocess.run(["git", "-C", str(self.root), *args], check=True, **QUIET)
+        return subprocess.run(
+            ["git", "-C", str(self.root), *args],
+            check=True,
+            env=self.environment,
+            **QUIET,
+        )
 
     def run_writer(self, kind, fields):
         given = self.root / "fields.toml"
@@ -107,6 +122,7 @@ class RecordWriter(unittest.TestCase):
         return subprocess.run(
             [sys.executable, "-I", str(MODULE), "--root", str(self.root), kind, str(given)],
             check=False,
+            env=self.environment,
             **QUIET,
         )
 
@@ -205,6 +221,41 @@ class RecordWriter(unittest.TestCase):
         refused = self.run_writer("release", reading)
         self.assertEqual(refused.returncode, 2, refused.stderr)
         self.assertEqual(self.record.read_text(), before)
+
+    def test_a_fields_file_that_is_not_a_table_entry_is_refused(self):
+        before = self.record.read_text()
+        inline = 'reading = [{ book = "' + self.book + '", subject = "bbbbbbb" }]'
+        written = self.run_writer("review", inline)
+        self.assertEqual(written.returncode, 2, written.stderr)
+        self.assertEqual(self.record.read_text(), before)
+
+    def test_a_record_review_without_a_read_with_an_offset_is_refused(self):
+        before = self.record.read_text()
+        for read in ("2026-01-01T00:00:00", '"yesterday"'):
+            with self.subTest(read=read):
+                self.record.write_text(
+                    HEADER
+                    + "\n"
+                    + entry(
+                        "reading",
+                        book=self.book,
+                        subject="ddddddd",
+                        read=read,
+                        settled=0,
+                        declined=0,
+                    )
+                    + "\n"
+                )
+                reading = entry(
+                    "release",
+                    version="1.2.3",
+                    read="2026-04-01T00:00:00+08:00",
+                    settled=0,
+                    declined=0,
+                )
+                refused = self.run_writer("release", reading)
+                self.assertEqual(refused.returncode, 2, refused.stderr)
+        self.record.write_text(before)
 
     def test_a_record_review_without_a_read_is_refused(self):
         self.record.write_text(

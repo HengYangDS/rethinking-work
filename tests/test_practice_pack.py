@@ -12,6 +12,7 @@ import sys
 import tarfile
 import tempfile
 import unittest
+from datetime import datetime
 from pathlib import Path
 from unittest import mock
 
@@ -31,7 +32,8 @@ def archive_names():
     """The archive's names and the reader's command, as book/metadata.typ declares them."""
     return evaluate(
         '{ import "/book/metadata.typ": *; (folder: book-title, pdf: book-pdf, pack: book-pack,'
-        " note: book-note, sums: book-sums, checks: book-checks, check: book-check) }",
+        " note: book-note, sums: book-sums, checks: book-checks, check: book-check,"
+        ' stamp: book-date.display("[year][month][day]") + "0000") }',
         inputs=(),
         within=None,
     )
@@ -80,11 +82,13 @@ class EditionArchive(unittest.TestCase):
         folder_name, pack, note_name = names["folder"], names["pack"], names["note"]
         with tempfile.TemporaryDirectory(prefix="edition-tests-", dir=workspace) as tmp:
             root = Path(tmp)
-            selected = run(
-                ["git", "ls-files", "VERSION", "LICENSE", "exercises", names["checks"]],
+            listed = run(
+                ["git", "ls-files", "-z", "VERSION", "LICENSE", "exercises", names["checks"]],
                 ROOT,
                 check=True,
-            ).stdout.splitlines()
+                text=False,
+            ).stdout
+            selected = [os.fsdecode(name) for name in listed.split(b"\0") if name]
             for relative in [*selected, *INPUTS]:
                 target = root / relative
                 target.parent.mkdir(parents=True, exist_ok=True)
@@ -149,6 +153,9 @@ class EditionArchive(unittest.TestCase):
             self.assertEqual(rebuilt.returncode, 0, rebuilt.stderr)
             self.assertEqual(archive.read_bytes(), first, "the archive is not reproducible")
 
+            # The gzip header carries no timestamp, and every entry is dated to the edition.
+            self.assertEqual(archive.read_bytes()[4:8], b"\0\0\0\0")
+            stamp = int(datetime.strptime(names["stamp"], "%Y%m%d%H%M%S").timestamp())
             extracted = root / "extracted"
             with tarfile.open(archive, "r:gz") as package:
                 members = package.getmembers()
@@ -166,6 +173,7 @@ class EditionArchive(unittest.TestCase):
                         self.assertEqual(item.pax_headers.get("path", "").rstrip("/"), item.name)
                     self.assertEqual((item.uid, item.gid, item.uname, item.gname), (0, 0, "", ""))
                     self.assertEqual(item.mode, 0o755 if item.isdir() else 0o644, item.name)
+                    self.assertEqual(item.mtime, stamp, item.name)
                 package.extractall(extracted, filter="data")
             folder = extracted / folder_name
             files = {p.relative_to(folder).as_posix() for p in folder.rglob("*") if p.is_file()}

@@ -48,6 +48,10 @@ from edition import QUIET, ROOT, evaluate, tracked
 FORGE_PAGES = ("releases", "issues")
 # Characters an address may hold (RFC 3986), and the punctuation that ends a sentence after one.
 ADDRESS = r"https?://[A-Za-z0-9._~:/?#@!$&'*+,;=%-]+"
+# A printed address may omit the scheme; the part before the first slash is a dotted host.
+BARE_ADDRESS = (
+    r"(?<![\w/@.:-])[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+(?:/[A-Za-z0-9._~:/?#@!$&'*+,;=%-]*)?"
+)
 TRAILING = ".,;:!?*_~'"
 
 
@@ -88,17 +92,22 @@ def link_targets():
     ]
 
 
+def printed_addresses(text):
+    """Every address printed in text, with or without a scheme, the scheme added."""
+    with_scheme = [address.rstrip(TRAILING) for address in re.findall(ADDRESS, text)]
+    without = ["https://" + address.rstrip(TRAILING) for address in re.findall(BARE_ADDRESS, text)]
+    return with_scheme + without
+
+
 def forge_addresses():
     """Every address of a release or issue page in the reader section, linked or printed."""
-    printed = [address.rstrip(TRAILING) for address in re.findall(ADDRESS, reader_section())]
     return [
         address.rstrip("/")
-        for address in link_targets() + printed
+        for address in link_targets() + printed_addresses(reader_section())
         if set(FORGE_PAGES) & set(PurePosixPath(urlsplit(address).path).parts)
     ]
 
 
-@functools.cache
 def archive_name():
     """The archive's file name as publication/justfile builds it."""
     path = subprocess.run(
@@ -152,6 +161,11 @@ class ReaderSection(unittest.TestCase):
     def test_the_archive_it_names_is_the_one_the_justfile_builds(self):
         spans = re.findall(r"`([^`]+)`", reader_section())
         self.assertTrue(any(names_archive(span) for span in spans), archive_name())
+
+    def test_a_printed_forge_address_without_a_scheme_is_held_like_a_link(self):
+        other = "github.com/other/repo/releases"
+        self.assertEqual(printed_addresses(f"见 {other}。"), ["https://" + other])
+        self.assertNotIn("https://" + other, forge_addresses())
 
     def test_another_name_is_not_the_archive_the_justfile_builds(self):
         version = (ROOT / "VERSION").read_text(encoding="utf-8").strip()
@@ -242,9 +256,20 @@ def unresolved_citations(text):
     for scope in citation_scopes(text):
         for cited in re.findall(cited_paths, scope):
             cited = re.split(r"[?#]", cited, maxsplit=1)[0].rstrip(".,;:。，；：、")
-            archived = re.match(r"openspec/changes/archive/\d{4}-\d{2}-\d{2}-([^/]+)", cited)
-            # An entry may name the archive folder a Change still active in this tree will take.
-            active = archived and is_tracked(f"openspec/changes/{archived.group(1)}/proposal.md")
+            archived = re.match(
+                r"openspec/changes/archive/\d{4}-\d{2}-\d{2}-([^/]+)(?:/(.*))?$", cited
+            )
+            # An entry may name the archive path a Change still active in this tree will take,
+            # the folder or the same file within it, which that Change must already hold.
+            active = False
+            if archived and not is_tracked(cited):
+                name, rest = archived.group(1), (archived.group(2) or "").strip("/")
+                same = (
+                    f"openspec/changes/{name}/{rest}"
+                    if rest
+                    else f"openspec/changes/{name}/proposal.md"
+                )
+                active = is_tracked(same)
             if not (archived and (is_tracked(cited) or active)):
                 unresolved.append(cited)
     return unresolved
@@ -299,6 +324,22 @@ class Changelog(unittest.TestCase):
                 "[a record](https://github.com/o/r/blob/main/build/evidence/run.json)"
             ),
             ["build/evidence/run.json"],
+        )
+
+    def test_an_active_change_holds_only_the_files_it_has(self):
+        active = [
+            path
+            for path in sorted(tracked())
+            if path.startswith("openspec/changes/")
+            and not path.startswith("openspec/changes/archive/")
+        ]
+        if not active:
+            self.skipTest("no active Change is tracked")
+        name, rest = active[0].split("/", 3)[2:]
+        archive = f"openspec/changes/archive/2026-12-17-{name}"
+        self.assertEqual(unresolved_citations(f"[a]({archive}/{rest})"), [])
+        self.assertEqual(
+            unresolved_citations(f"`{archive}/{rest}missing.md`"), [f"{archive}/{rest}missing.md"]
         )
 
     def test_sentence_punctuation_after_a_citation_is_left_out(self):

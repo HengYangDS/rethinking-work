@@ -4,6 +4,7 @@
 a PDF already built.
 """
 
+import math
 import re
 from itertools import pairwise
 
@@ -81,7 +82,7 @@ def opened(pages, declared):
 
 def least_lines(declared):
     """The least part a split block keeps on each page, in printed lines."""
-    return round(declared["split least"] / declared["line bound"] + 0.5)
+    return math.ceil(declared["split least"] / declared["line bound"])
 
 
 def split_code(raws, text, declared):

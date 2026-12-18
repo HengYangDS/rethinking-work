@@ -9,9 +9,11 @@ import atexit
 import contextlib
 import functools
 import json
+import os
 import resource
 import subprocess
 import tempfile
+import time
 import types
 import unittest
 import xml.etree.ElementTree as ET
@@ -139,16 +141,10 @@ DECLARED = {
 def pdf_tools():
     """The declared Poppler executables, resolved once in the bundle's environment (`pdf-tool`)."""
     names = ("pdfinfo", "pdftotext", "pdffonts")
+    # One name per call: POSIX defines `command -v` for one operand, and dash prints the first only.
+    lookup = "for name in " + " ".join(names) + '; do command -v "$name" || exit 1; done'
     found = subprocess.run(
-        [
-            "just",
-            "--justfile",
-            "publication/justfile",
-            "pdf-tool",
-            "sh",
-            "-c",
-            "command -v " + " ".join(names),
-        ],
+        ["just", "--justfile", "publication/justfile", "pdf-tool", "sh", "-c", lookup],
         cwd=ROOT,
         **QUIET,
         check=True,
@@ -160,8 +156,11 @@ def pdf_tools():
 def tracked():
     """Every file Git tracks in the repository, by its exact name: what a clone and a build read.
     An ignored file, such as the bytecode Python writes beside a module the tests import, is not."""
-    listed = subprocess.run(["git", "ls-files", "-z"], cwd=ROOT, **QUIET, check=True).stdout
-    return {name for name in listed.split("\0") if name}
+    # Read as bytes: text mode would turn a carriage return in a file name into a newline.
+    listed = subprocess.run(
+        ["git", "ls-files", "-z"], cwd=ROOT, **{**QUIET, "text": False}, check=True
+    ).stdout
+    return {os.fsdecode(name) for name in listed.split(b"\0") if name}
 
 
 def read_pdf(tool, *arguments):
@@ -212,7 +211,26 @@ def cpu_seconds():
     return own.ru_utime + own.ru_stime + children.ru_utime + children.ru_stime
 
 
-@functools.cache
+def memoized(function):
+    """Call `function` once; a failure is kept too, so a second caller raises the same one."""
+    done = []
+
+    @functools.wraps(function)
+    def call():
+        if not done:
+            try:
+                done.append((function(), None))
+            except BaseException as error:
+                done.append((None, error))
+        value, error = done[0]
+        if error is not None:
+            raise error
+        return value
+
+    return call
+
+
+@memoized
 def build():
     """Compile the PDF and evaluate every fact, once per process."""
     workspace = ROOT / "build/runtime/work"
@@ -233,6 +251,7 @@ def _build(scratch):
     # The compile and the evaluation are independent; they run side by side. A fact that fails to
     # evaluate fails every check, with Typst's message, which points at that fact. The compile also
     # lists every file it read.
+    deadline = time.monotonic() + QUIET["timeout"]
     with subprocess.Popen(
         [
             "typst",
@@ -259,9 +278,11 @@ def _build(scratch):
             layout = cpu_seconds() - started
         finally:
             try:
-                errors = compiling.communicate(timeout=QUIET["timeout"])[1]
+                # The compile shares the minute's limit, which the evaluation has spent part of.
+                errors = compiling.communicate(timeout=max(0.0, deadline - time.monotonic()))[1]
             except subprocess.TimeoutExpired:
                 compiling.kill()
+                compiling.communicate()
                 raise
     if compiling.returncode:
         raise AssertionError(f"typst compile failed:\n{errors}")
@@ -310,8 +331,12 @@ class Edition(unittest.TestCase):
         return self.edition.reads[name].result().stdout
 
     def pages(self):
-        """Every page of the built PDF as read by `pdftotext -bbox-layout`."""
-        return ET.fromstring(self.read("layout")).findall(".//pdf:page", NS)
+        """Every page of the built PDF as read by `pdftotext -bbox-layout`, parsed once."""
+        pages = getattr(self.edition, "parsed_pages", None)
+        if pages is None:
+            pages = ET.fromstring(self.read("layout")).findall(".//pdf:page", NS)
+            self.edition.parsed_pages = pages
+        return pages
 
     def layout_lines(self):
         """Every line of the built PDF as (page, text, left, top), and the left edge of the body."""

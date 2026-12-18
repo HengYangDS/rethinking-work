@@ -130,6 +130,8 @@ def run(*command, cwd=None):
             f"page_diagnostics: {command[0]} failed (exit {failed.returncode})"
             + (":\n" + "\n".join(message[-12:]) if message else "")
         ) from None
+    except OSError as failed:
+        raise SystemExit(f"page_diagnostics: cannot run {command[0]}: {failed}") from None
 
 
 class Book:

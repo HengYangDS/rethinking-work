@@ -49,6 +49,10 @@ path_globs = [
   "openspec/changes/**",
   "publication/acceptance/**",
   ".config/ci/**",
+  ".ethos/**",
+  "VERSION",
+  "CHANGELOG.md",
+  "CITATION.cff",
 ]
 intent_tokens = ["commit", "review", "archive", "prove", "land", "publish", "release", "retire", "提交", "合入", "发布", "发版"]
 pre_reads = [
@@ -61,6 +65,6 @@ during_rules = [
   "one active Change in a lane",
 ]
 post_checks = [
-  "ethos status --root . --json",
+  "ethos status --json",
 ]
 boundary = "workflow-package-projection"

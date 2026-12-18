@@ -1,50 +1,13 @@
 """Check the publication's declared inputs and identity through the native Typst reader."""
 
 import itertools
-import json
 import operator
-import os
 import re
-import subprocess
-import tempfile
 import unittest
 import xml.etree.ElementTree as ET
-from pathlib import Path
 
 import edition
-from edition import BACK_MATTER_SECTIONS, QUIET, ROOT
-
-# The book prints a command as a `sh` block and an output as an untagged one; a block in any of the
-# other languages shows a file's content (a `sh` block that begins with `#!` is a script's text). A
-# block in a language outside these fails a check until it is placed in one.
-COMMAND_LANGUAGE = "sh"
-FILE_LANGUAGES = {"json", "md", "python", "sql", "yaml"}
-
-
-def bare_comment_lines(script):
-    """Lines of a shell text with a word beginning with `#` outside quotes and here-documents."""
-    found, quote, until = [], None, None
-    for number, line in enumerate(script.split("\n"), 1):
-        if until is not None:
-            until = None if line.strip() == until else until
-            continue
-        index, previous = 0, " "
-        while index < len(line):
-            char = line[index]
-            if char == "\\" and quote != "'":
-                index += 1
-            elif quote:
-                quote = None if char == quote else quote
-            elif char in "'\"":
-                quote = char
-            elif char == "#" and previous.isspace():
-                found.append(number)
-                break
-            previous = char
-            index += 1
-        document = None if quote else re.search(r"<<-?\s*['\"]?(\w+)", line)
-        until = document.group(1) if document else None
-    return found
+from edition import BACK_MATTER_SECTIONS, ROOT
 
 
 def page_pieces(page, gap=None):
@@ -228,59 +191,12 @@ class PublicationInputs(edition.Edition):
             return re.sub(r"[^a-z]", "", name.lower())
 
         families = [letters(name) for name in edition.declared()["declared faces"]]
-        embedded = {
-            line.split()[0].split("+")[-1] for line in self.read("fonts").splitlines()[2:] if line
-        }
-        stray = sorted(name for name in embedded if not any(f in letters(name) for f in families))
+        rows = [line for line in self.read("fonts").splitlines()[2:] if line.strip()]
+        self.assertTrue(rows, "no embedded font is listed")
+        self.assertEqual([row for row in rows if row.split()[-5] != "yes"], [])
+        embedded = {row.split()[0].split("+")[-1] for row in rows}
+        stray = sorted(name for name in embedded if letters(name.split("-")[0]) not in families)
         self.assertEqual(stray, [])
-
-    def test_printed_code_carries_no_unfilled_token(self):
-        # A printed block that names the pack's place writes `@PACK_PATH@` inside `pack-code`
-        # (book/metadata.typ), which fills it; a block left outside would print the token itself.
-        unfilled = [
-            (item["page"], token)
-            for item in self.fact("raws")
-            for token in re.findall(r"@[A-Z_]+@", item["text"])
-        ]
-        self.assertEqual(unfilled, [])
-
-    def test_printed_commands_work_when_pasted_whole(self):
-        # A reader pastes a printed block into an interactive shell with default options. There a
-        # trailing `#` is no comment (zsh hands it to the command), a request sent right after a
-        # background start arrives before the process listens, and a registered scheduled job
-        # runs by itself until it is removed. A block that is a script's text begins with `#!`.
-        raws = self.fact("raws")
-        blocks = [
-            (index, item)
-            for index, item in enumerate(raws)
-            if item["block"]
-            and item["lang"] == COMMAND_LANGUAGE
-            and not item["text"].startswith("#!")
-        ]
-        self.assertTrue(blocks)
-        # A printed command is a tagged `sh` block and an output an untagged one; every other tagged
-        # block shows a file's content, so no tagged command escapes this check.
-        languages = {item["lang"] for item in raws if item["block"] and item["lang"]}
-        self.assertEqual(languages - {COMMAND_LANGUAGE, *FILE_LANGUAGES}, set())
-        commented, unwaited = {}, []
-        for _, item in blocks:
-            marks = bare_comment_lines(item["text"])
-            if marks:
-                commented[item["page"]] = marks
-            lines = item["text"].split("\n")
-            for line, following in zip(lines, lines[1:], strict=False):
-                if line.rstrip().endswith(" &") and not following.startswith("sleep "):
-                    unwaited.append(item["page"])
-        self.assertEqual(commented, {}, "pages with a `#` word in a command, by line of the block")
-        self.assertEqual(unwaited, [], "pages where a background start is not followed by a wait")
-        registered = [index for index, item in blocks if "hermes cron create" in item["text"]]
-        self.assertTrue(registered)
-        kept = [
-            raws[start]["page"]
-            for start, end in zip(registered, registered[1:] + [len(raws)], strict=True)
-            if not any("hermes cron remove" in item["text"] for item in raws[start:end])
-        ]
-        self.assertEqual(kept, [], "pages that register a scheduled job which nothing removes")
 
     def test_declared_diagrams_resolve(self):
         # Every diagram in `diagrams/` is drawn once, by a figure with an alternative text.
@@ -309,7 +225,9 @@ class PublicationInputs(edition.Edition):
         for name in sorted(edition.tracked()):
             if name.startswith(roots):
                 self.assertNotRegex(
-                    (ROOT / name).read_bytes(), rb"/Users/[^/]+/|/private/tmp/", name
+                    (ROOT / name).read_bytes(),
+                    rb"/Users/[^/]+/|/home/[^/]+/|/private/tmp/|C:\\\\Users\\\\[^\\\\]+\\\\",
+                    name,
                 )
 
     def test_chapters_follow_the_declared_parts(self):
@@ -340,7 +258,10 @@ class PublicationInputs(edition.Edition):
         # A numbered part opens on a page of its own, the page before its first chapter, with no
         # chapter opening on it; the unnumbered group has no such page.
         marks = self.fact("chapter marks")
-        openings = {opening["name"]: opening for opening in self.fact("part openings")}
+        listed = self.fact("part openings")
+        names = [opening["name"] for opening in listed]
+        self.assertEqual(len(names), len(set(names)), "a part opens on two title pages")
+        openings = {opening["name"]: opening for opening in listed}
         chapter_pages = {mark["page"] for mark in marks}
         first = {}
         for mark in marks:
@@ -358,6 +279,9 @@ class PublicationInputs(edition.Edition):
                 self.assertNotIn(
                     opening["page"], chapter_pages, "a chapter opens on the title page"
                 )
+                printed = "".join(visual_lines(self.pages()[opening["page"] - 1])).replace(" ", "")
+                self.assertIn(f"第{opening['number']}部", printed)
+                self.assertIn(opening["name"].replace(" ", ""), printed)
         self.assertEqual(openings, {}, "title pages of no part")
 
     def test_checklists_are_numbered_in_reading_order(self):
@@ -366,8 +290,7 @@ class PublicationInputs(edition.Edition):
         checklists = self.fact("checklists")
         self.assertTrue(checklists)
         numbered = [checklist["name"] for checklist in checklists]
-        unnumbered = [name for name in self.fact("card names") if name not in numbered]
-        self.assertEqual(unnumbered, [], "cards without a number")
+        self.assertCountEqual(self.fact("card names"), numbered, "cards and their numbers differ")
         # The number a card prints, read from the page in reading order.
         printed = [
             int(number)
@@ -417,8 +340,9 @@ class PublicationInputs(edition.Edition):
             for item in self.fact("internal links")
             if contents_page <= item["page"] < first_chapter
         ]
+        expected = [self.fact("openers")[0]] + [mark["page"] for mark in self.fact("chapter marks")]
         self.assertEqual(len(targets), len(chapters) + 1)
-        self.assertEqual(targets, sorted(targets))
+        self.assertEqual(targets, expected)
 
     def test_running_heads_name_each_page_s_chapter(self):
         # From the first chapter on, a page's head holds the book's title and the label and title of
@@ -466,20 +390,29 @@ class PublicationInputs(edition.Edition):
         # page where it starts, and a later page of a table that continues stands under 表 N（续）.
         tables = self.fact("table titles")
         self.assertEqual(len(tables), self.fact("count table"))
+        heads_of_tables = [table["cells"][: table["columns"]] for table in self.fact("tables")]
         pages = [visual_lines(page) for page in self.pages()]
         for number, table in enumerate(tables, 1):
             with self.subTest(table=number):
                 self.assertTrue(table["title"].strip())
                 heading = f"表{number}{table['title'].replace(' ', '')}"
                 self.assertIn(heading, pages[table["page"] - 1])
-        # A continued page of table N stands after N starts and no later than N + 1 starts.
+        # A continued page of table N stands after N starts and no later than N + 1 starts;
+        # where a table's column heads stand again on a later page, the label stands with them.
         for page, lines in enumerate(pages, 1):
-            for number in re.findall(r"表(\d+)（续）", "".join(lines)):
+            joined = "".join(lines).replace(" ", "")
+            for number in re.findall(r"表(\d+)（续）", joined):
                 n = int(number)
                 with self.subTest(page=page, table=n):
                     self.assertLess(tables[n - 1]["page"], page)
                     if n < len(tables):
                         self.assertLessEqual(page, tables[n]["page"])
+            for n, heads in enumerate(heads_of_tables, 1):
+                if page <= tables[n - 1]["page"]:
+                    continue
+                if any(head.replace(" ", "") in joined for head in heads if head.strip()):
+                    with self.subTest(page=page, table=n):
+                        self.assertIn(f"表{n}（续）", joined, "a repeated header has no label")
 
     def test_index_lists_each_entry_with_the_pages_of_its_marks(self):
         # Each entry of the index, and each entry under another, stands in a column of the index
@@ -497,48 +430,43 @@ class PublicationInputs(edition.Edition):
                 page, declared["index columns"], declared["text width"], declared["index gutter"]
             )
         ]
-        for name in index["keys"]:
+        keys = index["keys"]
+        tops = sorted((n for n in keys if "/" not in n), key=keys.__getitem__)
+        expected = []
+        for top in tops:
+            subs = sorted((n for n in keys if n.startswith(top + "/")), key=keys.__getitem__)
+            expected += [top, *subs]
+        wanted_entries = []
+        for name in expected:
             entry, _, sub = name.partition("/")
             marks = [m for m in index["marks"] if m["entry"] == entry and (m["sub"] or "") == sub]
             pages = "，".join(str(page) for page in sorted({m["page"] for m in marks}))
-            wanted = (sub or entry).replace(" ", "") + pages
-            with self.subTest(entry=name):
-                self.assertIn(wanted, listed, f"no index entry reads {wanted!r}")
+            wanted_entries.append((sub or entry).replace(" ", "") + pages)
+        with self.subTest(entry="order"):
+            self.assertEqual(
+                [entry.replace(" ", "") for entry in listed], wanted_entries, "index order"
+            )
 
     def test_practice_chapters_name_their_exercise_cases(self):
-        start = self.fact("practice page")
-        end = self.fact("closing page")
-        named = " ".join(item["text"] for item in self.fact("raws") if start <= item["page"] < end)
+        marks = sorted(self.fact("chapter marks"), key=lambda m: (m["page"], m["y"]))
+        raws = self.fact("raws")
+        intervals = []
+        for mark in marks:
+            if not mark["chapter"].startswith("练"):
+                continue
+            following = marks[marks.index(mark) + 1 :]
+            end = following[0]["page"] if following else float("inf")
+            intervals.append(
+                " ".join(item["text"] for item in raws if mark["page"] <= item["page"] < end)
+            )
+        self.assertTrue(intervals, "no practice chapter")
         for case in sorted((ROOT / "exercises/cases").iterdir()):
             if case.is_dir():
                 with self.subTest(case=case.name):
-                    self.assertIn(f"cases/{case.name}/", named)
-
-    def test_printed_hook_and_skill_match_the_pack_and_the_hook_script_runs(self):
-        agent = ROOT / "exercises/cases/export-regression/agent"
-        chapter = (ROOT / "book/parts/tools.typ").read_text(encoding="utf-8")
-        printed = next(
-            block.split("\n```")[0]
-            for block in chapter.split("```json\n")[1:]
-            if '"PostToolUse"' in block.split("\n```")[0]
-        )
-        self.assertEqual(json.loads(printed), json.loads((agent / "settings.json").read_text()))
-        self.assertIn((agent / "SKILL.md").read_text(encoding="utf-8").strip(), chapter)
-        script = chapter.split("<<'EOF'\n")[1].split("\nEOF\n")[0] + "\n"
-        case = agent.parent
-        for module, expected in (("export_fixed.py", 0), ("export_bug.py", 2)):
-            with self.subTest(module=module), tempfile.TemporaryDirectory() as project:
-                work = Path(project)
-                (work / ".claude").mkdir()
-                (work / "check.sh").write_text(script, encoding="utf-8")
-                (work / "export.py").write_bytes((case / module).read_bytes())
-                (work / "test_export.py").write_bytes((case / "test_export.py").read_bytes())
-                env = {**os.environ, "CLAUDE_PROJECT_DIR": str(work)}
-                result = subprocess.run(
-                    ["sh", str(work / "check.sh")], cwd=work, env=env, **QUIET, check=False
-                )
-                self.assertEqual(result.returncode, expected, result.stderr)
-                self.assertEqual(bool(result.stderr), bool(expected))
+                    self.assertTrue(
+                        any(f"cases/{case.name}/" in named for named in intervals),
+                        "no practice chapter names the case",
+                    )
 
     def test_each_chapter_opener_can_return_to_contents(self):
         openers = self.fact("openers")

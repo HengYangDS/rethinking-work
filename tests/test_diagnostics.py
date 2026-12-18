@@ -73,9 +73,14 @@ def command_line(command, arguments, root, style, seeded):
 
 def report(command, *arguments, root=FIXTURE, style="layout/style.typ", seeded=False):
     """One report, as the module runs for a contributor."""
-    return subprocess.run(
-        command_line(command, arguments, root, style, seeded), check=True, **QUIET
-    ).stdout
+    built = subprocess.run(
+        command_line(command, arguments, root, style, seeded), check=False, **QUIET
+    )
+    if built.returncode != 0:
+        raise AssertionError(
+            f"exit {built.returncode}: {built.stderr.strip() or built.stdout.strip()}"
+        )
+    return built.stdout
 
 
 def fails(command, *arguments, root=FIXTURE, style="layout/style.typ", seeded=False):
@@ -127,13 +132,13 @@ class PageDiagnostics(unittest.TestCase):
     def test_free_lines_and_a_paragraph_tail(self):
         slack = report("slack", self.clean, self.ledger)
         self.assertIn("ch#1\tp.1-1\tfree 0.0 lines\tlast line: 正文。", slack)
-        self.assertIn("ch#2\tp.2-2\tfree 0.8 lines", slack)
+        self.assertIn("ch#2\tp.2-2\tfree 1.0 lines", slack)
         self.assertRegex(slack, r"body line 16\.0 pt; text bottom \d+\.\d")
         tails = report("tails", self.seeded, 2, 2, seeded=True)
         self.assertRegex(tails, r"(?m)^p\.2: \d+ lines, free ")
         self.assertRegex(
             tails,
-            r"(?m)^ {4}2 chars ends a paragraph of \d+ lines: …前一行文字。 / 中。$",
+            r"(?m)^ {4}2 chars ends a paragraph of 2 lines: …前一行文字。 / 中。$",
         )
 
     def test_a_clean_fixture_reports_no_finding(self):
@@ -159,7 +164,7 @@ class PageDiagnostics(unittest.TestCase):
         self.assertRegex(output, r"(?m)^split blocks: \[\(7, ")
         self.assertRegex(output, r"(?m)^short pages \(free lines\): \{9: ")
 
-    def test_every_length_is_read_from_the_layout(self):
+    def test_line_space_allowance_and_closing_marks_are_read_from_the_layout(self):
         root = Path(self.folder.name) / "lengths"
         shutil.copytree(FIXTURE, root)
         style = root / "layout/style.typ"

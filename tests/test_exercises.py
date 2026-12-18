@@ -4,6 +4,8 @@ import csv
 import io
 import json
 import os
+import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -243,6 +245,37 @@ class CompanionExercises(unittest.TestCase):
                     csv_rows((SNAPSHOT / "expected-differences.csv").read_text()),
                 )
 
+    def test_a_cutoff_read_as_a_naive_timestamp_shows_in_shanghai(self):
+        # Between Shanghai's 09:00 read as a naive local time (01:00 UTC) and the UTC cutoff lies
+        # 05:00 UTC. A revision published then must stay out of the accepted rows in both zones.
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            for name in (
+                "reconcile.sql",
+                "source-observations.csv",
+                "universe.csv",
+                "research-snapshot.csv",
+            ):
+                shutil.copy2(SNAPSHOT / name, root / name)
+            with (root / "source-observations.csv").open("a", encoding="utf-8") as rows:
+                rows.write("99,S03,2026-10-30,2026-11-02T05:00:00Z,2026-11-02T05:05:00Z,2,999\n")
+            plain = csv_rows((SNAPSHOT / "expected-differences.csv").read_text())
+            answers = {}
+            for timezone in ("UTC", "Asia/Shanghai"):
+                with self.subTest(timezone=timezone):
+                    result = run(
+                        root,
+                        "duckdb",
+                        "-no-agent",
+                        "-csv",
+                        input=f"SET TimeZone='{timezone}';\n"
+                        + (root / "reconcile.sql").read_text(),
+                    )
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    answers[timezone] = csv_rows(result.stdout)
+            self.assertNotEqual(answers["UTC"], plain, "the added revision changes nothing")
+            self.assertEqual(answers["Asia/Shanghai"], answers["UTC"])
+
     def test_source_selection_changes_only_when_decisive_evidence_changes(self):
         sql = (SOURCE_SELECTION / "source-selection.sql").read_text()
         cases = (
@@ -334,6 +367,7 @@ class CompanionExercises(unittest.TestCase):
                 result = run(SNAPSHOT, "duckdb", "-no-agent", "-csv", input=query)
                 self.assertEqual(result.returncode, 0, result.stderr)
                 header, *rows = csv_rows(result.stdout)
+                self.assertEqual(len(rows), len(securities), "a security appears twice")
                 value = header.index("pit_return_bps")
                 snapshot = header.index("snapshot_return_bps")
                 self.assertEqual(
@@ -382,6 +416,11 @@ class CompanionExercises(unittest.TestCase):
                 cases = view.with_name(view.name.replace("-views.", "-cases."))
                 self.assertTrue(headings(cases))
                 self.assertEqual(headings(view), headings(cases))
+        for cases in sorted((EXERCISES / "assessment").glob("*-cases.zh.md")):
+            text = cases.read_text(encoding="utf-8")
+            for name in re.findall(r"[\w-]+-views\.zh\.md", text):
+                with self.subTest(cases=cases.name, view=name):
+                    self.assertTrue((cases.parent / name).is_file(), f"{name} is missing")
 
     def query(self, folder, name):
         result = run(folder, "duckdb", "-no-agent", "-csv", input=(folder / name).read_text())
@@ -411,6 +450,17 @@ class CompanionExercises(unittest.TestCase):
                 self.assertEqual(made.returncode, 0, made.stderr)
                 files = [path for path in Path(written).rglob("*") if path.is_file()]
                 self.assertTrue(files, generator)
+                expected = set()
+                for sql in generator.parent.rglob("*.sql"):
+                    text = sql.read_text(encoding="utf-8")
+                    for name in re.findall(r"read_csv\('([^']+)'", text):
+                        expected.add(((sql.parent / name).relative_to(generator.parent)).as_posix())
+                if expected:
+                    self.assertEqual(
+                        {path.relative_to(written).as_posix() for path in files},
+                        expected,
+                        "the generator writes another set than the queries read",
+                    )
                 for path in files:
                     name = path.relative_to(written)
                     with self.subTest(case=generator.parent.name, name=str(name)):
