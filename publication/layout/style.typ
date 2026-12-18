@@ -224,11 +224,15 @@
   // introduces. Set after a paragraph, it takes the paragraph step above it; after any other block it
   // takes none, so that block's own step below applies, as it does for any paragraph; below it, the
   // next block's own step applies. Its mark lets layout checks bound the room it leaves when it moves.
-  // A paragraph directly before a chapter's closing block sticks to it, so that the closing is not set on a
-  // page of its own again. `sticky` holds a block to the block after it; the closing itself cannot hold to the
-  // block before it. Only the last block-level element before the closing sticks: when another block stands
-  // between, the paragraph stays where it is. Locations are compared, not positions: here() moves with a sticky
-  // block as it shifts, so a position comparison never settles.
+  // A paragraph directly before a chapter's closing block sticks to it, so that a closing that follows a
+  // paragraph is not set on a page of its own. `sticky` holds a block to the block after it; the closing itself
+  // cannot hold to the block before it. Only the last locatable block-level element before the closing sticks: a
+  // paragraph, table, list, enumeration, code block, heading or figure, a paragraph inside a quote, grid or block
+  // included. When one of these stands between, the paragraph stays where it is.
+  // shortcut: a bare spacing or page break is not locatable in Typst 0.15, so it does not break the stick;
+  // upgrade when Typst can locate them or a chapter puts one before its closing.
+  // Locations are compared, not positions: here() moves with a sticky block as it shifts, so a position
+  // comparison never settles.
   let stick-to-closing(body, own) = {
     let closing-block = query(selector(<closing-block>).after(own)).at(0, default: none)
     if closing-block == none { return body }

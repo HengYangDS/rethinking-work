@@ -5,7 +5,7 @@ points outside these paths; this Change takes the ones inside them: six in `publ
 point and its neighbours in the Hermes walkthrough of `book/parts/orchestrate.typ`, and the symlinked `runs` folder
 of `exercises/templates/eval/model_ruler.py`. Each point is answered by a test or specimen except the bold
 opening-mark lead-in, whose specimen also passes on the old rule because Typst 0.15 re-applies `show par` to the
-paragraph it returns; that specimen now pins the single-pass logic. The new specimen classes took
+paragraph it returns; that specimen pins the outcome under either rule, not the single-pass order. The new specimen classes took
 `tests/test_layout.py` past ETHOS's 500-line ceiling, so the specimen helpers and the three classes that use them
 move to `tests/test_layout_helpers.py`, as `check-fixes-2` moved the diagnostics rules' direct cases.
 
@@ -28,8 +28,10 @@ publication, release or tag authority.
 - **A chapter's closing**: `closing` keeps `breakable: false` and its label. In `show par`, a paragraph is the one
   directly before a closing when the last block-level element before the next `<closing-block>` is the paragraph
   itself, matched by `it.location()`. The block-level elements are the locatable ones in Typst 0.15: `par`,
-  `table`, `list`, `enum`, `raw.where(block: true)`, `heading` and `figure` (`block` is not locatable). Locations
-  are compared rather than positions: `here()` moves with the paragraph as the sticky block shifts it, so comparing
+  `table`, `list`, `enum`, `raw.where(block: true)`, `heading` and `figure` (`block` is not locatable); a paragraph
+  inside a quote, grid or block is the last of them and so counts as a block between. A bare spacing or page break
+  is not locatable either and does not break the stick, and no chapter places one directly before its closing.
+  Locations are compared rather than positions: `here()` moves with the paragraph as the sticky block shifts it, so comparing
   its position and page fed layout back into itself and the document did not converge within five attempts. An
   opening-mark paragraph is compared on its shifted pass, whose location is the one the layout places. That
   paragraph is wrapped in `block(sticky: true, it)`; `sticky` holds a block to the block after it, and a sticky
@@ -82,7 +84,7 @@ read the walkthrough passage in Chinese and raised five more. Each is answered i
    note and a heading between.
 2. The two bold opening-mark specimens also passed on the old rule, since Typst 0.15 re-applies `show par` to the
    returned paragraph and the old branch reached the lead-in logic on that second pass; the Change's claims now say
-   that the specimen pins the single-pass logic. The opening-mark paragraph directly before a closing was broken by
+   that the specimen pins the outcome under either rule, not the single-pass order. The opening-mark paragraph directly before a closing was broken by
    the same re-application; it is now compared on its shifted pass, with a case.
 3. The walkthrough told the reader to restart the gateway after the preview, reopening the race the first step
    closes; that phrase is removed. The design counts two chapters with a code block directly before a closing
@@ -104,3 +106,20 @@ A reader of f639b2ee raised four points on the same walkthrough, all taken: the 
 The closing check first compared `here()` positions and pages, which fed layout back into itself and left the
 compile with five unconverged-layout warnings; comparing the paragraph's own location instead gives a compile with
 no warning and a 210-page edition, within the declared page ceiling.
+
+An independent review of 49e6afff raised four points, each answered here:
+
+1. `CHANGELOG.md` said the closing "does not stand on a page of its own again", which the rule does not promise: it
+   leaves the closing alone when a block other than a paragraph stands directly before it, and two chapters end
+   with a code block before `#closing`. The line now says that a closing that follows a paragraph stays on that
+   paragraph's page.
+2. `stick-to-closing` cannot see a bare spacing or page break between the paragraph and the closing, since Typst
+   0.15 lets a query locate neither, so the scenario "A block stands between the paragraph and the closing" did
+   not hold for them. No chapter places one there. The comment, the spec requirement and that scenario now name the
+   kinds the query sees, and the decision above records the limit.
+3. The bold opening-mark specimen does not pin the single-pass logic: unchanged on base `44a4b68` under Typst
+   0.15.1 it passes as at head. The design and proposal now say that it pins the outcome under either rule.
+4. The Hermes event order and pause/resume behaviour rest on the installed Hermes source, cited in the decision
+   above, and the command review checked them there. The quick-reference table's kanban row lists command names
+   only, as its other rows do, and the walkthrough states the gateway precondition where the reader meets it, so
+   the book text is unchanged.

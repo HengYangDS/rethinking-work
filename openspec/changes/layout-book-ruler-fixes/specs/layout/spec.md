@@ -43,7 +43,9 @@ inside an element.
 ### Requirement: A chapter's closing stays with the paragraph before it
 
 The layout SHALL keep a chapter's closing block on the page of the paragraph directly before it when the paragraph
-fits at the foot of a page and the closing block does not.
+fits at the foot of a page and the closing block does not. A table, list, enumeration, code block, heading, figure or
+a quote, grid or block holding a paragraph between the two separates the paragraph from the closing; a bare vertical
+space or page break does not.
 
 #### Scenario: A chapter's closing meets a page foot
 
@@ -52,7 +54,7 @@ fits at the foot of a page and the closing block does not.
 
 #### Scenario: A block stands between the paragraph and the closing
 
-- **WHEN** another block stands between a paragraph and a chapter's closing block
+- **WHEN** a table, list, enumeration, code block, heading, figure or a quote, grid or block holding a paragraph stands between a paragraph and a chapter's closing block
 - **THEN** the paragraph stays on the page it reaches on its own, as it does with no closing after it.
 
 #### Scenario: The paragraph before the closing opens inside an element

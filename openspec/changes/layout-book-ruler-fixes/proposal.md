@@ -8,7 +8,7 @@ index subentry whose parent has no sort key, and describe the chapter-reference 
 creates a ready card on a board that a running gateway polls every 60 seconds, so the paid turn can start before
 the preview and model-calling cron jobs can fire without the reader's say. The ruler's `--ask` run removes `.sql`
 files through a symbolic link named `runs`. Each point has a specimen or a test; the bold opening-mark lead-in specimen
-also passed on the old rule under Typst 0.15 and now pins the single-pass logic.
+also passed on the old rule under Typst 0.15, so it pins the outcome under either rule.
 
 ## What Changes
 
@@ -16,8 +16,9 @@ also passed on the old rule under Typst 0.15 and now pins the single-pass logic.
   - A paragraph that opens inside an element with an opening mark takes back the half cell first, then runs the same
     lead-in and state logic as any other paragraph; a paragraph of its own that starts with `#h(-0.5em)` is not
     taken for the shifted one.
-  - The paragraph directly before a chapter's closing block sticks to it, and only that paragraph: a block between
-    them leaves it in place. The closing moves to the next page with the paragraph instead of standing alone there.
+  - The paragraph directly before a chapter's closing block sticks to it, and only that paragraph: a table, list,
+    enumeration, code block, heading, figure or block holding a paragraph between them leaves it in place. The
+    closing moves to the next page with the paragraph instead of standing alone there.
   - `tabref(row:)` reads the table's body cells only, so a column heading or a table footer cell is refused as a row.
   - `figref` accepts one label that marks an image figure and fails the compile for anything else.
   - `book-index` fails the compile when a subentry mark's parent entry has no declared sort key.
@@ -31,7 +32,7 @@ also passed on the old rule under Typst 0.15 and now pins the single-pass logic.
 - `tests/test_layout_helpers.py` (the specimen helpers and the three layout-helper test classes, split from
   `tests/test_layout.py` to stay under the code-size ceiling) and `tests/test_model_ruler.py` gain a specimen or case
   for each point, failing on the old code and passing on the new except the bold opening-mark lead-in specimen,
-  which passed on the old rule and now pins the new one; the specifications state the behaviour.
+  which passed on the old rule and gives the same outcome on the new one; the specifications state the behaviour.
 
 ## Capabilities
 
