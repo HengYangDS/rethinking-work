@@ -23,6 +23,7 @@
   #par[前一行文字。#linebreak()中。]
 ]
 
+#part-page[部的扉页]
 #pagebreak()
 #chapter[= 第三章 丙]
 第三章的正文。
@@ -39,7 +40,9 @@
   短页只有一行。
   #pagebreak()
   #lead-in[接下页的引导]
+  #pagebreak()
+  #par[#h(-2pt)“引言行。#linebreak()中。]
 ]
 
 // A page after the last chapter that belongs to none, as the book's colophon does.
-#part-page[尾页]
+#colophon[版权页]

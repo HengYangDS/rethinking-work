@@ -7,6 +7,6 @@
   n((0, 4), <r>, [工具结果], width: w),
   n((2, 2), <c>, [上下文], width: w, emphasis: true), n((3, 2), <m>, [模型], width: 18mm),
   n((4, 2), <o>, [回答或工具调用], width: 32mm),
-  ..(<s>, <p>, <t>, <h>, <r>).enumerate().map(((i, k)) => e(k, (1, i), (1, 2), <c>, marks: if i == 2 { "-|>" } else { "-" })),
+  ..(<s>, <p>, <t>, <h>, <r>).enumerate().map(((i, k)) => if i == 2 { e(k, <c>) } else { e(k, (1, i), (1, 2), <c>, marks: "-") }),
   e(<c>, <m>), e(<m>, <o>),
 )

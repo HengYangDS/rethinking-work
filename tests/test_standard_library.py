@@ -1,12 +1,16 @@
-"""Hold what the tests run with Python to the standard library.
+"""Hold the tests' Python to the standard library, and the manifests to one Python line.
 
 Under the proof the tests run in the locked test environment, where the test packages can be
 imported. Readers run the exercise contracts with a plain Python. A module that only the locked
 environment provides would pass the proof and fail for the reader, so the imports are read here.
+
+The Python line is declared in .config/mise/config.toml; pyproject.toml's requires-python and
+.config/checks/ruff/ruff.toml's target-version repeat it and are held to it here.
 """
 
 import ast
 import sys
+import tomllib
 import unittest
 
 from edition import ROOT
@@ -55,6 +59,20 @@ class StandardLibraryOnly(unittest.TestCase):
                     if module not in sys.stdlib_module_names and module not in beside:
                         outside.append(f"{path.relative_to(ROOT)}: {module}")
         self.assertFalse(outside, "imports outside the standard library:\n" + "\n".join(outside))
+
+
+class OnePythonLine(unittest.TestCase):
+    def test_the_python_manifests_name_one_line(self):
+        line = tomllib.loads((ROOT / ".config/mise/config.toml").read_text(encoding="utf-8"))[
+            "tools"
+        ]["python"]
+        major, minor = line.split(".")
+        project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+        self.assertEqual(
+            project["project"]["requires-python"], f">={line},<{major}.{int(minor) + 1}"
+        )
+        ruff = tomllib.loads((ROOT / ".config/checks/ruff/ruff.toml").read_text(encoding="utf-8"))
+        self.assertEqual(ruff["target-version"], f"py{major}{minor}")
 
 
 if __name__ == "__main__":

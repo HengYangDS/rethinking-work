@@ -19,6 +19,8 @@ ast-grep = "0.51.3"
 "github:oasdiff/oasdiff" = "1.42.0"
 # The book's prose rules (the book style in .config/checks/vale) run with this Vale.
 vale = "3.30.0"
+# The repository's Python lint and format policy (.config/checks/ruff) runs with this Ruff, through the lint task.
+ruff = "0.17.7"
 # The locked uv; the justfile calls `uv` by name, so the locked one runs when a task starts through
 # Mise (`mise run`, `mise exec`, or an activated shell), which puts the Mise tools first on PATH.
 uv = "0.13.13"
