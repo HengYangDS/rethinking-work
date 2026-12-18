@@ -130,8 +130,10 @@ them — and any publication, release or tag authority.
 - `.ethos/profile.toml`'s timeout comment states the measured local range (26–29 s at three recorded heads);
   `tests/test_profile.py` holds the gate list, the `[[proof.gates]]` declarations and the code-correctness map
   to the same gate ids. The errata template accepts `cover` in the page field and an element name with its
-  printed label in the text field for a figure or the cover. `.gitattributes` gives the three remaining runnable
-  exercise files `ethos-role=code`; `.gitignore` ignores the eval template's `results.json`, `logs/` and `runs/`.
+  printed label in the text field for a figure or the cover. `.gitattributes` gives `make_inputs.py` and
+  `model_ruler.py`, the two exercise Python files the repository's tests run, `ethos-role=code`; `zero_task.py`
+  stays `ethos-role=docs`, as `coverage.toml` omits it: no test runs it, and readers run it with their own
+  Inspect install (neon#20). `.gitignore` ignores the eval template's `results.json`, `logs/` and `runs/`.
 - The code-quality points are answered at their owner: `tables()` refuses a `#` comment line, a failed compile
   removes its temporary directory (`edition.build()` cleans its scratch folder on any exception; a probe whose
   evaluation raised left none behind), an unknown chapter in `slack` is refused by name, the running-head test
