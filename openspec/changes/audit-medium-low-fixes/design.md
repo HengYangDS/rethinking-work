@@ -142,12 +142,13 @@ publication, release or tag authority.
   publication job separately; the age admits an exact version; the Mise toolchain verbs).
 - The commands review. 70f1b70 changes `tests/test_exercises.py`, the exercise check file whose test count
   the pack's reader note prints (`book-checks`), so `tests/test_acceptance.py` needs a commands review of a
-  head with that file. A reader who did not write the change read 79e1790: the printed check command is
+  head with that file. After `layout-book-ruler-fixes` landed and this Change rebased on it, a reader who
+  did not write the change reviewed the printed commands of 80193e7 and read its changed `book/` comment,
+  both with no finding (the check prints `Ran 24 tests` and `OK` against 23 at the landed head); the two
+  entries are recorded. Before the rebase, a reader read 79e1790: the printed check command is
   unchanged, the note's count goes from 23 to 24, and the reader's check, run in a copy of the pack with the
-  host's Python, prints `Ran 24 tests` and `OK`; no finding. `layout-book-ruler-fixes` lands first with its
-  own book tree, so this Change rebases on it and records one commands review of the merged head through
-  `record-review` in `publication/acceptance/reviews.toml`, as agreed with that lane; its other entries stay
-  as they are.
+  host's Python, prints `Ran 24 tests` and `OK`; no finding. The entries go in through `record-review`, as
+  agreed with `layout-book-ruler-fixes`, whose own entries stay as they are.
 
 ## Risks / Trade-offs
 
@@ -197,8 +198,9 @@ An unseen reader reviewed 79e1790 (`build/evidence/audit-medium-low-fixes/review
     to none by equality.
 13. Low: the `edition-identity` delta said a draft follows its version once tagged elsewhere, while the
     build names the version it follows whenever `v<VERSION>` exists, a lightweight tag at the head
-    included; the delta now says so, and so does `book/metadata.typ`'s comment, which said "on another
-    commit". `layout-book-ruler-fixes`, which owned `book/`, had landed and left the comment to this Change.
+    included; the delta now says so, and so do `book/metadata.typ`'s comment, which said "on another
+    commit", and the comment above `edition_inputs` in `publication/justfile`, which said "tagged elsewhere".
+    `layout-book-ruler-fixes`, which owned `book/`, had landed and left the comment to this Change.
 
 ## Migration
 
