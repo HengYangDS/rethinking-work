@@ -10,9 +10,10 @@ is probed by breaking the rule or its declaration and watching whether a test fa
 
 The goal is that every remaining live point of the review has an answer at its owner: the check, test or
 document says what it does, or is corrected, and every confirmed defect is fixed with a test that fails on
-the old code. Not in scope: the manuscript (`book/`, `exercises/`), `publication/layout/`,
+the old code. Not in scope: the manuscript (`book/`, `exercises/`) but the one comment of `book/metadata.typ` that
+review point 13 names, `publication/layout/`,
 `publication/notes/`, `tests/test_layout.py`, `tests/test_model_ruler.py`, the reviews in
-`publication/acceptance/reviews.toml` other than this head's commands review, and the specs `layout-book-ruler-fixes` reserves (`layout`,
+`publication/acceptance/reviews.toml` other than this head's commands review and reading, and the specs `layout-book-ruler-fixes` reserves (`layout`,
 `reader-exercises`, `manuscript-structure`, `editorial-acceptance`), which that lane owns; and any
 publication, release or tag authority.
 
@@ -196,8 +197,8 @@ An unseen reader reviewed 79e1790 (`build/evidence/audit-medium-low-fixes/review
     to none by equality.
 13. Low: the `edition-identity` delta said a draft follows its version once tagged elsewhere, while the
     build names the version it follows whenever `v<VERSION>` exists, a lightweight tag at the head
-    included; the delta now says so. `book/metadata.typ`'s comment, in `layout-book-ruler-fixes`'s scope,
-    says "on another commit"; that lane is told.
+    included; the delta now says so, and so does `book/metadata.typ`'s comment, which said "on another
+    commit". `layout-book-ruler-fixes`, which owned `book/`, had landed and left the comment to this Change.
 
 ## Migration
 

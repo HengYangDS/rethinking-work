@@ -44,4 +44,5 @@ Tests, fixtures and test documentation under `tests/`; the diagnostics, acceptan
 sources under `publication/`; `.config/` checks and configuration; the `.agents` Skills and contributor
 documentation; `diagrams/`; the five specifications through this Change's deltas; `CHANGELOG.md`; and one
 commands review in `publication/acceptance/reviews.toml`, since the exercise check file changes. The book's
-text, the exercises and the layout are unchanged.
+text, the exercises and the layout are unchanged; one comment of `book/metadata.typ` is corrected, so the
+merged `book/` tree also takes a reading.
