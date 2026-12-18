@@ -45,7 +45,7 @@ publication, release or tag authority.
   test reads a block's last line and counts each `hermes cron create` with its removal in the same chapter;
   a here-document opens only outside quotes, with its own case; the references test reads every Typst
   file under `book/`, only `chapter` openings are numbered, and a word past either end of the order names
-  nothing; each practice chapter must name a case; part pages print their number and name, no part opens
+  nothing; the cases the practice chapters name are the case directories; part pages print their number and name, no part opens
   twice and every card has a number; the contents links run in reading order; a repeated column head
   stands under 表 N（续）; the index prints its entries in sort order with subentries under their parents;
   the edition archive's gzip header carries no time and every entry is dated to the edition; the record
@@ -89,12 +89,16 @@ publication, release or tag authority.
   not the archive); `test_removed_api_path_is_a_breaking_change`, which already names the one finding by
   its id, method and path beside an unchanged control, and is what the practice teaches; the private-path
   check, a privacy boundary over every portable input, now with a case for each host root; the single
-  guard against an unfilled `@TOKEN@`; the README's inline-link rule; and the specs' `SHALL NOT`
+  guard against an unfilled `@TOKEN@`; the README's inline-link rule; the half-width rule's lookarounds,
+  which define a form the spec declares rather than set a word aside (`:(?!:)` and `(?<!:):` a colon pair,
+  "A colon pair is not punctuation"; `(?<![\w#])` a pair after a Latin word or a Typst call, "A
+  parenthesis pair the gate leaves to the reader"); and the specs' `SHALL NOT`
   statements, each a scope or authority boundary (a release is not acceptance, no internal disclosure, the
   supply writes no account fonts).
 - Configuration (`slice-C.md`). The coverage comment keeps its account of `patch` (a verifier's probe
-  showed a child started with `-I` is still measured, carbon#16) and the report includes the folders
-  without `__init__.py` (astra#137); `pytest.toml` keeps `pythonpath = ["../../.."]`, which pytest reads
+  showed a child started with `-I` is still measured, carbon#16), the report includes the folders
+  without `__init__.py` (astra#137), and `show_missing` goes, since it shapes only a terminal report and
+  the proof writes XML; `pytest.toml` keeps `pythonpath = ["../../.."]`, which pytest reads
   against the configuration file's folder (neon#19), and says so; Prettier skips the Mise lock files at
   `**/mise/locks/**` (fable#231), `CITATION.cff` but not `publication/citation.cff` (fable#156), and the
   workflow. `activation.toml` routes `.ethos/`, `VERSION`, `CHANGELOG.md` and `CITATION.cff` to
@@ -137,10 +141,12 @@ publication, release or tag authority.
   publication job separately; the age admits an exact version; the Mise toolchain verbs).
 - The commands review. 70f1b70 changes `tests/test_exercises.py`, the exercise check file whose test count
   the pack's reader note prints (`book-checks`), so `tests/test_acceptance.py` needs a commands review of a
-  head with that file. A reader who did not write the change reviews the printed commands and the reader
-  notes as the archive fills them, and the review is recorded through `record-review` in
-  `publication/acceptance/reviews.toml`, whose appends `layout-book-ruler-fixes` is told of; the book's
-  text, its exercises tree and its notes are unchanged.
+  head with that file. A reader who did not write the change read 79e1790: the printed check command is
+  unchanged, the note's count goes from 23 to 24, and the reader's check, run in a copy of the pack with the
+  host's Python, prints `Ran 24 tests` and `OK`; no finding. `layout-book-ruler-fixes` lands first with its
+  own book tree, so this Change rebases on it and records one commands review of the merged head through
+  `record-review` in `publication/acceptance/reviews.toml`, as agreed with that lane; its other entries stay
+  as they are.
 
 ## Risks / Trade-offs
 
@@ -154,6 +160,44 @@ publication, release or tag authority.
   either take one of them or widen the block skip in `vale.ini` with the test.
 
 ## Review
+
+An unseen reader reviewed 79e1790 (`build/evidence/audit-medium-low-fixes/review-79e17903.md`, local).
+
+1. High: the archive task's new inputs check stopped the archive test's newline case, which stages a file
+   and so changes the inputs. The ticketed run of `test_practice_pack` failed the same way. The test now
+   rewrites the build record with the inputs the staged tree gives before that case, restores it after, and
+   holds the new refusal with a case of its own (a record naming other inputs is refused, naming "not as
+   this checkout's edition").
+2. Medium: the fence check read each line alone, so `#figure(` with a block closed by ` ```) ` passed
+   while Vale skipped the prose after it. The test now pairs the fences in turn and holds each block to
+   the two forms the skip covers; a probe of that case and of an unclosed fence fails it.
+3. Low: a listed word was checked as a substring, so listing 大半 or 强的模型 passed. Each listed word must
+   now be a whole match of its rule in the prose; a probe listing both fails. A word found only inside a
+   skipped quotation still counts as used, which the test marks as a shortcut.
+4. Low: the test ran every pattern through Python's `re`, which cannot read `\p{Han}`. It reads only the
+   rules that list exceptions, and says so.
+5. Low: the half-width comment named regexp2's ECMAScript mode; it now states the behaviour the cases
+   show in Vale 3.30.0.
+6. Low: the half-width lookarounds remained while task 3.2 said none did. They define forms the spec
+   declares; the design's kept list names them, and the task speaks of word rules.
+7. Low: `tests/README.md` named the printed commands under `test_publication.py`; it names
+   `test_printed_code.py` and says all three modules use the one build.
+8. Low: the diagnostics fixture's header is rewritten to say that the split-code rule is seeded as a thin
+   split and not as a parted command.
+9. Low: `record.py`'s `tables` held a refusal no input could reach, which goes; the module docstring names
+   the `[[`-line rule and the UTC offset.
+10. Low: the practice-chapter test now holds the cases the practice chapters name equal to the case
+    directories, and the design says so; the `practice page` and `closing page` facts, which no check read,
+    go from `tests/edition.py`.
+11. Low: `show_missing` is now recorded above.
+12. Low: a bare address after a Chinese character is now read (the lookbehind is ASCII), with a case; the
+    module docstring names reference definitions; the active-Change case runs on a stand-in tree, so it no
+    longer skips once the Change is archived; the title-page check holds the chapters opening on that page
+    to none by equality.
+13. Low: the `edition-identity` delta said a draft follows its version once tagged elsewhere, while the
+    build names the version it follows whenever `v<VERSION>` exists, a lightweight tag at the head
+    included; the delta now says so. `book/metadata.typ`'s comment, in `layout-book-ruler-fixes`'s scope,
+    says "on another commit"; that lane is told.
 
 ## Migration
 

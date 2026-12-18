@@ -2,10 +2,11 @@
 
 A rule of the `book` Vale style names the forms the book does not use. Where the prose uses a word
 that holds such a form, the rule lists that word under `exceptions`, and Vale passes a match only
-when it equals a listed word, so each listed word must be spanned by one of the rule's patterns and
-used in the prose. Vale reads Typst as Markdown, where a fence line with text after its backticks
-opens a new fence and hides the prose up to the next one; each fence line of the Typst sources has a
-shape that the block skip in vale.ini covers. Read from the sources; no build is needed.
+when it equals a listed word, so each listed word must be a whole match of one of the rule's
+patterns in the prose. Vale reads Typst as Markdown, where a fence line with text after its
+backticks opens a new fence and hides the prose up to the next one; each raw block of the Typst
+sources opens and closes in a form that the block skip in vale.ini covers. Read from the sources;
+no build is needed.
 """
 
 import configparser
@@ -18,8 +19,9 @@ from edition import ROOT, tracked
 
 STYLE = ROOT / ".config/checks/vale/styles/book"
 CONFIG = ROOT / ".config/checks/vale/vale.ini"
-# A bare fence, and the opening and closing lines of a pack command, which the block skip covers.
-FENCE_SHAPES = {"```", "#pack-code(```", "```)"}
+# A raw block, and a pack command's raw block, which the block skip covers: each as its opening and
+# its closing fence line, the language name left out.
+BLOCKS = {("```", "```"), ("#pack-code(```", "```)")}
 
 
 def sections(path):
@@ -71,29 +73,38 @@ def gate_files():
 
 
 class Allowances(unittest.TestCase):
-    def test_every_listed_word_is_spanned_by_its_rule_and_used_in_the_prose(self):
+    def test_every_listed_word_is_a_match_of_its_rule_in_the_prose(self):
+        # shortcut: a word found only inside a quotation or a code block, which Vale skips, counts
+        # as used; strip those blocks first if a listed word comes to stand only there.
         prose = "\n".join((ROOT / path).read_text(encoding="utf-8") for path in gate_files())
         for path in sorted(STYLE.glob("*.yml")):
             rule = sections(path)
             listed = set(items(rule, "exceptions"))
+            if not listed:
+                continue
+            # Python's re reads these rules' patterns; `\p{Han}` and the like are regexp2's only.
+            found = {
+                match.group() for pattern in patterns(rule) for match in re.finditer(pattern, prose)
+            }
             with self.subTest(rule=path.name):
-                spanned = {
-                    word
-                    for word in listed
-                    if any(re.fullmatch(pattern, word) for pattern in patterns(rule))
-                }
-                self.assertEqual({word for word in spanned if word in prose}, listed)
+                self.assertEqual(listed & found, listed)
 
-    def test_every_fence_line_has_a_shape_the_block_skip_covers(self):
-        shapes = {}
+    def test_every_raw_block_has_a_form_the_block_skip_covers(self):
+        forms = {}
         for path in gate_files():
             if path.endswith(".typ"):
                 lines = (ROOT / path).read_text(encoding="utf-8").splitlines()
-                for number, line in enumerate(lines, 1):
-                    if "```" in line:
-                        shape = re.sub(r"```[a-z]*", "```", line.strip())
-                        shapes.setdefault(shape, f"{path}:{number}")
-        self.assertLessEqual(set(shapes), FENCE_SHAPES, shapes)
+                fences = [
+                    (number, re.sub(r"```[a-z]*", "```", line.strip()))
+                    for number, line in enumerate(lines, 1)
+                    if "```" in line
+                ]
+                # The fences in turn open and close a block; an odd last one closes none.
+                closings = [shape for _, shape in fences[1::2]]
+                closings += [None] * (len(fences[0::2]) - len(closings))
+                for (number, opening), closing in zip(fences[0::2], closings, strict=True):
+                    forms.setdefault((opening, closing), f"{path}:{number}")
+        self.assertLessEqual(set(forms), BLOCKS, forms)
 
 
 if __name__ == "__main__":

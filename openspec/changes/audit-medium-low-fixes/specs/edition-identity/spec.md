@@ -11,7 +11,7 @@ The publication SHALL identify its title, author 衡阳, version and edition in 
 
 ### Requirement: Edition identity from the release tag
 
-A build SHALL be that version's edition only when its source is the commit the signed tag `v<VERSION>` names and no tracked file differs; its date SHALL then be the tag's date. Every other build of the declared task SHALL be a draft naming the version it leads to or, once tagged elsewhere, the version it follows, its commit and whether tracked files differ. Before the tag exists the build task MAY build the head as a release edition dated for the tag's day, and no other date is written by hand.
+A build SHALL be that version's edition only when its source is the commit the signed tag `v<VERSION>` names and no tracked file differs; its date SHALL then be the tag's date. Any other build of the declared task SHALL be a draft naming the version it leads to or, once `v<VERSION>` is tagged, the version it follows, its commit and whether tracked files differ. Before the tag exists the build task MAY build the head as a release dated for the tag's day; no other date is written by hand.
 
 #### Scenario: A build that is not the tagged commit
 

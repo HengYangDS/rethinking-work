@@ -18,7 +18,7 @@
       Complete when every point has a probe result.
 - [x] 3.2 Turn the Vale rules' lookarounds into declared exceptions held to the prose, and each test that held
       an absence into the whole result it expects. Complete when the Vale cases, the prose check and
-      `tests/test_prose_gate.py` pass and no rule holds a lookaround that sets a word aside.
+      `tests/test_prose_gate.py` pass and no word rule holds a lookaround.
 
 ## 4. Skills, docs, diagrams and notices
 
@@ -36,7 +36,8 @@
 
 - [ ] 6.1 Have the whole change reviewed by a reader that has not seen it, and answer each finding. Complete
       when every finding has its answer.
-- [ ] 6.2 Record a commands review of the head by a reader who did not write it, through `record-review`.
-      Complete when `tests/test_acceptance.py` passes.
+- [ ] 6.2 After `layout-book-ruler-fixes` lands, rebase on `dev` and record one commands review of the merged
+      head by a reader who did not write it, through `record-review`. Complete when `tests/test_acceptance.py`
+      passes.
 - [ ] 6.3 Build the edition and run the full proof on the head through host admission. Complete when the
       build has no more pages than the ceiling and every gate passes.

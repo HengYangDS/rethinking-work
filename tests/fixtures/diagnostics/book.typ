@@ -1,5 +1,6 @@
 // A three-chapter fixture for the page reports: `--input seeded=true` adds one violation of each rule the reports
-// check but parted, which no seeded line ends in a backslash. The page is small, so that the fixture's few lines
+// check; of the split-code rule it seeds the thin split, not the parted command, since no seeded line ends in a
+// backslash. The page is small, so that the fixture's few lines
 // reach a page break where the test puts it. Body text is the supply's body face alone, so the test builds it with
 // system fonts ignored and gets one layout on any host; the seeded raw block is set in Typst's own DejaVu Sans Mono.
 #import "layout/style.typ": *

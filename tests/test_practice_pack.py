@@ -330,11 +330,25 @@ class EditionArchive(unittest.TestCase):
                 json.dumps({"inputs": ["book/metadata.typ", "VERSION"], "outputs": [pdf.name]})
             )
 
-            # A tracked input whose name contains a newline is refused before staging.
+            # A PDF whose build record names other inputs than this checkout's is another edition.
+            record_inputs = pdf.parent / "compile.inputs"
+            recorded = record_inputs.read_text()
+            record_inputs.write_text("--input edition=draft --input commit=0000000\n")
+            other = run(["just", *JUSTFILE, "edition-archive"], root)
+            self.assertNotEqual(other.returncode, 0, other.stdout)
+            self.assertIn("not as this checkout's edition", other.stderr)
+            record_inputs.write_text(recorded)
+
+            # A tracked input whose name contains a newline is refused before staging. Staging it
+            # changes the tree, so the build record is rewritten with the inputs the tree now gives.
             odd = root / "exercises/odd\nname.txt"
             odd.parent.mkdir(parents=True, exist_ok=True)
             odd.write_text("odd name\n")
             run(["git", "add", "--", str(odd.relative_to(root))], root, check=True, env=identity)
+            staged_inputs = run(
+                ["just", *JUSTFILE, "--evaluate", "edition_inputs"], root, check=True
+            )
+            record_inputs.write_text(staged_inputs.stdout + "\n")
             refused = run(["just", *JUSTFILE, "edition-archive"], root)
             self.assertNotEqual(refused.returncode, 0, refused.stdout)
             self.assertIn("newline", refused.stderr)
@@ -345,6 +359,7 @@ class EditionArchive(unittest.TestCase):
                 env=identity,
             )
             odd.unlink()
+            record_inputs.write_text(recorded)
 
             # A release-assets rerun clears the previous release's attachments before any later
             # step runs; a PDF other than the recorded one is refused after the clearing, and a

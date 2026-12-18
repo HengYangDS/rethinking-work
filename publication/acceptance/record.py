@@ -9,10 +9,11 @@
 What an entry holds and what covers a head are tests/test_acceptance.py's to say: the
 justfile's record-review and record-release run that test after this writer and restore the
 record when it fails (docs/publication-acceptance.md). The writer refuses what the test cannot
-see: a fields file with a comment, which TOML readers drop; a fields file that holds another
-kind of table; a release that is not one table of the version in VERSION; a release of a
-head whose book/ tree has no review in the record, since that review bounds what the release
-keeps; and a record whose review carries no time of reading, which that bound is computed
+see: a fields file with a comment, which TOML readers drop; a fields file or a record with a
+table that does not start on a `[[` line; a fields file that holds another kind of table; a
+release that is not one table of the version in VERSION; a release of a head whose book/ tree
+has no review in the record, since that review bounds what the release keeps; and a record
+whose review carries no time of reading with its UTC offset, which that bound is computed
 from. Every review that covers the release's trees carries its book/ tree, so the earliest
 review of that tree is the bound; an earlier-read commands review of the same book/ tree with
 other exercises is kept with it. A refusal writes nothing and exits 2. --root names the
@@ -51,9 +52,7 @@ def tables(text, kinds):
     kinds."""
     if "#" in text:
         refuse("the fields file holds a comment; the record keeps fields only")
-    header, found = entries(text, "the fields file")
-    if header.strip():
-        refuse("the fields file must start each entry on a [[ line")
+    _, found = entries(text, "the fields file")
     if not found or not {kind for _, kind, _ in found} <= kinds:
         refuse(f"the fields file must hold only [[{']] or [['.join(sorted(kinds))}]] tables")
     data: dict[str, list[dict[str, Any]]] = {}
