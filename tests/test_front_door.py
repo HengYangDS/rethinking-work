@@ -16,8 +16,8 @@ declaration; that title and the rest of the prose are read, not tested.
 
 The errata form the section's route names is held to the four fields its requirement pins, each
 required: the edition's version, the page, the text as printed and the correction. The
-issue-template configuration is held to disabling blank issues, so the form is the issue page's
-only route.
+issue-template configuration is held to disabling blank issues and the template folder to holding no
+template beside the form, so the form is the issue page's only route.
 
 CITATION.cff is the citation GitHub offers beside the front page. The `citation` task of
 `publication/justfile` writes it from publication/citation.cff and the declarations that file
@@ -202,6 +202,12 @@ class ReaderSection(unittest.TestCase):
             r"(?m)^blank_issues_enabled:\s*['\"]?(?i:false)['\"]?\s*(?:#.*)?$",
             f"the issue-template configuration allows a blank issue: {config}",
         )
+        templates = sorted(path.name for path in config.parent.iterdir())
+        self.assertEqual(
+            templates,
+            ["config.yml", "errata.yml"],
+            f"the issue page offers a route besides the errata form: {config.parent}",
+        )
 
 
 class CitationFile(unittest.TestCase):
@@ -235,7 +241,7 @@ def unresolved_citations(text):
     cited_paths = r"(?:\./)?((?:openspec/changes/|build/evidence/)[^\s`)\]]+)"
     for scope in citation_scopes(text):
         for cited in re.findall(cited_paths, scope):
-            cited = cited.rstrip(".,;:")
+            cited = re.split(r"[?#]", cited, maxsplit=1)[0].rstrip(".,;:。，；：、")
             archived = re.match(r"openspec/changes/archive/\d{4}-\d{2}-\d{2}-([^/]+)", cited)
             # An entry may name the archive folder a Change still active in this tree will take.
             active = archived and is_tracked(f"openspec/changes/{archived.group(1)}/proposal.md")
@@ -286,6 +292,9 @@ class Changelog(unittest.TestCase):
             unresolved_citations(f"[a Change](https://github.com/o/r/tree/main/{archived}.)"), []
         )
         self.assertEqual(
+            unresolved_citations(f"[a Change](https://github.com/o/r/blob/main/{archived}#L1)"), []
+        )
+        self.assertEqual(
             unresolved_citations(
                 "[a record](https://github.com/o/r/blob/main/build/evidence/run.json)"
             ),
@@ -295,6 +304,9 @@ class Changelog(unittest.TestCase):
     def test_sentence_punctuation_after_a_citation_is_left_out(self):
         self.assertEqual(
             unresolved_citations("see `build/evidence/run.json.`"), ["build/evidence/run.json"]
+        )
+        self.assertEqual(
+            unresolved_citations("见 `build/evidence/run.json。`"), ["build/evidence/run.json"]
         )
 
 

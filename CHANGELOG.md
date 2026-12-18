@@ -111,19 +111,21 @@ not by itself claim editorial acceptance.
   (`openspec/changes/archive/2026-12-18-check-fixes-2/`).
 - The residual findings of the whole-repository review of 2026-12-17 are answered outside the manuscript. The
   diagnostics fixture places a part page before its last chapter and ends with a colophon, so both page queries
-  decide a chapter's last page, and seeds a paragraph whose opening mark stands alone on its page; tests rebuild
+  decide a chapter's last page, and seeds a paragraph whose second line, `中。`, stands alone on its page under a
+  line that opens with `“`; tests rebuild
   copied fixtures to show `open-most`, `opening-marks` and `body-size` are read from the layout, and
   `tests/test_pdf_tools.py` runs `pdfinfo` through `pdf-tool` under the failing stub as well as `pdftotext`.
   The `edition-delivery` spec moves the practice-archive scenario to `One versioned edition archive`, states the
   front page's address scope and archive-name forms and what a declared change reaches, renames the errata
   requirement to require the edition's version, page, text as printed and correction as the issue page's only
   route, and states the citation forms its check reads. `.github/ISSUE_TEMPLATE/config.yml` disables blank
-  issues, and `tests/test_front_door.py` holds the form's four required fields, that configuration and citations
-  anywhere in an inline code span or link target, forge prefixes included. The `ci-*.sha256` manifests name the
+  issues, and `tests/test_front_door.py` holds the form's four required fields, that configuration, the template
+  folder's contents and citations anywhere in an inline code span or link target, forge prefixes included, with a
+  fragment, query or sentence punctuation dropped. The `ci-*.sha256` manifests name the
   supply task's work folder; Prettier parses `*.cff` as YAML; Ruff is declared and locked, run by a `lint` recipe
   in `check`, its import classification fixed, and `target-version` held to the Python line; the
-  practice-reference rule passes counts, word forms and 教练, and its cases exercise the lookbehind and each
-  exclusion; three diagrams give the chapter's three paragraphs, draw the context's middle source through one
+  practice-reference rule passes counts, word forms and 教练, and its cases hold a bare count for every excluded
+  measure word and digit; three diagrams give the chapter's three paragraphs, draw the context's middle source through one
   vertex, and name the helpers' wide boxes' width with the hand-off edge starting at its node
   (`openspec/changes/archive/2026-12-18-audit-residual-fixes/`).
 

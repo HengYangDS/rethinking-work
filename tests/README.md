@@ -50,9 +50,9 @@ require no new test environment or model service, and import only what
 title, subtitle, author, companion appendix title and the names of the archive's note and practice pack,
 the archive's name as `publication/justfile` builds it, inline links only, and every repository path the
 section links to, tracked under its exact name. It also holds the errata form that route names to the four fields
-its requirement pins, a required edition version, page, printed text and correction, and the issue-template
-configuration to disabling blank issues so the form is the only route, and `CITATION.cff` to what the `citation` task
-of `publication/justfile` writes.
+its requirement pins, a required edition version, page, printed text and correction, the issue-template
+configuration to disabling blank issues and the template folder to holding no template beside the form, and
+`CITATION.cff` to what the `citation` task of `publication/justfile` writes.
 
 [test_references.py](test_references.py) holds the relative chapter references,
 上一章 and 下一章, to the manuscript's order; references by number are derived in
@@ -75,9 +75,9 @@ name every face the layout declares and every package the manifest pins.
 [test_diagnostics.py](test_diagnostics.py) holds the page report
 (`publication/diagnostics/page_diagnostics.py`) to a three-chapter fixture built
 twice: a clean build prints one row per chapter, the free lines and a paragraph
-tail, and reports no rule; a seeded build is named by all five rules, and two
-cases change the declared lengths and closing marks to show that the report reads
-each from the layout rather than holding it. The fixture is set in the supply's
+tail, and reports no rule; a seeded build is named by all five rules, and
+five cases change the declared lengths, closing marks, split least, open-most, opening marks and body size, the
+last three on a copied fixture, to show that the report reads each from the layout rather than holding it. The fixture is set in the supply's
 body face with system fonts ignored, so it needs `TYPST_FONT_PATHS` as the
 `test` task sets it; each build runs on one thread and takes about a second.
 

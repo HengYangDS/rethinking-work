@@ -47,7 +47,7 @@ reader notes SHALL state the version in `VERSION` and SHALL be generated from it
 
 - **WHEN** a reader unpacks the archive on macOS or Linux
 - **THEN** the folder's names read correctly, the PDF's name and cover and both reader notes state the same version as
-  the tag, and every file matches the folder's SHA-256 list.
+  the tag, and every other file matches the folder's SHA-256 list.
 
 #### Scenario: A reader passes the PDF on
 
@@ -66,7 +66,7 @@ The edition SHALL declare once the names its archive gives the folder, the PDF, 
 #### Scenario: A declared name changes
 
 - **WHEN** the declaration renames the pack's folder or changes the check command
-- **THEN** the printed commands, the book's prose, both reader notes, the archive's layout and the archive's check carry the new value without another edit, and the front page's first section is changed with it; its check fails until it is.
+- **THEN** the printed commands, the book's prose, both reader notes, the archive's layout and the archive's check carry the new value without another edit; the front page's first section is written by hand, so when a name it repeats changes, the front-door check fails until it is edited.
 
 #### Scenario: A printed block keeps a token
 
@@ -96,7 +96,7 @@ link, inline only, the licence file and tracked paths. A check SHALL hold these.
 The repository SHALL offer a structured route for reporting an error in a released edition that requires the
 edition's version, the page's number, the text as printed and the correction. The route SHALL be the issue page's
 only route: an issue SHALL NOT be opened without the form. A check SHALL fail, naming the field and the form, when
-the route stops requiring any of the four, and naming the configuration when an issue can be opened without the form.
+the route stops requiring any of the four, and naming the configuration or the template folder when an issue can be opened without the form.
 
 #### Scenario: The route stops requiring a field
 
@@ -105,8 +105,9 @@ the route stops requiring any of the four, and naming the configuration when an 
 
 #### Scenario: An issue can be opened without the form
 
-- **WHEN** the repository's issue-template configuration allows a blank issue or is missing
-- **THEN** the check fails and names the configuration.
+- **WHEN** the repository's issue-template configuration allows a blank issue or is missing, or a template stands
+  beside the errata form
+- **THEN** the check fails and names the configuration or the template folder.
 
 #### Scenario: A reader reports an error
 
