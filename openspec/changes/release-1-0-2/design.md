@@ -31,7 +31,27 @@ previous release Change is `openspec/changes/archive/2026-12-16-release-1-0-1/`;
 
 ## The sample of this head
 
-To be recorded from `sample.py draw` on the release PDF of this head.
+`tools/sample.py draw` on the release PDF of `941713e` (211 pages, A4, SHA-256 `7796292a…`): **51 pages, 30 to 80,
+100,878 layout characters**, the first page drawn from the commit hash; `draw-apart` found no run of 51 body pages
+clear of the earlier two samples, so the draw took the first run from body page 30. Five readers read ten to eleven
+pages each from the PDF's images and the sources of the same commit; the session judged every item, and recorded the
+counted ones in `errors.tsv`. Result: **five errors, 10 points, 0.99 per 10,000 (pass, the bar allows 10.09; one
+more error of 2 would fail)**; `build/evidence/release-1-0-2/sample/`. Every counted error is repaired with its
+kind in `197053e`, the sample stays pinned at `941713e`, and the rebuilt PDF of `197053e` (211 pages, SHA-256
+`9fe19fc1…`, no page-diagnostics finding) was read at each of the five places and confirmed. Before the draw, seven
+readers read the book pages this edition had not read before (6-45, 100-111, 168-190; 75 pages) and found one
+counted error (p180, 1-11, 2 points), repaired in `941713e`. The readers are one model family and the session
+judges them: the sample is a model's self-test, and the release notes say so.
+
+## The five sample errors and where they land
+
+| Error                         | Page | Source                       | Kind    | Repair in `197053e`                                                       |
+| ----------------------------- | ---- | ---------------------------- | ------- | ------------------------------------------------------------------------- |
+| `property-six-map-chapters`   | 42   | `book/manuscript.typ:25`     | 1-11, 2 | chart span changed to `chaprun(<context>, <walkthrough>)`, 第十一、十七章 |
+| `fenqingchu-collocation`      | 44   | `book/parts/agent.typ:21`    | 1-11, 2 | 「分清出」 changed to 「分清错」                                          |
+| `reset-hard-leaves-new-files` | 52   | `book/parts/first.typ:86`    | 1-10, 2 | the sentence adds 「新增的文件另行删除」                                  |
+| `codex-second-line-number`    | 55   | `book/parts/first.typ:187`   | 1-11, 2 | the text numbers the printed block's lines three to six                   |
+| `instructions-jq-not-ch10`    | 64   | `book/parts/context.typ:172` | 1-11, 2 | names the `jq` below for `instructions` and chapter 10's for tool calls   |
 
 ## Risks / Trade-offs
 
