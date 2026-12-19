@@ -101,7 +101,7 @@ cd "$S/ws" && {
 }
 ```
 
-最后四条放在花括号里，前面任何一步失败，它们一条也不运行。第一次 `status` 报告 `behind: 1 commit(s)`、`rules: 0`；`pull` 之后，`status` 的 `behind` 一行变为 `up to date`，`rules` 变为 `1`。规则此时在 `.claude/rules/data-conventions.md`，`git status --short` 却什么也不输出。
+第一次 `status` 报告 `behind: 1 commit(s)`、`rules: 0`；`pull` 之后，`status` 的 `behind` 一行变为 `up to date`，`rules` 变为 `1`。规则此时在 `.claude/rules/data-conventions.md`，`git status --short` 却什么也不输出。最后四条之所以放在花括号里，是因为前面任何一步失败，它们一条也不运行。
 
 再看改了副本会怎样。在本机的副本里给这条规则加一行，再核对：
 

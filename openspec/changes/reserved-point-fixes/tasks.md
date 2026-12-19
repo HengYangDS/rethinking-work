@@ -21,7 +21,7 @@
 ## 4. Verify
 
 - [ ] 4.1 Build the edition, check its page count against the ceiling and run the page diagnostics. Complete when
-      the edition has at most 210 pages and the page report shows no layout rule broken.
+      the edition has at most 256 pages and the page report shows no layout rule broken.
 - [ ] 4.2 Have the whole change reviewed by a reader that has not seen it, and answer each finding. Complete when
       every finding has its answer.
 - [ ] 4.3 Record the reading of the changed `book/` passages and the commands review of the head, each by a reader

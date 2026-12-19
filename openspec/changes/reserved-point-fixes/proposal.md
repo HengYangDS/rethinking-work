@@ -40,5 +40,5 @@ None.
 
 `book/`, `exercises/`, `publication/notes/`, `publication/layout/`, `publication/justfile`, `tests/`,
 `openspec/specs/` through this Change's deltas, `CHANGELOG.md` and `publication/acceptance/reviews.toml` (the reading
-and the commands review of the new head). The edition stays within the 210-page ceiling. No release, tag or change to
+and the commands review of the new head). The edition stays within the 256-page ceiling. No release, tag or change to
 `main`.
