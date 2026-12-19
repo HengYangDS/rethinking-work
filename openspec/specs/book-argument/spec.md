@@ -18,7 +18,7 @@ The manuscript SHALL present an account of work and team collaboration in the ag
 #### Scenario: Reader learns to operate an Agent
 
 - **WHEN** a reader finishes the Agent part
-- **THEN** they can explain the layers of an agentic system (model, harness, context, tools, boundaries, memory, orchestration, evaluation), place a named tool in its layer, and have run a first session of their own and read its record; after the part on handing over they can hand out, take back, checkpoint, diagnose and close a piece of work.
+- **THEN** they can explain the six layers the part teaches (model, harness, context, tools, boundaries, memory), place a named tool in its layer, and have run a first session of their own and read its record; after the part on handing over they can explain orchestration and evaluation and hand out, take back, checkpoint, diagnose and close a piece of work.
 
 #### Scenario: Reader operates a layer's tool
 
@@ -43,7 +43,7 @@ The manuscript SHALL present an account of work and team collaboration in the ag
 #### Scenario: Source meaning changes after a delivered edition
 
 - **WHEN** the next candidate changes the manuscript after reader delivery
-- **THEN** complete-content, navigation and every-page checks qualify that new candidate before promotion, while the prior edition and its dated delivery receipts remain preserved.
+- **THEN** each stage of editorial acceptance that has read the book reads the changed passages again before the edition qualifies, while the prior edition and its dated delivery receipts remain preserved.
 
 ### Requirement: Invariants before tools and current practice
 
@@ -84,7 +84,7 @@ The tracked publication source SHALL NOT disclose an internal organization schem
 
 ### Requirement: Behaviour claims grounded in runs
 
-A statement about what a tool, a host or an Agent does SHALL rest on a run recorded on the stated version, on a primary source such as the vendor's documentation, or on reasoning presented as reasoning, and SHALL say which, with the version it was observed on. A claim about a tendency SHALL state the conditions and number of runs where it is used, once, or its premises and that it was not observed. Disagreeing runs SHALL be described as possible results.
+A statement about what a tool, a host or an Agent does SHALL rest on a run recorded on the stated version, on a primary source, or on reasoning presented as reasoning, and the text SHALL say which. A run or a source SHALL name its version; a tendency from runs SHALL state the conditions and number of runs where used, once; a tendency derived from how a model works SHALL state its premises and that it was not observed. Disagreeing runs SHALL be described as possible results.
 
 #### Scenario: A tendency is stated
 
@@ -113,12 +113,12 @@ A statement about what a tool, a host or an Agent does SHALL rest on a run recor
 
 ### Requirement: Growth toward stated goals
 
-The manuscript SHALL present the professional sequence and a period's assessment as goals for a member's growth: what each grade asks, what each tier means against the member's own grade and the next step it points to, and the principles of assessment. It SHALL state these essentials in its own words from the department's guidelines, beginning with their purpose, and SHALL leave detailed conditions, evidence counts, procedure and the work score to the guidelines.
+The manuscript SHALL present the professional sequence and a period's assessment as goals for a member's growth: the range of people each grade is meant to be relied on by, what each tier means at the member's own grade and the next step it points to, and the principles of assessment. It SHALL state these essentials in its own words from the department's guidelines, beginning with their purpose, and leave grade names, detailed conditions, evidence counts, procedure and the work score to them.
 
 #### Scenario: A member reads where they stand
 
 - **WHEN** a member reads the chapter after a period
-- **THEN** they can name what their grade asks, what their tier means, and the next step it points to.
+- **THEN** they can name the range their grade is meant to be relied on by, what their tier means at that grade, and the next step it points to.
 
 #### Scenario: A reader judges a period
 
@@ -137,10 +137,7 @@ The manuscript SHALL present the professional sequence and a period's assessment
 
 ### Requirement: Both halves of the stance
 
-The manuscript SHALL derive from its root both what does not change and what may be redesigned. It SHALL tell the
-conditions a result must meet from the practices that vouched for them while making was dear, SHALL show how its later
-parts replace such practices, and SHALL state where people's work is heading as a judgement derived from its premises,
-with the conditions that would overturn it, not from what agents cannot yet do.
+The manuscript SHALL derive from its root both what does not change and what may be redesigned. It SHALL tell the conditions a result must meet from the practices that vouched for them while making was dear, SHALL show how its later parts replace such practices, and SHALL state where people's work is heading as a judgement derived from its premises, with the conditions that would overturn it, not from what agents cannot yet do.
 
 #### Scenario: A reader meets a change the book does not name
 
@@ -151,8 +148,7 @@ with the conditions that would overturn it, not from what agents cannot yet do.
 #### Scenario: Models get stronger
 
 - **WHEN** models and tools improve
-- **THEN** the book's judgement of where people's work gathers still follows from its four facts and the convention
-  that whoever decides answers for it, and its back matter says when that judgement is to be revisited.
+- **THEN** the book's judgement of where people's work gathers still follows from its four facts and the two grounds that responsibility stays with people (consequences do not land on an agent, and whoever decides answers for it), and its back matter says when that judgement is to be revisited.
 
 #### Scenario: The opening and the ending
 

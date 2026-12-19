@@ -9,7 +9,7 @@ whose toolchain and supply are each declared once.
 
 ### Requirement: Reproducible source verification
 
-The publication peer the topology declares SHALL run the installed verification model of the owner's repository family, generated from the repository's declarations. Each verification job SHALL verify the exact event commit by the full proof with locked tools, formatting and all synthetic companion contracts, without business data, services or credentials. Pipeline files SHALL match their declarations. A hosted pass, PDF qualification and editorial acceptance SHALL remain distinct claims.
+The publication peer the topology declares SHALL run the verification model of the owner's repository family, from its declarations. The verification job SHALL verify the exact event commit by the full proof with locked tools, formatting and synthetic exercises, without business data, services or credentials; the publication job builds its artifacts separately. Pipeline files SHALL match their declarations. A hosted pass, PDF qualification and editorial acceptance SHALL remain distinct claims.
 
 #### Scenario: A source change reaches the public peer
 
@@ -42,11 +42,11 @@ The publication checks SHALL lay out the book a fixed number of times per run, h
 
 ### Requirement: Declared supply release age
 
-The repository SHALL declare, in each resolver's own configuration, the minimum age a tool or package release must have before it enters the locked supply, and SHALL admit a newer version only when it is at least that old. A release of ETHOS, which governs the repository, SHALL be admitted once it is published. The age SHALL NOT be restated as a number in a test or script.
+The repository SHALL declare, in each resolver's own configuration, the minimum age a release must have before the resolver selects it, and a resolver SHALL select a release younger than that only when the repository names its version exactly. A release of ETHOS, which governs the repository, SHALL be admitted once it is published. The age SHALL NOT be restated as a number in a test or script.
 
 #### Scenario: A locked tool is moved
 
-- **WHEN** a locked tool other than ETHOS, or a Python package, is moved to a newer version
+- **WHEN** a tool or package whose version the configuration leaves to the resolver, or a Python package, is moved to a newer version
 - **THEN** the resolver refuses a release younger than the declared age, the lock and the pipeline declarations with their generated files state the new version in the same commit, and contributor documents name those declarations instead of stating the version.
 
 #### Scenario: ETHOS is moved to a new release
@@ -56,7 +56,7 @@ The repository SHALL declare, in each resolver's own configuration, the minimum 
 
 ### Requirement: One test run per proof
 
-The proof SHALL run the publication tests once per run, taking every test file that the local `test` task takes. That run's test and coverage reports SHALL be the proof's evidence for behavior, coverage and publication inputs alike.
+The proof SHALL run the publication tests once per run, taking every test file that the local `test` task takes. That run's test and coverage reports SHALL be the proof's evidence for behavior, coverage and publication inputs alike. The Mise configuration SHALL provide the toolchain verbs that the installed ETHOS release asks the repository for, each calling the Just recipe that does the work.
 
 #### Scenario: A full proof runs
 
