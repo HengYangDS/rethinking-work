@@ -53,6 +53,20 @@ judges them: the sample is a model's self-test, and the release notes say so.
 | `codex-second-line-number`    | 55   | `book/parts/first.typ:187`   | 1-11, 2 | the text numbers the printed block's lines three to six                   |
 | `instructions-jq-not-ch10`    | 64   | `book/parts/context.typ:172` | 1-11, 2 | names the `jq` below for `instructions` and chapter 10's for tool calls   |
 
+## The reviews of this head
+
+The reading of the changed passages and the commands review were done by one fresh reader who had not written them,
+at `698b428`. The reading found nothing in the six changed passages. The commands review raised one point in the
+paragraph of the first-session chapter beside the three check commands: the sentence named only untracked files while
+`git status --short --untracked-files=all` also lists modified tracked files. It is settled in `42affe3` by rewording
+that sentence to 「第一条列出尚未提交的改动，`--untracked-files=all` 让它把尚未纳入版本控制的文件逐个列出，不按目录合并；」;
+the command block is unchanged. The reader's first wording for it left page 52 a line stretched past the open bound
+of the page report, so the sentence was written again to keep the report clean. The rebuilt PDF of `42affe3` (211
+pages, SHA-256 `a19f0edd…`, no page-diagnostics finding) prints the sentence and the three commands whole on page 52;
+the reader read the new sentence at `42affe3` with no finding and restated the commands verdict there (1 point,
+settled 1, declined 0). The record holds both reviews at `42affe3`. The rebuilt PDF of `197053e` (`9fe19fc1…`) had
+been read at the five sample places before this wording changed.
+
 ## Risks / Trade-offs
 
 - A correction release can be read as a promise that nothing else changed. The Changelog names every repository-visible
