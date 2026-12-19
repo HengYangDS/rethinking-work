@@ -14,6 +14,8 @@ not by itself claim editorial acceptance.
 
 ## [Unreleased]
 
+## [1.0.2] - 2026-12-19
+
 ### Changed
 
 - The repository publishes through one peer. The GitLab peer, its CI surface and the runner prerequisites it declared
