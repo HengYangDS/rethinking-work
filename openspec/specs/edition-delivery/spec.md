@@ -25,6 +25,11 @@ acceptance.
 - **WHEN** a maintainer prepares a release
 - **THEN** the steps, their order and which of them need the owner's word stand in `docs/publication-acceptance.md`, and the release Change cites them instead of restating them.
 
+#### Scenario: A release tag's branch
+
+- **WHEN** the release procedure tags a version
+- **THEN** the tagged head is the one already published to `main`, since `docs/publication-acceptance.md` publishes `main` (step 3) before `ethos land --release` signs the tag on that head (step 4); the build reads the tag's signature and `VERSION`, and the procedure, not a check, holds the branch.
+
 ### Requirement: One versioned edition archive
 
 An edition SHALL be delivered as one archive holding one folder with a reader note, the PDF named with its version, the

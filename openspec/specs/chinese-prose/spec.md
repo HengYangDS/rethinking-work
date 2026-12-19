@@ -8,12 +8,12 @@ Keep the book's Chinese accurate, idiomatic and faithful to its source meaning, 
 
 ### Requirement: Book prose keeps its decided wording
 
-The book's sources, the figures' text among them, SHALL use none of the words that the book-wide decisions replaced or avoid, and SHALL set full-width punctuation against Chinese characters where GB/T 15834 decides it. The rules SHALL be held in one declared style, each with its source, date and cases that show it alerting and passing, and a proof gate SHALL run the cases and the rules on every change.
+The book's sources, the figures' text among them, SHALL use none of the words that the book-wide decisions replaced or avoid, and SHALL set full-width punctuation against Chinese characters for the marks the declared style covers. The rules SHALL be held in one declared style, each with its source, date and cases that show it alerting and passing, and a proof gate SHALL run the cases and the rules on every change.
 
 #### Scenario: A replaced word comes back
 
-- **WHEN** a change brings a replaced or avoided word, or half-width punctuation against a Chinese character, into the book's prose
-- **THEN** the gate fails and names the file, the line and the decided form.
+- **WHEN** a change brings a replaced or avoided word, or half-width punctuation that the rules cover beside a Chinese character, into the book's prose
+- **THEN** the gate fails and names the file and the line, and the decided form where the book has one.
 
 #### Scenario: A parenthesis pair the gate leaves to the reader
 
@@ -33,17 +33,17 @@ The book's sources, the figures' text among them, SHALL use none of the words th
 #### Scenario: A decision depends on sense
 
 - **WHEN** a decision cannot be told from the words alone
-- **THEN** it is left to the reader, and the rules do not claim it.
+- **THEN** the declared style holds no rule for it, and the editing guidance leaves it to the reader.
 
 #### Scenario: A word holds a replaced word's characters
 
-- **WHEN** an ordinary word holds the characters of a replaced word, as 可能碰到 holds 能碰 and 回头一看 holds 头一
-- **THEN** the rule passes it, and flags the replacement only where the style's lists put it: 能碰 standing alone, and 头一 before a measure word the style lists, as in 头一回 and 头一份, unless one of the listed characters precedes it; a 头一 before any other word passes.
+- **WHEN** a word the prose uses holds the characters of a replaced or avoided word, as 评审的人 holds 审的人 and 更强的模型 holds 强的模型
+- **THEN** the rule lists that word under its declared exceptions and the gate passes exactly the listed words, while every other word that holds the replaced one, such as 可能碰到 or 开头一段, is found until it is listed; a check holds each listed word to one of the rule's patterns and to the prose the gate reads.
 
 #### Scenario: A quoted question
 
 - **WHEN** the book quotes the words asked after 问, 追问 or 反问
-- **THEN** the question mark stands inside the quotation marks and no mark follows the closing one, while a question used as a name takes none.
+- **THEN** the question mark stands inside the quotation marks and no mark follows the closing one, while a question used as a name takes none; the declared style holds no rule for it, and the reader checks it.
 
 ### Requirement: Chinese prose
 
@@ -82,7 +82,7 @@ Chinese prose SHALL reach its point through a concrete situation, in standard wr
 #### Scenario: A case has a limited scope
 
 - **WHEN** a demonstration or worked result holds only under stated conditions
-- **THEN** those conditions appear once, where the result is used or in the back matter, and the chapter does not repeat them after each paragraph that uses the result.
+- **THEN** its scope is stated once, where the result is used, and the remaining details are pointed to in the back matter; the chapter does not repeat the conditions after each paragraph that uses the result.
 
 #### Scenario: A judgement is described
 
@@ -112,18 +112,18 @@ Chinese prose SHALL reach its point through a concrete situation, in standard wr
 #### Scenario: An agent writes, edits or reads the book's Chinese
 
 - **WHEN** an agent writes, revises or cold-reads the book's Chinese
-- **THEN** it works from the repository skill `book-chinese-prose`, whose terms, translated forms, human voice and reading brief are the standard, and a reading marks translated or wrong Chinese, coldness toward people, behaviour unlike people, unclear sentences, word choice or composition, and machine-made wording below the standard.
+- **THEN** it works from the repository skill `book-chinese-prose`, which points to the book's own chapter on writing for the standard and carries the terms, translated forms, human voice, composition and reading brief; a reading marks translated or wrong Chinese, coldness toward people, behaviour unlike people, unclear sentences, word choice or composition, and machine-made wording below the standard.
 
 ### Requirement: A pointer to a table row names the table
 
 Where the book points from a reference to a row of an appendix's table by the row's quoted name, it SHALL write 「表中」 between the reference and the name, in the form the book's declared style holds.
 
-The gate that reads the book's prose SHALL refuse a reference call followed directly by a quoted name and a count of rows (一行 to 五行, or 几行) without 「表中」.
+The prose gate SHALL refuse a closing bracket, as a reference call ends, followed directly or after spaces, 「中」, 「中的」 or 「的」 by quoted names of one to thirty characters joined by 和, 与, 及 or 、 and a count of rows (一行 to 五行 or 几行, with 那 or 这 before it or not) without 「表中」.
 
 #### Scenario: A row is pointed to without the table
 
-- **WHEN** a change writes a reference call followed directly by a quoted row name and 「一行」, without 「表中」
-- **THEN** the gate fails and names the file, the line and the decided form.
+- **WHEN** a change writes a reference call, directly or with a space, 「的」 or 「中」, followed by a quoted row name and 「一行」 or 「那一行」, without 「表中」
+- **THEN** the gate fails and names the file, the line and the decided form; since Vale passes the rule the call's closing bracket and not its name, it does so after any closing bracket.
 
 #### Scenario: A paragraph of the same appendix is pointed to
 
@@ -132,6 +132,6 @@ The gate that reads the book's prose SHALL refuse a reference call followed dire
 
 #### Scenario: A pointer the gate cannot see
 
-- **WHEN** a pointer has no reference call before it, a space after the call, a name longer than thirty characters,
-  or 「这一行」
+- **WHEN** a pointer has no closing bracket before it, a name longer than thirty characters, words other than 那 or
+  这 between the name and its count, or a count other than 一 to 五 or 几
 - **THEN** the gate does not decide it, and the Skill's editing rule governs it.
