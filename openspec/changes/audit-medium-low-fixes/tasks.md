@@ -39,5 +39,5 @@
 - [x] 6.2 After `layout-book-ruler-fixes` lands, rebase on `dev` and record one commands review of the merged
       head, and a reading of its changed `book/` comment, each by a reader who did not write it, through
       `record-review`. Complete when `tests/test_acceptance.py` passes.
-- [ ] 6.3 Build the edition and run the full proof on the head through host admission. Complete when the
+- [x] 6.3 Build the edition and run the full proof on the head through host admission. Complete when the
       build has no more pages than the ceiling and every gate passes.
