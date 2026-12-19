@@ -167,13 +167,13 @@
   // The rule reads no context: spacing inside `context` survives the edge of a paragraph, and a line may not break
   // between it and its neighbours. Curly marks in code are Chinese text in comments and take the same cells.
   show regex("[，。：；、？！（）]*[“”‘’][，。：；、？！（）“”‘’]*"): it => quote-run(it.text)
-  // A number keeps the date or time unit after it on its line: 2026 年 11 月, 45 秒. A number in Chinese numerals is
-  // not broken between its characters, as one in Arabic numerals is not: 十一, 四百四十.
-  show regex("\d [年月日时分秒]"): it => it.text.replace(" ", "\u{a0}")
-  // A number keeps 第 before it and the wave line inside a range: 第 2～3 周 stays one piece, and a line
-  // neither ends with 第 nor begins inside the range.
-  show regex("第\\s*[0-9]+(～[0-9]+)?( [年月日周])?"): box
-  show regex("[0-9]+～[0-9]+"): box
+  // A number keeps the date, week or time unit after it on its line: 2026 年 11 月, 4 周, 45 秒. A number in Chinese
+  // numerals is not broken between its characters, as one in Arabic numerals is not: 十一, 四百四十.
+  show regex("\d [年月日周时分秒]"): it => it.text.replace(" ", "\u{a0}")
+  // A number keeps 第 before it, and a range its wave line and its unit: 第 2～3 周 and 2～3 周 each stay one piece,
+  // and a line neither ends with 第 nor begins inside the range.
+  show regex("第\\s*[0-9]+(～[0-9]+)?( [年月日周时分秒])?"): box
+  show regex("[0-9]+～[0-9]+( [年月日周时分秒])?"): box
   show regex("[零一二两三四五六七八九十百千万亿]{2,}"): box
   // A paragraph does not end with a character alone on its last line: the line breaker weighs such
   // a runt heavily against the other breaks it can choose.
@@ -341,9 +341,11 @@
   }
   link(tag, question-title(question-number.at(tag).first()))
 }]
+// A reference in the prose to a question, 第 2 题, reads its number from the question's label, as `answer` does.
+#let question-ref(tag) = context link(tag, [第 #question-number.at(tag).first() 题])
 // A reference to a chapter, a practice or an appendix is derived from the number its opening
 // takes from the reading order, so a reordering changes every reference with it. `chapref` writes 第三章, 练一 or
-// 附录 D, linked unless `link: false`, and names one target; `chaprun` writes several targets as 第九、第十章.
+// 附录 D, linked unless `link: false`, and names one target; `chaprun` writes several targets as 第九、十章.
 // `chapnum` writes the opening's number, linked, as the tables list it.
 #let chapter-number(target) = {
   let page = locate(target).page()

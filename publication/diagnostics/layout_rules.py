@@ -87,7 +87,8 @@ def least_lines(declared):
 
 def split_code(raws, text, declared):
     """Code blocks split across pages: those with fewer printed lines than the least part on
-    either page, as (page, lines above, lines below) at each boundary where that holds, and those
+    either page, or with no more lines than the declared whole lines, which the layout keeps
+    whole, as (page, lines above, lines below) at each boundary where that holds, and those
     parted inside a command, as (page, the command's line on the first page). `text` is the PDF's
     text, one string per page. A block's lines are found in order where the printed lines read
     them: a printed line starts its block line, and a wrapped line continues on the lines below
@@ -134,6 +135,7 @@ def split_code(raws, text, declared):
         wanted = [normalized(line) for line in commands]
         if not wanted:
             continue
+        whole = len(raw["text"].split("\n")) <= declared["whole lines"]
         page = raw["page"]
         if not 1 <= page <= len(pages):
             continue
@@ -186,7 +188,7 @@ def split_code(raws, text, declared):
                 break
             seen[current] = last + 1
             below = len([index for index in bodies[current] if index <= last])
-            if min(above, below) < least:
+            if whole or min(above, below) < least:
                 thin.append((current, above, below))
             above, current = below, current + 1
     return thin, parted

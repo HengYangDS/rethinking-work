@@ -68,6 +68,10 @@ TASKS = {
 }
 
 
+# The two briefs the differences task compares; they differ by the paragraph that states columns.
+BRIEFS = ("columns-open", "columns-stated")
+
+
 class Missing(Exception):
     """A program the ruler starts is not installed."""
 
@@ -95,13 +99,16 @@ def capped(program, arguments, cwd, timeout, limit=OUTPUT_LIMIT):
     """Run a program reading its output up to `limit` bytes; past it the program is stopped.
     DuckDB's memory limit does not bound this process, so a query that returns millions of rows
     would otherwise fill memory here instead of failing that one query."""
-    proc = subprocess.Popen(
-        [program, *arguments],
-        cwd=cwd,
-        stdin=subprocess.DEVNULL,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-    )
+    try:
+        proc = subprocess.Popen(
+            [program, *arguments],
+            cwd=cwd,
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+        )
+    except FileNotFoundError:
+        raise Missing(program) from None
     buffers = {"out": bytearray(), "err": bytearray()}
     over = threading.Event()
 
@@ -265,13 +272,13 @@ def measure(case, repeats, host_arguments):
         print(f"the ruler cannot score here: known-good {reason}", file=sys.stderr)
         return 1
     # Both briefs the comparison needs are read before anything is removed or written.
-    briefs = [
-        (path.stem, path.read_text(encoding="utf-8"))
-        for path in sorted((HERE / "briefs").glob("*.txt"))
-    ]
-    if not briefs:
-        print("no briefs found in briefs/", file=sys.stderr)
+    missing = [name for name in BRIEFS if not (HERE / "briefs" / f"{name}.txt").is_file()]
+    if missing:
+        print(f"briefs/ lacks {', '.join(f'{name}.txt' for name in missing)}", file=sys.stderr)
         return 2
+    briefs = [
+        (name, (HERE / "briefs" / f"{name}.txt").read_text(encoding="utf-8")) for name in BRIEFS
+    ]
     answered = 0
     runs = pathlib.Path("runs")
     if runs.is_symlink():

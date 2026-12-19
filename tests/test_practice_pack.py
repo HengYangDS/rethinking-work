@@ -204,6 +204,19 @@ class EditionArchive(unittest.TestCase):
                 self.assertEqual(
                     hashlib.sha256((folder / name).read_bytes()).hexdigest(), digest, name
                 )
+            # Each command the note prints whose program this system has, run as printed, passes on
+            # every line.
+            printed = (folder / note_name).read_text(encoding="utf-8").splitlines()
+            verifies = [
+                line
+                for line in printed
+                if line.startswith(("shasum", "sha256sum")) and shutil.which(line.split()[0])
+            ]
+            self.assertTrue(verifies, printed)
+            for verify in verifies:
+                checked = run(shlex.split(verify), folder)
+                self.assertEqual(checked.returncode, 0, verify + checked.stdout + checked.stderr)
+                self.assertEqual(checked.stdout.count(": OK"), len(listed), checked.stdout)
 
             # The fixture's commit carries no tag v<VERSION>: both notes call the archive a draft
             # and name its commit, and every token of their templates is filled.
@@ -245,9 +258,9 @@ class EditionArchive(unittest.TestCase):
             self.assertIn("--input released=false", inputs.stdout)
             tagged_draft = inputs.stdout.replace("released=false", "released=true").split()
             tagged = {**identity, "GIT_COMMITTER_DATE": "2026-01-02T08:00:00+08:00"}
-            for options in (["--annotate", "--no-sign"], []):
+            for options in (["--annotate", "--no-sign", "-m", "edition"], []):
                 run(
-                    ["git", "tag", *options, "-m", "edition", f"v{version}"],
+                    ["git", "tag", *options, f"v{version}"],
                     root,
                     check=True,
                     env=tagged,
@@ -258,6 +271,24 @@ class EditionArchive(unittest.TestCase):
                 # The draft's inputs, now naming the version as tagged.
                 self.assertEqual(probed.split(), tagged_draft, options)
                 run(["git", "tag", "--delete", f"v{version}"], root, check=True, env=identity)
+            # A tag outside the draft's history is a parallel line: the draft leads to the version.
+            parallel = run(
+                ["git", "commit-tree", "HEAD^{tree}", "-m", "parallel"],
+                root,
+                check=True,
+                env=tagged,
+            ).stdout.strip()
+            run(
+                ["git", "tag", "--annotate", "--no-sign", "-m", "edition", f"v{version}", parallel],
+                root,
+                check=True,
+                env=tagged,
+            )
+            probed = run(
+                ["just", *JUSTFILE, "--evaluate", "edition_inputs"], root, check=True
+            ).stdout
+            self.assertEqual(probed.split(), inputs.stdout.split())
+            run(["git", "tag", "--delete", f"v{version}"], root, check=True, env=identity)
             key = root / "signing-key"
             subprocess.run(
                 ["ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-f", str(key)], check=True, **QUIET

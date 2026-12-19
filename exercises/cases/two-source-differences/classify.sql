@@ -1,5 +1,6 @@
 -- The differences of compare.sql counted under the first convention that accounts for each, and those none
--- accounts for. A one-sided row is a difference even when both closes are empty. All values are synthetic.
+-- accounts for. A one-sided row is a difference even when both closes are empty. A security absent from B is
+-- explained only by its delisting, on the days through its last trading day. All values are synthetic.
 WITH a AS (
   SELECT security_id, trade_date, close FROM read_csv('source-a.csv', header = true,
     columns = {'security_id': 'VARCHAR', 'trade_date': 'DATE', 'close': 'DECIMAL(12,4)'})
@@ -17,6 +18,8 @@ WITH a AS (
 ), explained AS (
   SELECT d.*,
     CASE WHEN NOT in_b AND NOT EXISTS (SELECT 1 FROM b WHERE b.security_id = d.security_id)
+      AND EXISTS (SELECT 1 FROM events e WHERE e.security_id = d.security_id AND e.event = 'delisting'
+        AND d.trade_date <= e.first_date)
       THEN 'not_on_b_list'
     WHEN in_a AND in_b AND close_b IS NULL AND EXISTS (SELECT 1 FROM events e WHERE e.security_id = d.security_id
       AND e.event = 'suspension' AND d.trade_date BETWEEN e.first_date AND e.last_date)

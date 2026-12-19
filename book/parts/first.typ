@@ -83,7 +83,7 @@ git diff base
 git log --oneline base..HEAD
 ```
 
-第一条逐个列出尚未纳入版本控制的文件，`--untracked-files=all` 让它不按目录合并；第二条按文件列出相对起始提交 `base` 的全部变化，已暂存和已提交的也在其中；第三条列出起始之后的提交，正常应只有智能体的提交，若它自己提交过也在这里。后面提交时用的 `git add -A` 会把第一条列出的文件全部纳入，所以两份列表中的每个文件都要读过，新增的文件读全文。第三条若不止一条，或出现你未预期的改动，先不要提交，查明原因，不接受时用 `git reset --hard base` 回到起始状态。
+第一条逐个列出尚未纳入版本控制的文件，`--untracked-files=all` 让它不按目录合并；第二条按文件列出相对起始提交 `base` 的全部变化，已暂存和已提交的也在其中；第三条列出起始之后的提交，正常应当没有输出；智能体若自己提交过，就列在这里。后面提交时用的 `git add -A` 会把第一条列出的文件全部纳入，所以两份列表中的每个文件都要读过，新增的文件读全文。第三条若有输出，或出现你未预期的改动，先不要提交，查明原因，不接受时用 `git reset --hard base` 回到起始状态。
 
 这份委托的三次运行记在#chapref(<case-records>)中，每次差异都只有一行：筛选条件原来按真假值判断收益，改成了 `is not None`，只排除空值。你这一次若多出别的改动或文件，每一处都要查明它为什么出现。差异只有一行，也要读懂。同一个条件若被改成 `not in (None, "")`，空字符串也会被排除；委托没有写空字符串算不算空值，现有的两项测试也都不涉及空字符串，这一改动是否正确，无从判断。遇到这样的差异，先把空字符串算不算空值写进约定，再按补充后的约定核对改动。
 
@@ -149,7 +149,7 @@ git tag fix
 codex
 ```
 
-第一次在一个目录里启动时，Codex 同样先问是否信任这个目录（Trust this folder?），并提醒目录里的设置可以不经模型请求就自动运行代码。你的选择会保存下来。
+第一次在一个目录里启动时，Codex 同样先问是否信任这个目录（Trust this folder?），并提醒目录里的设置可以不经模型请求就自动运行代码。你的选择会保存下来。选了信任，又没有另设 `sandbox_mode` 和 `approval_policy`，它就在 `workspace-write` 沙箱里按 `on-request` 运行：这个目录里的修改径直去做，不先询问；只有要越出沙箱时才问（两项设置见#chapref(<boundaries>)）。所以做完要照下面的办法核对它改了什么、有没有自己提交。
 
 已经用 Claude Code 做完的读者，也可以用 Codex 再做一遍，两相对照。开始之前，`git status --short` 应当没有输出。先恢复有错的那一版：
 
@@ -165,11 +165,10 @@ git checkout fix -- export.py
 
 Codex 若还改动或新增了别的文件，也要还原或删除，直到 `git status --short --untracked-files=all` 再无输出。
 
-Codex 的会话记录按日期存放在 `~/.codex/sessions/<年>/<月>/<日>/` 下，每次会话一个以 `rollout-` 开头的 `.jsonl` 文件，格式与 Claude Code 的不同。下面的第一条命令按修改时间在所有记录里取最新的一个；记录再多，也按文件一个一个列出，不会超出命令行的长度上限。先确认这次会话的工作目录，再列出工具调用、它写的文字和工具带回的结果（还没有任何记录时 `f` 为空，后几条会报错，说明还没有跑过）：
+Codex 的会话记录按日期存放在 `~/.codex/sessions/<年>/<月>/<日>/` 下，每次会话一个以 `rollout-` 开头的 `.jsonl` 文件，格式与 Claude Code 的不同。文件名里带着会话开始的日期和时刻，下面的第一条命令按文件名在所有记录里取最新开始的一个；记录再多，也不会超出命令行的长度上限，在 macOS 和 Linux 上写法相同。先确认这次会话的工作目录，再列出工具调用、它写的文字和工具带回的结果（还没有任何记录时 `f` 为空，后几条会报错，说明还没有跑过）：
 
 ```sh
-f=$(find ~/.codex/sessions -name 'rollout-*.jsonl' -type f \
-  -exec stat -f '%m %N' {} + | sort -rn | head -1 | cut -d' ' -f2-)
+f=$(find ~/.codex/sessions -name 'rollout-*.jsonl' -type f | sort | tail -1)
 echo "$f"
 jq -r 'select(.type=="session_meta") | .payload.cwd' "$f"
 jq -r 'select(.type=="response_item") | .payload

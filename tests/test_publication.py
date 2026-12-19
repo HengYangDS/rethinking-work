@@ -174,7 +174,7 @@ class PublicationInputs(edition.Edition):
         self.assertEqual(edition.evaluate(expression, (), None)[0], f"{version} 草稿")
 
     def test_compile_has_no_warnings(self):
-        # A warning names what the PDF hides: a missing glyph, an unknown font, a dropped reference.
+        # A warning names what the PDF would hide: an unknown font or a dropped reference.
         self.assertEqual(self.edition.warnings.strip(), "")
 
     def test_every_package_read_is_in_the_supply(self):
@@ -355,11 +355,21 @@ class PublicationInputs(edition.Edition):
         expected = [self.fact("openers")[0]] + [mark["page"] for mark in self.fact("chapter marks")]
         self.assertEqual(len(targets), len(chapters) + 1)
         self.assertEqual(targets, expected)
+        # Each numbered part's row prints the page of its title page.
+        rows = {
+            line
+            for page in self.pages()[contents_page - 1 : first_chapter - 1]
+            for line in visual_lines(page)
+        }
+        for opening in self.fact("part openings"):
+            row = f"第{opening['number']}部{opening['name']}{opening['page']}"
+            self.assertIn(row, rows, opening)
 
     def test_running_heads_name_each_page_s_chapter(self):
-        # From the first chapter on, a page's head holds the book's title and the label and title of
-        # the last chapter, practice, appendix or closing section that opens on or before it; a
-        # part's title page heads with the part instead, and the colophon's page carries no head.
+        # From the first part's title page on, a page's head holds the book's title and the label
+        # and title of the last chapter, practice, appendix or closing section that opens on or
+        # before it; a part's title page heads with the part instead, and the colophon's page
+        # carries no head.
         marks = self.fact("chapter marks")
         self.assertTrue(marks)
         parts = {opening["page"]: opening for opening in self.fact("part openings")}
@@ -368,7 +378,7 @@ class PublicationInputs(edition.Edition):
         bound = edition.declared()["top margin"]
         for number, page in enumerate(self.pages(), 1):
             opened = [mark for mark in marks if mark["page"] <= number]
-            if not opened:
+            if number < min(parts):
                 continue
             words = sorted(
                 (

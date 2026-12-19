@@ -146,11 +146,11 @@ echo "ok $d"
 
 网关作为后台服务启动，不经过你的终端，也就不会读入你在终端启动时设置的搜索路径。#chapref(<bounds>)提到的那个每晚定时运行的脚本即是一例：定时环境里找不到它要用的那条命令，脚本却没有停止，照样运行到底，连续几个晚上报告“失败数为零”，实际上什么也没有做。`reconcile.sh` 里有两处正是为此而写：开头自行设置了搜索路径，以便找到 `duckdb` 和 `jq`；调用宿主的那条命令另写了完整路径。这两处都要按你的机器核对，`claude`、`duckdb`、`jq` 的完整路径用 `command -v` 查。
 
-登记的命令与本章“上手”一节相同，名称换成 `reconcile`，脚本换成 `reconcile.sh`。时刻表 `30 7 * * 1-5` 表示周一到周五 07:30，写法与系统的 cron 相同；时间按 Hermes 配置的时区计算，要用别的时区，加 `--timezone`。这项任务每个交易日都调用模型、产生花费；网关又可能在你不知情时已经在运行（派出#chapref(<orchestrate>)的看板卡片时，Hermes 会顺带启动网关），登记以后就会按时触发，所以确需这项任务长期运行时才登记。
+登记的命令与本章“上手”一节相同，名称换成 `reconcile`，脚本换成 `reconcile.sh`，另加 `--catch-up off`（缘由见下文）。时刻表 `30 7 * * 1-5` 表示周一到周五 07:30，写法与系统的 cron 相同；时间按 Hermes 配置的时区计算，要用别的时区，加 `--timezone`。这项任务每个交易日都调用模型、产生花费；网关又可能在你不知情时已经在运行（派出#chapref(<orchestrate>)的看板卡片时，Hermes 会顺带启动网关），登记以后就会按时触发，所以确需这项任务长期运行时才登记。
 
 登记之后，还要确认到时有网关启动它：`hermes cron create` 只是把任务写进列表。网关没有运行时，`create` 的输出末尾会提示 `Scheduler is not ready`，即没有网关为它服务；`hermes cron status` 的提示更明确：`✗ No scheduler is serving profile 'default' — its cron jobs will NOT fire`。网关在运行时，`hermes cron status` 的输出中有一行 `✓ Gateway is running — cron jobs will fire automatically`。
 
-任务错过了预定时刻怎样处理，也要事先定好。机器关机或网关停止时，到时的任务不会运行；恢复以后是否补运行，由登记时的 `--catch-up` 决定：`on` 补运行一次；`off` 不补，只在 `hermes cron runs` 中把那一次记为 `missed`。补运行过的任务，`hermes cron list` 会在那一项下注明。下面是 `hermes cron list` 为一项每天 09:00 运行的健康检查注明的那一行：
+任务错过了预定时刻怎样处理，也要事先定好。机器关机或网关停止时，到时的任务不会运行；恢复以后是否补运行，由登记时的 `--catch-up` 决定：`on` 补运行一次；`off` 不补，只在 `hermes cron runs` 中把那一次记为 `missed`；不写时，按 Hermes 配置里 `cron.catch_up_missed` 的设置。补运行过的任务，`hermes cron list` 会在那一项下注明。下面是 `hermes cron list` 为一项每天 09:00 运行的健康检查注明的那一行：
 
 ```
     Dispatch:  ⚠ catch-up after missed fire: scheduled 2026-11-07T09:00:00+08:00, ran 2026-11-17T11:05:29.067739+08:00 (10d 2h late)
@@ -210,7 +210,7 @@ ab75b67c…  failed     delivery=nothing sent  job=418c8ad5cc0b  source=direct  
 cc112eff…  completed  delivery=nothing sent  job=418c8ad5cc0b  source=direct  2026-12-14T22:12:48.324545+08:00
 ```
 
-第三次送达的是 `ok` 加日期。所示三行自下而上：第一次没有产出却记为完成，第二次记为失败（下一行写明 `Script exited with code 1`），第三次有了产出才完成。`delivery=` 一栏说明消息去了哪里：`--deliver local` 不往外发，只写进本机的文件，所以是 `nothing sent`。试完用 `hermes cron remove <编号>` 删掉这项任务。
+第三次送达的是 `ok` 加日期。这个脚本只看文件在不在、空不空，不看它是不是当天写的：第二天产出的那一步没有运行，昨天的 `today.json` 还在，它照样报告 `ok`。要拿去长期用，就让产出的一步每次写一个带日期的文件名，脚本查当天的那一个。所示三行自下而上：第一次没有产出却记为完成，第二次记为失败（下一行写明 `Script exited with code 1`），第三次有了产出才完成。`delivery=` 一栏说明消息去了哪里：`--deliver local` 不往外发，只写进本机的文件，所以是 `nothing sent`。试完用 `hermes cron remove <编号>` 删掉这项任务。
 
 #closing[
 做完一个长任务，靠的是随时记下做到了哪里，定期对照开头定下的目标。没有等到回报，不等于操作已经停止；应有产出而没有时，要有人知道。

@@ -1,4 +1,5 @@
 -- What the next batch shows: its differences larger than rounding. Compare with predict.sql's rows.
+-- Run from this directory: the case directory above holds the first batch's files under the same names.
 WITH a AS (
   SELECT security_id, trade_date, close FROM read_csv('source-a.csv', header = true,
     columns = {'security_id': 'VARCHAR', 'trade_date': 'DATE', 'close': 'DECIMAL(12,4)'})

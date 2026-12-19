@@ -40,9 +40,11 @@ just --justfile publication/justfile exercises
 From the practice pack's folder in an unpacked edition archive, which has no `publication/` directory, run the command
 that the folder's reader note gives; it names the Python line the checks run on.
 
-That command runs `tests/test_exercises.py` only. It covers `cases/`, `assessment/` and the printed copies of the
-`export-regression` agent files; it passes when each of those shows its stated outcome, the deliberate failures
-included. It does not run the rulers under `templates/eval/`: `tests/test_model_ruler.py` (run by the repository's
+That command runs `tests/test_exercises.py` only. It runs the cases in `cases/` and holds the printed copies of the
+`export-regression` agent files; of `assessment/` it checks only that each question sheet has its views. It passes
+when each case shows its stated outcome, the deliberate failures included. The answers that the assessment sheets
+print for a changed input are run by `tests/test_printed_answers.py` in the repository, not in the pack; the views of
+`derivation-cases.zh.md` and `leading-cases.zh.md` are judgements that no run can check, and are read by hand. It does not run the rulers under `templates/eval/`: `tests/test_model_ruler.py` (run by the repository's
 `test` task, not shipped in the pack) checks `model_ruler.py --check`, while the promptfoo and Inspect examples in
 `book/parts/evaluate.typ` have no automated check. The check uses the installed tools that the reader note names
 and installs nothing.

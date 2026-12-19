@@ -111,10 +111,10 @@ cd "$PACK/exercises" && rm -rf ~/snapshot-copy &&
 #pack-code(```sh
 PACK=@PACK_PATH@
 cd "$PACK/exercises/cases/historical-snapshot" &&
-  for d in vague precise rule; do
+  (for d in vague precise rule; do
     rm -rf "/tmp/snapshot-$d" && mkdir -p "/tmp/snapshot-$d" &&
-      cp source-observations.csv universe.csv research-snapshot.csv "/tmp/snapshot-$d/" || break
-  done &&
+      cp source-observations.csv universe.csv research-snapshot.csv "/tmp/snapshot-$d/" || exit
+  done) &&
   echo '对象、口径有歧义，先列出来问，不要自己定。' > /tmp/snapshot-rule/AGENTS.md &&
   cat session/brief-vague.txt session/brief-precise.txt
 ```)

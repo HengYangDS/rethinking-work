@@ -34,7 +34,7 @@
   )))
 }
 #let contents-group(title, marks, page: none) = {
-  block(above: 6 * space, below: 3 * space, grid(columns: (11mm, 1fr, auto),
+  block(above: 6 * space, below: 3 * space, sticky: true, grid(columns: (11mm, 1fr, auto),
     [],
     text(font: sans-face, size: type-size.contents, fill: muted, title),
     text(font: sans-face, size: type-size.contents, fill: muted, if page == none { "" } else { str(page) }),
@@ -50,9 +50,9 @@
     for part in marks.map(part-of).dedup() {
       let title = if part.number == none { part.name } else { "第" + part.number + "部　" + part.name }
       let group = marks.filter(mark => part-of(mark) == part)
-      let opening = query(<part-opening>).find(it => it.value.name == part.name)
+      let opening = query(<part-opening>).find(it => it.value == part)
       let page = if opening != none { counter(page).at(opening.location()).first() }
-        else if group.len() > 0 { counter(page).at(group.first().location()).first() }
+        else { counter(page).at(group.first().location()).first() }
       contents-group(title, group, page: page)
     }
   }

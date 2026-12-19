@@ -5,6 +5,7 @@ name every face the layout declares and every Typst package the manifest pins.
 """
 
 import hashlib
+import re
 import unittest
 
 import edition
@@ -34,9 +35,17 @@ def pinned():
 
 class RightsNotices(unittest.TestCase):
     def test_the_publisher_notice_is_the_pinned_original_verbatim(self):
-        name = "preview/neat-book/0.1.0/THIRD_PARTY_NOTICES.md"
+        # The release is the one packages.typ imports, and the notices name that release.
+        version = edition.evaluate(
+            'import "/publication/layout/packages.typ": package-versions; package-versions',
+            inputs=[],
+            within=None,
+        )["neat-book"]
+        name = f"preview/neat-book/{version}/THIRD_PARTY_NOTICES.md"
         body = unquoted(NOTICES / "neat-book-notice.md").encode("utf-8")
         self.assertEqual(hashlib.sha256(body).hexdigest(), pinned()[name])
+        third = (NOTICES / "third-party-notices.md").read_text(encoding="utf-8")
+        self.assertEqual(sorted(set(re.findall(r"Neat Book (\d[\w.]*)", third))), [version])
 
     def test_the_notice_names_every_declared_face(self):
         text = (NOTICES / "third-party-notices.md").read_text(encoding="utf-8")

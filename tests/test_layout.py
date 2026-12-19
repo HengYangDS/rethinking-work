@@ -355,16 +355,19 @@ class QuotationMarkCells(unittest.TestCase):
 
 class NumberUnits(unittest.TestCase):
     def test_a_week_range_stays_on_one_line(self):
-        # 第 2～3 周 is one piece: in columns of every width around the reading-paths table's, each
-        # expression stands whole on one line, once per column.
-        text = "再共读四周（合计九周）：第 1 周共读第一部，第 2～3 周共读第五部，第 4 周组内做练四"
+        # 第 2～3 周 is one piece, and so are 5～6 周, 7 周 and 45 秒: in columns of every width
+        # around the reading-paths table's, each stands whole on one line, once per column.
+        text = (
+            "再共读四周（合计九周）：第 1 周共读第一部，第 2～3 周共读第五部，第 4 周组内做练四；"
+            "另用 5～6 周补读，再用 7 周复习，每次运行 45 秒"
+        )
         parts = [f"#block(width: {width}pt)[{text}]" for width in range(80, 262, 6)]
         lines = [
             "".join(word.text or "" for word in line.findall("pdf:word", NS))
             for page in specimen_pages(parts)
             for line in page.findall(".//pdf:line", NS)
         ]
-        for expression in ("第1周", "第2～3周", "第4周"):
+        for expression in ("第1周", "第2～3周", "第4周", "5～6周", "7周", "45秒"):
             with self.subTest(expression=expression):
                 whole = sum(re.sub(r"\s+", "", line).count(expression) for line in lines)
                 self.assertEqual(whole, len(parts))

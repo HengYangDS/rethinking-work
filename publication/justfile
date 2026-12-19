@@ -8,8 +8,8 @@ set script-interpreter := ['/bin/bash', '-euo', 'pipefail']
 
 # The edition's identity comes from git, read once here for every compile, test and archive: a checkout at the
 # commit that the signed tag v<VERSION> names, with no tracked file changed, is that version's edition dated by its
-# tag; any other build is a draft, named and dated by its commit: a draft of the version, or, once a tag
-# v<VERSION> exists, a draft after it. No date is written by hand.
+# tag; any other build is a draft, named and dated by its commit: a draft of the version, or, once the tag
+# v<VERSION> is in its history, a draft after it. No date is written by hand.
 edition_inputs := ```
     version=$(tr -d '[:space:]' < VERSION)
     # The tag's date is read only through its signature block: a lightweight or unsigned tag names no release.
@@ -18,7 +18,8 @@ edition_inputs := ```
         echo "--input edition=release --input date=$tag_date"
     else
         changed=false; git diff --quiet HEAD || changed=true
-        released=false; git rev-parse --quiet --verify "refs/tags/v$version" >/dev/null && released=true
+        # A draft follows the version only when its tag is in the draft's history; a tag elsewhere names a parallel line.
+        released=false; git merge-base --is-ancestor "refs/tags/v$version" HEAD 2>/dev/null && released=true
         echo "--input edition=draft --input released=$released --input commit=$(git rev-parse --short=7 HEAD) --input changed=$changed --input date=$(git show -s --format=%cs HEAD)"
     fi
 ```

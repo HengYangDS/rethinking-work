@@ -10,7 +10,7 @@ from xml.etree import ElementTree
 from publication.diagnostics import page_diagnostics
 
 # The split-code rule's declarations as a layout gives them: a block's least part, a line's bound.
-SPLIT = {"split least": 45.0, "line bound": 20.0}
+SPLIT = {"split least": 45.0, "line bound": 20.0, "whole lines": 6}
 
 
 def code_page(number, *lines):
@@ -288,7 +288,8 @@ class SharedRules(unittest.TestCase):
 
     def test_a_block_after_a_split_block_is_not_anchored_to_its_continuation(self):
         # Block A splits 3/3 and its part on page 2 opens with `make build`; block B starts on page
-        # 2 with the same line and splits 2/4 onto page 3. B's own first line is after A's part.
+        # 2 with the same line and splits 2/4 onto page 3. B's own first line is after A's part. A
+        # has no more lines than the layout keeps whole, so its split is reported too.
         a = ["cat a", "a2", "a3", "make build", "a5", "a6"]
         b = ["make build", *(f"line {n}" for n in range(2, 7))]
         raws = [
@@ -300,7 +301,19 @@ class SharedRules(unittest.TestCase):
             code_page("2", *a[3:], *b[:2]),
             code_page("3", *b[2:]),
         ]
-        self.assertEqual(page_diagnostics.split_code(raws, pages, SPLIT), ([(2, 2, 4)], []))
+        self.assertEqual(
+            page_diagnostics.split_code(raws, pages, SPLIT), ([(1, 3, 3), (2, 2, 4)], [])
+        )
+
+    def test_a_block_the_layout_keeps_whole_is_reported_however_it_splits(self):
+        # Six lines split 3/3 keep the least part on each page, yet the layout keeps such a block
+        # whole; seven lines split 4/3 may continue.
+        for count, expected in ((6, [(1, 3, 3)]), (7, [])):
+            with self.subTest(lines=count):
+                lines = [f"step {n}" for n in range(1, count + 1)]
+                raws = [{"block": True, "page": 1, "text": "\n".join(lines)}]
+                pages = [code_page("1", *lines[: count - 3]), code_page("2", *lines[count - 3 :])]
+                self.assertEqual(page_diagnostics.split_code(raws, pages, SPLIT), (expected, []))
 
     def test_the_least_part_is_the_smallest_whole_lines_covering_split_least(self):
         least = page_diagnostics.least_lines

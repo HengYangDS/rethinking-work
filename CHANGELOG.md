@@ -154,6 +154,18 @@ not by itself claim editorial acceptance.
   to its rule and to the prose, and each fence line of the Typst sources to a shape the prose check skips. The ruler
   diagram is redrawn without a crossing, the reconcile diagram's two set-aside arrows say what each sets aside, and
   the work-loop diagram's comment states its layout (`openspec/changes/archive/2026-12-19-audit-medium-low-fixes/`).
+- The review points of 2026-12-17 that lay in the manuscript, the layout and their specifications are answered. Three
+  printed commands stop at their first failed step, and the sandbox probe tests its working directory alone. The
+  text agrees with what it restates: a draft follows a version only when the version's tag is in its history, the
+  part pages read their chapter spans from the parts' files, and a question in the prose takes its number from its
+  label. The memory practice keeps the key out of the terminal that starts an agent and deletes only the bank it
+  made; the sandbox, catch-up and session lookups state their conditions. In the layout, a part row stays with its
+  first chapter, an arrow sets its own label, a figure box is refused emphasis with quiet, and a week count or a
+  range keeps its unit. The page report names a split code block that the layout keeps whole. The model ruler
+  requires both briefs and reports a missing DuckDB; `tests/test_printed_answers.py` runs the answers the book and
+  the pack print for a changed input, and the tests read the notice's Neat Book version from the layout and the
+  contents' part pages from the PDF. The specifications of the layout, the manuscript, the exercises and editorial
+  acceptance state what their checks hold (`openspec/changes/archive/2026-12-19-reserved-point-fixes/`).
 
 ## [1.0.1] - 2026-12-16
 
