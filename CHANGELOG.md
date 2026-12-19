@@ -14,7 +14,7 @@ not by itself claim editorial acceptance.
 
 ## [Unreleased]
 
-## [1.0.2] - 2026-12-19
+## [1.0.2] - 2026-12-20
 
 ### Changed
 
@@ -168,6 +168,11 @@ not by itself claim editorial acceptance.
   the pack print for a changed input, and the tests read the notice's Neat Book version from the layout and the
   contents' part pages from the PDF. The specifications of the layout, the manuscript, the exercises and editorial
   acceptance state what their checks hold (`openspec/changes/archive/2026-12-19-reserved-point-fixes/`).
+
+### Fixed
+
+- The exercise chapter on collaboration says the assessment folder holds three sets of questions, as appendix A
+  lists them; it said two.
 
 ## [1.0.1] - 2026-12-16
 

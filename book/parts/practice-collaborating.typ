@@ -1,6 +1,6 @@
 #import "/publication/layout/style.typ": *
 #chapter(kind: "practice", "协作的练习", "四个练习，最好两个人一起做：分清谁负责什么，改一段话，写一条评审意见并分析一个分歧，留一条理由。")<practice-collaborating>
-这四个练习依次对应#chapref(<roles>)到#chapref(<standing>)，每章一个。只有#question-ref(<q-review-comment>)参考答案中的一段查询可以运行；其余各题无法靠运行来核对。带题号的题目，答案或对照要点在章末的“参考答案”一节；先写下自己的，再去对照。练习包的 `assessment/` 目录中另有两组题，见#chapref(<companion>)：一组是七个情形，按#chapref(<invariants>)的三问推演；一组是写给带领团队的人的三道题。
+这四个练习依次对应#chapref(<roles>)到#chapref(<standing>)，每章一个。只有#question-ref(<q-review-comment>)参考答案中的一段查询可以运行；其余各题无法靠运行来核对。带题号的题目，答案或对照要点在章末的“参考答案”一节；先写下自己的，再去对照。练习包的 `assessment/` 目录中另有三组题，见#chapref(<companion>)：一组是三道改变了条件的题目；一组是七个情形，按#chapref(<invariants>)的三问推演；一组是写给带领团队的人的三道题。
 
 #practice-plan(time: [两人各做一遍、交换审阅，约用半天], done: [每一处分歧都有结论：一致的写明依据，未取得一致的写明双方各自的理由])
 
