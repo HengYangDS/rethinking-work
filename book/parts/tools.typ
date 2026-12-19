@@ -150,14 +150,12 @@ jq -r 'select(.type=="user") | .message.content | strings' "$f" | head -1
 
 第二行打印文件里记下的工作目录，应当是 `~/search-practice`；第三行是这次会话收到的第一句话，应当就是上面那句委托；对不上，说明同一个目录里后来又开过会话，就按时间在 `~/.claude/projects/` 下找到这一次的文件，把 `f` 换成它。列表第一行应是 `mcp__semble__search`。
 
-接着装一条钩子和一份技能，都在 `~/first-session` 的副本里做——后面几章还要用原目录。两样都在练习包里，复制过去：
+装钩子和技能用 `~/first-session` 的副本，后面几章还要用原目录。两样都在练习包里，复制过去：
 
 #pack-code(```sh
-PACK=@PACK_PATH@
-A="$PACK/exercises/cases/export-regression/agent"
-rm -rf ~/tools-practice && cp -R ~/first-session ~/tools-practice &&
-  cd ~/tools-practice && mkdir -p .claude/hooks .claude/skills/check-export &&
-  cp "$A/settings.json" .claude/ && cp "$A/SKILL.md" .claude/skills/check-export/
+A=@PACK_PATH@/exercises/cases/export-regression/agent T=~/tools-practice
+rm -rf $T && cp -R ~/first-session $T && cd $T && mkdir -p .claude/{hooks,skills/check-export}
+cp "$A/settings.json" .claude/ && cp "$A/SKILL.md" .claude/skills/check-export/
 ```)
 
 `~/first-session` 已有#link(<context>)[上一章]写的 `AGENTS.md`，副本因此也有它；没做那一章的读者找不到它，技能的报告会在“Conventions”一部分写明。

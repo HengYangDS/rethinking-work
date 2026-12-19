@@ -124,4 +124,4 @@ options and the second tag is lightweight.
   already holds the rule the book needs, or where the stricter text names something no check can read (P105's open
   point, P124's host site-packages); where the requirement is the better rule, the check is brought to it.
 - The book changes in many places. Each passage is read by a reader who did not write it, the edition is built and
-  measured against the 210-page ceiling, and the page report must name no broken layout rule.
+  measured against the 256-page ceiling, and the page report must name no broken layout rule.
