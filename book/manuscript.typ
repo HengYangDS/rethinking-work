@@ -22,7 +22,7 @@
       ([三　学来的与刚读到的，是两回事], chapref(<tools>)),
       ([四　同一句话问两次，回答未必一样], chapref(<verify>)),
       ([五　它的报告是续写，不是记录], chapref(<verify>)),
-      ([六　要求含糊时，先做后问], chaprun(<context>, <boundaries>)),
+      ([六　要求含糊时，先做后问], chaprun(<context>, <walkthrough>)),
     )),
   (name: "交出去以后", files: ("parts/delegate", "parts/verify", "parts/walkthrough", "parts/run",
     "parts/diagnose", "parts/orchestrate", "parts/evaluate", "parts/practice-doing"),

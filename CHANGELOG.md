@@ -173,6 +173,15 @@ not by itself claim editorial acceptance.
 
 - The exercise chapter on collaboration says the assessment folder holds three sets of questions, as appendix A
   lists them; it said two.
+- The part-page map of the agent part gives property six (要求含糊时，先做后问) chapters 11 and 17, as the
+  property's own text does; the map named chapter 13 (boundaries).
+- The agent chapter says to tell which layer an error lies in (先要分清错在哪一层); it read 分清出.
+- The first-session chapter tells the reader to delete the files the agent added after `git reset --hard base`,
+  which leaves untracked files in place.
+- The Codex commands in that chapter are numbered by their printed lines (third to sixth); the second is
+  `echo "$f"`, which prints the record's path.
+- The context chapter's check of what the agent received at startup names the later `jq` that prints the
+  `instructions` line beside chapter 10's tool-call `jq`, which cannot show it.
 
 ## [1.0.1] - 2026-12-16
 
