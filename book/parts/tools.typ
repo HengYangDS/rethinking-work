@@ -154,7 +154,7 @@ jq -r 'select(.type=="user") | .message.content | strings' "$f" | head -1
 
 #pack-code(```sh
 A=@PACK_PATH@/exercises/cases/export-regression/agent T=~/tools-practice
-rm -rf $T && cp -R ~/first-session $T && cd $T && mkdir -p .claude/{hooks,skills/check-export}
+rm -rf "$T" && cp -R ~/first-session "$T" && cd "$T" && mkdir -p .claude/skills/check-export
 cp "$A/settings.json" .claude/ && cp "$A/SKILL.md" .claude/skills/check-export/
 ```)
 
@@ -163,7 +163,7 @@ cp "$A/settings.json" .claude/ && cp "$A/SKILL.md" .claude/skills/check-export/
 钩子就是“钩子”一节印出的那一条。脚本 `check.sh` 运行#chapref(<first>)的那两项测试，在 `.claude/hook.log` 中记一行；不通过时把末尾几行写到标准错误，以 2 退出。把下面整段粘贴进终端：
 
 ```sh
-cat > .claude/hooks/check.sh <<'EOF'
+mkdir -p .claude/hooks && cat > .claude/hooks/check.sh <<'EOF'
 #!/bin/sh
 [ -n "${CLAUDE_PROJECT_DIR:-}" ] && cd "$CLAUDE_PROJECT_DIR" ||
   { echo "Project directory unavailable; tests not run" >&2; exit 2; }
