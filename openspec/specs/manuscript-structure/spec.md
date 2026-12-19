@@ -28,7 +28,7 @@ The publication SHALL maintain one editable owner for manuscript meaning, editio
 #### Scenario: A chapter joins a part
 
 - **WHEN** a chapter is added to a part or moved between parts
-- **THEN** only the parts declared in `book/manuscript.typ` change, and the chapter heads, the contents and the checks follow them.
+- **THEN** only the parts declared in `book/manuscript.typ` change, and the chapter heads, the contents and the checks follow them, apart from a relative reference (上一章, 下一章) that the move leaves pointing elsewhere, which a check names.
 
 ### Requirement: Chapter references are derived
 
@@ -41,13 +41,13 @@ The manuscript SHALL take each chapter's, practice's and appendix's number, coun
 
 #### Scenario: A reference is written by hand
 
-- **WHEN** a change writes 「第X章」 or 「第X部」 in the manuscript's prose
+- **WHEN** a change writes 「第X章」, 「第X部」, 「练X」 or 「附录 X」 in the manuscript's prose outside a quotation of someone's words
 - **THEN** a check fails and names the file and the line.
 
 #### Scenario: A relative reference points elsewhere
 
-- **WHEN** 上一章 or 下一章 names a chapter that is not adjacent in the reading order, or names none
-- **THEN** a check fails and names the file, the reference and the chapter it should name.
+- **WHEN** 上一章 or 下一章 names a chapter other than the chapter just before or after it in the reading order, counting only openings of the chapter kind, or names none
+- **THEN** a check fails and names the file, the reference and, for a linked reference, the chapter it should name.
 
 #### Scenario: A relative part reference points elsewhere
 
@@ -75,7 +75,7 @@ The manuscript SHALL number each practice question within its chapter, SHALL tak
 
 ### Requirement: Running heads name the chapter
 
-The edition SHALL head each page from the first chapter on with the label that the contents give the chapter,
+The edition SHALL head each page from the first part's title page on with the label that the contents give the chapter,
 practice, appendix or closing section the page belongs to, and with its title. A numbered part's title page SHALL be
 headed with the part's number and name instead, and the colophon page, which belongs to no chapter, with the book's
 title alone.
@@ -83,7 +83,7 @@ title alone.
 #### Scenario: A page is headed
 
 - **WHEN** the book is built
-- **THEN** each page from the first chapter on carries in its running head the book's title and the label and title of
+- **THEN** each page from the first part's title page on carries in its running head the book's title and the label and title of
   the last chapter, practice, appendix or closing section that opens at or before it, a part's title page carries the
   part's number and name in their place, the colophon page carries the book's title alone, and a check fails and
   names the page whose head reads otherwise.
@@ -93,7 +93,8 @@ title alone.
 The edition SHALL number every table through the book in reading order and SHALL set the number and a title centred
 above the table's top line. Where a table continues on the next page, the edition SHALL repeat its header under
 「表 N（续）」, and a reference to a table SHALL print its number from the table and, when the table stands in another
-chapter, practice or appendix, that place.
+chapter, practice or appendix, that place, unless the sentence names that place itself and the reference is written
+without it.
 
 #### Scenario: A table is added or moved
 

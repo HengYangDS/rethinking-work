@@ -23,7 +23,7 @@ An edition SHALL be qualified before its release is approved, through the stages
 #### Scenario: A release is recommended
 
 - **WHEN** an agent recommends releasing an edition
-- **THEN** it names, for each stage, the record that covers the edition's final text, and a stage without such a record leaves the edition unqualified.
+- **THEN** it names, for each check that "The stages of qualification" lists, the record that covers the edition's final text, and a check without such a record leaves the edition unqualified.
 
 #### Scenario: The error rate is sampled
 
@@ -62,7 +62,7 @@ A head SHALL pass the proof only when the repository records, for its `book/` an
 #### Scenario: A review has an open point
 
 - **WHEN** a review ends with a point neither settled nor declined
-- **THEN** it is not recorded, and the head does not pass until a later review is.
+- **THEN** the editor does not record it, since a record counts only the points settled and declined and cannot show one left open, and the head has no review of its text until a later review with no open point is recorded.
 
 #### Scenario: A record names another baseline
 

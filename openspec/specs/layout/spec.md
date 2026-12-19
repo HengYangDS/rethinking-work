@@ -12,8 +12,8 @@ The PDF SHALL embed only the fonts that the layout declares, SHALL compile witho
 
 #### Scenario: A glyph is missing from the declared fonts
 
-- **WHEN** a printed character has no glyph in the fonts its text names
-- **THEN** a check fails and names the font that was embedded in its place.
+- **WHEN** a printed character has no glyph in the faces the layout declares and is set in another face
+- **THEN** a check fails and names that face; the faces a declared face falls back to are declared with it.
 
 #### Scenario: A change leaves a character alone on a line
 
@@ -53,7 +53,7 @@ The built PDF SHALL hold no more pages than the ceiling that the layout declares
 
 The layout SHALL declare once, and the checks SHALL hold: horizontal alignment by kind of element, the text block's
 width as a declared number of characters a line, curly quotation marks set in full character cells, a number kept with
-第 before it and with its date or week unit after it, and a lead-in that ends with a colon, after a run of marks or
+第 before it and with its date, week or time unit after it, and a lead-in that ends with a colon, after a run of marks or
 not, kept on the page of the block it introduces and spaced as a paragraph, whether or not it holds a link or opens
 inside an element.
 
@@ -105,17 +105,27 @@ manuscript, the figures, the colophon, the guides and the checks SHALL read them
 
 ### Requirement: No false endings at page feet
 
-The layout SHALL keep what is read as one piece on one page only while it is short. A table or a sample box no taller than six body lines, and a code block of at most six lines, SHALL move to the next page whole; a taller one SHALL continue there, a continued table repeating its header, when a split keeping the declared least and each row whole is possible, and otherwise SHALL start on the next page whole. A section heading SHALL have room for three body lines under it on its page.
+The layout SHALL keep what is read as one piece on one page only while it is short. A table or sample box no taller than the declared whole lines of body text, and a code block of at most that many lines, SHALL move to the next page whole; a taller one SHALL continue there when a split keeping the declared least and each row whole is possible, and otherwise start on the next page whole. A section heading SHALL start the next page unless the declared heading lines fit under it.
 
 #### Scenario: A tall table meets the foot of a page
 
-- **WHEN** a table or a sample box taller than six body lines does not fit in the space left on a page, and a split that keeps the declared least on both pages and each row whole is possible
+- **WHEN** a table or a sample box taller than the declared whole lines does not fit in the space left on a page, and a split that keeps the declared least on both pages and each row whole is possible
 - **THEN** it begins on that page and continues on the next; a table repeats its header there and keeps each row whole.
 
 #### Scenario: A short block does not fit
 
-- **WHEN** a table or a sample box no taller than six body lines does not fit in the space left on a page
-- **THEN** it moves to the next page whole, and the page it leaves is short by no more than a block of that height and one paragraph step.
+- **WHEN** a table, a sample box or a card no taller than the declared whole lines, or a paragraph that introduces such a block, does not fit in the space left on a page
+- **THEN** it moves to the next page whole, and the page it leaves is short by no more than the declared whole allowance: a block of the whole lines' height, one paragraph step and the body's edges.
+
+#### Scenario: A short code block meets the foot of a page
+
+- **WHEN** a code block of at most the declared whole lines does not fit in the space left on a page
+- **THEN** it moves to the next page whole, and the page report names the page of any such block that is split.
+
+#### Scenario: A section heading meets the foot of a page
+
+- **WHEN** fewer than the declared heading lines of body text fit under a section heading on its page
+- **THEN** the heading starts the next page; the layout holds the room under the heading with the heading, so no split leaves it alone.
 
 #### Scenario: A rule keeps a tall block whole again
 
@@ -136,8 +146,8 @@ its archive or does not match its checksum.
 
 #### Scenario: An archive changes upstream
 
-- **WHEN** a font archive at its pinned address no longer matches its checksum
-- **THEN** the supply task fails before it installs any face from that archive.
+- **WHEN** a runner whose system holds none of a font archive's faces runs the supply task and that archive at its pinned address no longer matches its checksum
+- **THEN** the supply task fails before it installs any face from that archive; on a runner that already holds the faces, matched by their checksums, the archive is not fetched.
 
 ### Requirement: Page reports of a built edition
 
@@ -167,13 +177,15 @@ candidate must meet before a layout run.
 ### Requirement: Page reports read one evaluation and the declaration
 
 The reports SHALL read one evaluation of the book and the built PDF's own pages, whatever an invocation reports, and
-SHALL take every length and mark they measure with from the layout module's declaration.
+SHALL take every length and line-break mark of a layout rule from the declaration in `publication/layout/style.typ`.
+The precision with which they compare the PDF's coordinates, and Unicode's classes of Chinese characters and
+punctuation, are the reports' own.
 
 #### Scenario: A layout number changes
 
-- **WHEN** the layout module changes a length the reports measure with
-- **THEN** the reports read the new length from the declaration without an edit in the module, and a test fails when
-  the module names a length or mark that a report prints itself.
+- **WHEN** `publication/layout/style.typ` changes a length the reports measure with
+- **THEN** the reports read the new length from its declaration without an edit in `publication/diagnostics/`, and a
+  test fails when a report module names a length or mark that the layout declares.
 
 #### Scenario: An invocation reports several things
 

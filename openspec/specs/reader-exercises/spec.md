@@ -8,17 +8,17 @@ Hold the repository's tests and the companion exercises to Python's standard lib
 
 ### Requirement: Tests and exercises need only the standard library
 
-Every Python file under `tests/` and `exercises/cases/` SHALL import only Python's standard library and modules in its own directory. The proof SHALL run the reader's exercise command from the edition archive under the host's Python, outside the locked test environment. Either check SHALL fail the run when its condition does not hold, even where the locked test environment provides the package.
+Every Python file under `tests/`, `exercises/cases/` and `publication/`, and the model ruler the tests run, SHALL import only Python's standard library, modules in its own directory and, for `tests/` and `publication/`, the repository's own `publication` package. The proof SHALL run the reader's exercise command from the edition archive under the host's Python, outside the locked test environment.
 
 #### Scenario: A test file imports a package outside the standard library
 
-- **WHEN** a Python file under `tests/` or `exercises/cases/` imports a package that is neither part of Python's standard library nor a module in the file's own directory
+- **WHEN** a Python file under `tests/`, `exercises/cases/` or `publication/` imports a package that is neither part of Python's standard library, nor a module in the file's own directory, nor, for `tests/` and `publication/`, the `publication` package
 - **THEN** a test fails and lists the file and the package, although the locked test environment can import that package.
 
 #### Scenario: An exercise needs a package only at run time
 
 - **WHEN** an exercise contract loads a package outside the standard library by a name computed at run time
-- **THEN** the reader's exercise command fails in the archive test, as it would for a reader, and the proof fails.
+- **THEN** the reader's exercise command fails in the archive test when the host's Python does not hold that package, as it would for a reader without it, and the proof fails; the test removes inherited paths and the user's site, not the host's own site-packages, which a reader's Python also reads.
 
 ### Requirement: Printed commands work as pasted
 
@@ -46,7 +46,7 @@ A printed command SHALL give the stated result when a reader copies it from the 
 
 #### Scenario: A reader copies a command from the PDF
 
-- **WHEN** a reader copies a line of a code block with a declared language, or an inline command, from the PDF
+- **WHEN** a reader copies a line of a code block with a declared language, or an inline command no wider than the declared inline-command width, from the PDF
 - **THEN** the copy holds the line as printed, with no line break inside it.
 
 #### Scenario: A printed line grows wider than its block
