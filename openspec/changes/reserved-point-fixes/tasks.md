@@ -26,4 +26,4 @@
       every finding has its answer.
 - [x] 4.3 Record the reading of the changed `book/` passages and the commands review of the head, each by a reader
       who did not write it, through `record-review`. Complete when `tests/test_acceptance.py` passes.
-- [ ] 4.4 Run the full proof on the head through host admission. Complete when every gate passes.
+- [x] 4.4 Run the full proof on the head through host admission. Complete when every gate passes.
