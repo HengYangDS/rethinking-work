@@ -138,6 +138,13 @@ returned query may see, and a stand-in host on PATH wherever a call is needed,
 so no case reaches a real model or spends money. It is a module of its own
 because its stand-in host is a concern separate from the companion exercises.
 
+[test_printed_answers.py](test_printed_answers.py) runs again the answers that the
+book and the assessment sheets print for an input changed on a copy of a case (a
+duplicate row made to differ, a revision on the cutoff, a key on one side only, an
+earlier delisting) and for a saved query (the review chapter's `wrong.sql`, the light
+model's query). It is not in the practice pack, since one case reads its query from
+`book/`.
+
 [test_practice_pack.py](test_practice_pack.py) builds the edition archive from a
 minimal copy, reads it back, and runs the extracted exercises the way a reader
 does, with the locked test environment removed from `PATH`.

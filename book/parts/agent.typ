@@ -79,7 +79,7 @@
 
 即使是最深的 `client`，查的也未必是你要用的那部分：`--json` 的输出中每个宿主有一项 `session.scope`，写明实际查了什么。一次 `client` 检查中两个宿主都通过了，Claude Code 那一项却是 `Native text response; tools and continuation are not probed`：只查了能否得到文字回答，工具和接续会话都没有查。一个模型是否合用，要在实际使用的宿主里，配上所需的工具，从头到尾完成一项任务才能判断。
 
-模型也可以运行在自己的机器上，Ollama#idx("Ollama") 就是做这件事的工具。要让 Codex 改用本机 Ollama 上的模型，启动时加上 `--oss --local-provider ollama`。好处是数据不出本机，但只限于在本机运行的模型：用 `ollama signin` 登录 `ollama.com` 之后，Ollama 也能使用名称以 `:cloud` 结尾的云端模型，那时数据就离开了本机。
+模型也可以运行在自己的机器上，Ollama#idx("Ollama") 就是做这件事的工具。要让 Codex 改用本机 Ollama 上的模型，启动时加上 `--oss --local-provider ollama`。好处是数据不出本机，但只限于在本机运行的模型：用 `ollama signin` 登录 `ollama.com` 之后，Ollama 也能使用标签以 `cloud` 结尾的云端模型（如 `glm-5.3:cloud`、`gpt-oss:120b-cloud`），那时数据就离开了本机。
 
 本地运行受内存限制，载入后占多少内存，章末“上手”的 `ollama ps` 给一个数。上下文也受限：“上手”那个模型按当时的设置载入，长度是 32,768 个 token（token 是模型处理文字时切分出的小片段，见#chapref(<context>)）——这是载入时的设置，不是模型的上限（它支持 262,144，同一台机器上另一个模型可能按 8,192 载入）。Ollama 建议给 Codex 至少 64,000 个，可在设置里或启动服务时用 `OLLAMA_CONTEXT_LENGTH` 调大，占用的内存随之增加。哪些任务放在本地，既要看数据能否外传（#chapref(<boundaries>)），也要看本地的模型是否够用。
 

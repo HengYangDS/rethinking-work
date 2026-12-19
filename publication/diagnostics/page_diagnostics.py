@@ -101,8 +101,10 @@ DECLARED = {
     # The farthest one line of a block is set below the one above it: a body line and one unit of
     # space, which a sample box's looser leading takes.
     "line bound": "(body-line + space).pt()",
-    # The most a page is left short by a block that moved whole.
+    # The most a page is left short by a block that moved whole, and the most lines such a block
+    # has: a code block of at most that many lines is never split.
     "whole allowance": "whole-allowance.pt()",
+    "whole lines": "whole-lines",
     "split least": "split-least.pt()",
     "open most": "open-most.em",
     "closing marks": "closing-marks",

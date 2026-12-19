@@ -2,7 +2,7 @@
 #chapter("共用的环境", "五个人各自配置自己的智能体，同一条约定，有人写成了测试，有人没有写下来。同样的要求交给它们，处理却分成了两种。")<shared>
 设想一个五人的数据团队，每人都用 Claude Code 和 Codex，各自配置宿主：说明文件、技能、接入的 MCP 服务，都是本人在工作中陆续加上去的。“空值不补零”这条约定，有两个人写成了测试，放进了自己的仓库；另外三个人记得这条约定，却没有写在任何地方。
 
-同样一句“空值补成零吧”，在前两个人的环境里，智能体指出这样做与测试中的约定相抵触，没有照办；在后三个人的环境里，它照办了。五个人用的是同样的宿主和模型，智能体的处理却分成了两种。
+同样一句“空值补成零吧”，前两个人连同测试命令一起交出，智能体指出这样做与测试中的约定相抵触，没有照办；后三个人没有测试可附，智能体照办了。五个人用的是同样的宿主和模型，智能体的处理却分成了两种。
 
 #link(<standing>)[上一章]说，智能体做得好不好，很大程度上取决于环境。那一章讲的环境，主要在团队共用的仓库里。开头那条约定，却有人只写进了个人的仓库，有人只记在头脑里。环境还有另一半在每个人的机器上，由各人自行配置，没有人看得全。这一章讲怎样让一条约定只有一个原件，再送到每个人的机器上，成为团队共用的环境。
 
@@ -86,21 +86,22 @@ teamai init https://git.example.invalid/team/agent-env.git --provider git --agen
 ```sh
 git clone -q https://git.example.invalid/team/agent-env.git "$S/admin" &&
 cd "$S/admin" &&
-cat > rules/data-conventions.md <<'EOF'
+cat > rules/data-conventions.md <<'EOF' &&
 # Data conventions
 
 - Zero is a value; null means unknown. Never fill null with zero.
 - Every timestamp carries a time zone.
 EOF
 git add rules && git commit -q -m "Add data conventions rule" && git push -q &&
-cd "$S/ws" &&
-teamai status
-teamai pull
-teamai status
-git status --short
+cd "$S/ws" && {
+  teamai status
+  teamai pull
+  teamai status
+  git status --short
+}
 ```
 
-第一次 `status` 报告 `behind: 1 commit(s)`、`rules: 0`；`pull` 之后，`status` 的 `behind` 一行变为 `up to date`，`rules` 变为 `1`。规则此时在 `.claude/rules/data-conventions.md`，`git status --short` 却什么也不输出。
+最后四条放在花括号里，前面任何一步失败，它们一条也不运行。第一次 `status` 报告 `behind: 1 commit(s)`、`rules: 0`；`pull` 之后，`status` 的 `behind` 一行变为 `up to date`，`rules` 变为 `1`。规则此时在 `.claude/rules/data-conventions.md`，`git status --short` 却什么也不输出。
 
 再看改了副本会怎样。在本机的副本里给这条规则加一行，再核对：
 

@@ -6,7 +6,9 @@
 #import "packages.typ": fletcher
 #import "palette.typ": ink, tint, slate, muted
 #import "style.typ": sans-face, type-size
-#let figure-node(pos, name, title, detail: none, width: 30mm, height: auto, emphasis: false, quiet: false) = fletcher.node(
+#let figure-node(pos, name, title, detail: none, width: 30mm, height: auto, emphasis: false, quiet: false) = {
+  assert(not (emphasis and quiet), message: "a figure node is emphasised or quiet, not both")
+  fletcher.node(
   pos, name: name, width: width, height: height, inset: 5pt, corner-radius: 3pt,
   fill: if emphasis { ink } else if quiet { white } else { tint },
   stroke: if quiet { (paint: slate, thickness: .6pt, dash: (2pt, 1.5pt)) } else { .6pt + if emphasis { ink } else { slate } },
@@ -17,11 +19,13 @@
       text(size: type-size.figure-detail, fill: if emphasis { tint } else { muted }, detail)
     }
   }),
-)
-// An arrow between boxes, one-headed unless a figure says otherwise; its label is small and muted, on white.
-#let figure-edge(..args) = fletcher.edge(stroke: .7pt + slate, marks: "-|>", label-fill: white, label-sep: 3pt,
-  ..args.pos(), ..args.named())
+  )
+}
+// An arrow between boxes, one-headed unless a figure says otherwise; its label, the one content argument, is small
+// and muted, on white.
 #let figure-label(body) = text(size: type-size.figure-detail, fill: muted, body)
+#let figure-edge(..args) = fletcher.edge(stroke: .7pt + slate, marks: "-|>", label-fill: white, label-sep: 3pt,
+  ..args.pos().map(it => if type(it) == content { figure-label(it) } else { it }), ..args.named())
 #let figure-diagram(..args) = {
   set text(font: sans-face, size: type-size.figure, fill: ink)
   fletcher.diagram(..args)

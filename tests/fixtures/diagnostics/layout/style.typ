@@ -7,6 +7,8 @@
 #let open-most = 0.5em
 #let split-least = 3 * body-line
 #let whole-allowance = 2 * body-line
+// Fewer than the seeded code block has, so its split is reported by the least part alone.
+#let whole-lines = 4
 #let closing-marks = "。，、；：？！）」』”’"
 #let opening-marks = "“‘（"
 

@@ -90,14 +90,17 @@ class ModelRuler(unittest.TestCase):
         self.assertEqual(sorted(path.name for path in SNAPSHOT.iterdir()), before)
 
     def stand_in(self, folder, reply):
-        """A host on PATH that answers every call with `reply` and counts the calls, beside
-        DuckDB; nothing else is on PATH, so no real host can be reached."""
+        """A host on PATH that answers every call with `reply` and keeps each call's prompt, the
+        argument after `-p`, in a file of its own, beside DuckDB; nothing else is on PATH, so no
+        real host can be reached."""
         folder.mkdir()
         if reply is not None:
             (folder / "reply.json").write_text(json.dumps(reply))
             host = folder / "claude"
             host.write_text(
-                '#!/bin/sh\necho call >> "${0%/*}/calls"\nexec /bin/cat "${0%/*}/reply.json"\n'
+                '#!/bin/sh\nd="${0%/*}"; echo call >> "$d/calls"\n'
+                'n=$(/usr/bin/wc -l < "$d/calls"); printf %s "$2" > "$d/prompt-$((n))"\n'
+                'exec /bin/cat "$d/reply.json"\n'
             )
             host.chmod(0o755)
         return {**os.environ, "PATH": str(folder)}
@@ -122,6 +125,33 @@ class ModelRuler(unittest.TestCase):
             self.assertEqual(calls, 2)
             rows = list(csv.reader(io.StringIO((runs / "results.tsv").read_text()), delimiter="\t"))
             self.assertEqual([row[2:4] for row in rows[1:]], [["pass", "same as expected"]] * 2)
+            # Each row's brief is the one its call was given, in the order of the rows.
+            prompts = [(Path(scratch) / "bin" / f"prompt-{n}").read_text() for n in (1, 2)]
+            briefs = MODEL_RULER.parent / "briefs"
+            self.assertEqual(prompts, [(briefs / f"{row[0]}.txt").read_text() for row in rows[1:]])
+            self.assertEqual([row[0] for row in rows[1:]], list(self.assignment("BRIEFS")))
+
+    def test_refuses_a_brief_set_with_one_missing(self):
+        with tempfile.TemporaryDirectory() as scratch:
+            template = Path(scratch) / "eval"
+            shutil.copytree(MODEL_RULER.parent, template)
+            (template / "briefs" / "columns-stated.txt").unlink()
+            env = self.stand_in(Path(scratch) / "bin", {"result": ""})
+            (Path(scratch) / "bin" / "duckdb").symlink_to(shutil.which("duckdb"))
+            ruler = (sys.executable, "-I", "-B", str(template / "model_ruler.py"))
+            result = run(scratch, *ruler, "--case", str(SNAPSHOT), "--ask", "1", env=env)
+            self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+            self.assertIn("columns-stated.txt", result.stderr)
+            self.assertFalse((Path(scratch) / "bin" / "calls").exists())
+            self.assertFalse((Path(scratch) / "runs").exists())
+
+    def test_reports_a_missing_duckdb_when_scoring(self):
+        empty = {**os.environ, "PATH": ""}
+        for arguments in (("--check",), ("--score", str(QUERIES / "known-good.sql"))):
+            with self.subTest(arguments=arguments):
+                result = self.ruler(*arguments, env=empty)
+                self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+                self.assertIn("duckdb is not installed", result.stderr)
 
     def test_keeps_the_hosts_reason_for_no_answer(self):
         reply = {"is_error": True, "result": "Not logged in"}

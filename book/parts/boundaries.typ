@@ -109,10 +109,10 @@ Invalid Input Error: Cannot execute statement of type "INSERT" on database "rese
 which is attached in read-only mode!
 ```
 
-再看操作系统怎样拒绝。装有 Codex 的读者，可以用 `codex sandbox` 在它的沙箱里运行一条普通命令，这一步不调用模型，也不产生费用。先轮流建一个临时目录，在其中写一个小脚本，依次试写当前目录、`/tmp` 和主目录，再试联网：
+再看操作系统怎样拒绝。装有 Codex 的读者，可以用 `codex sandbox` 在它的沙箱里运行一条普通命令，这一步不调用模型，也不产生费用。先在主目录下建一个临时目录作为当前目录，在 `/tmp` 下另建一个，在前一个里写一个小脚本，依次试写当前目录、`/tmp` 和主目录，再试联网。当前目录不放在 `/tmp` 下，第一行才是单独试它：
 
 ```sh
-S=$(mktemp -d /tmp/sandbox-probe.XXXXXX) && cd "$S" && B=$(mktemp -d /tmp/probe-b.XXXXXX) &&
+S=$(mktemp -d ~/sandbox-probe.XXXXXX) && cd "$S" && B=$(mktemp -d /tmp/probe-b.XXXXXX) &&
 cat > probe.sh <<EOF
 touch ./a 2>/dev/null && echo "工作目录：可写" || echo "工作目录：被拒"
 touch "$B/file" 2>/dev/null && echo "/tmp：可写" || echo "/tmp：被拒"

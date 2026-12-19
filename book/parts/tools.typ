@@ -145,9 +145,10 @@ claude --permission-mode default --strict-mcp-config --mcp-config /tmp/mcp-sembl
 ```sh
 f=$(/bin/ls -t ~/.claude/projects/*-search-practice/*.jsonl | head -1)
 jq -r '.cwd // empty' "$f" | head -1
+jq -r 'select(.type=="user") | .message.content | strings' "$f" | head -1
 ```
 
-第二行打印文件里记下的工作目录，应当是 `~/search-practice`。列表第一行应是 `mcp__semble__search`。
+第二行打印文件里记下的工作目录，应当是 `~/search-practice`；第三行是这次会话收到的第一句话，应当就是上面那句委托；对不上，说明同一个目录里后来又开过会话，就按时间在 `~/.claude/projects/` 下找到这一次的文件，把 `f` 换成它。列表第一行应是 `mcp__semble__search`。
 
 接着装一条钩子和一份技能，都在 `~/first-session` 的副本里做——后面几章还要用原目录。两样都在练习包里，复制过去：
 
@@ -211,9 +212,10 @@ description: Use when asked to check, verify or review a change to export.py in 
 ```sh
 f=$(/bin/ls -t ~/.claude/projects/*-tools-practice/*.jsonl | head -1)
 jq -r '.cwd // empty' "$f" | head -1
+jq -r 'select(.type=="user") | .message.content | strings' "$f" | head -1
 ```
 
-第二行打印文件里记下的工作目录，应当就是 `~/tools-practice`，副本之外的会话不会选进来。#tabref(<table-runs>, row: [技能])记录了两次试验：委托没有提到技能，两次却都先调用了它，报告按技能要求分四部分。
+第二行打印文件里记下的工作目录，应当就是 `~/tools-practice`，副本之外的会话不会选进来；第三行打印这次会话收到的第一句话，应当就是上面那句委托，对不上时照检索那一步的办法换一个文件。#tabref(<table-runs>, row: [技能])记录了两次试验：委托没有提到技能，两次却都先调用了它，报告按技能要求分四部分。
 
 如果智能体没有调用这份技能，先检查技能描述那一行，它决定选中与否。如果装了 skill-scanner，在 `~/tools-practice` 里运行下面的命令。命令在项目副本之外另建一个临时目录，只放这份技能，再对它运行 `skill-scanner scan`，结论一行是 `Status: [OK] SAFE`：
 
