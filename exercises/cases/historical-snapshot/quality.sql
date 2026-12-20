@@ -20,8 +20,8 @@ SELECT security_id,reason FROM (
   CASE WHEN EXISTS (SELECT 1 FROM source s WHERE s.security_id=u.security_id
    AND s.event_date=DATE '2026-10-30')
   THEN 'not_available_at_cutoff' ELSE 'no_source_row' END AS reason
- FROM universe u WHERE NOT EXISTS (SELECT 1 FROM frozen f WHERE f.security_id=u.security_id)
+ FROM (SELECT DISTINCT security_id FROM universe) u WHERE NOT EXISTS (SELECT 1 FROM frozen f WHERE f.security_id=u.security_id)
  UNION ALL
  SELECT DISTINCT s.security_id,'outside_universe' AS reason
- FROM source s WHERE NOT EXISTS (SELECT 1 FROM universe u WHERE u.security_id=s.security_id)
+ FROM source s WHERE s.event_date = DATE '2026-10-30' AND NOT EXISTS (SELECT 1 FROM universe u WHERE u.security_id=s.security_id)
 ) ORDER BY security_id;

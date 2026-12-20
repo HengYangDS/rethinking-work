@@ -1,6 +1,9 @@
 -- Synthetic decision: preserve all six securities and historical information.
 CREATE TABLE candidates AS
-SELECT * FROM read_csv_auto('source-candidates.csv');
+SELECT source_id, purpose, universe, period_start, period_end, use_allowed,
+       required_securities, covered_securities, has_revision_history,
+       has_available_time, onboarding_days
+FROM read_csv_auto('source-candidates.csv');
 
 -- Hard requirements precede comparison of onboarding effort.
 CREATE VIEW selected AS

@@ -131,7 +131,7 @@ the previous edition's page is marked as superseded.
 
 A revision that moves text from one page to another is judged on the built PDF, and the pages it moves are counted
 before anything is re-read. `just --justfile publication/justfile diagnostics` prints, for the candidate, one row per
-chapter — its first and last page, its page count and the body lines on its last page — and the five layout rules that
+chapter — its first and last page, its page count and the body lines on its last page — and the layout rules that
 `test_layout.py` checks, from one evaluation of the book.
 
 The ledger's `row N` is the ledger's row, not the printed chapter number: the practice chapters, the closing and the

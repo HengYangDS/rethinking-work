@@ -14,7 +14,6 @@ See docs/publication-acceptance.md.
 import re
 import subprocess
 import tempfile
-import tomllib
 import unittest
 from datetime import UTC, datetime
 from itertools import pairwise
@@ -22,55 +21,11 @@ from pathlib import Path
 
 from edition import QUIET, ROOT
 
-RECORD = ROOT / "publication/acceptance/reviews.toml"
-# The fields of each kind of entry, and no others, each value in its shape: a record holds no
-# reviewer's words and no path.
-REVIEW = {"read", "verdict", "settled", "declined"}
-FIELDS = {
-    "commands": {
-        "book",
-        "exercises",
-        "notes",
-        "python",
-        "subject",
-        "blocks_against",
-        "prose_against",
-        "pdf",
-    }
-    | REVIEW,
-    "reading": {"book", "subject", "against"} | REVIEW,
-    "release": {"version", "pdf"} | REVIEW,
-}
-COMMIT = r"[0-9a-f]{7,40}"
-HEX40 = r"[0-9a-f]{40}"
-HEX64 = r"[0-9a-f]{64}"
-# Each kind's string fields in their shapes: a release always records the PDF's SHA-256, while a
-# commands review of printed text alone may hold "none".
-SHAPES = {
-    "commands": {
-        "book": HEX40,
-        "exercises": HEX40,
-        # A review read before the notes were reviewed with the trees records none.
-        "notes": f"{HEX40}|none",
-        "python": r"\d+\.\d+",
-        "subject": COMMIT,
-        "blocks_against": r"v\d+\.\d+\.\d+",
-        "prose_against": COMMIT,
-        "pdf": f"{HEX64}|none",
-        "verdict": r"no finding|settled",
-    },
-    "reading": {
-        "book": HEX40,
-        "subject": COMMIT,
-        "against": COMMIT,
-        "verdict": r"no finding|settled",
-    },
-    "release": {
-        "version": r"\d+\.\d+\.\d+",
-        "pdf": HEX64,
-        "verdict": r"no finding|settled",
-    },
-}
+from publication.acceptance import record
+
+# The record's fields, shapes and coverage rule live in publication/acceptance/record.py, which
+# also writes the record; the cases below hold the committed record to them.
+RECORD = ROOT / record.RECORD
 
 
 def git(*args, root=ROOT, check=True):
@@ -81,42 +36,6 @@ def git(*args, root=ROOT, check=True):
         check=check,
         **QUIET,
     )
-
-
-def blob_at(commit, path, root=ROOT):
-    """The blob of one tracked path at a commit, or None when the commit is not in this clone."""
-    found = git("rev-parse", f"{commit}:{path}", root=root, check=False)
-    return found.stdout.strip() or None
-
-
-def check_file():
-    """The exercise check file the reader note counts its tests from, as book/metadata.typ
-    declares it."""
-    declared = git("show", "HEAD:book/metadata.typ").stdout
-    match = re.search(r'(?m)^#let book-checks = "([^"]+)"', declared)
-    if match is None:
-        raise AssertionError("book/metadata.typ declares no book-checks file")
-    return match.group(1)
-
-
-def shape_problems(kind, entry):
-    """The string fields of an entry that hold a value outside the shape its kind declares."""
-    return [
-        field
-        for field, shape in SHAPES[kind].items()
-        if field in entry
-        and not (isinstance(entry[field], str) and re.fullmatch(shape, entry[field]))
-    ]
-
-
-def comments_in_entries(text):
-    """The line numbers of `#` inside the record's entries; the header above the first entry may
-    hold comments."""
-    lines = text.splitlines()
-    first = next(
-        (index for index, line in enumerate(lines) if line.lstrip().startswith("[[")), len(lines)
-    )
-    return [number for number, line in enumerate(lines[first:], first + 1) if "#" in line]
 
 
 def out_of_order(times):
@@ -134,19 +53,6 @@ def main_ref(root=ROOT):
     if not refs:
         raise AssertionError("no ref names main in this clone; fetch main")
     return next((ref for ref in refs if ref.startswith("refs/remotes/")), refs[0])
-
-
-def head_tree(directory):
-    """The git tree of a directory at the checked-out head."""
-    return git("rev-parse", f"HEAD:{directory}").stdout.strip()
-
-
-def head_python_line():
-    """The Python line the toolchain declares at the checked-out head. The book and the reader
-    note print the exercise command on it (`book-check` in book/metadata.typ), so it belongs to
-    what a commands review reads, beside the trees."""
-    declared = git("show", "HEAD:.config/mise/config.toml").stdout
-    return tomllib.loads(declared)["tools"]["python"]
 
 
 def version_tags(root=ROOT, merged=None):
@@ -191,15 +97,6 @@ def unreadable_releases(root=ROOT):
     ]
 
 
-def covers(review, read, checks):
-    """Whether a commands review covers the head: its recorded trees, notes and Python line are
-    the head's, and the declared exercise check file, whose test count the reader note prints, is
-    the same at the reviewed commit as at the head."""
-    return all(review.get(name) == value for name, value in read.items()) and (
-        blob_at(review["subject"], check_file()) == checks
-    )
-
-
 def last_release(read, tags):
     """The release whose printed commands a review read at `read` compares with: the latest
     release made no later than the reading. Releases are tagged in turn on `main`, so the time
@@ -217,29 +114,27 @@ def latest_reviews(reviews):
 class RecordedReviews(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.record = tomllib.loads(RECORD.read_text(encoding="utf-8"))
-        cls.trees = {name: head_tree(name) for name in ("book", "exercises")}
-        cls.read = {
-            **cls.trees,
-            "notes": head_tree("publication/notes"),
-            "python": head_python_line(),
-        }
-        cls.checks = blob_at("HEAD", check_file())
+        cls.record = record.read()
+        cls.trees = {name: record.head_tree(ROOT, name) for name in ("book", "exercises")}
+        cls.read = record.head_read(ROOT)
+        cls.checks = record.blob_at(ROOT, "HEAD", record.check_file(ROOT))
         cls.covering = [
-            review for review in cls.record["commands"] if covers(review, cls.read, cls.checks)
+            review
+            for review in cls.record["commands"]
+            if record.covers(review, cls.read, cls.checks)
         ]
 
     def test_the_record_holds_only_its_kinds(self):
-        self.assertLessEqual(self.record.keys(), FIELDS.keys())
+        self.assertLessEqual(self.record.keys(), record.FIELDS.keys())
         self.assertLessEqual(len(self.record.get("release", [])), 1, "one release reading")
 
     def test_an_entry_holds_exactly_its_fields_in_their_shapes(self):
-        for kind, fields in FIELDS.items():
-            self.assertEqual(set(SHAPES[kind]), fields - {"read", "settled", "declined"})
+        for kind, fields in record.FIELDS.items():
+            self.assertEqual(set(record.SHAPES[kind]), fields - {"read", "settled", "declined"})
             for entry in self.record.get(kind, []):
                 with self.subTest(kind=kind, entry=entry.get("subject", entry.get("version"))):
                     self.assertEqual(set(entry), fields)
-                    self.assertEqual(shape_problems(kind, entry), [])
+                    self.assertEqual(record.shape_problems(kind, entry), [])
 
     def test_a_release_entry_records_the_pdf_digest(self):
         release = {
@@ -250,7 +145,7 @@ class RecordedReviews(unittest.TestCase):
             "settled": 0,
             "declined": 0,
         }
-        self.assertEqual(shape_problems("release", release), ["pdf"])
+        self.assertEqual(record.shape_problems("release", release), ["pdf"])
         commands = {
             "book": "0" * 40,
             "exercises": "0" * 40,
@@ -265,14 +160,14 @@ class RecordedReviews(unittest.TestCase):
             "settled": 0,
             "declined": 0,
         }
-        self.assertEqual(shape_problems("commands", commands), [])
+        self.assertEqual(record.shape_problems("commands", commands), [])
 
     def test_the_record_holds_no_comment_inside_an_entry(self):
         text = RECORD.read_text(encoding="utf-8")
-        self.assertEqual(comments_in_entries(text), [])
+        self.assertEqual(record.comments_in_entries(text), [])
         self.assertIn("declined = 0", text)
         edited = text.replace("declined = 0", "declined = 0 # see /local/reviewer/findings.txt", 1)
-        self.assertEqual(len(comments_in_entries(edited)), 1)
+        self.assertEqual(len(record.comments_in_entries(edited)), 1)
 
     def test_a_review_tied_at_the_latest_instant_is_held_with_its_tie(self):
         first = {"read": datetime(2026, 1, 1, tzinfo=UTC), "blocks_against": "v1.0.1"}
@@ -311,9 +206,9 @@ class RecordedReviews(unittest.TestCase):
 
     def test_a_review_of_another_exercise_check_file_does_not_cover(self):
         review = {**self.read, "subject": "HEAD"}
-        self.assertTrue(covers(review, self.read, self.checks))
+        self.assertTrue(record.covers(review, self.read, self.checks))
         older = {**self.read, "subject": "29ffabd4b410ecd51c3b7554f3fda817e154f966"}
-        self.assertFalse(covers(older, self.read, self.checks))
+        self.assertFalse(record.covers(older, self.read, self.checks))
 
     def test_a_signed_version_tag_outside_main_is_not_a_release(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -336,7 +231,7 @@ class RecordedReviews(unittest.TestCase):
     def test_a_verdict_agrees_with_its_points(self):
         # "no finding" counts no point; "settled" counts each point settled, or declined with its
         # reason. The counts cannot show an open point: a review with one is not recorded.
-        for kind in FIELDS:
+        for kind in record.FIELDS:
             for entry in self.record.get(kind, []):
                 with self.subTest(kind=kind, entry=entry.get("subject", entry.get("version"))):
                     counts = (entry["settled"], entry["declined"])
@@ -351,7 +246,7 @@ class RecordedReviews(unittest.TestCase):
 
     def test_a_review_time_carries_its_offset(self):
         # A time without its offset would be read in the runner's own time zone.
-        for kind in FIELDS:
+        for kind in record.FIELDS:
             for review in self.record.get(kind, []):
                 with self.subTest(kind=kind, entry=review.get("subject", review.get("version"))):
                     self.assertIsInstance(review["read"], datetime)

@@ -9,6 +9,8 @@ import xml.etree.ElementTree as ET
 import edition
 from edition import BACK_MATTER_SECTIONS, ROOT
 
+from publication.supply import manifests
+
 # A path private to one host: a home directory on macOS, Linux or Windows, and macOS's temporary
 # folder. A portable input names none; a reader's own paths differ.
 PRIVATE_PATH = re.compile(rb"/Users/[^/]+/|/home/[^/]+/|/private/tmp/|C:\\Users\\[^\\]+\\")
@@ -180,8 +182,7 @@ class PublicationInputs(edition.Edition):
     def test_every_package_read_is_in_the_supply(self):
         # A package that a declared package imports is read too; a runner that holds only the
         # supply would fetch it during the compile.
-        supply = (ROOT / "publication/supply/typst-packages.sha256").read_text(encoding="utf-8")
-        listed = {line.split()[1] for line in supply.splitlines() if line.strip()}
+        listed = set(manifests.checksums(ROOT / "publication/supply/typst-packages.sha256"))
         # The compile lists a file under the root relative to it and any other file in full.
         read = set()
         for path in self.edition.inputs:

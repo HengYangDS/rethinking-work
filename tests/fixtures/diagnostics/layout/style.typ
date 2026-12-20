@@ -12,8 +12,9 @@
 #let closing-marks = "。，、；：？！）」』”’"
 #let opening-marks = "“‘（"
 
-// A chapter begins here: the report reads the mark, and the page's first body line names the row.
-#let chapter(body) = [#metadata(none)<chapter-navigation>#body]
+// A chapter begins here: the report reads the mark after the chapter's heading, and the page's
+// first body line names the row.
+#let chapter(body) = [#body#metadata(none)<chapter-navigation>]
 
 // A marked block: it may not be split below split-least on either page.
 #let whole-block(body) = [#metadata(none)<block-start>#body#metadata(none)<block-end>]
@@ -26,3 +27,6 @@
 
 // The colophon, a page outside every chapter after them all, as the book's is: no ledger row counts it.
 #let colophon(body) = [#pagebreak()#metadata(none)<colophon>#body]
+
+// The number pattern the table-alignment rule reads, the edition's own.
+#let number-pattern = "^[−+\\-]?\\d[\\d,]*(\\.\\d+)?%?( ?/ ?\\d+)?$"

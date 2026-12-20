@@ -147,12 +147,19 @@ class PageDiagnostics(unittest.TestCase):
             report("check", self.clean),
             "alone: []\n"
             "opened: []\n"
-            "thin: [] parted: [] least 3\n"
+            "split code: thin: [] parted: [] least 3\n"
             "split blocks: [] least 48 pt\n"
-            "short pages (free lines): {} allowed 32 pt\n",
+            "short pages (free lines): {} allowed 32 pt\n"
+            "code lines whole: []\n"
+            "lead-in: []\n"
+            "figure section: []\n"
+            "figure centre: []\n"
+            "closing mark: []\n"
+            "paragraph starts: []\n"
+            "table align: []\n",
         )
 
-    def test_all_prints_the_ledger_before_the_five_rules(self):
+    def test_all_prints_the_ledger_before_the_rules(self):
         together = report("all", self.clean)
         self.assertEqual(together, report("ledger", self.clean) + report("check", self.clean))
         self.assertTrue(together.startswith("total pages 5\n"))
@@ -161,7 +168,7 @@ class PageDiagnostics(unittest.TestCase):
         output = report("check", self.seeded, seeded=True)
         self.assertIn("alone: [(2, '中。'), (11, '中。')]", output)
         self.assertIn("opened: [(1, '甲甲乙乙')]", output)
-        self.assertRegex(output, r"(?m)^thin: \[\(5, ")
+        self.assertRegex(output, r"(?m)^split code: thin: \[\(5, ")
         self.assertRegex(output, r"(?m)^split blocks: \[\(7, ")
         self.assertRegex(output, r"(?m)^short pages \(free lines\): \{9: ")
 
@@ -183,9 +190,12 @@ class PageDiagnostics(unittest.TestCase):
         ledger_file = Path(self.folder.name) / "lengths.tsv"
         ledger_file.write_text(ledger, encoding="utf-8")
         self.assertRegex(report("slack", self.clean, ledger_file, root=root), r"body line 15\.0 pt")
-        output = report("check", self.seeded, root=root, seeded=True)
+        # The PDF is built from the changed layout too: the paragraph rule reads its spacing.
+        pdf = Path(self.folder.name) / "lengths.pdf"
+        compile_fixture(pdf, seeded=True, root=root)
+        output = report("check", pdf, root=root, seeded=True)
         # split-least is 3 body lines, 45 pt; the bound is 15 + 11 pt, so the least part is 2 lines.
-        self.assertRegex(output, r"(?m)^thin: .* least 2$")
+        self.assertRegex(output, r"(?m)^split code: thin: .* least 2$")
         self.assertRegex(output, r"(?m)^split blocks: .* least 45 pt$")
         self.assertRegex(output, r"(?m)^short pages \(free lines\): .* allowed 15 pt$")
         # Without 。 among the closing marks, the seeded 中。 is no longer a closing mark alone.

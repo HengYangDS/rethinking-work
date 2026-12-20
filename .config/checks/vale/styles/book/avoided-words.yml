@@ -11,12 +11,13 @@ nonword: true
 tokens:
   - "东西"
   - "更?强的模型"
-  - "轻的模型"
+  - "更?轻的模型"
   - "多半"
   - "大半年?"
   - "靠谱"
 exceptions:
   - 更强的模型
+  - 更轻的模型
   - 大半年
 tests:
   - name: avoided words are found
@@ -29,7 +30,7 @@ tests:
     input: 轻的模型做这件事多半不快。
     contains: ["'轻的模型'", "'多半'"]
   - name: the listed forms pass
-    input: 换一个更强的模型，等了大半年。
+    input: 换一个更强的模型，也换一个更轻的模型，等了大半年。
     absent: book.avoided-words
   - name: a form that is not listed is found
     input: 最强的模型也会出错，熬过大半夜，东西方的传统。

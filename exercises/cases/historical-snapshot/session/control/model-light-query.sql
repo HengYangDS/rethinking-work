@@ -26,7 +26,7 @@ ranked AS (
 )
 SELECT
     u.security_id,
-    r.event_date,
+    CASE WHEN r.security_id IS NULL THEN NULL ELSE r.event_date END AS event_date,
     r.return_bps,
     r.revision,
     r.published_at,

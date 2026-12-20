@@ -6,30 +6,34 @@ first reviewed; a refusal writes nothing. The cases run it as a subprocess on a 
 repository, as the proof's tests run the diagnostics module.
 """
 
+import contextlib
+import io
 import os
+import shlex
 import subprocess
 import sys
 import tempfile
 import tomllib
 import unittest
+from datetime import datetime
 from pathlib import Path
+from unittest import mock
 
 from edition import QUIET, ROOT
+
+from publication.acceptance import record
 
 MODULE = ROOT / "publication/acceptance/record.py"
 HEADER = "# The record's header, kept as it is.\n"
 
 
 def entry(kind, **fields):
-    """One entry as the record writes it: its table line, then one `key = value` line per field."""
-    lines = [f"[[{kind}]]"]
-    for name, value in fields.items():
-        lines.append(
-            f"{name} = {value}"
-            if name in ("read", "settled", "declined")
-            else f'{name} = "{value}"'
-        )
-    return "\n".join(lines)
+    """One entry as the record writes it."""
+    return record.format_entry(kind, **fields)
+
+
+def read_time(text):
+    return datetime.fromisoformat(text)
 
 
 class RecordWriter(unittest.TestCase):
@@ -70,7 +74,9 @@ class RecordWriter(unittest.TestCase):
             "reading",
             book="0" * 40,
             subject="aaaaaaa",
-            read="2026-01-01T00:00:00+08:00",
+            against="aaaaaaa",
+            read=read_time("2026-01-01T00:00:00+08:00"),
+            verdict="no finding",
             settled=0,
             declined=0,
         )
@@ -78,7 +84,9 @@ class RecordWriter(unittest.TestCase):
             "reading",
             book=self.book,
             subject="bbbbbbb",
-            read="2026-02-01T00:00:00+08:00",
+            against="aaaaaaa",
+            read=read_time("2026-02-01T00:00:00+08:00"),
+            verdict="no finding",
             settled=0,
             declined=0,
         )
@@ -87,20 +95,35 @@ class RecordWriter(unittest.TestCase):
             "reading",
             book="2" * 40,
             subject="ccccccc",
-            read="2026-01-31T23:30:00-01:00",
+            against="aaaaaaa",
+            read=read_time("2026-01-31T23:30:00-01:00"),
+            verdict="no finding",
             settled=0,
             declined=0,
         )
-        self.later = entry(
-            "commands",
-            book=self.book,
-            subject=self.git("rev-parse", "--short", "HEAD").stdout.strip(),
-            read="2026-03-01T00:00:00+08:00",
-            settled=1,
-            declined=0,
-        )
+        self.later_fields = {
+            "book": self.book,
+            "exercises": "1" * 40,
+            "notes": "2" * 40,
+            "python": "3.14",
+            "subject": self.git("rev-parse", "--short", "HEAD").stdout.strip(),
+            "blocks_against": "v1.2.2",
+            "prose_against": "aaaaaaa",
+            "pdf": "none",
+            "read": read_time("2026-03-01T00:00:00+08:00"),
+            "verdict": "settled",
+            "settled": 1,
+            "declined": 0,
+        }
+        self.later = entry("commands", **self.later_fields)
         self.last = entry(
-            "release", version="1.2.2", read="2025-12-01T00:00:00+08:00", settled=0, declined=0
+            "release",
+            version="1.2.2",
+            pdf="0" * 64,
+            read=read_time("2025-12-01T00:00:00+08:00"),
+            verdict="no finding",
+            settled=0,
+            declined=0,
         )
         self.record = self.root / "publication/acceptance/reviews.toml"
         self.record.parent.mkdir(parents=True)
@@ -116,15 +139,36 @@ class RecordWriter(unittest.TestCase):
             **QUIET,
         )
 
-    def run_writer(self, kind, fields):
+    def run_writer(self, kind, fields, check=None):
         given = self.root / "fields.toml"
         given.write_text(fields + "\n")
+        options = ["--check", check] if check else []
         return subprocess.run(
-            [sys.executable, "-I", str(MODULE), "--root", str(self.root), kind, str(given)],
+            [
+                sys.executable,
+                "-I",
+                str(MODULE),
+                "--root",
+                str(self.root),
+                *options,
+                kind,
+                str(given),
+            ],
             check=False,
             env=self.environment,
             **QUIET,
         )
+
+    def release_reading(self, **changed):
+        fields = {
+            "version": "1.2.3",
+            "pdf": "1" * 64,
+            "read": read_time("2026-04-01T00:00:00+08:00"),
+            "verdict": "no finding",
+            "settled": 0,
+            "declined": 0,
+        } | changed
+        return entry("release", **fields)
 
     def test_a_review_is_appended_as_written_and_the_rest_kept(self):
         before = self.record.read_text()
@@ -135,9 +179,7 @@ class RecordWriter(unittest.TestCase):
 
     def test_a_release_replaces_the_last_and_drops_the_reviews_before_the_trees(self):
         self.run_writer("review", self.later)
-        reading = entry(
-            "release", version="1.2.3", read="2026-04-01T00:00:00+08:00", settled=0, declined=0
-        )
+        reading = self.release_reading()
         written = self.run_writer("release", reading)
         self.assertEqual(written.returncode, 0, written.stderr)
         self.assertEqual(
@@ -147,21 +189,15 @@ class RecordWriter(unittest.TestCase):
 
     def test_a_record_without_a_header_keeps_one_release(self):
         self.record.write_text("\n\n".join([self.last, self.ours]) + "\n")
-        reading = entry(
-            "release", version="1.2.3", read="2026-04-01T00:00:00+08:00", settled=0, declined=0
-        )
+        reading = self.release_reading()
         written = self.run_writer("release", reading)
         self.assertEqual(written.returncode, 0, written.stderr)
         self.assertEqual(self.record.read_text(), "\n\n".join([reading, self.ours]) + "\n")
 
     def test_a_refusal_writes_nothing(self):
         before = self.record.read_text()
-        other_kind = entry(
-            "release", version="1.2.3", read="2026-04-01T00:00:00+08:00", settled=0, declined=0
-        )
-        other_version = entry(
-            "release", version="1.2.4", read="2026-04-01T00:00:00+08:00", settled=0, declined=0
-        )
+        other_kind = self.release_reading()
+        other_version = self.release_reading(version="1.2.4")
         cases = {
             "review of another kind": ("review", other_kind),
             "review with a comment": ("review", self.later + "\n# a reviewer's words"),
@@ -215,9 +251,7 @@ class RecordWriter(unittest.TestCase):
             "change",
         )
         before = self.record.read_text()
-        reading = entry(
-            "release", version="1.2.3", read="2026-04-01T00:00:00+08:00", settled=0, declined=0
-        )
+        reading = self.release_reading()
         refused = self.run_writer("release", reading)
         self.assertEqual(refused.returncode, 2, refused.stderr)
         self.assertEqual(self.record.read_text(), before)
@@ -229,6 +263,18 @@ class RecordWriter(unittest.TestCase):
         self.assertEqual(written.returncode, 2, written.stderr)
         self.assertEqual(self.record.read_text(), before)
 
+    def reading_entry(self, **changed):
+        fields = {
+            "book": self.book,
+            "subject": "ddddddd",
+            "against": "aaaaaaa",
+            "read": read_time("2026-01-01T00:00:00+08:00"),
+            "verdict": "no finding",
+            "settled": 0,
+            "declined": 0,
+        } | changed
+        return entry("reading", **fields)
+
     def test_a_record_review_without_a_read_with_an_offset_is_refused(self):
         before = self.record.read_text()
         for read in ("2026-01-01T00:00:00", '"yesterday"'):
@@ -236,41 +282,112 @@ class RecordWriter(unittest.TestCase):
                 self.record.write_text(
                     HEADER
                     + "\n"
-                    + entry(
-                        "reading",
-                        book=self.book,
-                        subject="ddddddd",
-                        read=read,
-                        settled=0,
-                        declined=0,
-                    )
+                    + self.reading_entry().replace("2026-01-01T00:00:00+08:00", read)
                     + "\n"
                 )
-                reading = entry(
-                    "release",
-                    version="1.2.3",
-                    read="2026-04-01T00:00:00+08:00",
-                    settled=0,
-                    declined=0,
-                )
-                refused = self.run_writer("release", reading)
+                refused = self.run_writer("release", self.release_reading())
                 self.assertEqual(refused.returncode, 2, refused.stderr)
         self.record.write_text(before)
 
     def test_a_record_review_without_a_read_is_refused(self):
+        lines = self.reading_entry().splitlines()
         self.record.write_text(
             HEADER
             + "\n"
-            + entry("reading", book=self.book, subject="ddddddd", settled=0, declined=0)
+            + "\n".join(line for line in lines if not line.startswith("read ="))
             + "\n"
         )
         before = self.record.read_text()
-        reading = entry(
-            "release", version="1.2.3", read="2026-04-01T00:00:00+08:00", settled=0, declined=0
-        )
-        refused = self.run_writer("release", reading)
+        refused = self.run_writer("release", self.release_reading())
         self.assertEqual(refused.returncode, 2, refused.stderr)
         self.assertEqual(self.record.read_text(), before)
+
+    def test_a_failed_check_restores_the_record(self):
+        before = self.record.read_text()
+        check = shlex.join([sys.executable, "-c", "import sys; sys.exit(3)"])
+        written = self.run_writer("review", self.later, check=check)
+        self.assertEqual(written.returncode, 1, written.stderr)
+        self.assertIn("restored", written.stderr)
+        self.assertEqual(self.record.read_text(), before)
+        self.assertEqual([path.name for path in self.record.parent.iterdir()], [self.record.name])
+
+    def test_a_passing_check_keeps_the_written_record(self):
+        before = self.record.read_text()
+        check = shlex.join([sys.executable, "-c", "import sys; sys.exit(0)"])
+        written = self.run_writer("review", self.later, check=check)
+        self.assertEqual(written.returncode, 0, written.stderr)
+        self.assertEqual(self.record.read_text(), before + "\n" + self.later + "\n")
+
+    def test_a_failed_write_leaves_no_temporary_and_the_record_as_it_was(self):
+        before = self.record.read_text()
+        with (
+            mock.patch.object(Path, "replace", side_effect=OSError("disk full")),
+            self.assertRaises(OSError),
+        ):
+            record.write(self.record, HEADER, [self.ours])
+        self.assertEqual(self.record.read_text(), before)
+        self.assertEqual([path.name for path in self.record.parent.iterdir()], [self.record.name])
+
+    def test_an_entry_outside_its_kind_is_refused(self):
+        before = self.record.read_text()
+        cases = {
+            "reading without against": (
+                "review",
+                entry(
+                    "reading",
+                    book=self.book,
+                    subject="ddddddd",
+                    read=read_time("2026-01-01T00:00:00+08:00"),
+                    verdict="no finding",
+                    settled=0,
+                    declined=0,
+                ),
+            ),
+            "reading with a naive time": (
+                "review",
+                self.reading_entry(subject="ddddddd", read=datetime(2026, 1, 1, 0, 0, 0)),
+            ),
+            "reading with a verdict that counts nothing": (
+                "review",
+                self.reading_entry(verdict="settled", settled=0),
+            ),
+            "commands with a python line outside its shape": (
+                "review",
+                entry("commands", **(self.later_fields | {"python": "3"})),
+            ),
+            "commands whose read is a string": (
+                "review",
+                entry(
+                    "commands",
+                    **(self.later_fields | {"read": "2026-03-01T00:00:00+08:00"}),
+                ),
+            ),
+            "release with a missing pdf": ("release", self.release_reading(pdf="none")),
+        }
+        for name, (kind, fields) in cases.items():
+            with self.subTest(name):
+                refused = self.run_writer(kind, fields)
+                self.assertEqual(refused.returncode, 2, refused.stderr)
+                self.assertEqual(self.record.read_text(), before)
+
+    def test_the_release_pdf_digest_is_read_through_the_module(self):
+        written = self.run_writer("release", self.release_reading(pdf="a" * 64))
+        self.assertEqual(written.returncode, 0, written.stderr)
+        self.assertEqual(record.release_pdf(self.root), "a" * 64)
+
+    def test_a_record_without_a_release_pdf_digest_is_refused(self):
+        self.record.write_text(HEADER + "\n" + self.ours + "\n")
+        for text in (
+            HEADER + "\n" + self.ours + "\n",
+            HEADER + "\n" + self.release_reading(pdf="none") + "\n",
+        ):
+            with self.subTest(text=text[:80]):
+                self.record.write_text(text)
+                with contextlib.redirect_stderr(io.StringIO()) as errors:
+                    with self.assertRaises(SystemExit) as caught:
+                        record.release_pdf(self.root)
+                self.assertEqual(caught.exception.code, 2)
+                self.assertIn("record.py: refused", errors.getvalue())
 
 
 if __name__ == "__main__":

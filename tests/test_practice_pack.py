@@ -19,6 +19,8 @@ from unittest import mock
 
 from edition import QUIET, ROOT, evaluate
 
+from publication.acceptance import record
+
 NOTES = ("publication/notes/reader-start.zh.txt", "publication/notes/archive-start.zh.txt")
 # What the archive task reads besides the selected files: its tasks, the toolchain's Python line,
 # the edition's identity and the reader notes.
@@ -329,11 +331,13 @@ class EditionArchive(unittest.TestCase):
                 self.assertEqual(text, drafts[name].replace(draft_edition, released_edition), name)
 
             # The tag ships only the PDF its release reading read: `_read-pdf` refuses any other.
-            record = root / "publication/acceptance/reviews.toml"
-            record.parent.mkdir(parents=True, exist_ok=True)
+            record_file = root / "publication/acceptance/reviews.toml"
+            record_file.parent.mkdir(parents=True, exist_ok=True)
             read = hashlib.sha256(pdf.read_bytes()).hexdigest()
             for recorded, code in (("0" * 64, 1), (read, 0)):
-                record.write_text(f'[[release]]\nversion = "{version}"\npdf = "{recorded}"\n')
+                record_file.write_text(
+                    record.format_entry("release", version=version, pdf=recorded)
+                )
                 checked = run(["just", *JUSTFILE, "_read-pdf"], root)
                 self.assertEqual(checked.returncode, code, checked.stderr)
 
@@ -399,7 +403,7 @@ class EditionArchive(unittest.TestCase):
             attached.mkdir(parents=True, exist_ok=True)
             (attached / "rethinking-work-0.0.0.tgz").write_bytes(b"an earlier release's archive\n")
             (attached / "SHA256SUMS").write_text("stale\n")
-            record.write_text(f'[[release]]\nversion = "{version}"\npdf = "{"0" * 64}"\n')
+            record_file.write_text(record.format_entry("release", version=version, pdf="0" * 64))
             run(["just", *JUSTFILE, "_clear-release-assets"], root, check=True)
             refused = run(["just", *JUSTFILE, "_read-pdf"], root)
             self.assertNotEqual(refused.returncode, 0, refused.stdout)

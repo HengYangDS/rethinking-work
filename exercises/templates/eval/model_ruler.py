@@ -114,7 +114,7 @@ def capped(program, arguments, cwd, timeout, limit=OUTPUT_LIMIT):
 
     def pump(stream, buffer):
         while chunk := stream.read(65536):
-            if len(buffer) + len(chunk) > limit:
+            if len(buffers["out"]) + len(buffers["err"]) + len(chunk) > limit:
                 over.set()
                 proc.kill()
                 return
@@ -216,7 +216,7 @@ def ask(brief, host_arguments):
         try:
             run = start("claude", "-p", brief, *options, cwd=empty, timeout=180)
         except subprocess.TimeoutExpired:
-            return "", None, ""
+            return "", None, "timed out"
     try:
         reply = json.loads(run.stdout)
     except ValueError:
@@ -286,6 +286,9 @@ def measure(case, repeats, host_arguments):
             "the runs folder is a symbolic link; refusing to remove or write through it",
             file=sys.stderr,
         )
+        return 2
+    if runs.exists() and not runs.is_dir():
+        print("the runs path is not a directory; refusing to replace it", file=sys.stderr)
         return 2
     runs.mkdir(exist_ok=True)
     # The previous run's queries go before this one's arrive, so no reader takes an old query for

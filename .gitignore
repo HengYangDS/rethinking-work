@@ -4,7 +4,10 @@ __pycache__/
 .DS_Store
 .venv/
 .pytest_cache/
-.coverage*
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
 # What the eval template's commands write in their own tracked folder.
 /exercises/templates/eval/results.json
 /exercises/templates/eval/logs/

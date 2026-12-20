@@ -9,9 +9,12 @@ level: error
 nonword: true
 tokens:
   - "第[一二三四五六七八九十、至到和与及第]+两?部"
-  - "第 ?[0-9]{1,3} ?部"
+  - "第 ?[0-9]{1,3}(?: ?[、至到和与及] ?第? ?[0-9]{1,3})* ?两?部"
 tests:
   - name: written part references are found, single, listed and as a range
     input: 见第三部与第三、四部；第二至第五部各附一组；第三、四部分别讲智能体与委托；第二到五部各附一组；第三、四两部讲的做法；见第3部。
     contains:
       ["'第三部'", "'第三、四部'", "'第二至第五部'", "'第二到五部'", "'第三、四两部'", "'第3部'"]
+  - name: Arabic-digit part references are found in lists and ranges
+    input: 见第3、4部；第3至第5部；第3和第4部；第3、4两部；第 3 部。
+    contains: ["'第3、4部'", "'第3至第5部'", "'第3和第4部'", "'第3、4两部'", "'第 3 部'"]

@@ -7,7 +7,7 @@ WITH expected AS (
 )
 SELECT COALESCE(e.entity_id, o.entity_id) AS entity_id,
        e.value AS expected_value, o.value AS observed_value,
-       o.value - e.value AS observed_minus_expected
+       COALESCE(o.value, 0) - COALESCE(e.value, 0) AS observed_minus_expected
 FROM expected e FULL JOIN observed o USING (entity_id)
 WHERE e.entity_id IS NULL OR o.entity_id IS NULL
    OR e.value IS DISTINCT FROM o.value
