@@ -1,232 +1,380 @@
-"""The five layout rules: each returns what breaks it, and nothing when the edition holds it.
+"""The layout rules of the edition: one input package, one rule table, two readers.
 
-`tests/test_layout.py` calls them on its own build, and `page_diagnostics.py check` applies them to
-a PDF already built.
+A rule reads one `Layout` package: the document facts one evaluation of the book gives, the
+declarations the layout gives, the PDF's pages and text, its feet, its lines and the text block's
+left edge. Each rule names the facts, declarations and views it reads; `run_rules` validates them
+before the rule runs. `page_diagnostics.py check` prints every rule on a PDF already built, and
+`tests/test_layout.py` runs the same table on its own build, so the report and the test apply one
+reading of each rule. The checks themselves are in `layout_checks.py`.
 """
 
-import math
-import re
-from itertools import pairwise
+from collections import Counter
+from collections.abc import Callable
+from dataclasses import dataclass, field
+from typing import Any
 
-from publication.diagnostics.pdf_pages import (
-    IDEOGRAPHS,
-    NS,
-    body_range,
-    foot,
-    lowest,
-    normalized,
+from publication.diagnostics.layout_checks import (
+    alone,
+    closing_marks_opening,
+    code_lines_not_whole,
+    figure_sections,
+    lead_ins,
+    least_lines,
+    off_centre_figures,
+    opened,
+    opening_blocks,
+    paragraph_starts,
+    short_pages,
+    split_blocks,
+    split_code,
+    table_alignment,
 )
+from publication.diagnostics.pdf_pages import feet_of, page_lines
 
 
-def alone(lines, declared):
-    """Lines that hold one Han character alone, with any closing marks, set directly under a line
-    that starts at the same left edge: a paragraph, table cell or sample box wrapped to leave it
-    there. A cell that holds one character has no such line above it. A line that begins with an
-    opening mark hangs that mark's blank half, at most half an em, past the edge. `lines` as
-    page_lines."""
-    bound = declared["line bound"]
-    single = re.compile(f"[{IDEOGRAPHS}][{re.escape(declared['closing marks'])}]*")
-    opening = tuple(declared["opening marks"])
+def _number(value):
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
 
-    def same_edge(text, x, left):
-        hang = declared["body size"] / 2 if text.startswith(opening) else 0
-        return left - hang - 1 < x < left + 1
 
-    return sorted(
-        (page, text)
-        for page, text, left, top in lines
-        if single.fullmatch(text)
-        and any(
-            other == page and same_edge(above, x, left) and 0 < top - y <= bound
-            for other, above, x, y in lines
-        )
+def _string(value):
+    return isinstance(value, str)
+
+
+def _whole(value):
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
+def _place(item):
+    return (
+        isinstance(item, dict)
+        and isinstance(item.get("page"), int)
+        and _number(item.get("x"))
+        and _number(item.get("y"))
     )
 
 
-def opened(pages, declared):
-    """Justified lines that open the space between two Chinese characters of the body text past the
-    declared bound, past which a line reads as letter-spaced. Each ideograph is one em wide, so a
-    run of them gives the opening by its width, and two words that meet at ideographs give it by
-    their gap. Body text is told by its size; code keeps its spaces."""
-    size = declared["body size"]
-    ideographs = re.compile(f"[{IDEOGRAPHS}]+")
-    # The class is the book's punctuation, quotation marks included, as the printed line gives it.
-    setting_marks = re.compile(f"[{IDEOGRAPHS}\u3000-\u303f\uff00-\uffef\u201c\u201d\u2018\u2019]+")
-    found = []
-    for number, page in enumerate(pages, 1):
-        for line in page.findall(".//pdf:line", NS):
-            words = [
-                (float(word.get("xMin")), float(word.get("xMax")), word.text or "")
-                if abs(float(word.get("yMax")) - float(word.get("yMin")) - size) < 0.1
-                else (0, 0, "")
-                for word in line.findall("pdf:word", NS)
-            ]
-            # A word of ideographs and Chinese punctuation is set one em per character, or less
-            # where punctuation is compressed, so its width bounds the opening from below. A word
-            # is measured once it holds more than one ideograph, in one run or in several.
-            gaps = [
-                (end - start - size) / (len(text) - 1) - size
-                for start, end, text in words
-                if setting_marks.fullmatch(text)
-                and sum(len(run) for run in ideographs.findall(text)) > 1
-            ]
-            gaps += [
-                following - before
-                for (_, before, text), (following, _, other) in pairwise(words)
-                if ideographs.match(other) and ideographs.match(text[-1:])
-            ]
-            if gaps and max(gaps) > declared["open most"] * size:
-                found.append((number, "".join(word[-1] for word in words)[:24]))
-    return found
+def _places(items):
+    return isinstance(items, list) and all(_place(item) for item in items)
 
 
-def least_lines(declared):
-    """The least part a split block keeps on each page, in printed lines."""
-    return math.ceil(declared["split least"] / declared["line bound"])
+def _spot(item):
+    return isinstance(item, dict) and isinstance(item.get("page"), int) and _number(item.get("y"))
 
 
-def split_code(raws, text, declared):
-    """Code blocks split across pages: those with fewer printed lines than the least part on
-    either page, or with no more lines than the declared whole lines, which the layout keeps
-    whole, as (page, lines above, lines below) at each boundary where that holds, and those
-    parted inside a command, as (page, the command's line on the first page). `text` is the PDF's
-    text, one string per page. A block's lines are found in order where the printed lines read
-    them: a printed line starts its block line, and a wrapped line continues on the lines below
-    it, the printed lines together reading the block line. The first line is looked for after the
-    last printed line of the block before it on that page, and the rest from there to the end of
-    the first page's body, then from the top of each following page's body to its last printed
-    line. A page's body is its non-empty lines after the running head, with a final all-digit
-    page number dropped."""
-    least = least_lines(declared)
-    pages = [[normalized(line) for line in page.splitlines()] for page in text]
-    bodies = [body_range(page) for page in pages]
+def _raws(items):
+    return isinstance(items, list) and all(
+        isinstance(item, dict)
+        and isinstance(item.get("text"), str)
+        and (item.get("lang") is None or isinstance(item.get("lang"), str))
+        and isinstance(item.get("block"), bool)
+        and isinstance(item.get("page"), int)
+        for item in items
+    )
 
-    def find(body, lines, start, want):
-        """The first and last printed body lines that read `want`, from line `start` on, or None.
-        A printed line starts the block line it prints; a shorter one is a wrapped line that goes
-        on below it, and the printed lines together read the block line."""
-        for position, index in enumerate(body):
-            if index < start or not want.startswith(lines[index]):
-                continue
-            acc, end = lines[index], position
-            while acc != want and end + 1 < len(body):
-                following = lines[body[end + 1]]
-                joined = next(
-                    (
-                        acc + separator + following
-                        for separator in (" ", "")
-                        if want.startswith(acc + separator + following)
-                    ),
-                    None,
+
+def _tables(items):
+    return isinstance(items, list) and all(
+        isinstance(item, dict)
+        and _whole(item.get("columns"))
+        and isinstance(item.get("cells"), list)
+        and all(isinstance(cell, str) for cell in item["cells"])
+        and isinstance(item.get("align"), list)
+        and all(isinstance(align, str) for align in item["align"])
+        and len(item["align"]) == item["columns"]
+        for item in items
+    )
+
+
+def _figure_sections(items):
+    return isinstance(items, list) and all(
+        isinstance(item, dict)
+        and isinstance(item.get("caption"), str)
+        and _spot(item.get("heading"))
+        and _spot(item.get("next"))
+        for item in items
+    )
+
+
+def _chapter_marks(items):
+    return isinstance(items, list) and all(
+        isinstance(item, dict)
+        and isinstance(item.get("chapter"), str)
+        and isinstance(item.get("page"), int)
+        for item in items
+    )
+
+
+# The shape each evaluated fact must have for the rules that read it: a list whose items hold the
+# named fields, so a fact whose expression changed shape is refused before a rule misreads it.
+FACT_SHAPES = {
+    "raws": _raws,
+    "breaks": _places,
+    "blocks": _places,
+    "block starts": _places,
+    "block ends": _places,
+    "paragraphs": _places,
+    "openings": _places,
+    "tables": _tables,
+    "figure sections": _figure_sections,
+    "chapter marks": _chapter_marks,
+}
+
+# The shape of each declaration a rule reads: lengths and the justification's opening as numbers,
+# counts as whole numbers, the marks and the number pattern as strings.
+DECLARED_SHAPES = {
+    "body size": _number,
+    "body line": _number,
+    "line bound": _number,
+    "whole allowance": _number,
+    "whole lines": _whole,
+    "split least": _number,
+    "open most": _number,
+    "closing marks": _string,
+    "opening marks": _string,
+    "number pattern": _string,
+}
+
+
+@dataclass
+class Layout:
+    """Everything the rules read, handed over once and in one shape."""
+
+    facts: dict = field(default_factory=dict)
+    declared: dict = field(default_factory=dict)
+    pages: list = field(default_factory=list)
+    text: list = field(default_factory=list)
+    feet: dict = field(default_factory=dict)
+    lines: list = field(default_factory=list)
+    margin: float | None = None
+
+    @classmethod
+    def of(cls, facts, declared, pages, text, feet=None):
+        """Build the package from one evaluation, one layout and the PDF's two reads."""
+        paragraphs = facts.get("paragraphs")
+        margin = (
+            Counter(round(item["x"], 2) for item in paragraphs).most_common(1)[0][0]
+            if paragraphs
+            else None
+        )
+        return cls(
+            facts=facts,
+            declared=declared,
+            pages=pages,
+            text=text,
+            feet=feet_of(pages) if feet is None else feet,
+            lines=page_lines(pages),
+            margin=margin,
+        )
+
+
+@dataclass(frozen=True)
+class Rule:
+    """One layout rule: what it reads, what it returns as clear, and how the report prints it."""
+
+    name: str
+    check: Callable[[Layout], Any]
+    clear: Any
+    show: Callable[[Layout, Any], str]
+    failure: str
+    facts: tuple[str, ...] = ()
+    declared: tuple[str, ...] = ()
+    views: tuple[str, ...] = ()
+    # The subject the rule measures, so a test can refuse a build that gives it nothing to check.
+    measured: Callable[[Layout], bool] | None = None
+
+
+def validate(rule, layout):
+    """Refuse a package that does not give the rule what it reads, by name."""
+    for name in rule.facts:
+        if name not in layout.facts:
+            raise SystemExit(
+                f"layout_rules: {rule.name} reads the fact {name!r}, which the evaluation does"
+                " not give"
+            )
+        shape = FACT_SHAPES.get(name)
+        if shape is None or not shape(layout.facts[name]):
+            raise SystemExit(
+                f"layout_rules: the fact {name!r} read by {rule.name} is not the shape its rules"
+                " expect"
+            )
+    for name in rule.declared:
+        if name not in layout.declared:
+            raise SystemExit(
+                f"layout_rules: {rule.name} reads the declaration {name!r}, which the layout"
+                " does not give"
+            )
+        shape = DECLARED_SHAPES.get(name)
+        if shape is None or not shape(layout.declared[name]):
+            raise SystemExit(
+                f"layout_rules: the declaration {name!r} read by {rule.name} is not the shape"
+                " its rules expect"
+            )
+    for name in rule.views:
+        if getattr(layout, name) is None:
+            if name == "margin":
+                raise SystemExit(
+                    "layout_rules: the edition marks no body paragraph, so the text block has no"
+                    " left edge"
                 )
-                if joined is None:
-                    break
-                acc, end = joined, end + 1
-            if acc == want:
-                return index, body[end]
-        return None
-
-    thin, parted = [], []
-    seen = {}
-    for raw in raws:
-        if not raw["block"]:
-            continue
-        commands = [line for line in raw["text"].split("\n") if line.strip()]
-        wanted = [normalized(line) for line in commands]
-        if not wanted:
-            continue
-        whole = len(raw["text"].split("\n")) <= declared["whole lines"]
-        page = raw["page"]
-        if not 1 <= page <= len(pages):
-            continue
-        lines = pages[page - 1]
-        hit = find(bodies[page - 1], lines, seen.get(page - 1, 0), wanted[0])
-        if hit is None:
-            continue
-        first, at = hit
-        # The block is whole on its first page when its lines follow in order among its body
-        # lines. A line is not looked for from a fixed place below the first: a heredoc's first
-        # line names its closing word too, and the printed page sets blank lines between the
-        # code's lines. A block starts after the last printed line of the block before it on its
-        # page, so an earlier block opening alike is not its anchor.
-        left = wanted[1:]
-        for number, want in enumerate(left):
-            hit = find(bodies[page - 1], lines, at + 1, want)
-            if hit is None:
-                left = left[number:]
-                break
-            at = hit[1]
-        else:
-            left = []
-        seen[page - 1] = at + 1
-        if not left:
-            continue
-        # A block parts inside a command when the last line it holds on its first page ends in a
-        # continuation (\), which leaves the rest of that command on the next page.
-        foot = commands[len(wanted) - len(left) - 1]
-        if foot.rstrip().endswith("\\"):
-            parted.append((page, foot.strip()))
-        # A split block goes on among the following pages' body lines, where the lines left follow
-        # in order; each page's part runs from the top of its body to its last printed line, and a
-        # boundary whose smaller part is thin is reported.
-        above, current, rest = (
-            len([index for index in bodies[page - 1] if index >= first]),
-            page,
-            left,
-        )
-        while rest and current < len(pages):
-            last = None
-            for number, want in enumerate(rest):
-                hit = find(bodies[current], pages[current], 0 if last is None else last + 1, want)
-                if hit is None:
-                    rest = rest[number:]
-                    break
-                last = hit[1]
-            else:
-                rest = []
-            if last is None:
-                break
-            seen[current] = last + 1
-            below = len([index for index in bodies[current] if index <= last])
-            if whole or min(above, below) < least:
-                thin.append((current, above, below))
-            above, current = below, current + 1
-    return thin, parted
+            raise SystemExit(
+                f"layout_rules: {rule.name} reads {name}, which this build does not give"
+            )
 
 
-def body_top(facts):
-    """The body's top edge: the highest place a heading, figure, table or block is set."""
-    return min(item["y"] for item in facts["breaks"])
+def run_rules(layout):
+    """Validate each rule's inputs and check it, in the table's order."""
+    for rule in RULES:
+        validate(rule, layout)
+        yield rule, rule.check(layout)
 
 
-def opening_blocks(facts):
-    """The pages that a table, sample box, card or introducing paragraph opens."""
-    top = body_top(facts)
-    return {block["page"] for block in facts["blocks"] if block["y"] - top < 1}
+def _repr(_, findings):
+    return repr(findings)
 
 
-def short_pages(facts, feet, declared):
-    """Pages left short before a page that a block opens, by more than the layout declares for a
-    block that moved whole, as {page: pt left}. A short table, sample box or card moves to the next
-    page whole, and a tall one continues there; a paragraph that introduces a block moves with it.
-    The rule holds no number of its own. A chapter never opens with such a block."""
-    bottom = lowest(feet)
-    return {
-        number - 1: bottom - feet[number - 1]
-        for number in sorted(opening_blocks(facts))
-        if number - 1 in feet and bottom - feet[number - 1] > declared["whole allowance"]
-    }
+def _show_split_code(layout, findings):
+    thin, parted = findings
+    return f"thin: {thin} parted: {parted} least {least_lines(layout.declared)}"
 
 
-def split_blocks(facts, feet, declared):
-    """Marked blocks that continue on the next page with a part below the declared least, as (page,
-    pt): from the start mark to the lowest body line of its page, and from the top of the next page
-    to the end mark."""
-    top = body_top(facts)
-    return sorted(
-        (start["page"], round(part))
-        for start, end in zip(facts["block starts"], facts["block ends"], strict=True)
-        if start["page"] != end["page"]
-        for part in (foot(feet, start["page"]) - start["y"], end["y"] - top)
-        if part < declared["split least"]
-    )
+def _show_split_blocks(layout, findings):
+    return f"{findings} least {round(layout.declared['split least'])} pt"
+
+
+def _show_short_pages(layout, findings):
+    declared = layout.declared
+    lines = {page: round(left / declared["body line"], 1) for page, left in findings.items()}
+    return f"{lines} allowed {round(declared['whole allowance'])} pt"
+
+
+# Every layout rule, once. The report and the test both walk this table.
+RULES = (
+    Rule(
+        "alone",
+        alone,
+        [],
+        _repr,
+        "lines that hold one Han character alone",
+        declared=("line bound", "body size", "closing marks", "opening marks"),
+        views=("lines",),
+        measured=lambda layout: bool(layout.lines),
+    ),
+    Rule(
+        "opened",
+        opened,
+        [],
+        _repr,
+        "justified lines opened past the declared bound",
+        declared=("body size", "open most"),
+        views=("pages",),
+        measured=lambda layout: bool(layout.pages),
+    ),
+    Rule(
+        "split code",
+        split_code,
+        ([], []),
+        _show_split_code,
+        "code blocks split past the least part or inside a command",
+        facts=("raws",),
+        declared=("split least", "line bound", "whole lines"),
+        views=("text",),
+        measured=lambda layout: any(
+            raw["block"] and raw["text"].strip() for raw in layout.facts["raws"]
+        ),
+    ),
+    Rule(
+        "split blocks",
+        split_blocks,
+        [],
+        _show_split_blocks,
+        "split blocks with a part below the declared least",
+        facts=("breaks", "block starts", "block ends"),
+        declared=("split least",),
+        views=("feet",),
+        measured=lambda layout: bool(layout.facts["block starts"]),
+    ),
+    Rule(
+        "short pages (free lines)",
+        short_pages,
+        {},
+        _show_short_pages,
+        "pages left short before a block that opens the next page, in pt",
+        facts=("breaks", "blocks"),
+        declared=("whole allowance", "body line"),
+        views=("feet",),
+        measured=lambda layout: bool(opening_blocks(layout.facts)),
+    ),
+    Rule(
+        "code lines whole",
+        code_lines_not_whole,
+        [],
+        _repr,
+        "code blocks with a declared language whose lines do not print whole on one line",
+        facts=("raws",),
+        views=("text",),
+        measured=lambda layout: any(raw["block"] and raw["lang"] for raw in layout.facts["raws"]),
+    ),
+    Rule(
+        "lead-in",
+        lead_ins,
+        [],
+        _repr,
+        "a page ends with a lead-in whose block is not on the page",
+        views=("pages",),
+        measured=lambda layout: bool(layout.pages),
+    ),
+    Rule(
+        "figure section",
+        figure_sections,
+        [],
+        _repr,
+        "figures set outside their own section",
+        facts=("figure sections",),
+        views=("lines",),
+        measured=lambda layout: bool(layout.facts["figure sections"]),
+    ),
+    Rule(
+        "figure centre",
+        off_centre_figures,
+        [],
+        _repr,
+        "figures set off the centre of the column",
+        facts=("figure sections",),
+        views=("pages", "margin"),
+        measured=lambda layout: bool(layout.facts["figure sections"]),
+    ),
+    Rule(
+        "closing mark",
+        closing_marks_opening,
+        [],
+        _repr,
+        "body lines that open with a closing mark",
+        declared=("closing marks",),
+        views=("lines", "margin"),
+        measured=lambda layout: bool(layout.lines),
+    ),
+    Rule(
+        "paragraph starts",
+        paragraph_starts,
+        [],
+        _repr,
+        "body paragraphs without aligned starts or the declared spacing",
+        facts=("paragraphs", "breaks", "openings", "chapter marks"),
+        declared=("body size", "body line", "opening marks"),
+        views=("pages", "margin"),
+        measured=lambda layout: bool(layout.facts["paragraphs"]) and bool(layout.facts["openings"]),
+    ),
+    Rule(
+        "table align",
+        table_alignment,
+        [],
+        _repr,
+        "table columns not aligned as their contents read",
+        facts=("tables",),
+        declared=("number pattern",),
+        measured=lambda layout: (
+            bool(layout.facts["tables"])
+            and any("right" in table["align"] for table in layout.facts["tables"])
+        ),
+    ),
+)

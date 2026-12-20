@@ -1,5 +1,5 @@
 """Page diagnostics of a built edition: the pages each chapter takes, the room a page has left,
-the paragraph tails that would give up a line, and five of the layout rules, read before a layout
+the paragraph tails that would give up a line, and the layout rules, read before a layout
 ticket.
 
     page_diagnostics.py ledger PDF [--baseline TSV]
@@ -9,16 +9,17 @@ ticket.
     page_diagnostics.py tails PDF FIRST LAST [MOST]
         each page's free lines and its short paragraph tails
     page_diagnostics.py check PDF
-        the five rules, one line each
+        the layout rules, one line each
     page_diagnostics.py all PDF
-        the ledger and the five rules in one invocation
+        the ledger and the layout rules in one invocation
 
-The five rules are written once, in `layout_rules.py` beside this module, which tests/test_layout.py
-also calls on its own build; the page read is in `pdf_pages.py`. The document facts (FACTS) and the
-declarations (DECLARED) are named here, and tests/edition.py evaluates them with its own. `check`
-applies the rules to a PDF already built: it compiles no PDF, though its evaluation of the book's
-facts lays the book out once, so the manuscript and the inputs must be those the PDF was built
-from. It is not a substitute for the test, which holds more rules than these five.
+The rules are written once, in `layout_rules.py` beside this module, with the facts, declarations
+and package they read; tests/test_layout.py runs the same table on its own build, and the page
+read is in `pdf_pages.py`. The document facts (FACTS) and the declarations (DECLARED) are named
+here, and tests/edition.py evaluates them with its own. `check` applies the rules to a PDF
+already built: it compiles no PDF, though its evaluation of the book's facts lays the book out
+once, so the manuscript and the inputs must be those the PDF was built from. It is not a
+substitute for the test, which holds more checks beside these rules.
 
 `row N` is the ledger's row: the practice chapters, the closing and the appendices count. It is
 not the printed chapter number.
@@ -48,17 +49,7 @@ from pathlib import Path
 if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from publication.diagnostics.layout_rules import (
-    alone,
-    least_lines,
-    opened,
-    short_pages,
-    split_blocks,
-    split_code,
-)
-from publication.diagnostics.layout_rules import body_top as body_top
-from publication.diagnostics.layout_rules import opening_blocks as opening_blocks
-from publication.diagnostics.pdf_pages import IDEOGRAPHS as IDEOGRAPHS
+from publication.diagnostics.layout_rules import Layout, run_rules
 from publication.diagnostics.pdf_pages import (
     NS,
     body_lines,
@@ -66,10 +57,7 @@ from publication.diagnostics.pdf_pages import (
     feet_of,
     foot,
     lowest,
-    page_lines,
 )
-from publication.diagnostics.pdf_pages import bbox_lines as bbox_lines
-from publication.diagnostics.pdf_pages import normalized as normalized
 
 # Where an element is set: its page, and its place on that page in pt from the top-left corner.
 PLACE = (
@@ -92,6 +80,33 @@ FACTS = {
     "blocks": "(query(table) + query(<sample-box>) + query(<card>) + query(<lead-in>))"
     f".map(it => {PLACE})",
     **{f"block {end}s": f"query(<block-{end}>).map(it => {PLACE})" for end in ("start", "end")},
+    "paragraphs": f"query(par).map(it => {PLACE})",
+    "openings": f"query(heading.where(level: 1)).map(it => {PLACE})",
+    # Each table's columns, its cells as text without the title row, and the horizontal alignment
+    # given to each column.
+    "tables": '{ import "/publication/layout/style.typ": plain-text;'
+    " query(table).map(t => (columns: t.columns.len(),"
+    " cells: t.children"
+    ".map(c => if c.func() == table.header { c.children } else { (c,) }).flatten()"
+    '.filter(c => c.at("colspan", default: 1) == 1)'
+    ".map(c => plain-text(c.body).trim()),"
+    " align: range(t.columns.len()).map(x => repr((t.align)(x, 1).x)))) }",
+    # Each figure's caption, in order, and the places of the headings nearest before and after
+    # it: the heading of the section that calls it and the next one.
+    "figure sections": '{ import "/publication/layout/style.typ": plain-text;'
+    " let place(h) = (page:h.location().page(), y:h.location().position().y.pt());"
+    " query(figure.where(kind: image)).map(it => (caption: plain-text(it.caption.body),"
+    " heading: place(query(selector(heading).before(it.location())).last()),"
+    " next: place(query(selector(heading).after(it.location())).first()))) }",
+    # Each chapter in reading order, with its page and height on it, its title, the name of the
+    # part it is in and whether that part is numbered.
+    "chapter marks": '{ import "/publication/layout/style.typ":'
+    " book-part, chapter-label, plain-text;"
+    " query(<chapter-navigation>).map(it => (chapter:chapter-label(it),"
+    " page:it.location().page(), y:it.location().position().y.pt(),"
+    " part:book-part.at(it.location()).name,"
+    " numbered:book-part.at(it.location()).number != none,"
+    " title:plain-text(query(heading.where(level: 1).before(it.location())).last().body))) }",
 }
 
 # What the layout declares for the rules, by name: lengths in pt, the justification's opening in em.
@@ -109,6 +124,7 @@ DECLARED = {
     "open most": "open-most.em",
     "closing marks": "closing-marks",
     "opening marks": "opening-marks",
+    "number pattern": "number-pattern",
 }
 QUIET = {
     "stdin": subprocess.DEVNULL,
@@ -222,6 +238,11 @@ class Book:
         if self._feet is None:
             self._feet = feet_of(self.pages())
         return self._feet
+
+    def layout(self):
+        """The rules' package: the facts, declarations, pages and text read once, with their feet,
+        lines and the text block's left edge."""
+        return Layout.of(self.facts(), self.declarations(), self.pages(), self.text(), self.feet())
 
 
 def ledger_rows(book):
@@ -352,28 +373,11 @@ def report_tails(book, first, last, most):
 
 
 def report_check(book):
-    """The five rules, one line each, on the PDF already built. Not a substitute for the test."""
+    """Every layout rule, one line each, on the PDF already built. Not a substitute for the test."""
     book.page_total()
-    facts, declared, pages = book.facts(), book.declarations(), book.pages()
-    print("alone:", alone(page_lines(pages), declared))
-    print("opened:", opened(pages, declared))
-    thin, parted = split_code(facts["raws"], book.text(), declared)
-    print("thin:", thin, "parted:", parted, "least", least_lines(declared))
-    if not facts["breaks"]:
-        raise SystemExit(
-            "page_diagnostics: the evaluation marks no heading, figure, table or block, so the"
-            " body's top edge is unknown"
-        )
-    print(
-        "split blocks:",
-        split_blocks(facts, book.feet(), declared),
-        "least",
-        round(declared["split least"]),
-        "pt",
-    )
-    short = short_pages(facts, book.feet(), declared)
-    lines = {page: round(left / declared["body line"], 1) for page, left in short.items()}
-    print("short pages (free lines):", lines, "allowed", round(declared["whole allowance"]), "pt")
+    package = book.layout()
+    for rule, findings in run_rules(package):
+        print(f"{rule.name}: {rule.show(package, findings)}")
 
 
 def typst_input(text):
@@ -455,11 +459,11 @@ def main(argv=None):
     tails.add_argument("last", type=int)
     tails.add_argument("most", nargs="?", type=int, default=14)
 
-    check = commands.add_parser("check", parents=[after], help="five layout rules, one line each")
+    check = commands.add_parser("check", parents=[after], help="the layout rules, one line each")
     check.add_argument("pdf")
 
     everything = commands.add_parser(
-        "all", parents=[after], help="the ledger and the five rules in one invocation"
+        "all", parents=[after], help="the ledger and the rules in one invocation"
     )
     everything.add_argument("pdf")
 

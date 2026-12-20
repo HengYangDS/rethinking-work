@@ -12,16 +12,16 @@ import json
 import os
 import resource
 import subprocess
+import sys
 import tempfile
 import time
 import types
 import unittest
 import xml.etree.ElementTree as ET
-from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from publication.diagnostics import page_diagnostics
+from publication.diagnostics import layout_rules, page_diagnostics
 from publication.diagnostics.page_diagnostics import NS, PLACE, typst_dictionary
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -35,17 +35,6 @@ FACTS = {
     **page_diagnostics.FACTS,
     "identity": "query(<edition-identity>).first().value",
     **{f"count {kind}": f"query({kind}).len()" for kind in ("heading", "raw", "table", "figure")},
-    "paragraphs": f"query(par).map(it => {PLACE})",
-    "openings": f"query(heading.where(level: 1)).map(it => {PLACE})",
-    # Each table's columns, its cells as text without the title row, and the horizontal alignment
-    # given to each column.
-    "tables": '{ import "/publication/layout/style.typ": plain-text;'
-    " query(table).map(t => (columns: t.columns.len(),"
-    " cells: t.children"
-    ".map(c => if c.func() == table.header { c.children } else { (c,) }).flatten()"
-    '.filter(c => c.at("colspan", default: 1) == 1)'
-    ".map(c => plain-text(c.body).trim()),"
-    " align: range(t.columns.len()).map(x => repr((t.align)(x, 1).x)))) }",
     # Each numbered table in reading order: the page it starts on and its title.
     "table titles": '{ import "/publication/layout/style.typ": plain-text;'
     " query(<table-start>).map(it => (page:it.location().page(), title:plain-text(it.value))) }",
@@ -58,13 +47,6 @@ FACTS = {
     # Each figure drawn from `diagrams/`: the diagram it names and its alternative text.
     "figures": "query(figure.where(kind: image)).map(it => (source:"
     ' str(it.label).trim("diagram-", at: start), alt: it.alt))',
-    # Each figure's caption, in order, and the places of the headings nearest before and after
-    # it: the heading of the section that calls it and the next one.
-    "figure sections": '{ import "/publication/layout/style.typ": plain-text;'
-    " let place(h) = (page:h.location().page(), y:h.location().position().y.pt());"
-    " query(figure.where(kind: image)).map(it => (caption: plain-text(it.caption.body),"
-    " heading: place(query(selector(heading).before(it.location())).last()),"
-    " next: place(query(selector(heading).after(it.location())).first()))) }",
     "case records page": "query(<case-records>).first().location().page()",
     **{
         f"section {label}": f"query(<{label}>).map(it => (level:it.level,"
@@ -76,15 +58,6 @@ FACTS = {
     "contents page": "query(<contents>).first().location().page()",
     "internal links": "query(link).filter(it => type(it.dest) == location)"
     ".map(it => (page:it.location().page(), target:it.dest.page()))",
-    # Each chapter in reading order, with its page and height on it, its title, the name of the
-    # part it is in and whether that part is numbered.
-    "chapter marks": '{ import "/publication/layout/style.typ":'
-    " book-part, chapter-label, plain-text;"
-    " query(<chapter-navigation>).map(it => (chapter:chapter-label(it),"
-    " page:it.location().page(), y:it.location().position().y.pt(),"
-    " part:book-part.at(it.location()).name,"
-    " numbered:book-part.at(it.location()).number != none,"
-    " title:plain-text(query(heading.where(level: 1).before(it.location())).last().body))) }",
     # Each 做法清单 card in reading order: its name and the number the count gives it; and the name
     # of every card the book prints, numbered or not.
     "checklists": "query(<checklist>).map(it => (name: it.value.name,"
@@ -130,7 +103,6 @@ DECLARED = {
     "index gutter": "index-gutter.pt()",
     "text width": "text-width.pt()",
     "declared faces": "declared-faces",
-    "number pattern": "number-pattern",
     "language": "language.lang",
 }
 
@@ -172,7 +144,7 @@ def edition_inputs():
     return tuple(subprocess.run(command, cwd=ROOT, **QUIET, check=True).stdout.split())
 
 
-def evaluate(expression, inputs=None, within="book/main.typ"):
+def evaluate(expression, inputs=None, within: str | None = "book/main.typ"):
     """Evaluate within the laid-out book, or, with `within=None`, alone, without a layout."""
     given = edition_inputs() if inputs is None else inputs
     place = ["--in", within] if within else []
@@ -188,6 +160,15 @@ def declared():
     """Every declaration of DECLARED, read in one evaluation of the layout that lays nothing out."""
     expression = '{ import "/publication/layout/style.typ": *; ' + typst_dictionary(DECLARED) + " }"
     return evaluate(expression, inputs=(), within=None)
+
+
+@functools.cache
+def layout():
+    """The rules' package: every fact, the declarations, and the PDF's pages and text, read once."""
+    built = build()
+    pages = ET.fromstring(built.reads["layout"].result().stdout).findall(".//pdf:page", NS)
+    text = built.reads["text"].result().stdout.split("\f")
+    return layout_rules.Layout.of(built.facts, declared(), pages, text)
 
 
 @functools.cache
@@ -281,7 +262,8 @@ def _build(scratch):
             except subprocess.TimeoutExpired:
                 compiling.kill()
                 compiling.communicate()
-                raise
+                if sys.exc_info()[0] is None:
+                    raise
     if compiling.returncode:
         raise AssertionError(f"typst compile failed:\n{errors}")
     # The PDF reads are independent of each other and run at once. A read that fails raises in the
@@ -335,10 +317,3 @@ class Edition(unittest.TestCase):
             pages = ET.fromstring(self.read("layout")).findall(".//pdf:page", NS)
             self.edition.parsed_pages = pages
         return pages
-
-    def layout_lines(self):
-        """Every line of the built PDF as (page, text, left, top), and the left edge of the body."""
-        paragraphs = self.fact("paragraphs")
-        return page_diagnostics.page_lines(self.pages()), Counter(
-            round(item["x"], 2) for item in paragraphs
-        ).most_common(1)[0][0]

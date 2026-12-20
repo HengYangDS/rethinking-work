@@ -46,9 +46,9 @@ snap AS (
 ),
 -- One expected row per in-scope security and event date.
 event_dates AS (
-    SELECT event_date FROM obs
+    SELECT event_date FROM obs WHERE security_id IN (SELECT security_id FROM scope)
     UNION
-    SELECT event_date FROM snap
+    SELECT event_date FROM snap WHERE security_id IN (SELECT security_id FROM scope)
 ),
 grid AS (
     SELECT s.security_id, d.event_date
@@ -118,7 +118,7 @@ SELECT g.security_id,
        sn.return_bps AS snapshot_return_bps,
        sn.return_bps - k.return_bps AS snapshot_minus_pit,
        CASE
-           WHEN sn.security_id IS NULL AND k.return_bps IS NULL
+           WHEN sn.security_id IS NULL AND k.row_no IS NULL
                THEN 'match: absent in both'
            WHEN sn.security_id IS NULL
                THEN 'DIFF: missing from snapshot'

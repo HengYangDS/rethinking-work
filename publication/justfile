@@ -112,7 +112,7 @@ render:
 # The page report comes from one evaluation of the book and one read of each of the PDF's page boxes and text.
 # `row N` in the ledger is the ledger's row: the practice chapters, the closing and the appendices count, so it is not
 # the printed chapter number.
-[doc("The candidate's page ledger and five early layout rules: a report for a person, not a substitute for `test`.")]
+[doc("The candidate's page ledger and layout rules: a report for a person, not a substitute for `test`.")]
 diagnostics: pdf-tools-check _settled
     {{python}} -I publication/diagnostics/page_diagnostics.py all "{{pdf}}" $(cat "{{compile_inputs}}")
 
@@ -179,6 +179,7 @@ edition-archive: _settled
     # The edition's declared facts, read once as shell variables; a failed evaluation stops the task here.
     facts=$(typst eval --root . "${input_args[@]}" 'import "/book/metadata.typ": *; (edition: book-edition, stamp: book-date.display("[year][month][day]") + "0000", title: book-title, author: book-author, file: book-pdf, pack: book-pack, note: book-note, sums: book-sums, companion: book-companion, tools: book-pack-tools, tests: book-checks, check: book-check)' --format json | {{python}} -c 'import json, shlex, sys; print("\n".join(f"{k}={shlex.quote(v)}" for k, v in json.load(sys.stdin).items()))')
     eval "$facts"
+    export title author edition commit file pack note sums companion tools check checks
     commit=$(git rev-parse HEAD)
     checks=$(grep -c '^    def test_' "$tests")
     # A tracked name containing a newline cannot travel through the line-sorted lists below.
@@ -195,10 +196,18 @@ edition-archive: _settled
     git ls-files --error-unmatch -z VERSION LICENSE exercises "$tests" | tar --null -T - -cf - | tar -xf - -C "$folder/$pack"
     git ls-files --error-unmatch -z LICENSE | tar --null -T - -cf - | tar -xf - -C "$folder"
     fill() {
-        sed -e "s|@TITLE@|$title|g" -e "s|@AUTHOR@|$author|g" -e "s|@EDITION@|$edition|g" -e "s|@COMMIT@|$commit|g" \
-            -e "s|@PDF@|$file|g" -e "s|@PACK_NAME@|$pack|g" -e "s|@NOTE@|$note|g" -e "s|@SUMS@|$sums|g" \
-            -e "s|@COMPANION@|$companion|g" -e "s|@TOOLS@|$tools|g" -e "s|@CHECK@|$check|g" -e "s|@CHECKS@|$checks|g" \
-            "$1" > "$2"
+        {{python}} -I -c '
+        import os, pathlib, re, sys
+        names = {"TITLE": "title", "AUTHOR": "author", "EDITION": "edition", "COMMIT": "commit", "PDF": "file", "PACK_NAME": "pack", "NOTE": "note", "SUMS": "sums", "COMPANION": "companion", "TOOLS": "tools", "CHECK": "check", "CHECKS": "checks"}
+        values = {k: os.environ.get(v, "") for k, v in names.items()}
+        text = pathlib.Path(sys.argv[1]).read_text(encoding="utf-8")
+        def replace(m):
+            key = m.group(1)
+            if key not in values:
+                raise SystemExit("no declared value for @" + key + "@")
+            return values[key]
+        pathlib.Path(sys.argv[2]).write_text(re.sub(r"@([A-Z_]+)@", replace, text), encoding="utf-8")
+        ' "$1" "$2"
         ! grep -q '@[A-Z_]*@' "$2"
     }
     fill publication/notes/reader-start.zh.txt "$folder/$pack/$note"
@@ -233,7 +242,7 @@ _clear-release-assets:
 # before the archive is built, so a mismatch leaves no attachment.
 [script]
 _read-pdf:
-    recorded=$({{python}} -I -c 'import sys, tomllib; print(tomllib.load(open(sys.argv[1], "rb"))["release"][0]["pdf"])' publication/acceptance/reviews.toml)
+    recorded=$({{python}} -I -c 'import sys; sys.path.insert(0, "publication/acceptance"); import record; print(record.release_pdf())')
     built=$(shasum --algorithm 256 "{{pdf}}" | cut -d " " -f 1)
     if [ "$built" != "$recorded" ]; then
         echo "The tag builds a PDF with SHA-256 $built; the release reading read $recorded. Read the PDF this tag builds." >&2
@@ -244,8 +253,9 @@ _read-pdf:
 _release-edition:
     case "{{edition_inputs}}" in *edition=release*) ;; *) echo "Not a release edition: check out the tag v{{trim(read("VERSION"))}} with no tracked file changed." >&2; exit 1 ;; esac
 
-# The writer keeps a reviewer's fields as written; tests/test_acceptance.py, the one place that says what covers a head,
-# runs after it, and a failure restores the record as it was (docs/publication-acceptance.md).
+# The writer keeps a reviewer's fields as written and runs tests/test_acceptance.py as its check: the record stands
+# only when the test passes, and a refusal, a failed check or a failed write leaves it as it was
+# (docs/publication-acceptance.md).
 [doc("Record a reviewer's [[commands]] and [[reading]] fields for this head in publication/acceptance/reviews.toml.")]
 record-review fields: (_record "review" fields)
 
@@ -254,16 +264,7 @@ record-release fields: (_record "release" fields)
 
 [script]
 _record kind fields:
-    record=publication/acceptance/reviews.toml
-    kept=$(mktemp)
-    trap 'rm -f "$kept"' EXIT
-    cp "$record" "$kept"
-    {{python}} -I publication/acceptance/record.py {{kind}} {{quote(fields)}}
-    if ! {{pytest_run}} tests/test_acceptance.py; then
-        cp "$kept" "$record"
-        echo "tests/test_acceptance.py failed after the write (see above); the record is restored as it was." >&2
-        exit 1
-    fi
+    {{python}} -I publication/acceptance/record.py --check '{{pytest_run}} tests/test_acceptance.py' {{quote(kind)}} {{quote(fields)}}
 
 # CITATION.cff is its form, publication/citation.cff, filled with the edition's declared title, subtitle, author and
 # address (book/metadata.typ), the version in VERSION, the date of that version's section of CHANGELOG.md and the
@@ -340,64 +341,15 @@ fetch := "curl --fail --silent --show-error --location --proto '=https' --proto-
 [script]
 ci-supply:
     export HOMEBREW_NO_AUTO_UPDATE=1
-    manifests="$PWD/publication/supply"
-    work=build/runtime/work/ci-supply
-    rm -rf "$work"
-    fonts="{{supply_fonts}}"
-    mkdir -p "$work" "$fonts"
-    # Every font archive the supply names, each by three manifests: its address `<name>.url`, its place and checksum
-    # `ci-<name>.sha256`, and the checksums of the faces taken from it `<name>-faces.sha256`.
-    faces_match() {
-        local list=$1 face expected actual
-        for face in $(awk '{print $2}' "$list"); do
-            expected=$(awk -v f="$face" '$2 == f {print $1}' "$list")
-            actual=$(shasum --algorithm 256 "$fonts/$(basename "$face")" 2>/dev/null | cut -d ' ' -f 1 || true)
-            [ "$expected" = "$actual" ] || return 1
-        done
-    }
-    for url in "$manifests"/*.url; do
-        name=$(basename "$url" .url)
-        list="$manifests/$name-faces.sha256"
-        [ -n "$(awk 'NF >= 2 {print $2}' "$list" 2>/dev/null)" ] || { echo "$name: no faces listed in $list" >&2; exit 1; }
-        if faces_match "$list"; then
-            echo "$name faces: present"
-            continue
-        fi
-        download=$(awk '{print $2}' "$manifests/ci-$name.sha256")
-        mkdir -p "$(dirname "$download")"
-        {{fetch}} --max-time 600 --output "$download" "$(cat "$url")"
-        shasum --algorithm 256 --check "$manifests/ci-$name.sha256"
-        unzip -q "$download" -d "$work/$name"
-        # A face is taken by its file name wherever the archive keeps it, and only when the name occurs once.
-        for face in $(awk '{print $2}' "$list"); do
-            found=$(find "$work/$name" -type f -name "$(basename "$face")")
-            [ "$(printf '%s\n' "$found" | grep -c .)" = 1 ] || { echo "$name: $(basename "$face") is not in the archive once" >&2; exit 1; }
-            cp "$found" "$fonts/"
-        done
-        faces_match "$list"
-        echo "$name faces: installed"
-    done
+    rm -rf build/runtime/work/ci-supply
+    {{python}} publication/supply/manifests.py fonts --manifests publication/supply --fonts "{{supply_fonts}}" --fetch "{{fetch}}"
     # Typst's package cache, as the compiler reports it; the manifest lists each file relative to it.
     cache=$(typst info --format json | {{python}} -c 'import json, sys; print(json.load(sys.stdin)["packages"]["package-cache-path"] or sys.exit("typst info reports no package cache"))')
-    if (cd "$cache" 2>/dev/null && shasum --algorithm 256 --check --quiet --status "$manifests/typst-packages.sha256"); then
-        echo "Typst packages: present"
-    else
-        # Each package root the manifest lists, as namespace/name/version, from the official registry.
-        for package in $(awk '{print $2}' "$manifests/typst-packages.sha256" | cut -d / -f 1-3 | sort -u); do
-            name="${package#*/}"
-            archive="$work/${name/\//-}.tar.gz"
-            {{fetch}} --max-time 90 --output "$archive" "https://packages.typst.org/${package%%/*}/${name/\//-}.tar.gz"
-            rm -rf "$cache/$package"
-            mkdir -p "$cache/$package"
-            tar -xzf "$archive" -C "$cache/$package"
-        done
-        (cd "$cache" && shasum --algorithm 256 --check --quiet "$manifests/typst-packages.sha256")
-        echo "Typst packages: installed"
-    fi
+    {{python}} publication/supply/manifests.py packages --manifests publication/supply --cache "$cache" --fetch "{{fetch}}"
     just --justfile publication/justfile test-env
     if just --quiet --justfile publication/justfile _pdf-tools-installed; then
         echo "PDF tools: present"
     else
         brew bundle install --file {{brewfile}} --no-upgrade
     fi
-    rm -rf "$work"
+    rm -rf build/runtime/work/ci-supply

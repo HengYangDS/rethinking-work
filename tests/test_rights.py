@@ -10,6 +10,8 @@ import unittest
 
 import edition
 
+from publication.supply import manifests
+
 ROOT = edition.ROOT
 NOTICES = ROOT / "publication/rights"
 MANIFEST = ROOT / "publication/supply/typst-packages.sha256"
@@ -30,7 +32,7 @@ def unquoted(path):
 
 def pinned():
     """Each file the package manifest pins, by its name in the package cache, to its SHA-256."""
-    return {name: sha for sha, name in (line.split() for line in MANIFEST.read_text().splitlines())}
+    return manifests.checksums(MANIFEST)
 
 
 class RightsNotices(unittest.TestCase):

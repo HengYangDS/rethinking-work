@@ -53,6 +53,7 @@ evidence_class = "proof"
 trust_bearing = true
 writes_files = false
 network_policy = "offline"
+timeout_seconds = 300
 
 [[proof.gates]]
 id = "skills"
@@ -64,6 +65,7 @@ evidence_class = "proof"
 trust_bearing = true
 writes_files = false
 network_policy = "offline"
+timeout_seconds = 120
 
 [[proof.gates]]
 id = "book-prose"

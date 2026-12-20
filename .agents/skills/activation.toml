@@ -21,11 +21,14 @@ path_globs = [
   "publication/**/*.zh.txt",
   "exercises/**/*.zh.md",
 ]
-intent_tokens = ["chinese", "prose", "edit", "rewrite", "read", "中文", "改写", "审读"]
+intent_tokens = ["chinese", "prose", "edit", "rewrite", "read", "release", "notes", "中文", "改写", "审读", "发布", "发版"]
 pre_reads = [
   "AGENTS.md",
   "book/parts/writing.typ",
   ".agents/skills/book-chinese-prose/references/terms.md",
+  ".agents/skills/book-chinese-prose/references/translated-forms.md",
+  ".agents/skills/book-chinese-prose/references/human-voice.md",
+  ".agents/skills/book-chinese-prose/references/composition.md",
 ]
 during_rules = [
   "keep facts, numbers, commands and quoted words unchanged",

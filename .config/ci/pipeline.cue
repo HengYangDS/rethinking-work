@@ -40,6 +40,7 @@ publicationJob: {
 		name: "Upload \(artifact.label) without re-archiving"
 		uses: [for step in verify.steps if step.uses != _|_ if step.uses =~ "^actions/upload-artifact@" {step.uses}][0]
 		with: {
+			name:                "edition-\(artifact.label)"
 			path:                artifact.path
 			archive:             false
 			"if-no-files-found": "error"

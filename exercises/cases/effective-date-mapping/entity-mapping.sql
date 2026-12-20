@@ -10,8 +10,8 @@ FROM read_csv_auto('entity-events.csv');
 
 -- Resolve event ownership
 SELECT e.event_id,
-       CASE WHEN count(m.owner_id) = 1 THEN min(m.owner_id) END AS owner_id,
-       CASE count(m.owner_id)
+       CASE WHEN count(m.entity_id) = 1 THEN min(m.owner_id) END AS owner_id,
+       CASE count(m.entity_id)
          WHEN 0 THEN 'unmapped'
          WHEN 1 THEN 'resolved'
          ELSE 'ambiguous'

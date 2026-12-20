@@ -10,4 +10,4 @@ exercises/cases/two-source-differences/make_inputs.py ethos-role=code
 exercises/templates/eval/model_ruler.py ethos-role=code
 
 # The CC BY 4.0 legal text is published verbatim; its layout belongs to Creative Commons.
-/LICENSE linguist-vendored
+/LICENSE linguist-vendored -text

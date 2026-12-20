@@ -95,15 +95,16 @@ name every face the layout declares and every package the manifest pins.
 [test_diagnostics.py](test_diagnostics.py) holds the page report
 (`publication/diagnostics/page_diagnostics.py`) to a three-chapter fixture built
 twice: a clean build prints one row per chapter, the free lines and a paragraph
-tail, and reports no rule; a seeded build is named by all five rules, and
+tail, and reports no rule; a seeded build is named by the rules it breaks, and
 five cases change the declared lengths, closing marks, split least, open-most, opening marks and body size, the
 last three on a copied fixture, to show that the report reads each from the layout rather than holding it. The fixture is set in the supply's
 body face with system fonts ignored, so it needs `TYPST_FONT_PATHS` as the
 `test` task sets it; each build runs on one thread and takes about a second.
 
-[test_diagnostics_rules.py](test_diagnostics_rules.py) calls the five rules directly on hand-built
-pages: the figures each rule measures, the ways a code block is found and counted across pages,
-and the pages each refuses by name.
+[test_diagnostics_rules.py](test_diagnostics_rules.py) calls the rules directly on hand-built
+packages: the figures each rule measures, the ways a code block is found and counted across pages,
+the pages each refuses by name, and the inputs each refuses when the package lacks them or gives
+them another shape.
 
 This is not a full editorial or visual acceptance suite. Migration comparison,
 PDF text and metadata checks, every-page inspection and reader review have
