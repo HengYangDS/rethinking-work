@@ -22,6 +22,7 @@ Goals: each confirmed point fixed at its owner with a test where the behavior is
   compared them with the openings' records, so every opening page was held to the margin. A rule test now states
   the opening page left to the page review.
 - Placeholders are filled by a Python replacement with literal string substitution, refusing unknown names.
+  The archive test's minimal fixture copies `publication/acceptance/record.py`, which `_read-pdf` imports.
 - The layout package is one seam: `Layout.of` holds the facts, declarations, pages, text, feet, lines and left
   margin, and `RULES` lists every rule with the inputs it reads, the views it needs and a formatting function the
   report and `test_layout.py` both use. `validate` refuses a missing or malformed input by name before the rule
