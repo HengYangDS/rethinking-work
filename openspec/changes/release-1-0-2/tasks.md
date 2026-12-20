@@ -17,7 +17,8 @@ publication, the tag and the release page are the release procedure's own steps,
 
 ## 2. Verification
 
-- [ ] 2.1 The release PDF built at this head with the release inputs (cover, edition line, colophon, printed blocks) is
+- [x] 2.1 The release PDF built at this head with the release inputs (cover, edition line, colophon, printed blocks) is
       read and recorded with `record-release`; done when the `[[release]]` entry names that PDF's SHA-256 and
-      `tests/test_acceptance.py` passes.
-- [ ] 2.2 The release Change validates strictly and its tasks are complete before the archive.
+      `tests/test_acceptance.py` passes. Result: 211 pages at `42affe3`, SHA-256 `a19f0edd…`, read by the owner
+      with no finding.
+- [x] 2.2 The release Change validates strictly and its tasks are complete before the archive.
