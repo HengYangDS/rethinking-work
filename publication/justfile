@@ -207,8 +207,8 @@ edition-archive: _settled
             if key not in values:
                 raise SystemExit(sys.argv[1] + " names no declared value for @" + key + "@")
             return values[key]
-        filled = re.sub(r"@([A-Za-z_][A-Za-z0-9_]*)@", replace, text)
-        left = sorted(set(re.findall(r"@([A-Za-z_][A-Za-z0-9_]*)@", filled)))
+        filled = re.sub(r"@([A-Za-z0-9_-]+)@", replace, text)
+        left = sorted(set(re.findall(r"@([A-Za-z0-9_-]+)@", filled)))
         if left:
             raise SystemExit(sys.argv[2] + " keeps placeholders: " + ", ".join(left))
         pathlib.Path(sys.argv[2]).write_text(filled, encoding="utf-8")

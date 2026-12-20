@@ -427,6 +427,26 @@ class EditionArchive(unittest.TestCase):
             self.assertNotEqual(rerun.returncode, 0, rerun.stdout)
             self.assertEqual(list(attached.iterdir()), [])
 
+            # A placeholder outside the declared names stops the archive instead of passing through.
+            template = root / NOTES[0]
+            template.write_text(
+                template.read_text(encoding="utf-8") + "@FOO-BAR@\n", encoding="utf-8"
+            )
+            run(["git", "add", "--", NOTES[0]], root, check=True, env=identity)
+            run(
+                ["git", "commit", "--quiet", "--no-gpg-sign", "-m", "placeholder"],
+                root,
+                check=True,
+                env=identity,
+            )
+            staged_inputs = run(
+                ["just", *JUSTFILE, "--evaluate", "edition_inputs"], root, check=True
+            )
+            record_inputs.write_text(staged_inputs.stdout + "\n")
+            malformed = run(["just", *JUSTFILE, "edition-archive"], root)
+            self.assertNotEqual(malformed.returncode, 0, malformed.stdout)
+            self.assertIn("names no declared value for @FOO-BAR@", malformed.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()

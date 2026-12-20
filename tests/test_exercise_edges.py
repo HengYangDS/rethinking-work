@@ -73,25 +73,47 @@ class EdgeRows(unittest.TestCase):
 
     def test_the_session_query_reads_its_own_dates_and_the_point_in_time_row(self):
         other_date = "12,S06,2026-10-29,2026-10-29T18:00:00Z,2026-10-29T18:05:00Z,1,70"
-        header, *rows = self.answer(
+        rows = self.answer(
             SNAPSHOT, {"source-observations.csv": append(other_date)}, "session/query.sql"
-        )
+        )[1:]
         self.assertEqual(
             [row[:2] for row in rows], [[s, "2026-10-30"] for s in ("S01", "S02", "S03")]
         )
-        # S04's latest available version holds no value; the snapshot has no row for it at all.
-        sql = (SNAPSHOT / "session" / "query.sql").read_text()
-        full = run(
-            SNAPSHOT,
-            "duckdb",
-            "-no-agent",
-            "-csv",
-            input=sql.replace("    WHERE security_id IN ('S01', 'S02', 'S03')\n", ""),
+        # S04's latest available version holds no value and the snapshot has no row; S05 has no
+        # version available at the cutoff and the snapshot holds a value.
+        full = self.session_comparison({})
+        self.assertEqual(full["S04"], "match: null, no snapshot row")
+        self.assertEqual(full["S05"], "DIFF: snapshot has a value, point-in-time has no version")
+        # The same two cases against a snapshot that holds a null row keep apart: no version
+        # available, and an available version whose value is null.
+        no_version = self.session_comparison(
+            {
+                "research-snapshot.csv": lambda text: text.replace(
+                    "S05,2026-10-30,20", "S05,2026-10-30,"
+                )
+            }
         )
-        self.assertEqual(full.returncode, 0, full.stderr)
-        header, *rows = csv_rows(full.stdout)
-        comparison = {row[0]: row[header.index("comparison")] for row in rows}
-        self.assertEqual(comparison["S04"], "DIFF: missing from snapshot")
+        self.assertEqual(no_version["S05"], "match: no version, snapshot null row")
+        both_nulls = self.session_comparison({"research-snapshot.csv": append("S04,2026-10-30,")})
+        self.assertEqual(both_nulls["S04"], "match: null in both")
+
+    def session_comparison(self, edits):
+        """The whole-universe session comparison label per security, edits applied to the case."""
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder) / SNAPSHOT.name
+            shutil.copytree(SNAPSHOT, root)
+            for name, edit in edits.items():
+                path = root / name
+                path.write_text(edit(path.read_text(encoding="utf-8")), encoding="utf-8")
+            sql = (
+                (root / "session" / "query.sql")
+                .read_text()
+                .replace("    WHERE security_id IN ('S01', 'S02', 'S03')\n", "")
+            )
+            result = run(root, "duckdb", "-no-agent", "-csv", input=sql)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        header, *rows = csv_rows(result.stdout)
+        return {row[0]: row[header.index("comparison")] for row in rows}
 
 
 if __name__ == "__main__":
