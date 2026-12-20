@@ -5,11 +5,13 @@ landing, publication, the tag and the release page are the release procedure's o
 
 ## 1. Version
 
-- [ ] 1.1 Set `VERSION` to 1.0.3, give the Changelog a dated `[1.0.3]` section stating what reached readers since
-      1.0.2, and write `CITATION.cff` with the `citation` task; done when the light gates pass.
-- [ ] 1.2 State, for the error-rate sample of this head, the binding that reuses the 1.0.2 sample: the release PDF's
+- [x] 1.1 Set `VERSION` to 1.0.3, give the Changelog a dated `[1.0.3]` section stating what reached readers since
+      1.0.2, and write `CITATION.cff` with the `citation` task; done when the light gates pass. Result: `9f51c9e`;
+      the whole check passed.
+- [x] 1.2 State, for the error-rate sample of this head, the binding that reuses the 1.0.2 sample: the release PDF's
       body text is the text 1.0.2 shipped; done when the design states the reuse and the comparison showing the body
-      text unchanged.
+      text unchanged. Result: the extracted text of the 1.0.3 PDF (`d85f2381…`) and the 1.0.2 release PDF differs
+      only at the two edition lines; recorded in the design.
 
 ## 2. Verification
 

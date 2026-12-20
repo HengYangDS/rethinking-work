@@ -40,7 +40,10 @@ body text is the text the 1.0.2 release PDF (`a19f0edd…`, 211 pages) passed wi
 to 80), 100,878 layout characters, counted five errors (10 points, 0.99 per 10,000, pass) and every one was repaired
 in `197053e` before that release; `build/evidence/release-1-0-2/sample/`. Under "Reuse evidence and stop completed
 checks" the result stands for the same text and no new draw is made. The cover and edition line are read on this
-release's PDF with the release reading.
+release's PDF with the release reading. The release PDF built at `9f51c9e` (`d85f2381…`, 211 pages, 0 compile
+warnings, no page-diagnostics finding) differs in extracted text (`pdftotext -raw`) from the 1.0.2 release PDF
+only at the cover's edition line and the colophon's edition line, which print 1.0.3 版 · 2026 年 12 月 21 日;
+every other line is identical (`build/evidence/release-1-0-3/text-diff-v1.0.2-v1.0.3.txt`).
 
 ## Risks / Trade-offs
 
