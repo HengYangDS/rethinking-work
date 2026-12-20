@@ -340,7 +340,10 @@ def main(argv=None):
     if options.check is None:
         return
     try:
-        check = subprocess.run(shlex.split(options.check), cwd=options.root, check=False)
+        command = shlex.split(options.check)
+        if not command:
+            raise ValueError("the check command is empty")
+        check = subprocess.run(command, cwd=options.root, check=False)
         status = check.returncode
     except (ValueError, OSError) as failure:
         print(f"record.py: the check cannot start: {failure}", file=sys.stderr)

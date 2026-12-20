@@ -316,6 +316,7 @@ class RecordWriter(unittest.TestCase):
         for name, check in (
             ("a command that does not exist", "/no/such/command"),
             ("an unbalanced quote", "'unbalanced"),
+            ("an empty command", "   "),
         ):
             with self.subTest(name):
                 written = self.run_writer("review", self.later, check=check)

@@ -14,6 +14,7 @@ import tarfile
 import tempfile
 import time
 import unittest
+from datetime import UTC, datetime
 from pathlib import Path
 from unittest import mock
 
@@ -22,6 +23,21 @@ from edition import QUIET, ROOT, evaluate
 from publication.acceptance import record
 
 NOTES = ("publication/notes/reader-start.zh.txt", "publication/notes/archive-start.zh.txt")
+
+
+def release_reading(version, pdf):
+    """A complete release entry for the record, as the writer's fields produce it."""
+    return record.format_entry(
+        "release",
+        version=version,
+        pdf=pdf,
+        read=datetime(2026, 1, 2, tzinfo=UTC),
+        verdict="no finding",
+        settled=0,
+        declined=0,
+    )
+
+
 # What the archive task and `_read-pdf` read besides the selected files: its tasks, the toolchain's
 # Python line, the edition's identity, the reader notes and the record module `_read-pdf` imports.
 INPUTS = (
@@ -341,9 +357,7 @@ class EditionArchive(unittest.TestCase):
             record_file.parent.mkdir(parents=True, exist_ok=True)
             read = hashlib.sha256(pdf.read_bytes()).hexdigest()
             for recorded, code in (("0" * 64, 1), (read, 0)):
-                record_file.write_text(
-                    record.format_entry("release", version=version, pdf=recorded)
-                )
+                record_file.write_text(release_reading(version, recorded))
                 checked = run(["just", *JUSTFILE, "_read-pdf"], root)
                 self.assertEqual(checked.returncode, code, checked.stderr)
 
@@ -415,7 +429,7 @@ class EditionArchive(unittest.TestCase):
             attached.mkdir(parents=True, exist_ok=True)
             (attached / "rethinking-work-0.0.0.tgz").write_bytes(b"an earlier release's archive\n")
             (attached / "SHA256SUMS").write_text("stale\n")
-            record_file.write_text(record.format_entry("release", version=version, pdf="0" * 64))
+            record_file.write_text(release_reading(version, "0" * 64))
             run(["just", *JUSTFILE, "_clear-release-assets"], root, check=True)
             refused = run(["just", *JUSTFILE, "_read-pdf"], root)
             self.assertNotEqual(refused.returncode, 0, refused.stdout)
