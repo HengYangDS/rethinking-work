@@ -153,14 +153,18 @@ class EditionArchive(unittest.TestCase):
                 for name in ("pdf", "archive")
             }
             pdf = named["pdf"]
-            pdf.parent.mkdir(parents=True)
-            pdf.write_bytes(b"%PDF-1.7 stand-in for the built edition\n")
-            # The build record the pdf task leaves beside the PDF; the archive reads it.
-            (pdf.parent / "compile.log").write_text("")
-            (pdf.parent / "compile.inputs").write_text(inputs.stdout + "\n")
-            (pdf.parent / "compile.deps").write_text(
-                json.dumps({"inputs": ["book/metadata.typ", "VERSION"], "outputs": [pdf.name]})
-            )
+
+            def stand_in(recorded):
+                # A stand-in PDF and the build record the pdf task leaves beside it.
+                pdf.parent.mkdir(parents=True, exist_ok=True)
+                pdf.write_bytes(b"%PDF-1.7 stand-in for the built edition\n")
+                (pdf.parent / "compile.log").write_text("")
+                (pdf.parent / "compile.inputs").write_text(recorded)
+                (pdf.parent / "compile.deps").write_text(
+                    json.dumps({"inputs": ["book/metadata.typ", "VERSION"], "outputs": [pdf.name]})
+                )
+
+            stand_in(inputs.stdout + "\n")
             # An earlier release's archive, built here and never attached: this build leaves it.
             earlier = named["archive"].parent / "rethinking-work-0.0.0.tgz"
             earlier.parent.mkdir(parents=True, exist_ok=True)
@@ -440,6 +444,9 @@ class EditionArchive(unittest.TestCase):
             rerun = run(["just", *JUSTFILE, "release-assets"], root)
             self.assertNotEqual(rerun.returncode, 0, rerun.stdout)
             self.assertEqual(list(attached.iterdir()), [])
+            # The failed rerun's build removed the stand-in PDF and its record; restore them so
+            # the fill step below runs.
+            stand_in(inputs.stdout + "\n")
 
             # A placeholder outside the declared names stops the archive instead of passing through.
             template = root / NOTES[0]
