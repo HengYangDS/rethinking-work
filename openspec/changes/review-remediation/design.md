@@ -26,6 +26,22 @@ Goals: each confirmed point fixed at its owner with a test where the behavior is
   margin, and `RULES` lists every rule with the inputs it reads, the views it needs and a formatting function the
   report and `test_layout.py` both use. `validate` refuses a missing or malformed input by name before the rule
   runs, and `Rule.measured` lets the test refuse a rule that measures nothing.
+- The licence text keeps the official CC BY 4.0 legal code, with the inner lists of Sections 2(a)(1), 2(a)(5)
+  and 3(a)(1) lettered A., B. and C. as the published licence renders them, so the text's own references to
+  Section 3(a)(1)(A) resolve; the official plain-text export lowercases them. An attribution block above the
+  legal text names the work, its author, the copyright, the source and the licence, which Section 3(a)(1)
+  asks downstream users to carry.
+- `verification.toml` states beside each value the reason the GitHub hosted macOS runner reads it: the branches
+  it runs on, the hosted job duration behind the 45-minute guard, the mise release installed for the job, the
+  supply check the hosted account needs fresh, and why the jobs run on macOS. `pytest.toml` notes that a bare
+  run without `--rootdir .` takes the config file's folder as the root directory and finds no tests; the
+  reviews record's header names the reader-notes tree in the [[commands]] key, as `record.py` and the
+  acceptance test already hold it.
+- `tests/edition.py` sends the compile's diagnostics to a scratch file instead of a pipe, so a verbose compile
+  cannot block while the evaluation runs, and stops the compile at once when the evaluation raises, keeping the
+  evaluation's own error rather than a later timeout.
+- `model_ruler.py` names its host-call limit `ASK_TIMEOUT`; rule tests cover the shared output bound, the
+  timeout's reason, and the refusal when `runs` is a regular file.
 - `tool-survey "typst fixture stub style for page report facts"` found nothing that covers the fixture's need for
   `/publication/layout/style.typ`, so the diagnostics fixture carries a small stub of its three names.
 

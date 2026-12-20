@@ -214,6 +214,76 @@ class ModelRuler(unittest.TestCase):
             self.assertEqual(sorted(path.name for path in target.iterdir()), ["keep-1.sql"])
             self.assertEqual(sentinel.read_text(), "select 1;\n")
 
+    def test_refuses_a_runs_path_that_is_not_a_directory(self):
+        query = (QUERIES / "known-good.sql").read_text()
+        reply = {"result": "```sql\n" + query + "```", "total_cost_usd": 0.0}
+        with tempfile.TemporaryDirectory() as scratch:
+            folder = Path(scratch) / "bin"
+            env = self.stand_in(folder, reply)
+            (folder / "duckdb").symlink_to(shutil.which("duckdb"))
+            work = Path(scratch) / "work"
+            work.mkdir()
+            (work / "runs").write_text("kept\n", encoding="utf-8")
+            result = self.ruler("--ask", "1", cwd=work, env=env)
+            self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+            self.assertIn("not a directory", result.stderr)
+            calls = folder / "calls"
+            self.assertEqual(len(calls.read_text().splitlines()) if calls.exists() else 0, 0)
+            self.assertEqual((work / "runs").read_text(encoding="utf-8"), "kept\n")
+
+    def test_stops_a_program_whose_two_streams_together_pass_the_limit(self):
+        # One limit bounds both streams together: each writes 3 MB, so neither alone reaches the
+        # 4 MB limit, but the two together do.
+        program = "import sys; sys.stdout.write('x' * 3000000); sys.stderr.write('y' * 3000000)"
+        driver = (
+            "import runpy, sys\n"
+            "m = runpy.run_path(sys.argv[1])\n"
+            "r = m['capped'](sys.executable, ['-c', sys.argv[2]], cwd=sys.argv[3], timeout=30,"
+            " limit=4000000)\n"
+            "kept = len(r.stdout) + len(r.stderr) - len('\\noutput too large')\n"
+            "sys.exit(0 if 'output too large' in r.stderr and kept <= 4000000 else 1)\n"
+        )
+        with tempfile.TemporaryDirectory() as scratch:
+            result = run(
+                scratch,
+                sys.executable,
+                "-I",
+                "-B",
+                "-c",
+                driver,
+                str(MODEL_RULER),
+                program,
+                scratch,
+            )
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_reports_a_host_call_that_times_out(self):
+        # Through runpy, with the timeout cut to a second: a real call's limit is three minutes.
+        driver = (
+            "import runpy, sys\n"
+            "m = runpy.run_path(sys.argv[1])\n"
+            "m['ask'].__globals__['ASK_TIMEOUT'] = 1\n"
+            "answer, cost, why = m['ask']('brief', [])\n"
+            "sys.exit(0 if (answer, cost, why) == ('', None, 'timed out') else 1)\n"
+        )
+        with tempfile.TemporaryDirectory() as scratch:
+            folder = Path(scratch) / "bin"
+            folder.mkdir()
+            host = folder / "claude"
+            host.write_text("#!/bin/sh\nexec /bin/sleep 5\n")
+            host.chmod(0o755)
+            result = run(
+                scratch,
+                sys.executable,
+                "-I",
+                "-B",
+                "-c",
+                driver,
+                str(MODEL_RULER),
+                env={**os.environ, "PATH": str(folder)},
+            )
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
     def test_briefs_describe_the_tables_it_loads(self):
         loaded = {
             table: re.findall(r"'(\w+)': '(\w+)'", columns)

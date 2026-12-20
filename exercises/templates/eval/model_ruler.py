@@ -199,6 +199,10 @@ def score(case, sql, task="differences"):
     return False, "columns differ" if got[:1] != want[:1] else "rows differ"
 
 
+# How long one headless host call may take before it is stopped and reported as timed out.
+ASK_TIMEOUT = 180
+
+
 def ask(brief, host_arguments):
     """(answer, cost in USD or None, the host's message when there is no answer) of one headless
     host run without tools, in an empty directory."""
@@ -214,7 +218,7 @@ def ask(brief, host_arguments):
     )
     with tempfile.TemporaryDirectory() as empty:
         try:
-            run = start("claude", "-p", brief, *options, cwd=empty, timeout=180)
+            run = start("claude", "-p", brief, *options, cwd=empty, timeout=ASK_TIMEOUT)
         except subprocess.TimeoutExpired:
             return "", None, "timed out"
     try:
