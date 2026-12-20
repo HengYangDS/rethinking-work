@@ -38,9 +38,9 @@ What each file is:
   first batch of three securities. The session returned S01 = 0, S02 = -100,
   S03 = 60 with each excluded version and its reason, and stopped after the
   batch as asked.
-- `query.sql`: the second session's query, unchanged. Run it in the parent
-  directory, where the CSV files are, with
-  `duckdb -no-agent -csv < session/query.sql`.
+- `query.sql`: the second session's query, with the two corrections listed
+  under "Corrections made after the sessions". Run it in the parent directory,
+  where the CSV files are, with `duckdb -no-agent -csv < session/query.sql`.
 
 To cover the whole universe, copy the case directory and remove the batch
 filter in the copy (run from the case directory; the copy goes under your home
@@ -101,7 +101,8 @@ the conditions above, with no instruction file and one allow-list for both:
 `Read`, `Glob`, `Grep`, `Edit(query.sql)` and the shell prefixes `cat`, `ls`,
 `head`, `wc`, `duckdb` and `python3`. `control/model-strong.txt` and
 `control/model-light.txt` are the final answers, unchanged.
-`control/model-light-query.sql` is the lighter model's saved query. The stronger
+`control/model-light-query.sql` is the lighter model's saved query, with the
+correction listed under "Corrections made after the sessions". The stronger
 model's saved query is not included in the pack; `session/query.sql` belongs to
 the earlier sub-agent session and cannot reproduce the stronger model's
 acceptance check. Two statements in the two reports go beyond what the data
@@ -132,3 +133,26 @@ duckdb -no-agent -csv \
   -c "CREATE TABLE source_observations AS SELECT * FROM read_csv('source-observations.csv', types={'published_at': 'VARCHAR', 'ingested_at': 'VARCHAR'});" \
   -c ".read session/control/model-light-query.sql"
 ```
+
+## Corrections made after the sessions
+
+A review on 2026-12-20 found three places where the saved queries give a wrong
+answer on data other than this case's. They were corrected in place, so that a
+reader who reuses a query does not carry the fault into other work. On this
+case's data every value the book reports is unchanged; one label changes, as
+the second item says.
+
+- `query.sql` took its event dates from every security, so a batch drew dates
+  from securities outside it. It now takes them only from the securities in
+  scope.
+- `query.sql` judged the point-in-time side absent from its value being empty,
+  which is also true when the latest available version holds an empty value.
+  It now judges it by whether a version was picked. S04's comparison changes
+  from `match: absent in both` to `DIFF: missing from snapshot`: a version was
+  available, its value is empty, and the snapshot has no row.
+- `control/model-light-query.sql` took each row's event date from the joined
+  version, so a security with no version available at the cutoff, S05 here,
+  had no date. It now takes the dates from the security's observations and
+  joins the version on both the security and the date.
+
+The answers in `control/` and the briefs are unchanged.

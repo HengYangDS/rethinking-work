@@ -139,6 +139,11 @@ returned query may see, and a stand-in host on PATH wherever a call is needed,
 so no case reaches a real model or spends money. It is a module of its own
 because its stand-in host is a concern separate from the companion exercises.
 
+[test_exercise_edges.py](test_exercise_edges.py) runs each exercise query on a
+copy of its case that holds one edge row: a mapping without an owner, a duplicate
+key, an empty value, another event date. Each failed on the query before the
+2026-12-20 corrections. It is not in the practice pack.
+
 [test_printed_answers.py](test_printed_answers.py) runs again the answers that the
 book and the assessment sheets print for an input changed on a copy of a case (a
 duplicate row made to differ, a revision on the cutoff, a key on one side only, an

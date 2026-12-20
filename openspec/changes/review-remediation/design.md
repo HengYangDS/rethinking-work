@@ -11,6 +11,16 @@ Goals: each confirmed point fixed at its owner with a test where the behavior is
 - The record module owns `FIELDS`, `REVIEW`, `SHAPES`, `covers`, `last_release`, `latest_reviews` and `release_pdf`; `tests/test_acceptance.py` imports them.
 - The supply module is a small standard-library module with a function per manifest and a `sync` entry that stages extraction before replacement.
 - The session SQL files are corrected in place and the session README records the corrections.
+- The lighter model's query takes its rows from each security's observed event dates and joins the picked version
+  on both keys, so a security without an available version keeps its date; the stronger session's query judges
+  the point-in-time side absent by the picked row, so a picked version with an empty value is not absent. On the
+  case's data this changes one label (S04) and no value the book reports.
+- The prose gate test reads the governed globs and the block patterns from `vale.ini` instead of the justfile and
+  a copy of the patterns. A comparison with 轻 such as 更轻的模型 stays flagged: the prose does not use it, and an
+  exception only stands for a form the prose uses.
+- The paragraph-start rule compares pages with the set of opening pages; the move into `layout_checks.py` had
+  compared them with the openings' records, so every opening page was held to the margin. A rule test now states
+  the opening page left to the page review.
 - Placeholders are filled by a Python replacement with literal string substitution, refusing unknown names.
 - The layout package is one seam: `Layout.of` holds the facts, declarations, pages, text, feet, lines and left
   margin, and `RULES` lists every rule with the inputs it reads, the views it needs and a formatting function the

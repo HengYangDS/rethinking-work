@@ -172,10 +172,11 @@ exercises:
 edition-archive: _settled
     export TZ=UTC
     pdf="{{pdf}}"
-    read -r -a input_args < "{{compile_inputs}}"
     # The PDF is this checkout's edition: the build recorded exactly the inputs this commit and tree give, so the
     # notes' commit and the exercises copied below are the ones the PDF was built with.
-    [ "${input_args[*]}" = {{quote(edition_inputs)}} ] || { echo "$pdf was built as ${input_args[*]}, not as this checkout's edition ({{edition_inputs}}): build it again with the pdf task." >&2; exit 1; }
+    recorded=$(cat "{{compile_inputs}}")
+    [ "$recorded" = {{quote(edition_inputs)}} ] || { echo "$pdf was built as $recorded, not as this checkout's edition ({{edition_inputs}}): build it again with the pdf task." >&2; exit 1; }
+    read -r -a input_args <<< "$recorded"
     # The edition's declared facts, read once as shell variables; a failed evaluation stops the task here.
     facts=$(typst eval --root . "${input_args[@]}" 'import "/book/metadata.typ": *; (edition: book-edition, stamp: book-date.display("[year][month][day]") + "0000", title: book-title, author: book-author, file: book-pdf, pack: book-pack, note: book-note, sums: book-sums, companion: book-companion, tools: book-pack-tools, tests: book-checks, check: book-check)' --format json | {{python}} -c 'import json, shlex, sys; print("\n".join(f"{k}={shlex.quote(v)}" for k, v in json.load(sys.stdin).items()))')
     eval "$facts"
@@ -204,11 +205,14 @@ edition-archive: _settled
         def replace(m):
             key = m.group(1)
             if key not in values:
-                raise SystemExit("no declared value for @" + key + "@")
+                raise SystemExit(sys.argv[1] + " names no declared value for @" + key + "@")
             return values[key]
-        pathlib.Path(sys.argv[2]).write_text(re.sub(r"@([A-Z_]+)@", replace, text), encoding="utf-8")
+        filled = re.sub(r"@([A-Za-z_][A-Za-z0-9_]*)@", replace, text)
+        left = sorted(set(re.findall(r"@([A-Za-z_][A-Za-z0-9_]*)@", filled)))
+        if left:
+            raise SystemExit(sys.argv[2] + " keeps placeholders: " + ", ".join(left))
+        pathlib.Path(sys.argv[2]).write_text(filled, encoding="utf-8")
         ' "$1" "$2"
-        ! grep -q '@[A-Z_]*@' "$2"
     }
     fill publication/notes/reader-start.zh.txt "$folder/$pack/$note"
     fill publication/notes/archive-start.zh.txt "$folder/$note"

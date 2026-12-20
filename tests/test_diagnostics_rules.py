@@ -82,6 +82,30 @@ class SharedRules(unittest.TestCase):
         self.assertEqual(opened([page("，一。", 60.0)]), [])
         self.assertEqual(opened([page("甲、乙", 32.0)]), [(1, "甲、乙")])
 
+    def test_an_indented_start_is_found_on_a_body_page_and_left_on_an_opening(self):
+        # A chapter opening carries its own apparatus, so its first paragraph is left to the page
+        # review; the same paragraph on a body page is held to the margin.
+        declared = {"body size": 10.0, "body line": 16.0, "opening marks": "“"}
+
+        def page():
+            return ElementTree.fromstring(
+                '<page xmlns="http://www.w3.org/1999/xhtml"><line xMin="40"><word xMin="40" '
+                'xMax="60" yMin="100" yMax="110">正文</word></line></page>'
+            )
+
+        def starts(opening):
+            facts = {
+                "paragraphs": [{"page": 2, "x": 20.0, "y": 100.0}] * 3,
+                "breaks": [],
+                "openings": [{"page": opening}],
+                "chapter marks": [{"page": 1, "chapter": "front"}],
+            }
+            package = Layout(facts=facts, declared=declared, pages=[page(), page()], margin=20.0)
+            return layout_checks.paragraph_starts(package)
+
+        self.assertEqual(starts(opening=2), [])
+        self.assertEqual(starts(opening=1), [("indented start", 2)] * 3)
+
     def test_a_heredoc_split_with_its_last_line_alone_is_found(self):
         # A heredoc names its closing word on its first line too; split seven lines and one, the
         # one is still found on the next page, and a whole one is not reported. The printed page

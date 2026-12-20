@@ -23,17 +23,25 @@ ranked AS (
             ORDER BY v.revision DESC, v.published_at DESC, v.ingested_at DESC, v.row_no DESC
         ) AS rn
     FROM visible AS v
+),
+-- Corrected after the session: each row's event date comes from the security's observations, so a
+-- security with no available version keeps its date; it is empty only without any observation.
+keys AS (
+    SELECT DISTINCT u.security_id, o.event_date
+    FROM universe AS u
+    LEFT JOIN source_observations AS o ON o.security_id = u.security_id
 )
 SELECT
-    u.security_id,
-    CASE WHEN r.security_id IS NULL THEN NULL ELSE r.event_date END AS event_date,
+    k.security_id,
+    k.event_date,
     r.return_bps,
     r.revision,
     r.published_at,
     r.ingested_at,
     r.row_no
-FROM universe AS u
+FROM keys AS k
 LEFT JOIN ranked AS r
-    ON r.security_id = u.security_id
+    ON r.security_id = k.security_id
+   AND r.event_date = k.event_date
    AND r.rn = 1
-ORDER BY u.security_id;
+ORDER BY k.security_id, k.event_date;

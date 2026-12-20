@@ -1,9 +1,9 @@
 # Words the book does not use in its prose, where more than one replacement fits the sense. Source as for
 # decided-terms: 东西; 强模型 and 轻量模型, not 强的模型 or 轻的模型; 多半 and 大半 in the sense of "mostly"; 靠谱,
-# spoken register. A comparison such as 更强的模型 and a fixed phrase such as 大半年 stay, and the forms the prose uses
-# are listed under exceptions, each spanned by its token so that Vale passes exactly that form; any other word that
-# holds an avoided word is found until it is listed the same way. tests/test_prose_gate.py holds each listed form to
-# its token and to the prose.
+# spoken register. A comparison with 强 such as 更强的模型 and a fixed phrase such as 大半年 stay; a comparison with 轻
+# such as 更轻的模型 is flagged like 轻的模型. The forms the prose uses are listed under exceptions, each spanned by its
+# token so that Vale passes exactly that form; any other word that holds an avoided word is found until it is listed
+# the same way. tests/test_prose_gate.py holds each listed form to its token and to the prose.
 extends: existence
 message: "'%s' is not used in the book's prose (book-wide decision, 2026-11-21)."
 level: error
@@ -17,7 +17,6 @@ tokens:
   - "靠谱"
 exceptions:
   - 更强的模型
-  - 更轻的模型
   - 大半年
 tests:
   - name: avoided words are found
@@ -30,11 +29,11 @@ tests:
     input: 轻的模型做这件事多半不快。
     contains: ["'轻的模型'", "'多半'"]
   - name: the listed forms pass
-    input: 换一个更强的模型，也换一个更轻的模型，等了大半年。
+    input: 换一个更强的模型，等了大半年。
     absent: book.avoided-words
   - name: a form that is not listed is found
-    input: 最强的模型也会出错，熬过大半夜，东西方的传统。
-    contains: ["'强的模型'", "'大半'", "'东西'"]
+    input: 最强的模型也会出错，换一个更轻的模型也一样，熬过大半夜，东西方的传统。
+    contains: ["'强的模型'", "'更轻的模型'", "'大半'", "'东西'"]
   - name: 大半 at the end of a heading is found
     input: |-
       # 占了大半

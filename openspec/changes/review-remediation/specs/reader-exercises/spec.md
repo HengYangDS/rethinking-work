@@ -17,4 +17,4 @@ Each exercise query SHALL give the same answer on rows holding a NULL on one sid
 #### Scenario: The lighter model's query returns a security with no version
 
 - **WHEN** the recorded lighter-model query finds no available version for a security at the cutoff
-- **THEN** the event date of that row is NULL rather than taken from a missing joined row.
+- **THEN** that row keeps the event date of the security's observations, and only its version columns are empty.
