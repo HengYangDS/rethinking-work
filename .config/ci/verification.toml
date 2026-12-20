@@ -1,13 +1,32 @@
+# The verification parameters of the GitHub peer. ETHOS's verification model reads them through
+# .config/ci/pipeline.cue and `ethos lane project` writes .github/workflows/verify.yml from them,
+# so every value is set for the GitHub hosted macOS runner the [github] runners list names.
+
+# The name both generated jobs carry.
 name = "Repository verification"
+# The branches the workflow runs for on push and on pull requests: dev is the accepted branch,
+# where lanes land; main is the release branch, where a release lands.
 accepted_branch = "dev"
 release_branch = "main"
+# The whole job's hang guard, shared by the proof and the publication build: recent hosted runs of
+# both jobs finished 3.5-4.5 minutes after creation (December 2026); 45 minutes leaves about ten
+# times that for a cold supply cache or a slow runner, and still bounds a hung job to under an hour.
 timeout_minutes = 45
 
 [supply]
+# The mise release the hosted job installs with jdx/mise-action before `mise install --locked`: the
+# latest stable at least a day old, the repository's version policy, which the lockfile provenance
+# and the tool pins are taken against.
 mise_version = "2026.12.5"
 
 [supply.checks]
+# The hosted runner starts with an empty account cache, so the job runs the repository's own supply
+# check (publication/README.md, "Source CI"): the font faces, Typst packages, locked test
+# environment and PDF tools the proof reads.
 github = ["mise run ci-supply"]
 
 [github]
+# The proof and the publication build run on macOS: Homebrew installs the PDF tools and the archive
+# uses bsdtar's flags (pipeline.cue, publication/justfile). GitHub's hosted macOS label is
+# macos-latest.
 runners = ["macos-latest"]

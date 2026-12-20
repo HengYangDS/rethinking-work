@@ -7,7 +7,8 @@ python_files = ["test*.py"]
 # (publication.diagnostics), as a type checker resolves it from the root.
 pythonpath = ["../../.."]
 addopts = ["-ra"]
-# Relative to the root directory, which the justfile passes as --rootdir; the folder is ignored by Git.
-# pytest reads cache_dir against the root directory, so a run without `--rootdir .` writes the cache
-# beside this file instead.
+# Relative to pytest's root directory, which the justfile passes as --rootdir .; the folder is
+# ignored by Git. pytest reads testpaths and cache_dir against the root directory, so a bare run
+# without `--rootdir .` takes this file's folder as the root directory, writes the cache beside this
+# file and finds no tests under `tests`.
 cache_dir = "build/runtime/tool-cache/pytest"

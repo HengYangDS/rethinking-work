@@ -12,7 +12,6 @@ import json
 import os
 import resource
 import subprocess
-import sys
 import tempfile
 import time
 import types
@@ -231,39 +230,49 @@ def _build(scratch):
     # evaluate fails every check, with Typst's message, which points at that fact. The compile also
     # lists every file it read.
     deadline = time.monotonic() + QUIET["timeout"]
-    with subprocess.Popen(
-        [
-            "typst",
-            "compile",
-            "--root",
-            str(ROOT),
-            *edition_inputs(),
-            "--deps",
-            str(deps),
-            "book/main.typ",
-            str(pdf),
-        ],
-        cwd=ROOT,
-        stdin=subprocess.DEVNULL,
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.PIPE,
-        text=True,
-    ) as compiling:
+    # The diagnostics go to a file, not a pipe, so a verbose compile never blocks on a full pipe
+    # while the evaluation runs.
+    errors_log = Path(scratch.name) / "compile.txt"
+    with (
+        errors_log.open("w", encoding="utf-8") as errors_file,
+        subprocess.Popen(
+            [
+                "typst",
+                "compile",
+                "--root",
+                str(ROOT),
+                *edition_inputs(),
+                "--deps",
+                str(deps),
+                "book/main.typ",
+                str(pdf),
+            ],
+            cwd=ROOT,
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL,
+            stderr=errors_file,
+            text=True,
+        ) as compiling,
+    ):
         try:
             started = cpu_seconds()
             facts = evaluate(typst_dictionary(FACTS))
             # The CPU time of one layout of the book, which the compile running beside it does not
             # enter: it is reaped only below.
             layout = cpu_seconds() - started
-        finally:
-            try:
-                # The compile shares the minute's limit, which the evaluation has spent part of.
-                errors = compiling.communicate(timeout=max(0.0, deadline - time.monotonic()))[1]
-            except subprocess.TimeoutExpired:
-                compiling.kill()
-                compiling.communicate()
-                if sys.exc_info()[0] is None:
-                    raise
+        except BaseException:
+            # A failed evaluation raises its own error; the compile is stopped, not waited for.
+            compiling.kill()
+            compiling.wait()
+            raise
+        try:
+            # The compile shares the minute's limit, which the evaluation has spent part of.
+            compiling.wait(timeout=max(0.0, deadline - time.monotonic()))
+        except subprocess.TimeoutExpired:
+            compiling.kill()
+            compiling.wait()
+            raise
+    errors = errors_log.read_text(encoding="utf-8")
     if compiling.returncode:
         raise AssertionError(f"typst compile failed:\n{errors}")
     # The PDF reads are independent of each other and run at once. A read that fails raises in the

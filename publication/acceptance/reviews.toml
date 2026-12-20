@@ -5,8 +5,10 @@
 # trees and every review read after them; Git keeps the rest. A review with an open point is not recorded.
 #
 # [[commands]]  the printed commands and the prose beside them, against the run records; keyed by the trees
-#               of book/ and exercises/ (`git rev-parse <subject>:book`) and by the Python line the commands
-#               name, as `.config/mise/config.toml` declares it.
+#               of book/ and exercises/ (`git rev-parse <subject>:book`), by the tree of the reader notes
+#               (`git rev-parse <subject>:publication/notes`, or "none" for a review read before the notes
+#               were reviewed with the trees) and by the Python line the commands name, as
+#               `.config/mise/config.toml` declares it.
 #   subject, the commit read; blocks_against, the run records' baseline the blocks were paired with;
 #   prose_against, the commit the prose was compared with; pdf, the SHA-256 of the PDF read, or "none" for a
 #   text-only review; read, when the findings were written, with its offset; verdict, "no finding" or
