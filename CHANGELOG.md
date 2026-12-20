@@ -14,6 +14,51 @@ not by itself claim editorial acceptance.
 
 ## [Unreleased]
 
+## [1.0.3] - 2026-12-21
+
+### Fixed
+
+- The exercise queries give each case's answer on its edge rows: a mapping without an owner, a one-sided entity,
+  duplicate universe and snapshot rows, another event date, and a close empty in A; `tests/test_exercise_edges.py`
+  holds each query on a copy of its case, and each test fails on the earlier queries. The two recorded session
+  queries are corrected in place: the stronger session's query takes its event dates from the batch and judges the
+  point-in-time side absent by the picked row; the lighter model's query keeps the event date of a security without
+  an available version. The session README records the three corrections; on the case's data two of them show and
+  the comparison labels of S04 and S05 change (`openspec/changes/archive/2026-12-20-review-remediation/`).
+- The reconciliation of a key present on one side only takes its difference against zero (500, not NULL), as
+  `tests/test_printed_answers.py` holds.
+- `exercises/templates/eval/model_ruler.py` names its host-call limit `ASK_TIMEOUT` and refuses a `runs` path that is
+  not a directory; `tests/test_model_ruler.py` covers the shared output bound, the timeout's reason and that refusal.
+  `tests/edition.py` sends the compile's diagnostics to a scratch file so a verbose compile cannot block while the
+  evaluation runs, and stops the compile at once when the evaluation raises, keeping its own error.
+- `LICENSE` carries an attribution block above the official CC BY 4.0 legal text and letters the inner lists of
+  Sections 2(a)(1), 2(a)(5) and 3(a)(1) A., B. and C. as the published licence renders them, so the text's own
+  reference to Section 3(a)(1)(A) resolves.
+
+### Changed
+
+- `publication/acceptance/record.py` owns the record's fields, value shapes, coverage rule and release trimming, and
+  writes the record: `record-review` and `record-release` keep a record only when `tests/test_acceptance.py` passes
+  and restore it when the check fails or cannot start; `release_pdf` refuses a release entry that lacks a field.
+  `publication/supply/manifests.py` reads the font and package manifests, verifies every downloaded and unpacked file
+  against them and fills the caches only with files that match; `ci-supply` extracts an archive only after it
+  verifies.
+- The layout rules read one validated facts bundle: every rule names the facts, declarations and views it reads, and
+  `validate` refuses a missing or malformed input by name; `body_top` refuses an empty breaks list, and the
+  paragraph-start rule compares pages with the set of opening pages again
+  (`openspec/changes/archive/2026-12-20-review-remediation/`).
+- The edition archive fills its reader notes by literal string substitution and refuses any `@...@` placeholder it
+  does not declare; a build is accepted as a checkout's edition only when its recorded inputs equal that checkout's.
+- The prose gate test reads the governed globs and block patterns from `.config/checks/vale/vale.ini`; the `[*.typ]`
+  section and the skip patterns admit nested brackets, three style rules cover the forms their comments describe, and
+  a comparison with 轻 such as 更轻的模型 is flagged like 轻的模型.
+- `.config/ci/verification.toml` gives the reason the GitHub hosted macOS runner reads each value, the publication
+  job's artifacts carry their names, `.ethos/profile.toml` gives two proof gates their timeouts, `pytest.toml` notes
+  that a bare run without `--rootdir .` collects no tests, `.gitignore` and `.gitattributes` match the coverage
+  outputs and the licence text they declare, and the `[[commands]]` note in `publication/acceptance/reviews.toml`
+  names the reader-notes tree it keys on. The guides and the tests' README name the layout rules without their
+  former count and describe the supplies module and the exercise-edge tests.
+
 ## [1.0.2] - 2026-12-20
 
 ### Changed
