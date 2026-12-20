@@ -371,13 +371,13 @@ def paragraph_starts(layout):
     openings and the cover carry their own apparatus and are left to the page review."""
     facts, declared, margin, pages = layout.facts, layout.declared, layout.margin, layout.pages
     paragraphs, breaks = facts["paragraphs"], facts["breaks"]
-    openings = facts["openings"]
+    openings = {item["page"] for item in facts["openings"]}
     if not openings:
         raise SystemExit(
             "layout_rules: the edition marks no chapter opening, so the front matter's end is"
             " unknown"
         )
-    front = min(item["page"] for item in openings)
+    front = min(openings)
 
     def ideograph(text):
         return re.match(f"[{IDEOGRAPHS}]", text) is not None

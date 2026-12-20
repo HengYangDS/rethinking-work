@@ -372,6 +372,12 @@ class EditionArchive(unittest.TestCase):
             other = run(["just", *JUSTFILE, "edition-archive"], root)
             self.assertNotEqual(other.returncode, 0, other.stdout)
             self.assertIn("not as this checkout's edition", other.stderr)
+            # The record is compared as exact text: spacing that splits the same words is not the
+            # edition the checkout gives.
+            record_inputs.write_text(recorded.replace(" --input ", "  --input ", 1))
+            spaced = run(["just", *JUSTFILE, "edition-archive"], root)
+            self.assertNotEqual(spaced.returncode, 0, spaced.stdout)
+            self.assertIn("not as this checkout's edition", spaced.stderr)
             record_inputs.write_text(recorded)
 
             # A tracked input whose name contains a newline is refused before staging. Staging it

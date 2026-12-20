@@ -59,13 +59,13 @@ CHANGED = (
         ("S03", "S06"),
         [["S03", "70", "60", "value_mismatch", "-10"]],
     ),
-    # A key on one side only is a row of its own.
+    # A key on one side only is a row of its own, its difference taken against zero.
     (
         RECONCILIATION,
         {"entity-observed.csv": lambda t: t + "E03,500\n"},
         "entity-reconciliation.sql",
         "E03",
-        [["E03", "NULL", "500", "NULL"]],
+        [["E03", "NULL", "500", "500"]],
     ),
     # A security absent from B is explained only by its delisting, through its last trading day.
     (
@@ -109,7 +109,8 @@ class PrintedAnswers(unittest.TestCase):
         )
 
     def test_the_light_models_saved_query(self):
-        # Loaded as session/README.md loads it, the first three securities agree with the answer.
+        # Loaded as session/README.md loads it, the first three securities agree with the answer,
+        # and S05, with no version available at the cutoff, keeps its event date.
         tables = (
             "CREATE TABLE universe AS SELECT * FROM read_csv('universe.csv');",
             f"CREATE TABLE source_observations AS SELECT * FROM read_csv('{OBSERVATIONS}', "
@@ -122,6 +123,7 @@ class PrintedAnswers(unittest.TestCase):
             [("S01", "0"), ("S02", "-100"), ("S03", "60"), ("S04", "NULL"), ("S05", "NULL")]
             + [("S06", "40")],
         )
+        self.assertEqual({row[1] for row in found}, {"2026-10-30"})
 
     def test_the_exports_of_rows_read_as_strings(self):
         # Transfer case 二: every value is a string; the old export keeps three rows, the new four.

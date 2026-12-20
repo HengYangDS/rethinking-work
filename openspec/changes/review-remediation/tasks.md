@@ -7,8 +7,8 @@
 ## 2. Edition build, prose gate and exercises
 
 - [ ] 2.1 Replace sed placeholder filling with literal Python replacement and compare build inputs exactly. Complete when the archive tests pass.
-- [ ] 2.2 Read `vale.ini` in the prose gate test, narrow `[*.typ]`, allow two bracket levels and fix the three style rules with cases. Complete when the prose gate and Vale pass.
-- [ ] 2.3 Fix the exercise SQL files and the three recorded session queries, add fixture tests and update the session README. Complete when the exercise tests pass.
+- [x] 2.2 Read `vale.ini` in the prose gate test, narrow `[*.typ]`, allow two bracket levels and fix the three style rules with cases. Complete when the prose gate and Vale pass.
+- [x] 2.3 Fix the exercise SQL files and the three recorded session queries, add fixture tests and update the session README. Complete when the exercise tests pass.
 
 ## 3. Configuration, CI, hygiene and runtime
 
