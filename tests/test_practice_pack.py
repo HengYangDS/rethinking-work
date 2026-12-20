@@ -22,9 +22,15 @@ from edition import QUIET, ROOT, evaluate
 from publication.acceptance import record
 
 NOTES = ("publication/notes/reader-start.zh.txt", "publication/notes/archive-start.zh.txt")
-# What the archive task reads besides the selected files: its tasks, the toolchain's Python line,
-# the edition's identity and the reader notes.
-INPUTS = ("publication/justfile", ".config/mise/config.toml", "book/metadata.typ", *NOTES)
+# What the archive task and `_read-pdf` read besides the selected files: its tasks, the toolchain's
+# Python line, the edition's identity, the reader notes and the record module `_read-pdf` imports.
+INPUTS = (
+    "publication/justfile",
+    "publication/acceptance/record.py",
+    ".config/mise/config.toml",
+    "book/metadata.typ",
+    *NOTES,
+)
 JUSTFILE = ("--justfile", "publication/justfile")
 # The reader's whole check runs every exercise's tools in turn, each within the exercises' limit.
 READER_CHECK_LIMIT = 120
