@@ -385,6 +385,9 @@ class RuleInputs(unittest.TestCase):
                     self.assertIn(name, page_diagnostics.DECLARED)
                 for view in rule.views:
                     self.assertTrue(hasattr(Layout(), view))
+                self.assertIsNotNone(
+                    rule.measured, f"the rule {rule.name} carries no measured guard"
+                )
 
     def test_a_missing_fact_is_refused_by_name(self):
         with self.assertRaisesRegex(SystemExit, "split code reads the fact 'raws'"):

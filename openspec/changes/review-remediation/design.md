@@ -23,8 +23,8 @@ Goals: each confirmed point fixed at its owner with a test where the behavior is
   version with a value) against the snapshot's absent row, null row or value, so a picked version with a null
   value is not called absent and is not confused with no version. On the case's data this changes two comparison
   labels (S04 and S05) and no value the book reports; S04 remains a match, as the walkthrough chapter says.
-- Each exercise query lists the columns it reads instead of selecting every column of a schema that
-  `read_csv_auto` infers.
+- Each exercise query that reads a file through `read_csv_auto` names the columns it reads instead of selecting
+  every column of the inferred schema.
 - The prose gate test reads the governed globs and the block patterns from `vale.ini` instead of the justfile and
   a copy of the patterns. A comparison with 轻 such as 更轻的模型 stays flagged: the prose does not use it, and an
   exception only stands for a form the prose uses.
@@ -75,10 +75,11 @@ Two independent reviews read `b1acaa1..433b0c0` on 2026-12-20.
   correction.
 - **Code review.** `release_pdf` refuses a release entry that lacks a field, so a missing `pdf` exits 2 instead
   of raising `KeyError`; the writer restores the record and exits 1 when the check command cannot start
-  (missing executable or unbalanced quote); `quality.sql` and `reconcile.sql` list their columns instead of
+  (missing executable, unbalanced quote or empty command); `quality.sql` and `reconcile.sql` list their columns instead of
   selecting every column of a schema `read_csv_auto` infers, so the new requirement holds for every exercise
   query; the design and proposal claims about the record, supply and session queries now match the code; the
   supply docstring states that a cache differing from the manifest re-downloads every listed package; the archive
   fill refuses any `@...@` placeholder outside the declared names. `validate` still accepts an empty list view:
-  every rule carries a `measured` guard, and a test refuses a rule that measures nothing, so emptiness is
-  reported as a build that gives the rule nothing to measure rather than as a missing input.
+  every rule carries a `measured` guard, the rule-input test refuses a rule without one, and the layout test
+  refuses a guard that measures nothing, so emptiness is reported as a build that gives the rule nothing to
+  measure rather than as a missing input.
