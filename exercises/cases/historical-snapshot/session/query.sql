@@ -120,12 +120,18 @@ SELECT g.security_id,
        CASE
            WHEN sn.security_id IS NULL AND k.row_no IS NULL
                THEN 'match: absent in both'
+           WHEN sn.security_id IS NULL AND k.return_bps IS NULL
+               THEN 'match: null, no snapshot row'
            WHEN sn.security_id IS NULL
                THEN 'DIFF: missing from snapshot'
+           WHEN sn.return_bps IS NULL AND k.row_no IS NULL
+               THEN 'match: no version, snapshot null row'
            WHEN sn.return_bps IS NULL AND k.return_bps IS NULL
                THEN 'match: null in both'
+           WHEN k.row_no IS NULL
+               THEN 'DIFF: snapshot has a value, point-in-time has no version'
            WHEN k.return_bps IS NULL
-               THEN 'DIFF: snapshot has a value, point-in-time has none'
+               THEN 'DIFF: snapshot has a value, point-in-time is null'
            WHEN sn.return_bps IS NULL
                THEN 'DIFF: snapshot is null, point-in-time has a value'
            WHEN sn.return_bps = k.return_bps THEN 'match'

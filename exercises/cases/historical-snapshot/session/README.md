@@ -137,22 +137,24 @@ duckdb -no-agent -csv \
 ## Corrections made after the sessions
 
 A review on 2026-12-20 found three places where the saved queries give a wrong
-answer on data other than this case's. They were corrected in place, so that a
-reader who reuses a query does not carry the fault into other work. On this
-case's data every value the book reports is unchanged; one label changes, as
-the second item says.
+answer, two of them on this case's data. They were corrected in place, so that
+a reader who reuses a query does not carry the fault into other work. On this
+case's data every value the book reports is unchanged; the second item changes
+two labels, and the third gives S05 a date in the lighter model's query.
 
 - `query.sql` took its event dates from every security, so a batch drew dates
   from securities outside it. It now takes them only from the securities in
   scope.
 - `query.sql` judged the point-in-time side absent from its value being empty,
   which is also true when the latest available version holds an empty value.
-  It now judges it by whether a version was picked. S04's comparison changes
-  from `match: absent in both` to `DIFF: missing from snapshot`: a version was
-  available, its value is empty, and the snapshot has no row.
+  It now names each case separately. S04's comparison changes from
+  `match: absent in both` to `match: null, no snapshot row` (a version was
+  available, its value is empty, and the snapshot has no row), and S05's from
+  `DIFF: snapshot has a value, point-in-time has none` to the label ending
+  `point-in-time has no version`.
 - `control/model-light-query.sql` took each row's event date from the joined
   version, so a security with no version available at the cutoff, S05 here,
   had no date. It now takes the dates from the security's observations and
   joins the version on both the security and the date.
 
-The answers in `control/` and the briefs are unchanged.
+The answer reports in `control/` and the briefs are unchanged.

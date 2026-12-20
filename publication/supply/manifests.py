@@ -11,9 +11,10 @@ checksum matches are copied into the font directory. Faces that already match ar
 archive is not fetched.
 
 Typst packages are listed in `typst-packages.sha256` by their path in Typst's package cache.
-Each package the cache lacks or holds another version of is downloaded as its official registry
-archive, unpacked into a staging directory, checked against the manifest and only then copied
-into the cache. A cache that already matches the manifest is kept and nothing is downloaded.
+When the cache already matches the manifest, nothing is downloaded. When any listed file is
+missing or differs from its digest, every listed package is downloaded again as its official
+registry archive, unpacked into a staging directory, checked against the manifest and only then
+copied into the cache.
 The fetch command is the caller's (the justfile's curl policy); this module passes it
 `--max-time SECONDS --output TARGET URL`. A failure prints its reason and exits 1.
 """

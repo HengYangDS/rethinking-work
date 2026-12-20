@@ -311,6 +311,18 @@ class RecordWriter(unittest.TestCase):
         self.assertEqual(self.record.read_text(), before)
         self.assertEqual([path.name for path in self.record.parent.iterdir()], [self.record.name])
 
+    def test_a_check_that_cannot_start_restores_the_record(self):
+        before = self.record.read_text()
+        for name, check in (
+            ("a command that does not exist", "/no/such/command"),
+            ("an unbalanced quote", "'unbalanced"),
+        ):
+            with self.subTest(name):
+                written = self.run_writer("review", self.later, check=check)
+                self.assertEqual(written.returncode, 1, written.stderr)
+                self.assertIn("restored", written.stderr)
+                self.assertEqual(self.record.read_text(), before)
+
     def test_a_passing_check_keeps_the_written_record(self):
         before = self.record.read_text()
         check = shlex.join([sys.executable, "-c", "import sys; sys.exit(0)"])
@@ -376,10 +388,19 @@ class RecordWriter(unittest.TestCase):
         self.assertEqual(record.release_pdf(self.root), "a" * 64)
 
     def test_a_record_without_a_release_pdf_digest_is_refused(self):
+        without_pdf = entry(
+            "release",
+            version="1.2.3",
+            read=read_time("2026-04-01T00:00:00+08:00"),
+            verdict="no finding",
+            settled=0,
+            declined=0,
+        )
         self.record.write_text(HEADER + "\n" + self.ours + "\n")
         for text in (
             HEADER + "\n" + self.ours + "\n",
             HEADER + "\n" + self.release_reading(pdf="none") + "\n",
+            HEADER + "\n" + without_pdf + "\n",
         ):
             with self.subTest(text=text[:80]):
                 self.record.write_text(text)

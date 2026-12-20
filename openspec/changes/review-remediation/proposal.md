@@ -9,7 +9,7 @@ The three reviews of 2026-12-20 (ponytail audit, architecture review candidates 
 - The layout rules read one validated facts bundle; `body_top` refuses empty breaks; unused re-exports are removed.
 - The edition archive fills placeholders without sed metacharacter expansion and compares build inputs as exact text.
 - The prose gate test reads `vale.ini`; the `[*.typ]` section is narrowed; the block ignore admits two bracket levels; three style rules cover the forms their comments describe.
-- The exercise SQL files that mishandle NULLs, duplicates, dates or scope are corrected, with fixture tests, including the three recorded session queries (OCR 31, 32, 33).
+- The exercise SQL files that mishandle NULLs, duplicates, dates or scope are corrected and list the columns they read, with fixture tests, including three corrections in the two recorded session queries (OCR 31, 32, 33).
 - Configuration, CI upload names, `.gitignore`, `.gitattributes` and the licence text are aligned with their declared contracts.
 - `model_ruler.py` and `tests/edition.py` handle output limits, timeouts, non-directory `runs`, empty paragraphs and stderr draining without masking errors.
 

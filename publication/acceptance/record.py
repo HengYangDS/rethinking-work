@@ -213,7 +213,7 @@ def write(record, header, blocks):
 def release_pdf(root=ROOT):
     """The PDF SHA-256 the record's one release reading names."""
     rows = read(root).get("release", [])
-    if len(rows) != 1 or shape_problems("release", rows[0]):
+    if len(rows) != 1 or set(rows[0]) != FIELDS["release"] or shape_problems("release", rows[0]):
         refuse("the record must hold one release reading with a pdf digest")
     return rows[0]["pdf"]
 
@@ -339,14 +339,19 @@ def main(argv=None):
     (review if options.kind == "review" else release)(options.root, fields)
     if options.check is None:
         return
-    check = subprocess.run(shlex.split(options.check), cwd=options.root, check=False)
-    if check.returncode == 0:
+    try:
+        check = subprocess.run(shlex.split(options.check), cwd=options.root, check=False)
+        status = check.returncode
+    except (ValueError, OSError) as failure:
+        print(f"record.py: the check cannot start: {failure}", file=sys.stderr)
+        status = 1
+    if status == 0:
         return
     # The check failed after the write: put the record back as it was, through the same atomic
     # write, so a failed restore leaves the written record rather than a partial one.
     atomic_write(record_file, original)
     print(
-        f"record.py: the check failed (exit {check.returncode}); the record is restored as it was",
+        f"record.py: the check failed (exit {status}); the record is restored as it was",
         file=sys.stderr,
     )
     sys.exit(1)

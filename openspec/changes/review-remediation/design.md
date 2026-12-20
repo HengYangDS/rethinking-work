@@ -8,13 +8,23 @@ Goals: each confirmed point fixed at its owner with a test where the behavior is
 
 ## Decisions
 
-- The record module owns `FIELDS`, `REVIEW`, `SHAPES`, `covers`, `last_release`, `latest_reviews` and `release_pdf`; `tests/test_acceptance.py` imports them.
-- The supply module is a small standard-library module with a function per manifest and a `sync` entry that stages extraction before replacement.
+- The record module owns `FIELDS`, `REVIEW`, `SHAPES`, `covers`, `head_tree`, `head_read`,
+  `check_file`, `blob_at` and `release_pdf`, which `tests/test_acceptance.py` imports; `last_release`
+  and `latest_reviews` stay in that test. The writer restores the record when the check cannot
+  start as well as when it exits non-zero, and `release_pdf` refuses a release entry that lacks
+  a field.
+- The supply module is a small standard-library module with a `fonts` entry per font archive and a
+  `packages` entry for the Typst package cache; it stages each archive's extraction and verifies
+  every file before replacing the installed copy.
 - The session SQL files are corrected in place and the session README records the corrections.
 - The lighter model's query takes its rows from each security's observed event dates and joins the picked version
-  on both keys, so a security without an available version keeps its date; the stronger session's query judges
-  the point-in-time side absent by the picked row, so a picked version with an empty value is not absent. On the
-  case's data this changes one label (S04) and no value the book reports.
+  on both keys, so a security without an available version keeps its date; the stronger session's query names
+  each point-in-time state separately (no version available, a picked version with a null value, a picked
+  version with a value) against the snapshot's absent row, null row or value, so a picked version with a null
+  value is not called absent and is not confused with no version. On the case's data this changes two comparison
+  labels (S04 and S05) and no value the book reports; S04 remains a match, as the walkthrough chapter says.
+- Each exercise query lists the columns it reads instead of selecting every column of a schema that
+  `read_csv_auto` infers.
 - The prose gate test reads the governed globs and the block patterns from `vale.ini` instead of the justfile and
   a copy of the patterns. A comparison with 轻 such as 更轻的模型 stays flagged: the prose does not use it, and an
   exception only stands for a form the prose uses.
@@ -50,3 +60,25 @@ Goals: each confirmed point fixed at its owner with a test where the behavior is
 
 - Changes to SQL outputs are covered by the existing expected CSVs; fixture tests state the new NULL, duplicate and date behaviour.
 - Heavy document tests run in tickets.
+
+## Review
+
+Two independent reviews read `b1acaa1..433b0c0` on 2026-12-20.
+
+- **Commands review.** S04's comparison label had changed to `DIFF: missing from snapshot`, which the walkthrough
+  chapter does not say: the book calls S04 a match on value with its row retention unspecified by the
+  commission. The session query now labels each point-in-time state separately (no version available, a picked
+  version with a null value, a picked version with a value); S04 reads `match: null, no snapshot row` and S05
+  reads `DIFF: snapshot has a value, point-in-time has no version`. The book text is unchanged. The session
+  README now says two of the three corrections show on this case's data and two labels change, and both READMEs
+  say that `control/` keeps the answer reports as returned while `control/model-light-query.sql` carries its
+  correction.
+- **Code review.** `release_pdf` refuses a release entry that lacks a field, so a missing `pdf` exits 2 instead
+  of raising `KeyError`; the writer restores the record and exits 1 when the check command cannot start
+  (missing executable or unbalanced quote); `quality.sql` and `reconcile.sql` list their columns instead of
+  selecting every column of a schema `read_csv_auto` infers, so the new requirement holds for every exercise
+  query; the design and proposal claims about the record, supply and session queries now match the code; the
+  supply docstring states that a cache differing from the manifest re-downloads every listed package; the archive
+  fill refuses any `@...@` placeholder outside the declared names. `validate` still accepts an empty list view:
+  every rule carries a `measured` guard, and a test refuses a rule that measures nothing, so emptiness is
+  reported as a build that gives the rule nothing to measure rather than as a missing input.

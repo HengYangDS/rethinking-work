@@ -1,13 +1,16 @@
 -- All timestamps are UTC. This is operational availability, not public availability alone.
 CREATE VIEW eligible AS
-SELECT o.* FROM read_csv_auto('source-observations.csv') o
+SELECT o.security_id, o.event_date, o.published_at, o.ingested_at, o.revision, o.row_no,
+       o.return_bps
+FROM read_csv_auto('source-observations.csv') o
 JOIN read_csv_auto('universe.csv') u USING(security_id)
 WHERE event_date = DATE '2026-10-30'
 AND published_at <= TIMESTAMPTZ '2026-11-02 09:00:00+00'
 AND ingested_at <= TIMESTAMPTZ '2026-11-02 09:00:00+00';
 CREATE VIEW frozen AS
-SELECT * EXCLUDE(rn) FROM (
- SELECT *, ROW_NUMBER() OVER (
+SELECT security_id, event_date, return_bps
+FROM (
+ SELECT security_id, event_date, return_bps, ROW_NUMBER() OVER (
   PARTITION BY security_id, event_date
   ORDER BY revision DESC, published_at DESC, ingested_at DESC, row_no DESC
  ) AS rn FROM eligible
