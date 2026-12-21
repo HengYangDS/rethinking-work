@@ -24,4 +24,4 @@
 
 ## 4. Closeout
 
-- [ ] 4.1 Run the repository's checks (light tests, format check, `openspec validate --strict`), commit through `commit.sh`, archive the change, prove, land on `dev`, closeout, publish `dev` and retire the lane.
+- [x] 4.1 Run the repository's checks (light tests, format check, `openspec validate --strict`), commit through `commit.sh`, archive the change, prove, land on `dev`, closeout, publish `dev` and retire the lane.
