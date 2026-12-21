@@ -167,6 +167,8 @@ class RecordWriter(unittest.TestCase):
         } | changed
         return entry("release", **fields)
 
+
+class RecordEntries(RecordWriter):
     def test_a_review_is_appended_as_written_and_the_rest_kept(self):
         before = self.record.read_text()
         written = self.run_writer("review", self.later)

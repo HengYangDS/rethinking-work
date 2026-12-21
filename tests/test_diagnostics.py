@@ -134,6 +134,8 @@ class PageDiagnostics(unittest.TestCase):
         cls.ledger = Path(cls.folder.name) / "clean.tsv"
         cls.ledger.write_text(report("ledger", cls.clean), encoding="utf-8")
 
+
+class PageReports(PageDiagnostics):
     def test_one_row_per_chapter(self):
         self.assertEqual(
             report("ledger", self.clean),

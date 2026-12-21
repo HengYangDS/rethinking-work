@@ -82,10 +82,12 @@ Refused(Exception)        # a Problem and the exit status; the command's main ca
   fields of the frame.
 - `presentation.Parser` is an `argparse.ArgumentParser` (`allow_abbrev=False`, so `--j` is not silently `--json`)
   whose `error` raises `Refused`, so a usage refusal is the same result as any other and `--json` gets its
-  document. `wants_json(arguments)` decides the output format for a refusal, scanning before `--` only; a
-  successful parse uses `options.json`. `refuse_help(arguments)` refuses `--help` together with `--json` as a
-  problem (status 2): argparse's help is plain text, and with `--json` standard output holds the document
-  alone.
+  document. `_options(arguments)` keeps the arguments before any `--` terminator: `wants_json(arguments)` decides
+  the output format for a refusal from them, and `refuse_help(arguments)` refuses `--help` together with `--json`
+  as a problem (status 2) only when both are among them; a successful parse uses `options.json`. The parser's own
+  help action (`-h`, `--help`, and a concatenated short cluster such as `-hh`) is a `_Help` action that raises the
+  same refusal when `json_state` records that the document was asked for, and subcommand parsers share the
+  parent's state, so no spelling of help prints plain text beside a JSON document.
 - `emit(result, json_output, stream=None)` writes the document to standard output when `json_output` is set, a
   refused result to standard error, or any other result to standard output; it returns the exit status: 0 for
   `ok`, else the status the result carries (1 for a failed check or verdict, 2 for a refusal).
@@ -116,10 +118,11 @@ appended: 2
 
 First line `command: state` (`ok`, `failed`, `refused`); then each labelled field with its label and colon
 padded to one column; a `Section` prints its label and colon, then its lines indented two spaces; then `next:`.
-On a terminal the display width is the stream's own terminal width (`os.get_terminal_size(stream.fileno())`),
-then `COLUMNS`, then 80; a value is split into logical lines at its newlines, each wraps at that width with the
-continuation lines aligned under the value column, and a `Section`'s lines wrap under their two-space indent; off
-a terminal no line is wrapped. The state word is coloured (green `ok`, red `failed`
+On a terminal the display width is the stream's own terminal width (`os.get_terminal_size(stream.fileno())`, when
+positive), then a positive `COLUMNS`, then 80; a value is split into logical lines at its newlines, each wraps at
+that width with the continuation lines aligned under the value column, and a `Section`'s lines wrap under their
+two-space indent; tabs in a wrapped value or section line expand to eight-cell tab stops measured from the line's
+start column, as a terminal lays them out, and stay literal off a terminal, where nothing is wrapped. The state word is coloured (green `ok`, red `failed`
 or `refused`) only when the stream is a terminal, `NO_COLOR` is unset and `TERM` is not `dumb`.
 
 ### The logger
@@ -131,8 +134,10 @@ writes to standard error (or `stream` for a test). At each record it chooses the
 A JSON line is `{"level": "info", "logger": "model_ruler.py", "message": "...", ...attributes}` with levels
 `error`, `warn`, `info`, `debug`; a human record is `info: message key=value ...`. Attributes go through the
 `extra` mapping and `record.__dict__`; a value that is not a string, number, boolean or null — an object or a
-non-finite number — is written as its `str`, and an attribute named `level`, `logger` or `message` is written as
-`extra_<name>` so it cannot replace the record's own level, logger or message. A result is never logged.
+non-finite number — is written as its `str`. An attribute named `level`, `logger` or `message` is written as
+`extra_<name>` so it cannot replace the record's own level, logger or message; where that name is already an
+attribute's own name or an earlier renamed one, `extra_` is prefixed again until the name is free, so every
+attribute keeps a value and one output name. A result is never logged.
 
 ### Each script
 
@@ -143,14 +148,19 @@ non-finite number — is written as its `str`, and an attribute named `level`, `
   module's in-process `release_pdf()` catches a `Refused`, renders it as a refusal on standard error and exits 2,
   as the justfile's `_read-pdf` expects; a `[release]` table that is not a list holding one table is refused the
   same way. A fields file or record that cannot be read or decoded is a refusal naming that file. The `--check`
-  child's standard output and error are captured: its output is logged as an info record on success and put in
-  the problem's evidence on failure, so the JSON document stays the only text on standard output.
+  child's standard output and error are captured, each nonempty stream on its own line: its output is logged as
+  an info record on success and put in the problem's evidence on failure, so the JSON document stays the only
+  text on standard output.
 - **`manifests.py`** (`fonts`, `packages`; `--json`): `fonts` returns a `fonts` section of rows `{name, state}`
   (`present` or `installed`); `packages` returns `state` (`present` or `installed`) and a `packages` section of
-  rows `{package, state}`. A refusal exits 1, as `fail` did. A fetch command that cannot start, whose tokens do
-  not parse, that writes no file, or whose archive is missing is a problem saying so; its output is captured and
-  logged as an info record, and its last lines go in the problem's evidence when it fails. The default impact
-  says nothing from the failed item was installed and earlier work remains.
+  rows `{package, state}`. A refusal exits 1, as `fail` did. `fetch` has the command write a fresh file beside
+  the target, removed on any failure, and replaces the target only once the download is whole and its checksum
+  matches, so a file left by an earlier run is never taken for this download. A fetch command that cannot
+  start (a missing program, a command that does not split, or an address with a NUL byte), that writes no file,
+  or whose archive is missing is a problem saying so; its output is captured, its two streams on separate lines,
+  logged as an info record, and its last lines go in the problem's evidence when it fails. Every fetch failure
+  uses the default impact: nothing from the failed item was installed and earlier work remains; only the checksum
+  mismatch says the failed download was removed.
 - **`page_diagnostics.py`** (`ledger`, `slack`, `tails`, `check`, `all`; `--json`): the reports return values
   instead of printing. `ledger` returns `total_pages` and either a `rows` section (six cells each, tab separated
   in the frame) or, against a baseline, a `changed` section of `row`, `title`, `pages`, `last_page_lines` and
@@ -160,11 +170,15 @@ non-finite number — is written as its `str`, and an attribute named `level`, `
 (free lines)` finding for a page is `{pt, free_lines}` so both formats report the same measure. `all` returns
   the ledger's fields followed by the `rules` section, from one evaluation and one read as before. `read_rows`
   accepts the frame this command now prints and the earlier bare ledger (`total pages N` and rows), so a ledger
-  saved from an earlier build still serves as a baseline; it refuses a comparison frame (one holding `changed:`)
-  or a ledger with no data rows, and validates a row's numbers when it reads them, naming a bad row. `slack` and
-  `tails` refuse a page with no body line as a problem (status 2) and name the pages. The reports live
-  in `page_reports.py` beside it and `page_diagnostics.py` is their command line, so each file stays
-  under the 500-line code ceiling.
+  saved from an earlier build still serves as a baseline; it matches rows by their integer number (so `01` names
+  row 1), refuses a file that cannot be read as UTF-8, a comparison frame (one holding `changed:`, whose impact
+  says the omitted rows have no measurements and whose fix says to save the full ledger without `--baseline`), a
+  repeated row number and a ledger with no data rows, and validates a row's numbers when it reads them, naming a
+  bad row. `slack` measures only the pages of the chapters it reports, and `slack` and `tails` refuse a page
+  with no body line as a problem (status 2) and name the pages. A `SystemExit` raised by a layout rule (a page
+  with no body line, a missing mark or declaration) becomes the refusal `a rule cannot be measured on this PDF`
+  (status 2). The reports live in `page_reports.py` beside it and `page_diagnostics.py` is their command line,
+  so each file stays under the 500-line code ceiling.
 - **`model_ruler.py`** (`--check`, `--score`, `--ask`; `--json`): `--check` returns a `checks` section (one row
   per task and known query: `{task, name, verdict, reason, should}`) and `ok` when every verdict is as expected
   (else status 1). `--score` returns `verdict`, `reason` and `ok` (status 1 on `fail`). `--ask` logs one info
@@ -172,7 +186,8 @@ non-finite number — is written as its `str`, and an attribute named `level`, `
   section of one summary row per brief (`passes`, `repeats`, `cost_usd`, `unknown_cost`, `silent`), `ok` when at
   least one answer came back (else status 1). A host cost that is not a finite number counts as unknown (null in
   the document); the total stays unrounded in the result and is rounded only in the human line, which prints two
-  decimals. The refuses — missing program, a ruler that cannot score, missing briefs, an unreadable query file, a
+  decimals; a total that overflows a float is unknown too — null in the document, and the human line says the
+  host's estimates overflow the total. The refuses — missing program, a ruler that cannot score, missing briefs, an unreadable query file, a
   `runs` path that is a symbolic link or not a directory — are problems with status 2.
 
 ## Risks / Trade-offs
@@ -191,8 +206,9 @@ non-finite number — is written as its `str`, and an attribute named `level`, `
 ## What was not done
 
 - No shared runtime renderer imported across the two trees: the templates ship alone.
-- The `SystemExit` messages of `layout_rules.validate` stay: they report a programming or fixture error to
-  `test_layout` and the report alike, not a command's refusal of its input; the check does not report them.
+- The `SystemExit` messages of `layout_rules.validate` and the layout rules stay in the rule layer, where
+  `test_layout` reads them as a fixture or build error; at the report boundary `rules_section` turns them into
+  a refusal so `check` and `all` answer in the same contract as every other refusal.
 - No colour or wrapping test through a real terminal: the presentation tests use a stream whose `isatty()` is
   true, so the terminal branch is covered without a pseudo-terminal.
 
@@ -270,3 +286,65 @@ reviewer's raw result is in the lane's local evidence; the answers are:
     (`test_check_json_states_thresholds_and_both_short_page_measures`).
 25. `page_diagnostics.py` `tails` and `slack` raised `SystemExit` on a page with no body line — `measured_feet`
     refuses it as a problem naming the pages (`test_tails_on_a_blank_page_is_a_json_refusal`).
+
+### Re-check after the answers
+
+A second independent pass over the answer commit and the review record (`751c1584..842322f`, eleven files) ran
+through the `ocr` CLI on 2026-12-21 with the same provider and model, status `complete`: 19 comments, 15 medium
+and 4 low. Each was checked against the code, agreed with, fixed there, and covered by a regression test:
+
+1. An attribute named like an output key collided with an attribute already named `extra_<key>` and one dropped
+   the other — `_attributes` reserves the original names first and prefixes `extra_` again until the name is
+   free, in both copies (`test_an_attribute_that_already_uses_the_output_prefix_keeps_both_values`).
+2. A stream reporting zero columns disabled wrapping even with `COLUMNS` set, and `shutil.get_terminal_size`
+   could read `sys.__stdout__` — `_columns` accepts only a positive stream width, then a positive `COLUMNS`,
+   then 80 (`test_columns_fall_back_to_the_declared_width_then_eighty`).
+3. Joining a child's two streams without a line boundary could read `errors: 12 warnings` — `_printed` puts
+   each nonempty stream on its own line in `record.py` and `manifests.py`
+   (`test_two_streams_of_a_failed_check_keep_a_line_between_them`,
+   `test_two_streams_of_a_failed_fetch_keep_a_line_between_them`).
+4. A comparison frame's refusal described the opposite failure — its impact now says the omitted rows have no
+   measurements and its fix says to save the full ledger without `--baseline`
+   (`test_a_comparison_frame_refusal_explains_the_missing_measurements`).
+5. `report_slack`'s docstring called a comparison a usable baseline — it now explains numbering with a manually
+   filtered six-column ledger.
+6. The help scan ran past `--` in both copies — `_options` cuts at the terminator for `wants_json` and
+   `refuse_help`, in every script's `main`, and a parser takes `--help` after `--` as a positional filename
+   (`test_help_after_the_terminator_is_a_positional_value`,
+   `test_help_after_the_terminator_names_a_fields_file`,
+   `test_help_after_the_terminator_names_the_pdf`).
+7. `-hh` still printed plain help and exited 0 — the parser's `_Help` action refuses when the JSON document was
+   asked for, before and after `--json`
+   (`test_help_spelled_by_short_options_refuses_when_json_is_asked_for`,
+   `test_json_with_help_is_refused_in_both_orders`).
+8. Two costs near the float maximum summed to infinity and wrote bare `Infinity` — an overflowed total is null
+   in the document and named as such in the human line
+   (`test_an_overflowing_cost_total_is_unknown_in_both_streams`).
+9. `fetch` took a file left at the target by an earlier run for this download in both the fonts and packages
+   paths — the command writes a fresh `.fetch` file beside the target, removed on any failure, and replaces
+   the target only once the download is whole (`test_a_file_left_by_an_earlier_download_is_not_taken_for_this_one`,
+   `test_a_package_archive_left_by_an_earlier_download_is_not_taken_for_this_one`).
+10. Explicit fetch impacts bypassed the partial-installation message — failures use the default impact; only
+    the checksum mismatch names the removed download
+    (`test_a_later_font_failure_keeps_the_earlier_font_and_says_so`).
+11. Same as 6 in `record.py` (`test_help_after_the_terminator_names_a_fields_file`).
+12. `report_slack` measured every ledger chapter's pages before filtering — only the selected chapters' pages
+    are measured (`test_slack_selects_chapters_without_measuring_the_others`).
+13. `read_rows` accepted `01` and a full-width digit as row 1 and let a repeated number replace a row — rows
+    are matched by their integer number and a repeated number is refused
+    (`test_zero_padded_and_fullwidth_row_numbers_match_by_value`,
+    `test_a_ledger_file_that_repeats_a_row_number_is_refused`).
+14. A ledger file that is not UTF-8 raised a traceback — it is refused naming the file
+    (`test_a_ledger_file_that_is_not_utf8_is_a_json_refusal`).
+15. Same as 6 in `page_diagnostics.py` (`test_help_after_the_terminator_names_the_pdf`).
+16. A tab in a value or section line was counted as one cell and overflowed the terminal — tabs expand to
+    eight-cell stops on a terminal and stay literal off it
+    (`test_a_tab_expands_to_columns_on_a_terminal_and_stays_literal_off_it`).
+17. Same as 7 in the scripts' parsers and subcommand parsers
+    (`test_help_spelled_by_short_options_with_json_is_a_json_refusal`,
+    `test_help_refusal_reaches_subcommand_parsers`).
+18. An address with an embedded NUL byte raised `ValueError` outside the launch handler — the handler catches
+    it as a fetch that cannot start (`test_an_address_with_a_nul_byte_is_a_json_refusal`).
+19. A `SystemExit` from a layout rule escaped `check --json` and `all --json` — `rules_section` turns it into
+    the refusal `a rule cannot be measured on this PDF`
+    (`test_rules_section_turns_a_rule_system_exit_into_a_refusal`).

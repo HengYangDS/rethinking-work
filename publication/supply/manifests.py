@@ -116,10 +116,18 @@ def matches(root, entries, bare=False):
     return True
 
 
+def _printed(captured) -> str:
+    """A child's two streams as one text, each nonempty stream on its own line: joining them
+    without a line boundary would run the end of one message into the start of the next."""
+    return "\n".join(part.strip() for part in (captured.stdout, captured.stderr) if part.strip())
+
+
 def fetch(fetch_command, url, target, timeout, digest=None):
     """Download url into target with the caller's fetch command; with a digest, check it and
-    remove a download that does not match. The command's own output never reaches a screen
-    stream: it is logged, and a failure's output is evidence."""
+    remove a download that does not match. The command writes a fresh file beside target, so a
+    file left by an earlier run is never taken for this download, and target is replaced only
+    once the download is whole. The command's own output never reaches a screen stream: it is
+    logged, and a failure's output is evidence."""
     target.parent.mkdir(parents=True, exist_ok=True)
     try:
         words = shlex.split(fetch_command)
@@ -127,52 +135,49 @@ def fetch(fetch_command, url, target, timeout, digest=None):
         fail(
             f"the fetch command {fetch_command!r} does not split into words: {bad}",
             "the fetch command cannot start",
-            impact="no file was installed",
         )
-    command = [*words, "--max-time", str(timeout), "--output", str(target), url]
+    fresh = target.with_name(target.name + ".fetch")
+    fresh.unlink(missing_ok=True)
+    command = [*words, "--max-time", str(timeout), "--output", str(fresh), url]
     try:
         result = subprocess.run(
             command, check=False, capture_output=True, text=True, errors="replace"
         )
-    except OSError as bad:
+    except (OSError, ValueError) as bad:
+        fresh.unlink(missing_ok=True)
         fail(
             f"cannot run the fetch command {words[0] if words else fetch_command}: {bad}",
             "the fetch command cannot start",
-            impact="no file was installed",
         )
-    printed = (result.stdout + result.stderr).strip()
+    printed = _printed(result)
     if result.returncode != 0:
+        fresh.unlink(missing_ok=True)
         fail(
             f"fetching {url} failed with exit {result.returncode}"
             + (f": {printed[-400:]}" if printed else ""),
             "a download failed",
-            impact="no file was installed",
         )
     if printed:
         log().info("the fetch command printed", extra={"url": url, "output": printed})
-    if digest is None:
-        return
-    if not target.is_file():
+    if not fresh.is_file():
         fail(
             f"the fetch command exited 0 but wrote no file at {target.name}",
             "a download wrote no file",
-            impact="no file was installed",
         )
-    try:
-        got = sha256(target)
-    except OSError as bad:
-        fail(
-            f"{target.name} cannot be read: {bad}",
-            "a download cannot be read",
-            impact="no file was installed",
-        )
-    if got != digest:
-        target.unlink(missing_ok=True)
-        fail(
-            f"{target.name} has SHA-256 {got}, the manifest says {digest}",
-            "a download does not match its checksum",
-            impact="the download was removed and no file was installed",
-        )
+    if digest is not None:
+        try:
+            got = sha256(fresh)
+        except OSError as bad:
+            fresh.unlink(missing_ok=True)
+            fail(f"{target.name} cannot be read: {bad}", "a download cannot be read")
+        if got != digest:
+            fresh.unlink(missing_ok=True)
+            fail(
+                f"{target.name} has SHA-256 {got}, the manifest says {digest}",
+                "a download does not match its checksum",
+                impact="the download was removed and nothing from the failed item was installed",
+            )
+    fresh.replace(target)
 
 
 def address(manifest):
@@ -287,8 +292,6 @@ def packages(root, manifests, cache, fetch_command):
         slug = f"{name}-{version}"
         archive = root / WORK / f"{slug}.tar.gz"
         fetch(fetch_command, f"{REGISTRY}/{namespace}/{slug}.tar.gz", archive, PACKAGE_TIMEOUT)
-        if not archive.is_file():
-            fail(f"{package}: the fetch command wrote no archive", "a download wrote no file")
         staged = root / WORK / f"{slug}-staged"
         shutil.rmtree(staged, ignore_errors=True)
         staged.mkdir(parents=True)

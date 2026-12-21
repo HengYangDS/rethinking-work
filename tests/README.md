@@ -106,6 +106,14 @@ packages: the figures each rule measures, the ways a code block is found and cou
 the pages each refuses by name, and the inputs each refuses when the package lacks them or gives
 them another shape.
 
+Three sibling files hold the edge cases of these and the screen surface, so each file stays
+within the code-size limit: [test_diagnostics_ledger.py](test_diagnostics_ledger.py) reads ledger
+files poorly written or saved as comparisons, `slack` on selected chapters, and `--help` after the
+terminator; [test_record.py](test_record.py) and its sibling [test_record_edges.py](test_record_edges.py)
+hold check output on two streams and `--help` as a value; and
+[test_presentation_edges.py](test_presentation_edges.py) holds the width and tab rules of the
+human frame and `--help` in its short spellings.
+
 This is not a full editorial or visual acceptance suite. Migration comparison,
 PDF text and metadata checks, every-page inspection and reader review have
 different scopes; follow [edition acceptance](../docs/publication-acceptance.md).

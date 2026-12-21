@@ -9,6 +9,7 @@ import hashlib
 import io
 import json
 import shlex
+import shutil
 import subprocess
 import sys
 import tarfile
@@ -437,6 +438,93 @@ class FetchFailures(Supply):
         records = [json.loads(line) for line in result.stderr.splitlines()]
         self.assertEqual(records[-1]["message"], "the fetch command printed")
         self.assertIn("status 200", records[-1]["output"])
+
+    def test_a_file_left_by_an_earlier_download_is_not_taken_for_this_one(self):
+        members = {"Sample/Fonts/Regular.ttf": b"regular"}
+        archive = self.sample_archive(members)
+        self.write_manifests(archive, {"Sample/Fonts/Regular.ttf": "Regular.ttf"}, members=members)
+        self.assertEqual(self.fonts_command().returncode, 0)
+        shutil.rmtree(self.fonts)
+        result = self.fonts_json("true")
+        self.assertEqual(result.returncode, 1, result.stderr)
+        document = json.loads(result.stdout)
+        self.assertEqual(document["problem"]["title"], "a download wrote no file")
+        self.assertIn("wrote no file", document["problem"]["evidence"])
+        self.assertEqual(list((self.root / "build").rglob("*.fetch")), [])
+        self.assertFalse((self.fonts / "Regular.ttf").exists())
+
+    def test_a_package_archive_left_by_an_earlier_download_is_not_taken_for_this_one(self):
+        members = {"preview/pkg/1.0.0/typst.toml": b"name = 'pkg'\n"}
+        self.package_archive(members={"typst.toml": b"name = 'pkg'\n"})
+        self.packages_manifest(members)
+        self.assertEqual(self.packages_command().returncode, 0)
+        shutil.rmtree(self.cache)
+        result = self.run_module(
+            "--json",
+            "packages",
+            "--manifests",
+            str(self.manifests),
+            "--cache",
+            str(self.cache),
+            "--fetch",
+            "true",
+        )
+        self.assertEqual(result.returncode, 1, result.stderr)
+        document = json.loads(result.stdout)
+        self.assertEqual(document["problem"]["title"], "a download wrote no file")
+        self.assertFalse((self.cache / "preview/pkg/1.0.0").exists())
+
+    def test_a_later_font_failure_keeps_the_earlier_font_and_says_so(self):
+        first = {"Sample/Fonts/Regular.ttf": b"regular"}
+        archive = self.sample_archive(first)
+        self.write_manifests(archive, {"Sample/Fonts/Regular.ttf": "Regular.ttf"}, members=first)
+        self.assertEqual(self.fonts_command().returncode, 0)
+        second = self.root / "Second.zip"
+        second_members = {"Second/Fonts/Second.ttf": b"second"}
+        write_zip(second, second_members)
+        (self.manifests / "second.url").write_text(second.as_posix() + "\n")
+        (self.manifests / "ci-second.sha256").write_text(
+            f"{sha256(second.read_bytes())}  build/runtime/work/ci-supply/second/Second.zip\n"
+        )
+        (self.manifests / "second-faces.sha256").write_text(
+            f"{sha256(second_members['Second/Fonts/Second.ttf'])}  fonts/Second.ttf\n"
+        )
+        result = self.fonts_json("true")
+        self.assertEqual(result.returncode, 1, result.stderr)
+        document = json.loads(result.stdout)
+        self.assertEqual(document["problem"]["title"], "a download wrote no file")
+        self.assertEqual(
+            document["problem"]["impact"],
+            "nothing from the failed item was installed; earlier work remains",
+        )
+        self.assertTrue((self.fonts / "Regular.ttf").is_file())
+        self.assertFalse((self.fonts / "Second.ttf").exists())
+
+    def test_an_address_with_a_nul_byte_is_a_json_refusal(self):
+        members = {"Sample/Fonts/Regular.ttf": b"regular"}
+        archive = self.sample_archive(members)
+        self.write_manifests(archive, {"Sample/Fonts/Regular.ttf": "Regular.ttf"}, members=members)
+        (self.manifests / "sample.url").write_bytes(archive.as_posix().encode() + b"\x00\n")
+        result = self.fonts_json(self.fetch_command())
+        self.assertEqual(result.returncode, 1, result.stderr)
+        document = json.loads(result.stdout)
+        self.assertEqual(document["problem"]["title"], "the fetch command cannot start")
+        self.assertEqual(result.stderr, "")
+
+    def test_two_streams_of_a_failed_fetch_keep_a_line_between_them(self):
+        members = {"Sample/Fonts/Regular.ttf": b"regular"}
+        archive = self.sample_archive(members)
+        self.write_manifests(archive, {"Sample/Fonts/Regular.ttf": "Regular.ttf"}, members=members)
+        code = (
+            "import sys; sys.stdout.write('status: 1'); "
+            "sys.stderr.write('connection reset'); sys.exit(4)"
+        )
+        result = self.fonts_json(shlex.join([sys.executable, "-c", code]))
+        self.assertEqual(result.returncode, 1, result.stderr)
+        document = json.loads(result.stdout)
+        evidence = document["problem"]["evidence"]
+        self.assertIn("status: 1\nconnection reset", evidence)
+        self.assertNotIn("status: 1connection", evidence)
 
 
 if __name__ == "__main__":

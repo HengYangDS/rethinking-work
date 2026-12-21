@@ -278,31 +278,50 @@ def read_rows(path):
     header, its `total pages` field, its section labels and the earlier bare `total pages N` header
     stand outside the rows; every other line must be one. The frame indents its rows two spaces.
     A comparison frame, which lists changed rows only under `changed:`, and a file with no row are
-    refused: as a baseline either would silently match every chapter."""
-    content = Path(path).read_text(encoding="utf-8")
+    refused: as a baseline it would omit the rows the chapter measurements need. Two rows with the
+    same number are refused: one would silently replace the other."""
+    try:
+        content = Path(path).read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError) as bad:
+        raise refuse(
+            title="a ledger file cannot be read",
+            evidence=f"{path} cannot be read as UTF-8 text: {bad}",
+            impact="no ledger row was read or compared",
+            fix="pass a ledger file, saved by the ledger command, that can be read",
+        ) from None
     if re.search(r"(?m)^[ \t]*changed:[ \t]*$", content):
         raise refuse(
             title="a ledger file is a comparison, not a ledger",
             evidence=f"{path} lists changed rows only, not every chapter's row",
-            impact="unchanged chapters would be missing from the baseline and reported as new",
-            fix="save the ledger without --baseline and pass that file as the baseline",
+            impact="a comparison omits the rows it did not change, so it has no measurements"
+            " for those chapters",
+            fix="save the full ledger without --baseline and pass that file",
         )
-    rows = []
-    for number, line in enumerate(content.splitlines(), 1):
+    rows, seen = [], set()
+    for line_number, line in enumerate(content.splitlines(), 1):
         text = line[2:] if line.startswith("  ") else line
         stripped = text.strip()
         if not stripped or LEDGER_STANDING.fullmatch(stripped):
             continue
         cells = text.split("\t")
         numeric = len(cells) == 6 and all(cells[at].isdigit() for at in (0, 2, 3, 4, 5))
-        if not numeric or row_numbers(cells) is None:
+        numbers = row_numbers(cells) if numeric else None
+        if numbers is None:
             raise refuse(
                 title="a ledger file is not a ledger",
-                evidence=f"{path} line {number} is not a ledger row"
+                evidence=f"{path} line {line_number} is not a ledger row"
                 " (row, name, first, last, pages, lines)",
                 impact="the row would be reported as a change in pages",
                 fix="save the ledger again with the ledger command",
             )
+        if numbers[0] in seen:
+            raise refuse(
+                title="a ledger file repeats a row number",
+                evidence=f"{path} line {line_number} is chapter {numbers[0]} again",
+                impact="one of the two rows would silently replace the other",
+                fix="save the ledger again with the ledger command",
+            )
+        seen.add(numbers[0])
         rows.append(cells)
     if not rows:
         raise refuse(
@@ -350,10 +369,10 @@ def report_ledger(book, baseline):
     total, rows = ledger_rows(book)
     if baseline is None:
         return reported("ledger", ledger_fields(total, rows))
-    known = {cells[0]: cells for cells in read_rows(baseline)}
+    known = {row_numbers(cells)[0]: cells for cells in read_rows(baseline)}
     changed = []
     for row in rows:
-        before = known.get(str(row[0]))
+        before = known.get(row[0])
         if before and before[1] != row[1]:
             # A row is found by its number; after a chapter moves, that number names another.
             raise refuse(
@@ -405,9 +424,9 @@ def measured_feet(book, pages):
 
 def report_slack(book, ledger, each, wanted):
     """Free body lines on each chosen chapter's last page, against the lowest line on any page.
-    A chapter is numbered by the ledger row's own number, not by its place in the file: a
-    baseline holds only the rows whose pages changed, and counting those would renumber every
-    chapter after a missing one."""
+    A chapter is numbered by the ledger row's own number, not by its place in the file: a ledger
+    file may hold only some chapters (a manually filtered six-column ledger), and counting rows
+    would renumber every chapter after a missing one."""
     total = book.page_total()
     step = book.declarations()["body line"]
     rows = [(int(cells[0]), int(cells[2]), int(cells[3])) for cells in read_rows(ledger)]
@@ -427,14 +446,17 @@ def report_slack(book, ledger, each, wanted):
             impact="no row was reported for it",
             fix="name chapters the ledger holds",
         )
-    pages = [page for _, first, last in rows for page in range(first, last + 1)]
-    feet = measured_feet(book, pages)
+    selected = [row for row in rows if not wanted or row[0] in wanted]
+    needed = [
+        page
+        for _, first, last in selected
+        for page in (range(first, last + 1) if each else (last,))
+    ]
+    feet = measured_feet(book, needed)
     floor = lowest(feet)
     chapters = []
     lines = []
-    for chapter, first, last in rows:
-        if wanted and chapter not in wanted:
-            continue
+    for chapter, first, last in selected:
         body = body_lines(book.pages()[last - 1])
         free = round((floor - foot(feet, last)) / step, 1)
         tail = body[-1][0][:28] if body else ""
@@ -507,7 +529,16 @@ def rules_section(book):
     package = book.layout()
     rows = []
     lines = []
-    for rule, findings in run_rules(package):
+    try:
+        outcomes = list(run_rules(package))
+    except SystemExit as stopped:
+        raise refuse(
+            title="a rule cannot be measured on this PDF",
+            evidence=str(stopped),
+            impact="no layout rule was reported",
+            fix="give a PDF whose pages hold body text, or rebuild it and run the command again",
+        ) from None
+    for rule, findings in outcomes:
         declared = {name: package.declared[name] for name in rule.declared}
         rows.append({"rule": rule.name, "findings": findings, "declared": declared})
         lines.append(f"{rule.name}: {rule.show(package, findings)}")

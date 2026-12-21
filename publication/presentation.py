@@ -12,7 +12,6 @@ import json
 import logging
 import math
 import os
-import shutil
 import sys
 import unicodedata
 from dataclasses import dataclass
@@ -92,13 +91,55 @@ class Refused(Exception):
         )
 
 
+class _Help(argparse.Action):
+    """argparse's help action, refusing instead of printing when the JSON document was asked
+    for: standard output then holds the document and nothing else."""
+
+    def __init__(
+        self, option_strings, dest=argparse.SUPPRESS, default=argparse.SUPPRESS, help=None
+    ):
+        super().__init__(
+            option_strings=option_strings, dest=dest, default=default, nargs=0, help=help
+        )
+
+    def __call__(self, parser, namespace, values, option_string=None):
+        if parser.json_state.get("json"):
+            raise Refused(_help_problem())
+        parser.print_help()
+        parser.exit()
+
+
 class Parser(argparse.ArgumentParser):
     """An argument parser whose usage refusal is a Result's problem, not argparse's own text;
-    a long option takes no abbreviation, so --json has one spelling."""
+    a long option takes no abbreviation, so --json has one spelling. Its help action refuses
+    when the JSON document was asked for, whichever spelling of help argparse accepts."""
 
     def __init__(self, *args, **kwargs):
         kwargs.setdefault("allow_abbrev", False)
-        super().__init__(*args, **kwargs)
+        add_help = kwargs.pop("add_help", True)
+        state = kwargs.pop("json_state", None)
+        super().__init__(*args, add_help=False, **kwargs)
+        self.json_state = {} if state is None else state
+        if add_help:
+            self.add_argument("-h", "--help", action=_Help, help="show this help message and exit")
+
+    def add_subparsers(self, **kwargs):
+        parent, parsers = self, kwargs.get("parser_class", type(self))
+
+        def shared(*args, **rest):
+            return parsers(*args, json_state=parent.json_state, **rest)
+
+        kwargs["parser_class"] = shared
+        return super().add_subparsers(**kwargs)
+
+    def parse_args(self, args=None, namespace=None):
+        self.json_state["json"] = False
+        return super().parse_args(args, namespace)
+
+    def parse_known_args(self, args=None, namespace=None):
+        arguments = sys.argv[1:] if args is None else list(args)
+        self.json_state["json"] = self.json_state.get("json", False) or wants_json(arguments)
+        return super().parse_known_args(arguments, namespace)
 
     def error(self, message: str) -> NoReturn:
         raise Refused(
@@ -111,24 +152,33 @@ class Parser(argparse.ArgumentParser):
         )
 
 
+def _options(arguments) -> list[str]:
+    """The arguments before any `--` terminator: the ones argparse reads as options."""
+    cut = arguments.index("--") if "--" in arguments else len(arguments)
+    return list(arguments[:cut])
+
+
 def wants_json(arguments) -> bool:
     """Whether the arguments before any `--` terminator ask for the JSON document."""
-    cut = arguments.index("--") if "--" in arguments else len(arguments)
-    return "--json" in arguments[:cut]
+    return "--json" in _options(arguments)
+
+
+def _help_problem() -> Problem:
+    return Problem(
+        title="--help is not a JSON document",
+        evidence="--help and --json were given together; the help text is plain text",
+        impact="nothing ran and no help was printed",
+        fix="run the command with --help alone to read its help",
+    )
 
 
 def refuse_help(arguments) -> None:
     """Refuse --help together with --json: argparse writes help as plain text, and with --json
-    standard output holds the document and nothing else."""
-    if wants_json(arguments) and any(flag in arguments for flag in ("-h", "--help")):
-        raise Refused(
-            Problem(
-                title="--help is not a JSON document",
-                evidence="--help and --json were given together; the help text is plain text",
-                impact="nothing ran and no help was printed",
-                fix="run the command with --help alone to read its help",
-            )
-        )
+    standard output holds the document and nothing else. The parser's help action refuses every
+    spelling argparse accepts; this refuses the plain ones before the parser runs."""
+    options = _options(arguments)
+    if wants_json(arguments) and any(flag in options for flag in ("-h", "--help")):
+        raise Refused(_help_problem())
 
 
 def width(text: str) -> int:
@@ -179,12 +229,34 @@ def _chunks(text: str, room: int) -> list[str]:
     return pieces
 
 
+def _expand_tabs(text: str, start: int) -> str:
+    """Tabs as spaces at eight-cell tab stops, measured from the line's start column: a terminal
+    lays a tab out by column, so a wrapped line that counted it as one cell would overflow."""
+    pieces, column = [], start
+    for character in text:
+        if character == "\t":
+            advance = 8 - column % 8
+            pieces.append(" " * advance)
+            column += advance
+        else:
+            pieces.append(character)
+            column += _cell(character)
+    return "".join(pieces)
+
+
 def _columns(stream) -> int:
-    """The width of the stream's own terminal; COLUMNS, then 80, where it has none."""
+    """The width of the stream's own terminal; a positive COLUMNS, then 80, where it has none."""
     try:
-        return os.get_terminal_size(stream.fileno()).columns
+        columns = os.get_terminal_size(stream.fileno()).columns
     except AttributeError, OSError, ValueError:
-        return shutil.get_terminal_size((80, 24)).columns
+        columns = 0
+    if columns > 0:
+        return columns
+    try:
+        declared = int(os.environ.get("COLUMNS", ""))
+    except ValueError:
+        declared = 0
+    return declared if declared > 0 else 80
 
 
 def frame(result: Result, stream) -> str:
@@ -211,12 +283,16 @@ def frame(result: Result, stream) -> str:
         if isinstance(value, Section):
             lines.append(f"{label}:")
             for line in value.lines:
-                pieces = _chunks(line, limit - BLOCK_INDENT) if limit else [line]
+                pieces = (
+                    _chunks(_expand_tabs(line, BLOCK_INDENT), limit - BLOCK_INDENT)
+                    if limit
+                    else [line]
+                )
                 lines.extend(" " * BLOCK_INDENT + piece for piece in pieces)
             continue
         head = f"{label}:{' ' * (column - width(label + ':'))}"
         for index, text in enumerate(str(value).split("\n")):
-            pieces = _chunks(text, limit - column) if limit else [text]
+            pieces = _chunks(_expand_tabs(text, column), limit - column) if limit else [text]
             lines.append((head if index == 0 else " " * column) + pieces[0])
             lines.extend(" " * column + piece for piece in pieces[1:])
     return "\n".join(lines) + "\n"
@@ -283,9 +359,7 @@ class Handler(logging.Handler):
     def emit(self, record):
         stream = sys.stderr if self.stream is None else self.stream
         level = LEVEL_NAMES.get(record.levelno, record.levelname.lower())
-        attributes = dict(
-            _attribute(key, value) for key, value in record.__dict__.items() if key not in _RESERVED
-        )
+        attributes = _attributes(record)
         if _log_form(stream) == "json":
             line = json.dumps(
                 {"level": level, "logger": record.name, "message": record.getMessage()}
@@ -299,16 +373,31 @@ class Handler(logging.Handler):
         stream.flush()
 
 
-def _attribute(key, value):
-    """One attribute as the logger writes it: text, a number, a boolean or null. A name the
-    output itself uses is kept under extra_, and any other value is written as its str."""
-    if key in _OUTPUT_KEYS:
-        key = f"extra_{key}"
+def _attributes(record) -> dict:
+    """The record's own attributes: one name each, an output name kept clear under an unused
+    extra_ prefix, and every value as text, a number, a boolean or null."""
+    names = [key for key in record.__dict__ if key not in _RESERVED]
+    taken = {*names, *_OUTPUT_KEYS}
+    attributes = {}
+    for key in names:
+        name = key
+        if name in _OUTPUT_KEYS:
+            name = f"extra_{key}"
+            while name in taken:
+                name = f"extra_{name}"
+            taken.add(name)
+        attributes[name] = _attribute(record.__dict__[key])
+    return attributes
+
+
+def _attribute(value):
+    """One attribute value as the logger writes it: a non-finite float and any non-scalar are
+    written as their str."""
     if isinstance(value, float) and not math.isfinite(value):
-        return key, str(value)
+        return str(value)
     if value is None or isinstance(value, (str, int, float)):
-        return key, value
-    return key, str(value)
+        return value
+    return str(value)
 
 
 def _plain(value) -> str:

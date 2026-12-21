@@ -395,28 +395,34 @@ def measure(case, repeats, host_arguments):
                     "brief": stem,
                     "passes": passes,
                     "repeats": repeats,
-                    "cost_usd": cost,
+                    "cost_usd": cost if math.isfinite(cost) else None,
                     "unknown_cost": unknown,
                     "silent": silent,
                 }
             )
-    lines = tuple(
-        f"{row['brief']:<16}{row['passes']}/{row['repeats']} passed, "
-        f"{'at least ' if row['unknown_cost'] else ''}{row['cost_usd']:.2f} USD (host's estimate)"
-        + (
-            f"; cost unknown for {row['unknown_cost']} call{'s' if row['unknown_cost'] > 1 else ''}"
-            if row["unknown_cost"]
-            else ""
-        )
-        + (f"; {row['silent']} without an answer" if row["silent"] else "")
-        for row in summary
-    )
+    lines = tuple(_summary_line(row) for row in summary)
     return presentation.Result(
         command="model_ruler.py --ask",
         ok=answered > 0,
         status=0 if answered else 1,
         fields=(("briefs", presentation.Section("briefs", tuple(summary), lines)),),
     )
+
+
+def _summary_line(row):
+    """One brief's summary as the frame prints it: an overflowed total is unknown."""
+    brief, passes, repeats = row["brief"], row["passes"], row["repeats"]
+    if row["cost_usd"] is None:
+        money = "cost unknown: the host's estimates overflow the total"
+    else:
+        margin = "at least " if row["unknown_cost"] else ""
+        money = f"{margin}{row['cost_usd']:.2f} USD (host's estimate)"
+        if row["unknown_cost"]:
+            calls = "call" if row["unknown_cost"] == 1 else "calls"
+            money += f"; cost unknown for {row['unknown_cost']} {calls}"
+    if row["silent"]:
+        money += f"; {row['silent']} without an answer"
+    return f"{brief:<16}{passes}/{repeats} passed, {money}"
 
 
 def clean(text):

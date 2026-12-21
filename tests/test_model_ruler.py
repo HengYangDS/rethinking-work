@@ -385,13 +385,45 @@ class ModelRuler(unittest.TestCase):
             self.assertEqual(refused.stderr, "")
 
     def test_json_with_help_is_refused_in_both_orders(self):
-        for arguments in (("--json", "--help"), ("--help", "--json")):
+        for arguments in (
+            ("--json", "--help"),
+            ("--help", "--json"),
+            ("--json", "-hh"),
+            ("-hh", "--json"),
+        ):
             with self.subTest(arguments=arguments):
                 refused = self.ruler(*arguments)
                 self.assertEqual(refused.returncode, 2, refused.stderr)
                 document = json.loads(refused.stdout)
                 self.assertEqual(document["problem"]["title"], "--help is not a JSON document")
                 self.assertEqual(refused.stderr, "")
+
+    def test_an_overflowing_cost_total_is_unknown_in_both_streams(self):
+        query = (QUERIES / "known-good.sql").read_text()
+        reply = {"result": "```sql\n" + query + "```", "total_cost_usd": 1e308}
+        with tempfile.TemporaryDirectory() as scratch:
+            folder = Path(scratch) / "bin"
+            env = self.stand_in(folder, reply)
+            (folder / "duckdb").symlink_to(shutil.which("duckdb"))
+            work = Path(scratch) / "work"
+            work.mkdir()
+            result = self.ruler("--json", "--ask", "2", cwd=work, env=env)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            document = self.strict(result.stdout)
+            self.assertEqual(document["briefs"][0]["passes"], 2)
+            self.assertIsNone(document["briefs"][0]["cost_usd"])
+            self.assertEqual(document["briefs"][0]["unknown_cost"], 0)
+            records = [self.strict(line) for line in result.stderr.splitlines()]
+            self.assertEqual(records[0]["cost_usd"], 1e308)
+        with tempfile.TemporaryDirectory() as scratch:
+            folder = Path(scratch) / "bin"
+            env = self.stand_in(folder, reply)
+            (folder / "duckdb").symlink_to(shutil.which("duckdb"))
+            work = Path(scratch) / "work"
+            work.mkdir()
+            result = self.ruler("--ask", "2", cwd=work, env=env)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertIn("cost unknown: the host's estimates overflow the total", result.stdout)
 
     def test_ask_logs_each_call_and_returns_a_briefs_document(self):
         query = (QUERIES / "known-good.sql").read_text()
