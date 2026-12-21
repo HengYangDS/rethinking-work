@@ -36,6 +36,7 @@ error fails, whatever else it printed, and so does one that runs for more than a
 
 import errno
 import json
+import math
 import pathlib
 import re
 import shutil
@@ -242,6 +243,8 @@ def ask(brief, host_arguments):
         cost = None if cost is None else float(cost)
     except TypeError, ValueError, OverflowError:
         cost = None
+    if cost is not None and not math.isfinite(cost):
+        cost = None
     # A host that reports an error (not signed in, a refused call), or exits non-zero, has given
     # no answer; the cost it reports, if any, is still kept.
     if run.returncode != 0 or reply.get("is_error"):
@@ -387,15 +390,12 @@ def measure(case, repeats, host_arguments):
                         "cost_usd": spent,
                     },
                 )
-            plural = "s" if unknown > 1 else ""
-            note = f"; cost unknown for {unknown} call{plural}" if unknown else ""
-            note += f"; {silent} without an answer" if silent else ""
             summary.append(
                 {
                     "brief": stem,
                     "passes": passes,
                     "repeats": repeats,
-                    "cost_usd": round(cost, 4),
+                    "cost_usd": cost,
                     "unknown_cost": unknown,
                     "silent": silent,
                 }
@@ -425,7 +425,17 @@ def clean(text):
 
 
 def report_score(case, path, task):
-    answer = extract(pathlib.Path(path).read_text(encoding="utf-8"))
+    try:
+        answer = extract(pathlib.Path(path).read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError) as bad:
+        raise presentation.Refused(
+            presentation.Problem(
+                title="the query file cannot be read",
+                evidence=f"{path}: {bad}",
+                impact="nothing was scored",
+                fix="pass a readable UTF-8 file holding a query or an answer, then run again",
+            )
+        ) from None
     passed, reason = score(case, answer, task)
     return presentation.Result(
         command="model_ruler.py --score",
@@ -440,7 +450,6 @@ def main(arguments):
     if "--" in arguments:
         cut = arguments.index("--")
         arguments, host_arguments = arguments[:cut], arguments[cut + 1 :]
-    json_output = "--json" in arguments
     command = "model_ruler.py"
     parser = presentation.Parser(prog="model_ruler.py", description=__doc__.split("\n\n")[0])
     parser.add_argument(
@@ -475,6 +484,7 @@ def main(arguments):
         help="print the JSON document on standard output, and nothing else",
     )
     try:
+        presentation.refuse_help(arguments)
         options = parser.parse_args(arguments)
         if not all(
             (pathlib.Path(options.case) / standard).is_file() for standard, *_ in TASKS.values()
@@ -495,9 +505,11 @@ def main(arguments):
         else:
             command = "model_ruler.py --ask"
             result = measure(options.case, options.ask, host_arguments)
-        return presentation.emit(result, json_output=json_output)
+        return presentation.emit(result, json_output=options.json)
     except presentation.Refused as refused:
-        return presentation.emit(refused.result(command), json_output=json_output)
+        return presentation.emit(
+            refused.result(command), json_output=presentation.wants_json(arguments)
+        )
     except Missing as missing:
         refused = presentation.Refused(
             presentation.Problem(
@@ -508,7 +520,9 @@ def main(arguments):
             ),
             status=2,
         )
-        return presentation.emit(refused.result(command), json_output=json_output)
+        return presentation.emit(
+            refused.result(command), json_output=presentation.wants_json(arguments)
+        )
 
 
 if __name__ == "__main__":

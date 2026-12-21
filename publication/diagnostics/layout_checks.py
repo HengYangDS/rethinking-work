@@ -217,15 +217,17 @@ def opening_blocks(facts):
 
 def short_pages(layout):
     """Pages left short before a page that a block opens, by more than the layout declares for a
-    block that moved whole, as {page: pt left}. A short table, sample box or card moves to the next
-    page whole, and a tall one continues there; a paragraph that introduces a block moves with it.
-    The rule holds no number of its own. A chapter never opens with such a block."""
+    block that moved whole, as {page: {"pt": pt left, "free_lines": body lines left}}. A short
+    table, sample box or card moves to the next page whole, and a tall one continues there; a
+    paragraph that introduces a block moves with it. The rule holds no number of its own. A
+    chapter never opens with such a block."""
     facts, feet, declared = layout.facts, layout.feet, layout.declared
     bottom = lowest(feet)
+    step = declared["body line"]
     return {
-        number - 1: bottom - feet[number - 1]
+        number - 1: {"pt": left, "free_lines": round(left / step, 1)}
         for number in sorted(opening_blocks(facts))
-        if number - 1 in feet and bottom - feet[number - 1] > declared["whole allowance"]
+        if number - 1 in feet and (left := bottom - feet[number - 1]) > declared["whole allowance"]
     }
 
 

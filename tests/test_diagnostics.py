@@ -9,6 +9,7 @@ See tests/README.md.
 """
 
 import atexit
+import json
 import os
 import shutil
 import subprocess
@@ -58,6 +59,33 @@ def compile_fixture(pdf, seeded, root=FIXTURE):
     )
     if "warning:" in built.stderr:
         raise AssertionError(f"the fixture built with a warning:\n{built.stderr}")
+
+
+def blank_pdf(path):
+    """A two-page PDF: text on page 1 and an empty page 2, written without a typesetter."""
+    content = b"BT /F1 12 Tf 40 330 Td (head) Tj 0 -30 Td (Hello world) Tj ET\n"
+    objects = [
+        b"<< /Type /Catalog /Pages 2 0 R >>",
+        b"<< /Type /Pages /Kids [3 0 R 5 0 R] /Count 2 >>",
+        b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 300 400] /Contents 4 0 R"
+        b" /Resources << /Font << /F1 6 0 R >> >> >>",
+        b"<< /Length " + str(len(content)).encode() + b" >>\nstream\n" + content + b"endstream",
+        b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 300 400] >>",
+        b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+    ]
+    data = bytearray(b"%PDF-1.4\n")
+    offsets = []
+    for number, body in enumerate(objects, 1):
+        offsets.append(len(data))
+        data += f"{number} 0 obj\n".encode() + body + b"\nendobj\n"
+    xref = len(data)
+    data += f"xref\n0 {len(objects) + 1}\n".encode() + b"0000000000 65535 f \n"
+    data += b"".join(f"{offset:010d} 00000 n \n".encode() for offset in offsets)
+    data += (
+        f"trailer\n<< /Size {len(objects) + 1} /Root 1 0 R >>\nstartxref\n{xref}\n%%EOF\n".encode()
+    )
+    Path(path).write_bytes(bytes(data))
+    return Path(path)
 
 
 def command_line(command, arguments, root, style, seeded):
@@ -188,6 +216,66 @@ class PageDiagnostics(unittest.TestCase):
         self.assertRegex(output, r"(?m)^  split code: thin: \[\(5, ")
         self.assertRegex(output, r"(?m)^  split blocks: \[\(7, ")
         self.assertRegex(output, r"(?m)^  short pages \(free lines\): \{9: ")
+
+    def test_a_comparison_saved_as_a_baseline_is_refused(self):
+        before = Path(self.folder.name) / "before.tsv"
+        before.write_text("1\t第一章 甲\t1\t1\t1\t3\n3\t第三章 丙\t4\t4\t2\t2\n")
+        comparison = Path(self.folder.name) / "comparison.tsv"
+        comparison.write_text(report("ledger", self.clean, "--baseline", before))
+        status, stderr = fails("ledger", self.clean, "--baseline", comparison)
+        self.assertEqual(status, 2, stderr)
+        self.assertIn("a comparison, not a ledger", stderr)
+        status, stderr = fails("slack", self.clean, comparison)
+        self.assertEqual(status, 2, stderr)
+        self.assertIn("a comparison, not a ledger", stderr)
+
+    def test_a_ledger_with_no_rows_is_refused(self):
+        empty = Path(self.folder.name) / "empty.tsv"
+        empty.write_text("page_diagnostics.py ledger: ok\ntotal_pages: 5\nrows:\n")
+        status, stderr = fails("ledger", self.clean, "--baseline", empty)
+        self.assertEqual(status, 2, stderr)
+        self.assertIn("has no rows", stderr)
+
+    def test_a_superscript_digit_in_a_row_is_refused_by_name(self):
+        odd = Path(self.folder.name) / "superscript.tsv"
+        odd.write_text("1\tA\t\u00b2\t3\t3\t5\n", encoding="utf-8")
+        status, stderr = fails("slack", self.clean, odd)
+        self.assertEqual(status, 2, stderr)
+        self.assertIn(f"{odd} line 1 is not a ledger row", stderr)
+
+    def test_tails_on_a_blank_page_is_a_json_refusal(self):
+        pdf = blank_pdf(Path(self.folder.name) / "blank.pdf")
+        arguments = [*command_line("tails", (pdf, 2, 2), FIXTURE, "layout/style.typ", False)]
+        built = subprocess.run([*arguments, "--json"], check=False, **QUIET)
+        self.assertEqual(built.returncode, 2, built.stderr)
+        document = json.loads(built.stdout)
+        self.assertEqual(document["ok"], False)
+        self.assertEqual(document["problem"]["title"], "a page has no body line")
+        self.assertIn("page 2", document["problem"]["evidence"])
+        self.assertEqual(built.stderr, "")
+        ledger = Path(self.folder.name) / "blank-chapter.tsv"
+        ledger.write_text("1\t第一章\t1\t2\t2\t3\n")
+        status, stderr = fails("slack", pdf, ledger)
+        self.assertEqual(status, 2, stderr)
+        self.assertIn("page 2 has no body line", stderr)
+
+    def test_check_json_states_thresholds_and_both_short_page_measures(self):
+        arguments = command_line("check", (self.seeded,), FIXTURE, "layout/style.typ", True)
+        built = ran([*arguments, "--json"])
+        document = json.loads(built.stdout)
+        rows = {row["rule"]: row for row in document["rules"]}
+        short = rows["short pages (free lines)"]
+        self.assertEqual(short["declared"]["whole allowance"], 32.0)
+        self.assertEqual(short["declared"]["body line"], 16.0)
+        self.assertTrue(short["findings"])
+        for left in short["findings"].values():
+            self.assertIn("pt", left)
+            self.assertIn("free_lines", left)
+            self.assertAlmostEqual(left["free_lines"], round(left["pt"] / 16.0, 1))
+        shown = report("check", self.seeded, seeded=True)
+        for page, left in short["findings"].items():
+            self.assertIn(f"{{{page}: {left['free_lines']}}}", shown)
+        self.assertEqual(rows["split blocks"]["declared"], {"split least": 48.0})
 
     def test_line_space_allowance_and_closing_marks_are_read_from_the_layout(self):
         root = Path(self.folder.name) / "lengths"

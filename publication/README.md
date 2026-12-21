@@ -146,8 +146,9 @@ hand.
 
 [diagnostics/page_diagnostics.py](diagnostics/page_diagnostics.py) reports a built candidate's pages: one ledger row
 per chapter, the free body lines a page has left, the paragraph tails that would give up a line, and the layout
-rules, from one evaluation of the book. The rules are written once, in [layout_rules.py](diagnostics/layout_rules.py)
-beside the report, where each rule names the facts, declarations and views it reads and the input package is
+rules, from one evaluation of the book. The reports themselves are in [page_reports.py](diagnostics/page_reports.py);
+the rules are written once, in [layout_rules.py](diagnostics/layout_rules.py)
+beside them, where each rule names the facts, declarations and views it reads and the input package is
 validated before the rule runs; `test_layout.py` runs the same table on its own build, so the report and the test
 apply one reading of each. `just --justfile publication/justfile diagnostics`
 prints the ledger and the rules together; `ledger` prints the ledger alone, or, given a ledger saved from an earlier

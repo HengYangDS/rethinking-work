@@ -12,6 +12,7 @@ of ETHOS's product design contract (2026-12-20).
 import argparse
 import json
 import logging
+import math
 import os
 import shutil
 import sys
@@ -35,6 +36,7 @@ _RESERVED = frozenset(logging.LogRecord("", 0, "", 0, "", None, None).__dict__) 
     "message",
     "asctime",
 }
+_OUTPUT_KEYS = frozenset({"level", "logger", "message"})
 
 
 @dataclass(frozen=True)
@@ -93,7 +95,12 @@ class Refused(Exception):
 
 
 class Parser(argparse.ArgumentParser):
-    """An argument parser whose usage refusal is a Result's problem, not argparse's own text."""
+    """An argument parser whose usage refusal is a Result's problem, not argparse's own text;
+    a long option takes no abbreviation, so --json has one spelling."""
+
+    def __init__(self, *args, **kwargs):
+        kwargs.setdefault("allow_abbrev", False)
+        super().__init__(*args, **kwargs)
 
     def error(self, message: str) -> NoReturn:
         raise Refused(
@@ -102,6 +109,26 @@ class Parser(argparse.ArgumentParser):
                 evidence=message,
                 impact="nothing ran",
                 fix=f"run {self.prog} --help for the options the command takes",
+            )
+        )
+
+
+def wants_json(arguments) -> bool:
+    """Whether the arguments before any `--` terminator ask for the JSON document."""
+    cut = arguments.index("--") if "--" in arguments else len(arguments)
+    return "--json" in arguments[:cut]
+
+
+def refuse_help(arguments) -> None:
+    """Refuse --help together with --json: argparse writes help as plain text, and with --json
+    standard output holds the document and nothing else."""
+    if wants_json(arguments) and any(flag in arguments for flag in ("-h", "--help")):
+        raise Refused(
+            Problem(
+                title="--help is not a JSON document",
+                evidence="--help and --json were given together; the help text is plain text",
+                impact="nothing ran and no help was printed",
+                fix="run the command with --help alone to read its help",
             )
         )
 
@@ -154,6 +181,14 @@ def _chunks(text: str, room: int) -> list[str]:
     return pieces
 
 
+def _columns(stream) -> int:
+    """The width of the stream's own terminal; COLUMNS, then 80, where it has none."""
+    try:
+        return os.get_terminal_size(stream.fileno()).columns
+    except AttributeError, OSError, ValueError:
+        return shutil.get_terminal_size((80, 24)).columns
+
+
 def frame(result: Result, stream) -> str:
     """The human frame: the command and its state first, then labelled fields, then next."""
     word = _paint(result.word, STATE_COLOURS.get(result.word), stream)
@@ -173,20 +208,19 @@ def frame(result: Result, stream) -> str:
     labels = [label + ":" for label, value in entries if not isinstance(value, Section)]
     column = max((width(label) for label in labels), default=0) + LABEL_GAP
     terminal = _terminal(stream)
-    limit = shutil.get_terminal_size((80, 24)).columns if terminal else 0
+    limit = _columns(stream) if terminal else 0
     for label, value in entries:
         if isinstance(value, Section):
             lines.append(f"{label}:")
-            lines.extend(" " * BLOCK_INDENT + line for line in value.lines)
+            for line in value.lines:
+                pieces = _chunks(line, limit - BLOCK_INDENT) if limit else [line]
+                lines.extend(" " * BLOCK_INDENT + piece for piece in pieces)
             continue
         head = f"{label}:{' ' * (column - width(label + ':'))}"
-        text = str(value)
-        if limit and width(head) + width(text) > limit:
-            pieces = _chunks(text, limit - column)
-            lines.append(head + pieces[0])
+        for index, text in enumerate(str(value).split("\n")):
+            pieces = _chunks(text, limit - column) if limit else [text]
+            lines.append((head if index == 0 else " " * column) + pieces[0])
             lines.extend(" " * column + piece for piece in pieces[1:])
-        else:
-            lines.append(head + text)
     return "\n".join(lines) + "\n"
 
 
@@ -251,7 +285,9 @@ class Handler(logging.Handler):
     def emit(self, record):
         stream = sys.stderr if self.stream is None else self.stream
         level = LEVEL_NAMES.get(record.levelno, record.levelname.lower())
-        attributes = {key: value for key, value in record.__dict__.items() if key not in _RESERVED}
+        attributes = dict(
+            _attribute(key, value) for key, value in record.__dict__.items() if key not in _RESERVED
+        )
         if _log_form(stream) == "json":
             line = json.dumps(
                 {"level": level, "logger": record.name, "message": record.getMessage()}
@@ -263,6 +299,18 @@ class Handler(logging.Handler):
             line = f"{level}: {record.getMessage()}{extras}"
         stream.write(line + "\n")
         stream.flush()
+
+
+def _attribute(key, value):
+    """One attribute as the logger writes it: text, a number, a boolean or null. A name the
+    output itself uses is kept under extra_, and any other value is written as its str."""
+    if key in _OUTPUT_KEYS:
+        key = f"extra_{key}"
+    if isinstance(value, float) and not math.isfinite(value):
+        return key, str(value)
+    if value is None or isinstance(value, (str, int, float)):
+        return key, value
+    return key, str(value)
 
 
 def _plain(value) -> str:

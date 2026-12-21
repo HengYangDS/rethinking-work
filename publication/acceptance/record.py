@@ -46,6 +46,7 @@ from publication import presentation
 
 ROOT = Path(__file__).resolve().parents[2]
 RECORD = Path("publication/acceptance/reviews.toml")
+RECORD_FIX = "pass a --root whose publication/acceptance/reviews.toml is readable UTF-8"
 REVIEWS = {"commands", "reading"}
 ENTRY = re.compile(r"(?m)^[ \t]*(?=\[\[)")
 
@@ -123,9 +124,17 @@ def loaded(text: str, what: str) -> dict[str, Any]:
         )
 
 
+def text_of(path, what, fix):
+    """A UTF-8 file read as text; an unreadable or non-UTF-8 file is refused by name."""
+    try:
+        return path.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError) as failed:
+        refuse(f"{what} cannot be read", f"{path}: {failed}", fix)
+
+
 def read(root=ROOT) -> dict[str, Any]:
     """The record's tables, read with the reader the writer and the acceptance test share."""
-    return loaded((root / RECORD).read_text(encoding="utf-8"), "the record")
+    return loaded(text_of(root / RECORD, "the record", RECORD_FIX), "the record")
 
 
 def tables(text, kinds):
@@ -255,10 +264,12 @@ def release_pdf(root=ROOT):
     """The PDF SHA-256 the record's one release reading names."""
     try:
         rows = read(root).get("release", [])
-        if (
-            len(rows) != 1
-            or set(rows[0]) != FIELDS["release"]
-            or shape_problems("release", rows[0])
+        if not (
+            isinstance(rows, list)
+            and len(rows) == 1
+            and isinstance(rows[0], dict)
+            and set(rows[0]) == FIELDS["release"]
+            and not shape_problems("release", rows[0])
         ):
             refuse(
                 "the record holds no release reading with a pdf digest",
@@ -340,7 +351,7 @@ def review(root, fields):
                     "give the entry the fields and shapes its kind declares",
                 )
     record = root / RECORD
-    header, found = entries(record.read_text(encoding="utf-8"))
+    header, found = entries(text_of(record, "the record", RECORD_FIX))
     write(record, header, [block for block, _, _ in found] + [fields.strip("\n")])
     return presentation.Result(
         command="record.py review",
@@ -375,7 +386,7 @@ def release(root, fields):
     )
     book = run.stdout.strip()
     record = root / RECORD
-    header, found = entries(record.read_text(encoding="utf-8"))
+    header, found = entries(text_of(record, "the record", RECORD_FIX))
     reviews = [(block, entry) for block, kind, entry in found if kind in REVIEWS]
     if any(
         not isinstance(entry.get("read"), datetime) or entry["read"].utcoffset() is None
@@ -410,16 +421,22 @@ def release(root, fields):
 
 
 def checked(options, record_file, original, result, command):
-    """Run the --check command over the written record; a failing check restores it."""
+    """Run the --check command over the written record; a failing check restores it. The check's
+    own output stays off standard output: it goes to the logger, or into the problem."""
     try:
         line = shlex.split(options.check)
         if not line:
             raise ValueError("the check command is empty")
-        status = subprocess.run(line, cwd=options.root, check=False).returncode
+        run = subprocess.run(
+            line, cwd=options.root, check=False, capture_output=True, text=True, errors="replace"
+        )
+        status, printed = run.returncode, (run.stdout + run.stderr).strip()
         failure = ""
     except (ValueError, OSError) as problem:
-        status, failure = 1, str(problem)
+        status, failure, printed = 1, str(problem), ""
     if status == 0:
+        if printed:
+            presentation.configure("record.py").info("the check printed", extra={"output": printed})
         return result
     # The check failed after the write: put the record back as it was, through the same atomic
     # write, so a failed restore leaves the written record rather than a partial one.
@@ -430,7 +447,7 @@ def checked(options, record_file, original, result, command):
         status=1,
         problem=presentation.Problem(
             title="the check cannot start" if failure else "the check failed",
-            evidence=failure or f"the check exited {status}",
+            evidence=failure or f"the check exited {status}" + (f":\n{printed}" if printed else ""),
             impact="the record is restored as it was",
             fix="fix what the check reports, then run the command again",
         ),
@@ -461,27 +478,22 @@ def parse(arguments):
 
 def main(argv=None):
     arguments = sys.argv[1:] if argv is None else argv
-    json_output = "--json" in arguments
     command = "record.py"
     try:
+        presentation.refuse_help(arguments)
         options = parse(arguments)
         command = f"record.py {options.kind}"
-        try:
-            fields = options.fields.read_text(encoding="utf-8")
-        except OSError as failed:
-            refuse(
-                "the fields file cannot be read",
-                f"{options.fields}: {failed}",
-                "pass a readable fields file",
-            )
+        fields = text_of(options.fields, "the fields file", "pass a readable fields file in UTF-8")
         record_file = options.root / RECORD
-        original = record_file.read_text(encoding="utf-8")
+        original = text_of(record_file, "the record", RECORD_FIX)
         result = (review if options.kind == "review" else release)(options.root, fields)
         if options.check is not None:
             result = checked(options, record_file, original, result, command)
-        return presentation.emit(result, json_output=json_output)
+        return presentation.emit(result, json_output=options.json)
     except presentation.Refused as refused:
-        return presentation.emit(refused.result(command), json_output=json_output)
+        return presentation.emit(
+            refused.result(command), json_output=presentation.wants_json(arguments)
+        )
 
 
 if __name__ == "__main__":

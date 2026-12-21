@@ -140,27 +140,21 @@ class RecordWriter(unittest.TestCase):
             **QUIET,
         )
 
+    def writer(self, *arguments):
+        return subprocess.run(
+            [sys.executable, "-I", str(MODULE), "--root", str(self.root), *arguments],
+            check=False,
+            env=self.environment,
+            **QUIET,
+        )
+
     def run_writer(self, kind, fields, check=None, json_output=False):
         given = self.root / "fields.toml"
         given.write_text(fields + "\n")
         options = ["--check", check] if check else []
         if json_output:
             options.append("--json")
-        return subprocess.run(
-            [
-                sys.executable,
-                "-I",
-                str(MODULE),
-                "--root",
-                str(self.root),
-                *options,
-                kind,
-                str(given),
-            ],
-            check=False,
-            env=self.environment,
-            **QUIET,
-        )
+        return self.writer(*options, kind, str(given))
 
     def release_reading(self, **changed):
         fields = {
@@ -405,6 +399,7 @@ class RecordWriter(unittest.TestCase):
             HEADER + "\n" + self.ours + "\n",
             HEADER + "\n" + self.release_reading(pdf="none") + "\n",
             HEADER + "\n" + without_pdf + "\n",
+            HEADER + '\n[release]\npdf = "abc"\n',
         ):
             with self.subTest(text=text[:80]):
                 self.record.write_text(text)
@@ -474,6 +469,54 @@ class RecordWriter(unittest.TestCase):
         self.assertIn("restored", document["problem"]["impact"])
         self.assertEqual(written.stderr, "")
         self.assertEqual(self.record.read_text(), before)
+
+
+class CheckOutputAndRefusals(RecordWriter):
+    def test_a_noisy_check_keeps_standard_output_for_the_document(self):
+        before = self.record.read_text()
+        check = shlex.join([sys.executable, "-c", "print('checked')"])
+        written = self.run_writer("review", self.later, check=check, json_output=True)
+        self.assertEqual(written.returncode, 0, written.stderr)
+        document = json.loads(written.stdout)
+        self.assertEqual(document["command"], "record.py review")
+        records = [json.loads(line) for line in written.stderr.splitlines()]
+        self.assertEqual(records[-1]["message"], "the check printed")
+        self.assertEqual(records[-1]["output"], "checked")
+        self.assertEqual(records[-1]["logger"], "record.py")
+        self.assertEqual(self.record.read_text(), before + "\n" + self.later + "\n")
+
+    def test_a_noisy_failed_check_puts_its_output_in_the_problem(self):
+        before = self.record.read_text()
+        check = shlex.join([sys.executable, "-c", "import sys; print('oops'); sys.exit(3)"])
+        written = self.run_writer("review", self.later, check=check, json_output=True)
+        self.assertEqual(written.returncode, 1, written.stderr)
+        document = json.loads(written.stdout)
+        self.assertIn("oops", document["problem"]["evidence"])
+        self.assertIn("exited 3", document["problem"]["evidence"])
+        self.assertIn("restored", document["problem"]["impact"])
+        self.assertEqual(self.record.read_text(), before)
+
+    def test_an_unreadable_fields_file_is_a_json_refusal(self):
+        given = self.root / "fields.toml"
+        given.write_bytes(b"\xff\xfe")
+        refused = self.writer("--json", "review", str(given))
+        self.assertEqual(refused.returncode, 2, refused.stderr)
+        document = json.loads(refused.stdout)
+        self.assertEqual(document["problem"]["title"], "the fields file cannot be read")
+        self.assertEqual(refused.stderr, "")
+
+    def test_a_missing_record_is_a_json_refusal(self):
+        self.record.unlink()
+        written = self.run_writer("review", self.later, json_output=True)
+        self.assertEqual(written.returncode, 2, written.stderr)
+        document = json.loads(written.stdout)
+        self.assertEqual(document["problem"]["title"], "the record cannot be read")
+
+    def test_a_double_dash_ends_the_options_so_json_names_no_flag(self):
+        run = self.writer("review", "--", "--json")
+        self.assertEqual(run.returncode, 2, run.stderr)
+        self.assertEqual(run.stdout, "")
+        self.assertIn("record.py review: refused", run.stderr)
 
 
 if __name__ == "__main__":

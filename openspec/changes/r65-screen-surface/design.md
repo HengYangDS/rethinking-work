@@ -80,8 +80,12 @@ Refused(Exception)        # a Problem and the exit status; the command's main ca
 - `Problem` is one refusal. `Refused` carries it out of the middle of a command to `main`, which renders it as a
   refused result: `ok: false` and `problem` in the document; the title, evidence, impact and fix as labelled
   fields of the frame.
-- `presentation.Parser` is an `argparse.ArgumentParser` whose `error` raises `Refused`, so a usage refusal is
-  the same result as any other and `--json` gets its document.
+- `presentation.Parser` is an `argparse.ArgumentParser` (`allow_abbrev=False`, so `--j` is not silently `--json`)
+  whose `error` raises `Refused`, so a usage refusal is the same result as any other and `--json` gets its
+  document. `wants_json(arguments)` decides the output format for a refusal, scanning before `--` only; a
+  successful parse uses `options.json`. `refuse_help(arguments)` refuses `--help` together with `--json` as a
+  problem (status 2): argparse's help is plain text, and with `--json` standard output holds the document
+  alone.
 - `emit(result, json_output, stream=None)` writes the document to standard output when `json_output` is set, a
   refused result to standard error, or any other result to standard output; it returns the exit status: 0 for
   `ok`, else the status the result carries (1 for a failed check or verdict, 2 for a refusal).
@@ -112,8 +116,10 @@ appended: 2
 
 First line `command: state` (`ok`, `failed`, `refused`); then each labelled field with its label and colon
 padded to one column; a `Section` prints its label and colon, then its lines indented two spaces; then `next:`.
-On a terminal the value of a field wraps at `shutil.get_terminal_size()` with the continuation lines aligned
-under the value column; off a terminal no line is wrapped. The state word is coloured (green `ok`, red `failed`
+On a terminal the display width is the stream's own terminal width (`os.get_terminal_size(stream.fileno())`),
+then `COLUMNS`, then 80; a value is split into logical lines at its newlines, each wraps at that width with the
+continuation lines aligned under the value column, and a `Section`'s lines wrap under their two-space indent; off
+a terminal no line is wrapped. The state word is coloured (green `ok`, red `failed`
 or `refused`) only when the stream is a terminal, `NO_COLOR` is unset and `TERM` is not `dumb`.
 
 ### The logger
@@ -124,8 +130,9 @@ writes to standard error (or `stream` for a test). At each record it chooses the
 `human` or `json`, else a human record when the stream is a terminal and a JSON object on one line otherwise.
 A JSON line is `{"level": "info", "logger": "model_ruler.py", "message": "...", ...attributes}` with levels
 `error`, `warn`, `info`, `debug`; a human record is `info: message key=value ...`. Attributes go through the
-`extra` mapping and `record.__dict__`; a value that is not a string, number, boolean or null is written as its
-`str`. A result is never logged.
+`extra` mapping and `record.__dict__`; a value that is not a string, number, boolean or null — an object or a
+non-finite number — is written as its `str`, and an attribute named `level`, `logger` or `message` is written as
+`extra_<name>` so it cannot replace the record's own level, logger or message. A result is never logged.
 
 ### Each script
 
@@ -134,25 +141,39 @@ A JSON line is `{"level": "info", "logger": "model_ruler.py", "message": "...", 
   the result is emitted: a check that exits non-zero restores the record and returns a failed result whose problem
   says the record is restored (status 1); a check that cannot start restores it and says so (status 1). The
   module's in-process `release_pdf()` catches a `Refused`, renders it as a refusal on standard error and exits 2,
-  as the justfile's `_read-pdf` expects.
+  as the justfile's `_read-pdf` expects; a `[release]` table that is not a list holding one table is refused the
+  same way. A fields file or record that cannot be read or decoded is a refusal naming that file. The `--check`
+  child's standard output and error are captured: its output is logged as an info record on success and put in
+  the problem's evidence on failure, so the JSON document stays the only text on standard output.
 - **`manifests.py`** (`fonts`, `packages`; `--json`): `fonts` returns a `fonts` section of rows `{name, state}`
   (`present` or `installed`); `packages` returns `state` (`present` or `installed`) and a `packages` section of
-  rows `{package, state}`. A refusal exits 1, as `fail` did.
+  rows `{package, state}`. A refusal exits 1, as `fail` did. A fetch command that cannot start, whose tokens do
+  not parse, that writes no file, or whose archive is missing is a problem saying so; its output is captured and
+  logged as an info record, and its last lines go in the problem's evidence when it fails. The default impact
+  says nothing from the failed item was installed and earlier work remains.
 - **`page_diagnostics.py`** (`ledger`, `slack`, `tails`, `check`, `all`; `--json`): the reports return values
   instead of printing. `ledger` returns `total_pages` and either a `rows` section (six cells each, tab separated
   in the frame) or, against a baseline, a `changed` section of `row`, `title`, `pages`, `last_page_lines` and
   `span`. `slack` returns `body_line`, `text_bottom` and a `chapters` section (each chapter's row, with the
-  per-page rows under `--each`). `tails` returns a `pages` section. `check` returns a `rules` section of
-  `{rule, findings}`; `all` returns the ledger's fields followed by the `rules` section, from one evaluation and
-  one read as before. `read_rows` accepts both the frame this command now prints and the earlier bare ledger
-  (`total pages N` and rows), so a ledger saved from an earlier build still serves as a baseline.
+  per-page rows under `--each`). `tails` returns a `pages` section. `check` returns a `rules` section of rows
+  `{rule, findings, declared}`, where `declared` maps each name the rule declares to its value; the `short pages
+(free lines)` finding for a page is `{pt, free_lines}` so both formats report the same measure. `all` returns
+  the ledger's fields followed by the `rules` section, from one evaluation and one read as before. `read_rows`
+  accepts the frame this command now prints and the earlier bare ledger (`total pages N` and rows), so a ledger
+  saved from an earlier build still serves as a baseline; it refuses a comparison frame (one holding `changed:`)
+  or a ledger with no data rows, and validates a row's numbers when it reads them, naming a bad row. `slack` and
+  `tails` refuse a page with no body line as a problem (status 2) and name the pages. The reports live
+  in `page_reports.py` beside it and `page_diagnostics.py` is their command line, so each file stays
+  under the 500-line code ceiling.
 - **`model_ruler.py`** (`--check`, `--score`, `--ask`; `--json`): `--check` returns a `checks` section (one row
   per task and known query: `{task, name, verdict, reason, should}`) and `ok` when every verdict is as expected
   (else status 1). `--score` returns `verdict`, `reason` and `ok` (status 1 on `fail`). `--ask` logs one info
   record per call (brief, run, verdict, reason, cost) through the logger on standard error and returns a `briefs`
   section of one summary row per brief (`passes`, `repeats`, `cost_usd`, `unknown_cost`, `silent`), `ok` when at
-  least one answer came back (else status 1). The refuses — missing program, a ruler that cannot score, missing
-  briefs, a `runs` path that is a symbolic link or not a directory — are problems with status 2.
+  least one answer came back (else status 1). A host cost that is not a finite number counts as unknown (null in
+  the document); the total stays unrounded in the result and is rounded only in the human line, which prints two
+  decimals. The refuses — missing program, a ruler that cannot score, missing briefs, an unreadable query file, a
+  `runs` path that is a symbolic link or not a directory — are problems with status 2.
 
 ## Risks / Trade-offs
 
@@ -164,6 +185,8 @@ A JSON line is `{"level": "info", "logger": "model_ruler.py", "message": "...", 
 - **`model_ruler.py --ask` progress lines move from standard output to standard error** as log records; the
   reader's `runs/results.tsv` and final summary stay where they were.
 - **Wrapping and colour are tested through a fake terminal stream**, not a real terminal.
+- **`--help` and `--json` together are refused** rather than answered with a JSON-encoded help text: the help
+  text is argparse's, and a JSON refusal is the one document shape a caller has to parse.
 
 ## What was not done
 
@@ -182,3 +205,68 @@ A JSON line is `{"level": "info", "logger": "model_ruler.py", "message": "...", 
 - The existing script tests hold the behaviour each script's docstring promises; the changed output text is
   updated in them, and `--json` and refusal tests are added beside them.
 - `openspec validate --strict`, the format check and the repository's tests pass on the lane.
+
+## Independent review
+
+One independent review of the whole change (`3260c505..751c1584`, seven files) ran through the `ocr` CLI on
+2026-12-20 with provider `ucloud-gpt`, model `gpt-6.3-astra`, status `complete`: 25 comments, 5 high, 15 medium
+and 5 low. Each was checked against the code, agreed with, fixed there, and covered by a regression test. The
+reviewer's raw result is in the lane's local evidence; the answers are:
+
+1. `model_ruler.py` `--j` accepted by argparse but the raw scan left `json_output` false — `Parser` sets
+   `allow_abbrev=False` and the parsed `options.json` decides (`test_an_abbreviated_long_option_is_refused`).
+2. `model_ruler.py` built the three notes twice on a timeout — the duplicate construction is removed.
+3. `presentation.py` (eval) measured `shutil.get_terminal_size()`, which reads `sys.__stdout__` — `_columns`
+   reads `os.get_terminal_size(stream.fileno())`, then `COLUMNS`, then 80
+   (`test_columns_come_from_the_stream_itself`).
+4. `presentation.py` (publication) counted embedded newlines in evidence as display cells — each logical line
+   wraps and continues at the value column
+   (`test_each_logical_line_of_a_value_wraps_and_continues_at_the_value_column`).
+5. `record.py` (and `manifests.py`, `page_diagnostics.py`) scanned raw tokens for `--json`, disagreeing with
+   argparse on `--` and abbreviations — `wants_json` stops at `--` and the parsed flag decides
+   (`test_wants_json_stops_at_the_terminator`, `test_a_double_dash_ends_the_options_so_json_names_no_flag`).
+6. `model_ruler.py` serialized a non-finite host cost as bare `NaN` — a non-finite cost is unknown, null in the
+   document (`test_a_non_finite_host_cost_is_unknown_in_both_streams`).
+7. `model_ruler.py` rounded the cost before formatting — the total is unrounded and rounds only when the human
+   line prints it (`test_the_estimate_is_rounded_only_when_the_frame_shows_it`).
+8. `presentation.py` (eval) did not wrap Section lines on a terminal — they wrap under the two-space indent
+   (`test_section_lines_wrap_under_their_indent_on_a_terminal_and_not_off_it`).
+9. `model_ruler.py --json --help` printed argparse help and exited 0 — `refuse_help` refuses the pair as a
+   problem in both orders (`test_help_with_json_is_refused_and_help_alone_is_not`,
+   `test_json_with_help_is_refused_in_both_orders`).
+10. `presentation.py` (eval) crashed on a non-scalar logging attribute — `_attribute` writes a non-scalar or
+    non-finite value as text (`test_non_scalar_and_non_finite_attributes_are_written_as_text`).
+11. `manifests.py` let a fetch that cannot start or does not tokenize escape — both become problems
+    (`test_a_fetch_command_that_cannot_start_is_a_json_refusal`,
+    `test_a_fetch_command_that_does_not_parse_is_a_json_refusal`).
+12. `manifests.py` default impact promised nothing changed after partial installation — it now says nothing from
+    the failed item was installed and earlier work remains.
+13. `record.py` let a non-UTF-8 fields file or a missing record escape — `text_of` refuses either, naming the
+    file (`test_an_unreadable_fields_file_is_a_json_refusal`, `test_a_missing_record_is_a_json_refusal`).
+14. `page_diagnostics.py` accepted a comparison frame as a baseline and silently found no changes — `read_rows`
+    refuses a frame holding `changed:` and a ledger with no rows
+    (`test_a_comparison_saved_as_a_baseline_is_refused`, `test_a_ledger_with_no_rows_is_refused`).
+15. Same as 10 in `publication/presentation.py`.
+16. `presentation.py` let logging attributes `level` or `logger` overwrite the record's own metadata — those keys
+    are written as `extra_level` and `extra_logger` (`test_output_names_keep_their_meaning_over_attributes`).
+17. `page_diagnostics.py` accepted a superscript digit then crashed in `int()` — row numbers are parsed when the
+    row is validated (`test_a_superscript_digit_in_a_row_is_refused_by_name`).
+18. `record.py` crashed on a `[release]` table that is a dict — the shape is checked before `rows[0]`
+    (`test_a_record_without_a_release_pdf_digest_is_refused`).
+19. `manifests.py` hashed a download that wrote no file — the file is checked before hashing
+    (`test_a_fetch_that_writes_no_file_is_a_json_refusal`).
+20. Same as 3 in `publication/presentation.py`.
+21. `model_ruler.py --json --score` on an unreadable query file raised a traceback — it is a refusal
+    (`test_an_unreadable_query_file_is_a_json_refusal`).
+22. `record.py --json --check` let the check's output mix into the JSON document — the child's streams are
+    captured, logged on success and put in the evidence on failure
+    (`test_a_noisy_check_keeps_standard_output_for_the_document`,
+    `test_a_noisy_failed_check_puts_its_output_in_the_problem`).
+23. `manifests.py` inherited the fetch child's streams — they are captured and logged, and its last lines go in
+    the problem's evidence on failure (`test_a_noisy_fetch_keeps_standard_output_for_the_document`,
+    `test_a_failed_fetch_puts_its_output_in_the_problem`).
+24. `page_diagnostics.py` reported short pages in points under a free-lines label and omitted declared values in
+    JSON — `short_pages` gives `{pt, free_lines}` and each rule row carries `declared`
+    (`test_check_json_states_thresholds_and_both_short_page_measures`).
+25. `page_diagnostics.py` `tails` and `slack` raised `SystemExit` on a page with no body line — `measured_feet`
+    refuses it as a problem naming the pages (`test_tails_on_a_blank_page_is_a_json_refusal`).

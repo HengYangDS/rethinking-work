@@ -7,8 +7,8 @@ boxes and code. All three use the installed
 Typst reader on the actual document through [edition.py](edition.py), which
 builds it once per test process. Five layout rules are written once in
 [layout_rules.py](../publication/diagnostics/layout_rules.py), with the document
-facts and declarations they read and the page read in the report module beside
-it (`publication/diagnostics/page_diagnostics.py` and its `pdf_pages.py`); the
+facts and declarations they read in `publication/diagnostics/page_reports.py`,
+the page read in `pdf_pages.py` and the command line in `page_diagnostics.py`; the
 tests import them by that package path from the repository root, as pytest's
 `pythonpath` declares it; the page report applies the same functions to a PDF
 already built. Run them with `just --justfile publication/justfile test` from the

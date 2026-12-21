@@ -20,8 +20,8 @@ import xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from publication.diagnostics import layout_rules, page_diagnostics
-from publication.diagnostics.page_diagnostics import NS, PLACE, typst_dictionary
+from publication.diagnostics import layout_rules, page_reports
+from publication.diagnostics.page_reports import NS, PLACE, typst_dictionary
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -31,7 +31,7 @@ BACK_MATTER_SECTIONS = ("run-conditions", "premises")
 # reads them all from one layout of the book, beside the one compile of the PDF, instead of laying
 # out the book once per fact.
 FACTS = {
-    **page_diagnostics.FACTS,
+    **page_reports.FACTS,
     "identity": "query(<edition-identity>).first().value",
     **{f"count {kind}": f"query({kind}).len()" for kind in ("heading", "raw", "table", "figure")},
     # Each numbered table in reading order: the page it starts on and its title.
@@ -93,7 +93,7 @@ QUIET = {"stdin": subprocess.DEVNULL, "capture_output": True, "text": True, "tim
 # pt and the justification's opening in em, the layout rules' own among them. A check reads a rule
 # or a bound here and holds no copy of it.
 DECLARED = {
-    **page_diagnostics.DECLARED,
+    **page_reports.DECLARED,
     "page ceiling": "page-ceiling",
     # The page's top margin: a running head stands above it.
     "top margin": "publisher-design.margin.y.pt()",
