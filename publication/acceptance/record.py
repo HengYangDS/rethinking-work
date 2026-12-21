@@ -1,8 +1,8 @@
 """Read and write the review record in publication/acceptance/reviews.toml.
 
-    record.py [--root ROOT] [--check COMMAND] review FIELDS
+    record.py [--root ROOT] [--check COMMAND] [--json] review FIELDS
         append the [[commands]] and [[reading]] tables that FIELDS holds, as written
-    record.py [--root ROOT] [--check COMMAND] release FIELDS
+    record.py [--root ROOT] [--check COMMAND] [--json] release FIELDS
         put the one [[release]] table that FIELDS holds in place of the record's, and remove
         every review read before the earliest review of the head's book/ tree
 
@@ -21,6 +21,9 @@ with its UTC offset, which that bound is computed from. Every review that covers
 trees carries its book/ tree, so the earliest review of that tree is the bound; an earlier-read
 commands review of the same book/ tree with other exercises is kept with it. A refusal writes
 nothing and exits 2; a failed check restores the record and exits 1.
+
+The result is rendered through publication/presentation.py: a human frame, or the JSON document
+with --json.
 """
 
 import argparse
@@ -33,6 +36,13 @@ import tomllib
 from datetime import datetime
 from pathlib import Path
 from typing import Any, NoReturn
+
+# The module runs under `python -I`, which leaves the repository root off `sys.path`; the root is
+# added so the presentation module imports by the package path the tests use.
+if __package__ in (None, ""):
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+
+from publication import presentation
 
 ROOT = Path(__file__).resolve().parents[2]
 RECORD = Path("publication/acceptance/reviews.toml")
@@ -89,9 +99,16 @@ SHAPES = {
 }
 
 
-def refuse(reason: str) -> NoReturn:
-    print(f"record.py: refused: {reason}", file=sys.stderr)
-    sys.exit(2)
+def refuse(
+    title: str,
+    evidence: str,
+    fix: str,
+    *,
+    impact: str = "nothing was written",
+    status: int = 2,
+) -> NoReturn:
+    """Stop the command with one problem; main renders it as a refused result."""
+    raise presentation.Refused(presentation.Problem(title, evidence, impact, fix), status=status)
 
 
 def loaded(text: str, what: str) -> dict[str, Any]:
@@ -99,7 +116,11 @@ def loaded(text: str, what: str) -> dict[str, Any]:
     try:
         return tomllib.loads(text)
     except tomllib.TOMLDecodeError as bad:
-        refuse(f"{what} is not valid TOML: {bad}")
+        refuse(
+            "a TOML document does not parse",
+            f"{what} is not valid TOML: {bad}",
+            "correct the TOML syntax and run the command again",
+        )
 
 
 def read(root=ROOT) -> dict[str, Any]:
@@ -111,10 +132,18 @@ def tables(text, kinds):
     """The tables a fields file holds, refused unless each is a `[[kind]]` table of the given
     kinds."""
     if "#" in text:
-        refuse("the fields file holds a comment; the record keeps fields only")
+        refuse(
+            "the fields file holds a comment",
+            "the fields file holds a comment; the record keeps fields only",
+            "remove the comment lines from the fields file and run the command again",
+        )
     _, found = entries(text, "the fields file")
     if not found or not {kind for _, kind, _ in found} <= kinds:
-        refuse(f"the fields file must hold only [[{']] or [['.join(sorted(kinds))}]] tables")
+        refuse(
+            "the fields file holds another kind of table",
+            f"the fields file must hold only [[{']] or [['.join(sorted(kinds))}]] tables",
+            "give the entry tables of the kind this command records",
+        )
     data: dict[str, list[dict[str, Any]]] = {}
     for _, kind, row in found:
         data.setdefault(kind, []).append(row)
@@ -125,15 +154,27 @@ def entries(text, what="the record"):
     """The record's header and its entries, each as its text from its `[[` line to the next."""
     header, *blocks = ENTRY.split(text)
     if loaded(header, what) if header.strip() else {}:
-        refuse(f"{what} holds a table that does not start on a [[ line")
+        refuse(
+            "a table does not start on a [[ line",
+            f"{what} holds a table that does not start on a [[ line",
+            "write each entry from its [[kind]] line",
+        )
     found = []
     for block in blocks:
         data = loaded(block, what)
         if len(data) != 1:
-            refuse("a record entry must hold one table")
+            refuse(
+                "a record entry must hold one table",
+                f"{what} has an entry that holds {len(data)} tables",
+                "write each entry as one [[kind]] table",
+            )
         ((kind, rows),) = data.items()
         if not (isinstance(rows, list) and len(rows) == 1 and isinstance(rows[0], dict)):
-            refuse("a record entry must hold one [[table]]")
+            refuse(
+                "a record entry must hold one [[table]]",
+                f"{what} has a {kind} entry that is not one [[table]]",
+                "write each entry as one [[kind]] table",
+            )
         found.append((block.strip("\n"), kind, rows[0]))
     return header, found
 
@@ -212,9 +253,23 @@ def write(record, header, blocks):
 
 def release_pdf(root=ROOT):
     """The PDF SHA-256 the record's one release reading names."""
-    rows = read(root).get("release", [])
-    if len(rows) != 1 or set(rows[0]) != FIELDS["release"] or shape_problems("release", rows[0]):
-        refuse("the record must hold one release reading with a pdf digest")
+    try:
+        rows = read(root).get("release", [])
+        if (
+            len(rows) != 1
+            or set(rows[0]) != FIELDS["release"]
+            or shape_problems("release", rows[0])
+        ):
+            refuse(
+                "the record holds no release reading with a pdf digest",
+                "the record must hold one release reading with a pdf digest",
+                "record the release reading with the record-release task first",
+                impact="the release PDF cannot be checked against the record",
+            )
+    except presentation.Refused as refused:
+        # This function is called in process by the justfile's _read-pdf step: it renders the
+        # refusal itself and exits with its status, as it did before the presentation module.
+        sys.exit(presentation.emit(refused.result("record.py"), json_output=False))
     return rows[0]["pdf"]
 
 
@@ -279,20 +334,39 @@ def review(root, fields):
     for kind, entries_of_kind in rows.items():
         for entry in entries_of_kind:
             if problems := entry_problems(kind, entry):
-                refuse(f"the [[{kind}]] entry is refused: {'; '.join(problems)}")
+                refuse(
+                    f"the [[{kind}]] entry is refused",
+                    "; ".join(problems),
+                    "give the entry the fields and shapes its kind declares",
+                )
     record = root / RECORD
     header, found = entries(record.read_text(encoding="utf-8"))
     write(record, header, [block for block, _, _ in found] + [fields.strip("\n")])
-    print(f"appended the review fields to {RECORD}")
+    return presentation.Result(
+        command="record.py review",
+        ok=True,
+        fields=(
+            ("record", str(RECORD)),
+            ("appended", sum(len(entries_of_kind) for entries_of_kind in rows.values())),
+        ),
+    )
 
 
 def release(root, fields):
     rows = tables(fields, {"release"})["release"]
     version = (root / "VERSION").read_text(encoding="utf-8").strip()
     if len(rows) != 1 or rows[0].get("version") != version:
-        refuse(f"the fields must hold one [[release]] table of version {version}, as VERSION says")
+        refuse(
+            "the fields do not hold one release table of this version",
+            f"the fields must hold one [[release]] table of version {version}, as VERSION says",
+            "record the reading of the version in VERSION",
+        )
     if problems := entry_problems("release", rows[0]):
-        refuse(f"the [[release]] entry is refused: {'; '.join(problems)}")
+        refuse(
+            "the [[release]] entry is refused",
+            "; ".join(problems),
+            "give the entry the fields and shapes its kind declares",
+        )
     run = subprocess.run(
         ["git", "-C", str(root), "rev-parse", "HEAD:book"],
         capture_output=True,
@@ -308,21 +382,66 @@ def release(root, fields):
         for _, entry in reviews
     ):
         refuse(
+            "a review in the record has no read time with a UTC offset",
             "a review in the record has no read with a UTC offset, and a release keeps reviews "
-            "by when they were read"
+            "by when they were read",
+            "record the review's read time with its UTC offset",
         )
     first = min((entry["read"] for _, entry in reviews if entry.get("book") == book), default=None)
     if run.returncode or first is None:
-        refuse(f"no review in the record reads the head's book/ tree {book}")
+        refuse(
+            "no review in the record reads the head's book/ tree",
+            f"no review in the record reads the head's book/ tree {book}",
+            "record a review of this head's book/ tree before recording the release",
+        )
     kept = [block for block, entry in reviews if entry["read"] >= first]
     write(record, header, [fields.strip("\n"), *kept])
     removed = len(reviews) - len(kept)
-    print(f"recorded the reading of {version}; removed {removed} reviews read before {first}")
+    return presentation.Result(
+        command="record.py release",
+        ok=True,
+        fields=(
+            ("record", str(RECORD)),
+            ("version", version),
+            ("before", first.isoformat()),
+            ("removed", removed),
+        ),
+    )
 
 
-def main(argv=None):
-    parser = argparse.ArgumentParser(
-        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+def checked(options, record_file, original, result, command):
+    """Run the --check command over the written record; a failing check restores it."""
+    try:
+        line = shlex.split(options.check)
+        if not line:
+            raise ValueError("the check command is empty")
+        status = subprocess.run(line, cwd=options.root, check=False).returncode
+        failure = ""
+    except (ValueError, OSError) as problem:
+        status, failure = 1, str(problem)
+    if status == 0:
+        return result
+    # The check failed after the write: put the record back as it was, through the same atomic
+    # write, so a failed restore leaves the written record rather than a partial one.
+    atomic_write(record_file, original)
+    return presentation.Result(
+        command=command,
+        ok=False,
+        status=1,
+        problem=presentation.Problem(
+            title="the check cannot start" if failure else "the check failed",
+            evidence=failure or f"the check exited {status}",
+            impact="the record is restored as it was",
+            fix="fix what the check reports, then run the command again",
+        ),
+    )
+
+
+def parse(arguments):
+    parser = presentation.Parser(
+        prog="record.py",
+        description=__doc__,
+        formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     parser.add_argument("--root", type=Path, default=ROOT)
     parser.add_argument(
@@ -330,35 +449,40 @@ def main(argv=None):
         metavar="COMMAND",
         help="a command run after the write; on failure the record is written back as it was",
     )
+    parser.add_argument(
+        "--json",
+        action="store_true",
+        help="print the JSON document on standard output, and nothing else",
+    )
     parser.add_argument("kind", choices=("review", "release"))
     parser.add_argument("fields", type=Path)
-    options = parser.parse_args(argv)
-    fields = options.fields.read_text(encoding="utf-8")
-    record_file = options.root / RECORD
-    original = record_file.read_text(encoding="utf-8")
-    (review if options.kind == "review" else release)(options.root, fields)
-    if options.check is None:
-        return
+    return parser.parse_args(arguments)
+
+
+def main(argv=None):
+    arguments = sys.argv[1:] if argv is None else argv
+    json_output = "--json" in arguments
+    command = "record.py"
     try:
-        command = shlex.split(options.check)
-        if not command:
-            raise ValueError("the check command is empty")
-        check = subprocess.run(command, cwd=options.root, check=False)
-        status = check.returncode
-    except (ValueError, OSError) as failure:
-        print(f"record.py: the check cannot start: {failure}", file=sys.stderr)
-        status = 1
-    if status == 0:
-        return
-    # The check failed after the write: put the record back as it was, through the same atomic
-    # write, so a failed restore leaves the written record rather than a partial one.
-    atomic_write(record_file, original)
-    print(
-        f"record.py: the check failed (exit {status}); the record is restored as it was",
-        file=sys.stderr,
-    )
-    sys.exit(1)
+        options = parse(arguments)
+        command = f"record.py {options.kind}"
+        try:
+            fields = options.fields.read_text(encoding="utf-8")
+        except OSError as failed:
+            refuse(
+                "the fields file cannot be read",
+                f"{options.fields}: {failed}",
+                "pass a readable fields file",
+            )
+        record_file = options.root / RECORD
+        original = record_file.read_text(encoding="utf-8")
+        result = (review if options.kind == "review" else release)(options.root, fields)
+        if options.check is not None:
+            result = checked(options, record_file, original, result, command)
+        return presentation.emit(result, json_output=json_output)
+    except presentation.Refused as refused:
+        return presentation.emit(refused.result(command), json_output=json_output)
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

@@ -8,6 +8,7 @@ package does not give them in the shape the rule reads.
 import unittest
 from xml.etree import ElementTree
 
+from publication import presentation
 from publication.diagnostics import layout_checks, layout_rules, page_diagnostics
 from publication.diagnostics.layout_rules import Layout, least_lines
 
@@ -344,8 +345,12 @@ class SharedRules(unittest.TestCase):
         self.assertEqual(least_lines({"split least": 45.0, "line bound": 26.0}), 2)
 
     def test_a_missing_tool_stops_the_report_with_its_name(self):
-        with self.assertRaisesRegex(SystemExit, "page_diagnostics: cannot run no-such-tool"):
+        with self.assertRaisesRegex(
+            presentation.Refused, "cannot run no-such-tool-anywhere"
+        ) as caught:
             page_diagnostics.run("no-such-tool-anywhere")
+        self.assertEqual(caught.exception.status, 2)
+        self.assertEqual(caught.exception.problem.title, "cannot run no-such-tool-anywhere")
 
     def test_a_document_without_a_body_line_is_refused(self):
         with self.assertRaisesRegex(SystemExit, "no page has a body line"):

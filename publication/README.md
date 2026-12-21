@@ -21,6 +21,12 @@ identity (`book/metadata.typ`).
   with fletcher, and the colours the figures share with the text.
 - [layout/packages.typ](layout/packages.typ): the Typst packages the edition imports, each at one version.
 - [diagnostics/](diagnostics/page_diagnostics.py): the page ledger and the layout rules of a built candidate.
+- [presentation.py](presentation.py): the one screen surface of the scripts in this directory
+  (`acceptance/record.py`, `supply/manifests.py`, `diagnostics/page_diagnostics.py`): each command's result
+  prints as a human frame, or as its JSON document with `--json`; a refusal is one problem of title, evidence,
+  impact and fix; diagnostics go to standard error through `logging`, a human record on a terminal and one JSON
+  object per line otherwise, with `LOG_FORMAT=human|json` overriding. ETHOS's Screen Surface obligation holds
+  the scripts to it through `[screen].modules` in `.ethos/profile.toml`.
 - [justfile](justfile): the native tasks; `just --justfile publication/justfile` lists them.
 - [brewfile](brewfile): the Homebrew-owned PDF inspection supply.
 - [supply/](supply/): the checksums of the Typst packages, and for each font archive its address, its checksum and
@@ -146,9 +152,10 @@ validated before the rule runs; `test_layout.py` runs the same table on its own 
 apply one reading of each. `just --justfile publication/justfile diagnostics`
 prints the ledger and the rules together; `ledger` prints the ledger alone, or, given a ledger saved from an earlier
 build, only what changed. Both refuse a PDF whose compile warned, since a layout that did not converge warns and
-its page numbers are those of an earlier pass. The ledger's `row N` is the ledger's row — the practice chapters, the
-closing and the appendices count — not the printed chapter number. The report is a reading aid; it is not a substitute
-for `test`. How the repository builds and delivers the edition, and where each step is held, is
+its page numbers are those of an earlier pass. Each report prints a human frame, or its JSON document with
+`--json`; the ledger's output is a saved baseline in either form, and an earlier build's bare ledger still reads as
+one. The ledger's `row N` is the ledger's row — the practice chapters, the closing and the appendices count — not
+the printed chapter number. The report is a reading aid; it is not a substitute for `test`. How the repository builds and delivers the edition, and where each step is held, is
 [one page](../docs/how-the-repository-is-built.md).
 
 **Terms**

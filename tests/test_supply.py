@@ -19,6 +19,7 @@ from pathlib import Path
 
 from edition import QUIET, ROOT
 
+from publication import presentation
 from publication.supply import manifests
 
 MODULE = ROOT / "publication/supply/manifests.py"
@@ -214,9 +215,10 @@ class Supply(unittest.TestCase):
             with self.subTest(name):
                 manifest = self.root / f"{name}.sha256"
                 manifest.write_text(text)
-                with self.assertRaises(SystemExit) as caught:
+                with self.assertRaises(presentation.Refused) as caught:
                     manifests.checksums(manifest)
-                self.assertEqual(caught.exception.code, 1)
+                self.assertEqual(caught.exception.status, 1)
+                self.assertTrue(caught.exception.problem.title)
 
     def packages_manifest(self, members: dict[str, bytes], **changed):
         lines = []
@@ -262,7 +264,8 @@ class Supply(unittest.TestCase):
         before = self.fetched()
         result = self.packages_command()
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn("Typst packages: present", result.stdout)
+        self.assertIn("manifests.py packages: ok", result.stdout)
+        self.assertIn("preview/pkg/1.0.0: present", result.stdout)
         self.assertEqual(self.fetched(), before)
 
     def test_a_package_file_with_another_checksum_is_refused_before_install(self):
@@ -299,6 +302,63 @@ class Supply(unittest.TestCase):
         self.assertIn("cannot be unpacked", result.stderr)
         self.assertFalse((self.root / "build/runtime/work/escape.txt").exists())
         self.assertFalse((self.cache / "preview/pkg/1.0.0").exists())
+
+    def test_json_document_for_fonts(self):
+        members = {"Sample/Fonts/Regular.ttf": b"regular"}
+        archive = self.sample_archive(members)
+        self.write_manifests(archive, {"Sample/Fonts/Regular.ttf": "Regular.ttf"}, members=members)
+        result = self.run_module(
+            "--json",
+            "fonts",
+            "--manifests",
+            str(self.manifests),
+            "--fonts",
+            str(self.fonts),
+            "--fetch",
+            self.fetch_command(),
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        document = json.loads(result.stdout)
+        self.assertEqual(list(document), ["schema_version", "ok", "command", "fonts"])
+        self.assertEqual(document["schema_version"], 1)
+        self.assertIs(document["ok"], True)
+        self.assertEqual(document["command"], "manifests.py fonts")
+        self.assertEqual(document["fonts"], [{"name": "sample", "state": "installed"}])
+        self.assertTrue(result.stdout.endswith("}\n"))
+        self.assertEqual(result.stderr, "")
+
+    def test_a_refusal_is_a_json_document_with_a_problem(self):
+        archive = self.sample_archive({"Sample/Regular.ttf": b"regular"})
+        self.write_manifests(archive, {})
+        result = self.run_module(
+            "--json",
+            "fonts",
+            "--manifests",
+            str(self.manifests),
+            "--fonts",
+            str(self.fonts),
+            "--fetch",
+            self.fetch_command(),
+        )
+        self.assertEqual(result.returncode, 1)
+        document = json.loads(result.stdout)
+        self.assertEqual(list(document), ["schema_version", "ok", "command", "problem"])
+        self.assertIs(document["ok"], False)
+        self.assertEqual(document["command"], "manifests.py fonts")
+        self.assertEqual(list(document["problem"]), ["title", "evidence", "impact", "fix"])
+        self.assertIn("no faces listed", document["problem"]["evidence"])
+        self.assertEqual(result.stderr, "")
+
+    def test_a_refusal_speaks_as_a_human_frame(self):
+        archive = self.sample_archive({"Sample/Regular.ttf": b"regular"})
+        self.write_manifests(archive, {})
+        result = self.fonts_command()
+        self.assertEqual(result.returncode, 1)
+        self.assertEqual(result.stdout, "")
+        lines = result.stderr.splitlines()
+        self.assertEqual(lines[0], "manifests.py fonts: refused")
+        for label in ("title:", "evidence:", "impact:", "fix:"):
+            self.assertTrue(any(line.startswith(label) for line in lines), label)
 
 
 if __name__ == "__main__":

@@ -8,6 +8,7 @@ repository, as the proof's tests run the diagnostics module.
 
 import contextlib
 import io
+import json
 import os
 import shlex
 import subprocess
@@ -139,10 +140,12 @@ class RecordWriter(unittest.TestCase):
             **QUIET,
         )
 
-    def run_writer(self, kind, fields, check=None):
+    def run_writer(self, kind, fields, check=None, json_output=False):
         given = self.root / "fields.toml"
         given.write_text(fields + "\n")
         options = ["--check", check] if check else []
+        if json_output:
+            options.append("--json")
         return subprocess.run(
             [
                 sys.executable,
@@ -307,7 +310,7 @@ class RecordWriter(unittest.TestCase):
         check = shlex.join([sys.executable, "-c", "import sys; sys.exit(3)"])
         written = self.run_writer("review", self.later, check=check)
         self.assertEqual(written.returncode, 1, written.stderr)
-        self.assertIn("restored", written.stderr)
+        self.assertIn("restored", written.stdout)
         self.assertEqual(self.record.read_text(), before)
         self.assertEqual([path.name for path in self.record.parent.iterdir()], [self.record.name])
 
@@ -321,7 +324,7 @@ class RecordWriter(unittest.TestCase):
             with self.subTest(name):
                 written = self.run_writer("review", self.later, check=check)
                 self.assertEqual(written.returncode, 1, written.stderr)
-                self.assertIn("restored", written.stderr)
+                self.assertIn("restored", written.stdout)
                 self.assertEqual(self.record.read_text(), before)
 
     def test_a_passing_check_keeps_the_written_record(self):
@@ -410,6 +413,67 @@ class RecordWriter(unittest.TestCase):
                         record.release_pdf(self.root)
                 self.assertEqual(caught.exception.code, 2)
                 self.assertIn("record.py: refused", errors.getvalue())
+
+    def test_json_document_for_a_review(self):
+        written = self.run_writer("review", self.later, json_output=True)
+        self.assertEqual(written.returncode, 0, written.stderr)
+        document = json.loads(written.stdout)
+        self.assertEqual(list(document), ["schema_version", "ok", "command", "record", "appended"])
+        self.assertEqual(document["schema_version"], 1)
+        self.assertIs(document["ok"], True)
+        self.assertEqual(document["command"], "record.py review")
+        self.assertEqual(document["record"], "publication/acceptance/reviews.toml")
+        self.assertEqual(document["appended"], 1)
+        self.assertTrue(written.stdout.endswith("}\n"))
+        self.assertEqual(written.stderr, "")
+
+    def test_json_document_for_a_release(self):
+        written = self.run_writer("release", self.release_reading(), json_output=True)
+        self.assertEqual(written.returncode, 0, written.stderr)
+        document = json.loads(written.stdout)
+        self.assertEqual(
+            list(document),
+            ["schema_version", "ok", "command", "record", "version", "before", "removed"],
+        )
+        self.assertEqual(document["command"], "record.py release")
+        self.assertEqual(document["version"], "1.2.3")
+        self.assertEqual(document["before"], "2026-02-01T00:00:00+08:00")
+        self.assertEqual(document["removed"], 1)
+
+    def test_a_refusal_is_a_json_document_with_a_problem(self):
+        before = self.record.read_text()
+        refused = self.run_writer("review", self.release_reading(), json_output=True)
+        self.assertEqual(refused.returncode, 2)
+        document = json.loads(refused.stdout)
+        self.assertEqual(list(document), ["schema_version", "ok", "command", "problem"])
+        self.assertIs(document["ok"], False)
+        self.assertEqual(document["command"], "record.py review")
+        self.assertEqual(list(document["problem"]), ["title", "evidence", "impact", "fix"])
+        self.assertEqual(document["problem"]["impact"], "nothing was written")
+        self.assertEqual(refused.stderr, "")
+        self.assertEqual(self.record.read_text(), before)
+
+    def test_a_refusal_speaks_as_a_human_frame(self):
+        refused = self.run_writer("review", self.release_reading())
+        self.assertEqual(refused.returncode, 2)
+        self.assertEqual(refused.stdout, "")
+        lines = refused.stderr.splitlines()
+        self.assertEqual(lines[0], "record.py review: refused")
+        for label in ("title:", "evidence:", "impact:", "fix:"):
+            self.assertTrue(any(line.startswith(label) for line in lines), label)
+
+    def test_a_failed_check_is_a_failed_json_document(self):
+        before = self.record.read_text()
+        check = shlex.join([sys.executable, "-c", "import sys; sys.exit(3)"])
+        written = self.run_writer("review", self.later, check=check, json_output=True)
+        self.assertEqual(written.returncode, 1)
+        document = json.loads(written.stdout)
+        self.assertEqual(list(document), ["schema_version", "ok", "command", "problem"])
+        self.assertIs(document["ok"], False)
+        self.assertEqual(document["command"], "record.py review")
+        self.assertIn("restored", document["problem"]["impact"])
+        self.assertEqual(written.stderr, "")
+        self.assertEqual(self.record.read_text(), before)
 
 
 if __name__ == "__main__":

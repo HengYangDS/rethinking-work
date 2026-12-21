@@ -44,6 +44,14 @@ python3 model_ruler.py --case "$CASE" --score runs/columns-stated-1.sql  # a que
 python3 model_ruler.py --case "$CASE" --task values --score mine.sql
 ```
 
+`model_ruler.py` prints each command's result as a human frame, or as its JSON
+document with `--json`; a refusal states one problem of title, evidence, impact
+and fix and exits 2. `presentation.py` beside it is the ruler's screen surface
+and logger, and it ships with the ruler because this folder stands alone. Each
+`--ask` call is logged on standard error as an info record (a human line on a
+terminal, one JSON object per line otherwise; `LOG_FORMAT=human|json`
+overrides).
+
 `--check` calls no model. For each task it scores a known-good query and a
 known-bad one in `queries/` (for `differences`, `known-good.sql`, the case's
 rule, and `known-bad.sql`, the same query without the cutoff) and exits 0 only
@@ -55,10 +63,10 @@ the host three times with
 model has no tool and writes from the brief. It first removes every `.sql` file
 in `./runs`, an earlier run's or one you saved there, so keep your own queries
 elsewhere; then it writes each returned query and a `results.tsv` there, so the
-queries in the folder are the ones `results.tsv` reports, and prints one line per
-call and one per brief. When `runs` is a symbolic link, it refuses the run with
-exit status 2 before removing or writing anything. Arguments after `--` go to
-the host, for example `-- --model <id>`.
+queries in the folder are the ones `results.tsv` reports, logs one info record
+per call on standard error, and prints one line per brief. When `runs` is a
+symbolic link, it refuses the run with exit status 2 before removing or writing
+anything. Arguments after `--` go to the host, for example `-- --model <id>`.
 `--score` scores one file, a query or an answer that holds one in a fenced
 block, against the task `--task` names (`differences` when none is named), and
 calls no model. `--ask` gives the briefs, so it runs for `differences` only.

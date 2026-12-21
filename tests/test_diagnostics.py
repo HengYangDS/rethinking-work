@@ -110,10 +110,12 @@ class PageDiagnostics(unittest.TestCase):
         self.assertEqual(
             report("ledger", self.clean),
             # Pages 3 and 5 stand outside every chapter: a part page and the colophon.
-            "total pages 5\n"
-            "1\t第一章 甲\t1\t1\t1\t3\n"
-            "2\t第二章 乙\t2\t2\t1\t2\n"
-            "3\t第三章 丙\t4\t4\t1\t2\n",
+            "page_diagnostics.py ledger: ok\n"
+            "total_pages: 5\n"
+            "rows:\n"
+            "  1\t第一章 甲\t1\t1\t1\t3\n"
+            "  2\t第二章 乙\t2\t2\t1\t2\n"
+            "  3\t第三章 丙\t4\t4\t1\t2\n",
         )
 
     def test_a_baseline_names_only_the_changed_row(self):
@@ -127,16 +129,20 @@ class PageDiagnostics(unittest.TestCase):
         )
         self.assertEqual(
             report("ledger", self.clean, "--baseline", baseline),
-            "total pages 5\n  row 3 第三章 丙: pages 2 -> 1, last-page lines 2 -> 2 (p. 4-4)\n",
+            "page_diagnostics.py ledger: ok\n"
+            "total_pages: 5\n"
+            "changed:\n"
+            "  row 3 第三章 丙: pages 2 -> 1, last-page lines 2 -> 2 (p. 4-4)\n",
         )
 
     def test_free_lines_and_a_paragraph_tail(self):
         slack = report("slack", self.clean, self.ledger)
-        self.assertIn("ch#1\tp.1-1\tfree 0.0 lines\tlast line: 正文。", slack)
-        self.assertIn("ch#2\tp.2-2\tfree 1.0 lines", slack)
-        self.assertRegex(slack, r"body line 16\.0 pt; text bottom \d+\.\d")
+        self.assertIn("  ch#1\tp.1-1\tfree 0.0 lines\tlast line: 正文。", slack)
+        self.assertIn("  ch#2\tp.2-2\tfree 1.0 lines", slack)
+        self.assertRegex(slack, r"body_line: +16\.0\n")
+        self.assertRegex(slack, r"text_bottom: +\d+\.\d\n")
         tails = report("tails", self.seeded, 2, 2, seeded=True)
-        self.assertRegex(tails, r"(?m)^p\.2: \d+ lines, free ")
+        self.assertRegex(tails, r"(?m)^  p\.2: \d+ lines, free ")
         self.assertRegex(
             tails,
             r"(?m)^ {4}2 chars ends a paragraph of 2 lines: …前一行文字。 / 中。$",
@@ -145,32 +151,43 @@ class PageDiagnostics(unittest.TestCase):
     def test_a_clean_fixture_reports_no_finding(self):
         self.assertEqual(
             report("check", self.clean),
-            "alone: []\n"
-            "opened: []\n"
-            "split code: thin: [] parted: [] least 3\n"
-            "split blocks: [] least 48 pt\n"
-            "short pages (free lines): {} allowed 32 pt\n"
-            "code lines whole: []\n"
-            "lead-in: []\n"
-            "figure section: []\n"
-            "figure centre: []\n"
-            "closing mark: []\n"
-            "paragraph starts: []\n"
-            "table align: []\n",
+            "page_diagnostics.py check: ok\n"
+            "rules:\n"
+            "  alone: []\n"
+            "  opened: []\n"
+            "  split code: thin: [] parted: [] least 3\n"
+            "  split blocks: [] least 48 pt\n"
+            "  short pages (free lines): {} allowed 32 pt\n"
+            "  code lines whole: []\n"
+            "  lead-in: []\n"
+            "  figure section: []\n"
+            "  figure centre: []\n"
+            "  closing mark: []\n"
+            "  paragraph starts: []\n"
+            "  table align: []\n",
         )
 
     def test_all_prints_the_ledger_before_the_rules(self):
         together = report("all", self.clean)
-        self.assertEqual(together, report("ledger", self.clean) + report("check", self.clean))
-        self.assertTrue(together.startswith("total pages 5\n"))
+        self.assertEqual(
+            together,
+            "page_diagnostics.py all: ok\n"
+            + "total_pages: 5\n"
+            + "rows:\n"
+            + "\n".join(report("ledger", self.clean).splitlines()[3:])
+            + "\nrules:\n"
+            + "\n".join(report("check", self.clean).splitlines()[2:])
+            + "\n",
+        )
+        self.assertTrue(together.startswith("page_diagnostics.py all: ok\ntotal_pages: 5\n"))
 
     def test_each_rule_names_its_page(self):
         output = report("check", self.seeded, seeded=True)
-        self.assertIn("alone: [(2, '中。'), (11, '中。')]", output)
-        self.assertIn("opened: [(1, '甲甲乙乙')]", output)
-        self.assertRegex(output, r"(?m)^split code: thin: \[\(5, ")
-        self.assertRegex(output, r"(?m)^split blocks: \[\(7, ")
-        self.assertRegex(output, r"(?m)^short pages \(free lines\): \{9: ")
+        self.assertIn("  alone: [(2, '中。'), (11, '中。')]", output)
+        self.assertIn("  opened: [(1, '甲甲乙乙')]", output)
+        self.assertRegex(output, r"(?m)^  split code: thin: \[\(5, ")
+        self.assertRegex(output, r"(?m)^  split blocks: \[\(7, ")
+        self.assertRegex(output, r"(?m)^  short pages \(free lines\): \{9: ")
 
     def test_line_space_allowance_and_closing_marks_are_read_from_the_layout(self):
         root = Path(self.folder.name) / "lengths"
@@ -189,15 +206,17 @@ class PageDiagnostics(unittest.TestCase):
         ledger = report("ledger", self.clean, root=root)
         ledger_file = Path(self.folder.name) / "lengths.tsv"
         ledger_file.write_text(ledger, encoding="utf-8")
-        self.assertRegex(report("slack", self.clean, ledger_file, root=root), r"body line 15\.0 pt")
+        self.assertRegex(
+            report("slack", self.clean, ledger_file, root=root), r"body_line: +15\.0\n"
+        )
         # The PDF is built from the changed layout too: the paragraph rule reads its spacing.
         pdf = Path(self.folder.name) / "lengths.pdf"
         compile_fixture(pdf, seeded=True, root=root)
         output = report("check", pdf, root=root, seeded=True)
         # split-least is 3 body lines, 45 pt; the bound is 15 + 11 pt, so the least part is 2 lines.
-        self.assertRegex(output, r"(?m)^split code: thin: .* least 2$")
-        self.assertRegex(output, r"(?m)^split blocks: .* least 45 pt$")
-        self.assertRegex(output, r"(?m)^short pages \(free lines\): .* allowed 15 pt$")
+        self.assertRegex(output, r"(?m)^  split code: thin: .* least 2$")
+        self.assertRegex(output, r"(?m)^  split blocks: .* least 45 pt$")
+        self.assertRegex(output, r"(?m)^  short pages \(free lines\): .* allowed 15 pt$")
         # Without 。 among the closing marks, the seeded 中。 is no longer a closing mark alone.
         self.assertIn("alone: []", output)
 
@@ -210,41 +229,45 @@ class PageDiagnostics(unittest.TestCase):
         ):
             status, stderr = fails(*arguments)
             self.assertNotEqual(status, 0)
-            self.assertIn(f"page_diagnostics: {broken} line 1 is not a ledger row", stderr)
+            self.assertIn(f"{broken} line 1 is not a ledger row", stderr)
 
     def test_a_row_whose_number_is_not_a_digit_is_refused_by_name(self):
         unnumbered = Path(self.folder.name) / "unnumbered.tsv"
         unnumbered.write_text("x\t第一章 甲\t1\t1\t1\t3\n", encoding="utf-8")
         status, stderr = fails("slack", self.clean, unnumbered)
         self.assertNotEqual(status, 0)
-        self.assertIn(f"page_diagnostics: {unnumbered} line 1 is not a ledger row", stderr)
+        self.assertIn(f"{unnumbered} line 1 is not a ledger row", stderr)
 
     def test_a_slack_ledger_outside_the_pdf_is_refused_by_name(self):
         beyond = Path(self.folder.name) / "beyond.tsv"
         beyond.write_text("3\t第三章 丙\t4\t6\t3\t2\n", encoding="utf-8")
         status, stderr = fails("slack", self.clean, beyond)
         self.assertNotEqual(status, 0)
-        self.assertIn(f"page_diagnostics: {beyond} row 3 pages 4-6 are not within 1-5", stderr)
+        self.assertIn(f"{beyond} row 3 pages 4-6 are not within 1-5", stderr)
 
     def test_an_unknown_chapter_in_slack_is_refused(self):
         status, stderr = fails("slack", self.clean, self.ledger, "9")
         self.assertNotEqual(status, 0)
-        self.assertIn(f"page_diagnostics: {self.ledger} has no chapter 9", stderr)
+        self.assertIn(f"{self.ledger} has no chapter 9", stderr)
 
     def test_a_baseline_whose_row_names_another_chapter_is_refused(self):
         moved = Path(self.folder.name) / "moved.tsv"
         moved.write_text("1\t第一章 甲\t1\t1\t1\t3\n2\t第三章 丙\t2\t2\t1\t2\n", encoding="utf-8")
         status, stderr = fails("ledger", self.clean, "--baseline", moved)
         self.assertNotEqual(status, 0)
-        self.assertIn(f"page_diagnostics: {moved} row 2 is 第三章 丙", stderr)
+        self.assertIn(f"{moved} row 2 is 第三章 丙", stderr)
 
     def test_a_ledger_missing_a_chapter_numbers_by_the_book(self):
         missing = Path(self.folder.name) / "missing.tsv"
         missing.write_text("1\t第一章 甲\t1\t1\t1\t3\n3\t第三章 丙\t4\t4\t1\t2\n", encoding="utf-8")
         slack = report("slack", self.clean, missing)
-        rows = [line.split("\t")[:2] for line in slack.splitlines() if line.startswith("ch#")]
+        rows = [
+            line.lstrip(" ").split("\t")[:2]
+            for line in slack.splitlines()
+            if line.lstrip(" ").startswith("ch#")
+        ]
         self.assertEqual(rows, [["ch#1", "p.1-1"], ["ch#3", "p.4-4"]])
-        self.assertIn("ch#1\tp.1-1\tfree 0.0 lines", slack)
+        self.assertIn("  ch#1\tp.1-1\tfree 0.0 lines", slack)
 
     def test_a_global_option_works_before_and_after_the_command(self):
         before = ran(
@@ -317,7 +340,7 @@ class PageDiagnostics(unittest.TestCase):
             encoding="utf-8",
         )
         output = report("check", self.seeded, root=root, seeded=True)
-        self.assertIn("split blocks: [] least 0 pt", output)
+        self.assertIn("  split blocks: [] least 0 pt", output)
 
     def test_open_most_is_read_from_the_layout(self):
         root = Path(self.folder.name) / "open-most"

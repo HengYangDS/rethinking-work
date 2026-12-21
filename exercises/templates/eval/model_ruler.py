@@ -11,19 +11,22 @@ file the case wrote before any run, which the query's output must equal line by 
 - values: each security in the universe with the return available at the cutoff
   (expected-values.csv).
 
-    python3 model_ruler.py --case <historical-snapshot directory> --check
-    python3 model_ruler.py --case <historical-snapshot directory> --ask 3
-    python3 model_ruler.py --case <historical-snapshot directory> --task values --score <file>
+    python3 model_ruler.py [--json] --case <historical-snapshot> --check
+    python3 model_ruler.py [--json] --case <historical-snapshot> --ask 3
+    python3 model_ruler.py [--json] --case <historical-snapshot> --task values --score FILE
 
 --check calls no model: for each task it scores the task's known-good and known-bad queries in
 queries/ and exits 0 only when every known-good passes and every known-bad fails with rows
 differ. --ask N gives each brief to the host N times
-(`claude -p`, no tools), scores each returned query, prints the passes and the host's cost
-estimate, and writes the queries and a results.tsv under ./runs, after removing every .sql file
-there, an earlier run's or the reader's. Arguments after `--` go to the host unchanged,
-for example `-- --model <id>`. --score scores one file, a query or an answer that holds one,
-written by anyone, against the task --task names (differences when none is named), and exits 0
-only when it passes.
+(`claude -p`, no tools), scores each returned query, writes each call's verdict as an info log
+record on standard error, prints the passes and the host's cost estimate, and writes the queries
+and a results.tsv under ./runs, after removing every .sql file there, an earlier run's or the
+reader's. Arguments after `--` go to the host unchanged, for example `-- --model <id>`. --score
+scores one file, a query or an answer that holds one, written by anyone, against the task --task
+names (differences when none is named), and exits 0 only when it passes.
+
+Every command prints one result through presentation.py beside it: a human frame, or the JSON
+document with --json. A refusal is a result with one problem and exits 2.
 
 A returned query runs only after the three tables are loaded and DuckDB's safe mode is switched
 on, in a directory of its own that is removed afterwards: it reads the tables and no file of the
@@ -31,7 +34,6 @@ case, starts no command and leaves nothing behind. A query that prints anything 
 error fails, whatever else it printed, and so does one that runs for more than a minute.
 """
 
-import argparse
 import errno
 import json
 import pathlib
@@ -42,7 +44,15 @@ import sys
 import tempfile
 import threading
 
+# The ruler runs under `python -I`, which leaves its own folder off `sys.path`; it is added so the
+# presentation module beside it imports.
+if __package__ in (None, ""):
+    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+
+import presentation
+
 HERE = pathlib.Path(__file__).resolve().parent
+
 TABLES = {
     "source_observations": (
         "source-observations.csv",
@@ -249,6 +259,8 @@ def first_line(text):
 
 
 def check(case):
+    rows = []
+    lines = []
     verdicts = []
     for task, (_, good, bad) in TASKS.items():
         for name, query, expected, because in (
@@ -262,43 +274,86 @@ def check(case):
             verdict, wanted = ("pass" if value else "fail" for value in (passed, expected))
             if not verdicts[-1]:
                 wanted += f" with {because}"
-            print(f"{task:<12}{name:<12}{verdict}  ({reason}; should {wanted})")
-    return 0 if all(verdicts) else 1
+            rows.append(
+                {
+                    "task": task,
+                    "name": name,
+                    "verdict": verdict,
+                    "reason": reason,
+                    "should": wanted,
+                }
+            )
+            lines.append(f"{task:<12}{name:<12}{verdict}  ({reason}; should {wanted})")
+    ok = all(verdicts)
+    return presentation.Result(
+        command="model_ruler.py --check",
+        ok=ok,
+        status=0 if ok else 1,
+        fields=(("checks", presentation.Section("checks", tuple(rows), tuple(lines))),),
+    )
 
 
 def measure(case, repeats, host_arguments):
+    logger = presentation.configure("model_ruler.py")
     # Nothing is written and no call is made until both programs are there and the ruler scores.
     for program in ("claude", "duckdb"):
         if shutil.which(program) is None:
             raise Missing(program)
     passed, reason = score(case, (HERE / "queries" / "known-good.sql").read_text(encoding="utf-8"))
     if not passed:
-        print(f"the ruler cannot score here: known-good {reason}", file=sys.stderr)
-        return 1
+        raise presentation.Refused(
+            presentation.Problem(
+                title="the ruler cannot score",
+                evidence=f"the ruler cannot score here: known-good {reason}",
+                impact="no call was made and nothing was written",
+                fix="check that duckdb runs and the case holds its tables, then run again",
+            ),
+            status=2,
+        )
     # Both briefs the comparison needs are read before anything is removed or written.
     missing = [name for name in BRIEFS if not (HERE / "briefs" / f"{name}.txt").is_file()]
     if missing:
-        print(f"briefs/ lacks {', '.join(f'{name}.txt' for name in missing)}", file=sys.stderr)
-        return 2
+        raise presentation.Refused(
+            presentation.Problem(
+                title="a brief is missing",
+                evidence=f"briefs/ lacks {', '.join(f'{name}.txt' for name in missing)}",
+                impact="no call was made and nothing was written",
+                fix="restore the missing briefs beside the ruler and run the command again",
+            ),
+            status=2,
+        )
     briefs = [
         (name, (HERE / "briefs" / f"{name}.txt").read_text(encoding="utf-8")) for name in BRIEFS
     ]
     answered = 0
     runs = pathlib.Path("runs")
     if runs.is_symlink():
-        print(
-            "the runs folder is a symbolic link; refusing to remove or write through it",
-            file=sys.stderr,
+        raise presentation.Refused(
+            presentation.Problem(
+                title="the runs folder is a symbolic link",
+                evidence="the runs folder is a symbolic link;"
+                " refusing to remove or write through it",
+                impact="no call was made and nothing was written through the link",
+                fix="remove the link and run the command again",
+            ),
+            status=2,
         )
-        return 2
     if runs.exists() and not runs.is_dir():
-        print("the runs path is not a directory; refusing to replace it", file=sys.stderr)
-        return 2
+        raise presentation.Refused(
+            presentation.Problem(
+                title="the runs path is not a directory",
+                evidence="the runs path is not a directory; refusing to replace it",
+                impact="no call was made and the path was left as it was",
+                fix="move the file out of the way and run the command again",
+            ),
+            status=2,
+        )
     runs.mkdir(exist_ok=True)
     # The previous run's queries go before this one's arrive, so no reader takes an old query for
     # one the results.tsv beside it reports.
     for old in runs.glob("*.sql"):
         old.unlink()
+    summary = []
     with (runs / "results.tsv").open("w", encoding="utf-8", newline="") as results:
         print("brief\trun\tverdict\treason\tcost_usd", file=results, flush=True)
         for stem, brief in briefs:
@@ -322,17 +377,46 @@ def measure(case, repeats, host_arguments):
                     file=results,
                     flush=True,
                 )
-                print(f"{stem:<16}{number}  {verdict}  ({reason})", flush=True)
+                logger.info(
+                    f"{stem} run {number}: {verdict} ({clean(reason)})",
+                    extra={
+                        "brief": stem,
+                        "run": number,
+                        "verdict": verdict,
+                        "reason": clean(reason),
+                        "cost_usd": spent,
+                    },
+                )
             plural = "s" if unknown > 1 else ""
-            least = "at least " if unknown else ""
             note = f"; cost unknown for {unknown} call{plural}" if unknown else ""
             note += f"; {silent} without an answer" if silent else ""
-            print(
-                f"{stem:<16}{passes}/{repeats} passed, "
-                f"{least}{cost:.2f} USD (host's estimate){note}",
-                flush=True,
+            summary.append(
+                {
+                    "brief": stem,
+                    "passes": passes,
+                    "repeats": repeats,
+                    "cost_usd": round(cost, 4),
+                    "unknown_cost": unknown,
+                    "silent": silent,
+                }
             )
-    return 0 if answered else 1
+    lines = tuple(
+        f"{row['brief']:<16}{row['passes']}/{row['repeats']} passed, "
+        f"{'at least ' if row['unknown_cost'] else ''}{row['cost_usd']:.2f} USD (host's estimate)"
+        + (
+            f"; cost unknown for {row['unknown_cost']} call{'s' if row['unknown_cost'] > 1 else ''}"
+            if row["unknown_cost"]
+            else ""
+        )
+        + (f"; {row['silent']} without an answer" if row["silent"] else "")
+        for row in summary
+    )
+    return presentation.Result(
+        command="model_ruler.py --ask",
+        ok=answered > 0,
+        status=0 if answered else 1,
+        fields=(("briefs", presentation.Section("briefs", tuple(summary), lines)),),
+    )
 
 
 def clean(text):
@@ -340,12 +424,25 @@ def clean(text):
     return " ".join(text.split())
 
 
+def report_score(case, path, task):
+    answer = extract(pathlib.Path(path).read_text(encoding="utf-8"))
+    passed, reason = score(case, answer, task)
+    return presentation.Result(
+        command="model_ruler.py --score",
+        ok=passed,
+        status=0 if passed else 1,
+        fields=(("verdict", "pass" if passed else "fail"), ("reason", reason)),
+    )
+
+
 def main(arguments):
     host_arguments = []
     if "--" in arguments:
         cut = arguments.index("--")
         arguments, host_arguments = arguments[:cut], arguments[cut + 1 :]
-    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    json_output = "--json" in arguments
+    command = "model_ruler.py"
+    parser = presentation.Parser(prog="model_ruler.py", description=__doc__.split("\n\n")[0])
     parser.add_argument(
         "--case", required=True, help="the pack's cases/historical-snapshot directory"
     )
@@ -372,29 +469,46 @@ def main(arguments):
         default="differences",
         help="the task --score scores against; the briefs --ask gives are for differences",
     )
-    options = parser.parse_args(arguments)
-    if not all(
-        (pathlib.Path(options.case) / standard).is_file() for standard, *_ in TASKS.values()
-    ):
-        parser.error(f"{options.case} is not the historical-snapshot case directory")
-    if options.ask is not None and options.task != "differences":
-        parser.error("--ask gives the briefs, which are written for the differences task")
-    if options.score is not None and not pathlib.Path(options.score).is_file():
-        parser.error(f"{options.score!r} not found")
-    if options.ask is not None and options.ask < 1:
-        parser.error("--ask needs a number of at least 1")
+    parser.add_argument(
+        "--json",
+        action="store_true",
+        help="print the JSON document on standard output, and nothing else",
+    )
     try:
+        options = parser.parse_args(arguments)
+        if not all(
+            (pathlib.Path(options.case) / standard).is_file() for standard, *_ in TASKS.values()
+        ):
+            parser.error(f"{options.case} is not the historical-snapshot case directory")
+        if options.ask is not None and options.task != "differences":
+            parser.error("--ask gives the briefs, which are written for the differences task")
+        if options.score is not None and not pathlib.Path(options.score).is_file():
+            parser.error(f"{options.score!r} not found")
+        if options.ask is not None and options.ask < 1:
+            parser.error("--ask needs a number of at least 1")
         if options.check:
-            return check(options.case)
-        if options.score is not None:
-            answer = extract(pathlib.Path(options.score).read_text(encoding="utf-8"))
-            passed, reason = score(options.case, answer, options.task)
-            print(f"{'pass' if passed else 'fail'}  ({reason})")
-            return 0 if passed else 1
-        return measure(options.case, options.ask, host_arguments)
+            command = "model_ruler.py --check"
+            result = check(options.case)
+        elif options.score is not None:
+            command = "model_ruler.py --score"
+            result = report_score(options.case, options.score, options.task)
+        else:
+            command = "model_ruler.py --ask"
+            result = measure(options.case, options.ask, host_arguments)
+        return presentation.emit(result, json_output=json_output)
+    except presentation.Refused as refused:
+        return presentation.emit(refused.result(command), json_output=json_output)
     except Missing as missing:
-        print(f"{missing} is not installed or not on the PATH", file=sys.stderr)
-        return 2
+        refused = presentation.Refused(
+            presentation.Problem(
+                title=f"{missing} is not installed",
+                evidence=f"{missing} is not installed or not on the PATH",
+                impact="nothing was scored and no model was called",
+                fix=f"install {missing} and put it on the PATH, then run the command again",
+            ),
+            status=2,
+        )
+        return presentation.emit(refused.result(command), json_output=json_output)
 
 
 if __name__ == "__main__":
