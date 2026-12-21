@@ -428,3 +428,19 @@ class RuleInputs(unittest.TestCase):
     def test_run_rules_refuses_the_first_rule_whose_input_is_missing(self):
         with self.assertRaisesRegex(SystemExit, "layout_rules: alone reads the declaration"):
             list(layout_rules.run_rules(Layout()))
+
+    def test_rules_section_turns_a_rule_system_exit_into_a_refusal(self):
+        class Bare:
+            def page_total(self):
+                return 1
+
+            def layout(self):
+                return Layout()
+
+        with self.assertRaises(presentation.Refused) as caught:
+            page_reports.rules_section(Bare())
+        self.assertEqual(caught.exception.status, 2)
+        self.assertEqual(caught.exception.problem.title, "a rule cannot be measured on this PDF")
+        self.assertIn(
+            "layout_rules: alone reads the declaration", caught.exception.problem.evidence
+        )

@@ -420,6 +420,12 @@ def release(root, fields):
     )
 
 
+def _printed(run) -> str:
+    """A child's two streams as one text, each nonempty stream on its own line: joining them
+    without a line boundary would run the end of one message into the start of the next."""
+    return "\n".join(part.strip() for part in (run.stdout, run.stderr) if part.strip())
+
+
 def checked(options, record_file, original, result, command):
     """Run the --check command over the written record; a failing check restores it. The check's
     own output stays off standard output: it goes to the logger, or into the problem."""
@@ -430,7 +436,7 @@ def checked(options, record_file, original, result, command):
         run = subprocess.run(
             line, cwd=options.root, check=False, capture_output=True, text=True, errors="replace"
         )
-        status, printed = run.returncode, (run.stdout + run.stderr).strip()
+        status, printed = run.returncode, _printed(run)
         failure = ""
     except (ValueError, OSError) as problem:
         status, failure, printed = 1, str(problem), ""
