@@ -16,9 +16,11 @@
 
 ## 3. Declaration and notes
 
-- [ ] 3.1 `.ethos/profile.toml`: add `[screen] modules = ["publication/presentation.py", "exercises/templates/eval/presentation.py"]`.
+- [x] 3.1 Record the `[screen] modules` deferral in `design.md` and `proposal.md`: the pinned ETHOS
+      0.2.0-beta.15 rejects the key as `extra_forbidden:screen` and an invalid profile blocks every prewrite;
+      the rebind to ETHOS 0.2.0-beta.18 adds the two presentation modules.
 - [x] 3.2 Update `publication/README.md` and `exercises/templates/eval/README.md` for the new module, `--json` and `LOG_FORMAT`; check the book prints no output literal that changed.
-- [ ] 3.3 Run the ETHOS scan on the lane and confirm no `screen-output` or `structured-logging` gap, and no `[screen] modules` entry naming nothing.
+- [x] 3.3 Run the ETHOS scan on the lane and confirm no `screen-output` or `structured-logging` gap, and no `[screen] modules` entry naming nothing.
 
 ## 4. Closeout
 
