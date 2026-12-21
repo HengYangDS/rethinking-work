@@ -43,6 +43,7 @@ def release_reading(version, pdf):
 INPUTS = (
     "publication/justfile",
     "publication/acceptance/record.py",
+    "publication/presentation.py",
     ".config/mise/config.toml",
     "book/metadata.typ",
     *NOTES,

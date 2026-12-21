@@ -1,7 +1,7 @@
 """Read publication/supply's manifests, verify them and fill a cache.
 
-    manifests.py fonts --fonts DIR --fetch CMD [--manifests DIR] [--root ROOT]
-    manifests.py packages --cache DIR --fetch CMD [--manifests DIR] [--root ROOT]
+    manifests.py [--json] fonts --fonts DIR --fetch CMD [--manifests DIR] [--root ROOT]
+    manifests.py [--json] packages --cache DIR --fetch CMD [--manifests DIR] [--root ROOT]
 
 A font archive is named by three manifests: its address `<name>.url`, the place its download is
 kept and that download's SHA-256 `ci-<name>.sha256`, and the faces taken from it
@@ -16,7 +16,10 @@ missing or differs from its digest, every listed package is downloaded again as 
 registry archive, unpacked into a staging directory, checked against the manifest and only then
 copied into the cache.
 The fetch command is the caller's (the justfile's curl policy); this module passes it
-`--max-time SECONDS --output TARGET URL`. A failure prints its reason and exits 1.
+`--max-time SECONDS --output TARGET URL`. A failure is a refused result that exits 1.
+
+The result is rendered through publication/presentation.py: a human frame, or the JSON document
+with --json.
 """
 
 import argparse
@@ -31,6 +34,13 @@ import zipfile
 from pathlib import Path
 from typing import NoReturn
 
+# The module runs under `python -I`, which leaves the repository root off `sys.path`; the root is
+# added so the presentation module imports by the package path the tests use.
+if __package__ in (None, ""):
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+
+from publication import presentation
+
 ROOT = Path(__file__).resolve().parents[2]
 MANIFESTS = Path("publication/supply")
 WORK = Path("build/runtime/work/ci-supply")
@@ -38,11 +48,17 @@ LINE = re.compile(r"([0-9a-f]{64}) [ *](.+)")
 FONT_TIMEOUT = 600
 PACKAGE_TIMEOUT = 90
 REGISTRY = "https://packages.typst.org"
+FIX = "check the manifests in publication/supply and the fetch command, then run the command again"
 
 
-def fail(reason) -> NoReturn:
-    print(f"manifests.py: {reason}", file=sys.stderr)
-    sys.exit(1)
+def fail(
+    reason: str,
+    title: str,
+    *,
+    impact: str = "the cache and the font directory were left as they were",
+) -> NoReturn:
+    """Stop the command with one problem; main renders it as a refused result with status 1."""
+    raise presentation.Refused(presentation.Problem(title, reason, impact, FIX), status=1)
 
 
 def sha256(path):
@@ -57,17 +73,22 @@ def checksums(manifest):
     """A checksum manifest as a mapping of path to SHA-256, refused when a line is not a
     checksum and a path or a path occurs twice."""
     if not manifest.is_file():
-        fail(f"{manifest.name} is missing")
+        fail(f"{manifest.name} is missing", "a supply manifest is missing")
     found = {}
     for number, line in enumerate(manifest.read_text(encoding="utf-8").splitlines(), 1):
         if not line.strip():
             continue
         match = LINE.fullmatch(line)
         if match is None:
-            fail(f"{manifest.name}: line {number} is not a checksum and a path")
+            fail(
+                f"{manifest.name}: line {number} is not a checksum and a path",
+                "a checksum manifest does not parse",
+            )
         digest, name = match.groups()
         if name in found:
-            fail(f"{manifest.name}: {name} is listed twice")
+            fail(
+                f"{manifest.name}: {name} is listed twice", "a checksum manifest lists a path twice"
+            )
         found[name] = digest
     return found
 
@@ -76,7 +97,7 @@ def inside(name, what):
     """A manifest path as a relative path, refused when it is absolute or leaves its root."""
     path = Path(name)
     if path.is_absolute() or ".." in path.parts or not path.parts:
-        fail(f"{what}: {name} is not a path inside its root")
+        fail(f"{what}: {name} is not a path inside its root", "a manifest path leaves its root")
     return path
 
 
@@ -104,11 +125,19 @@ def fetch(fetch_command, url, target, timeout, digest=None):
     ]
     result = subprocess.run(command, check=False)
     if result.returncode != 0:
-        fail(f"fetching {url} failed with exit {result.returncode}")
+        fail(
+            f"fetching {url} failed with exit {result.returncode}",
+            "a download failed",
+            impact="no file was installed",
+        )
     if digest is not None and sha256(target) != digest:
         got = sha256(target)
         target.unlink(missing_ok=True)
-        fail(f"{target.name} has SHA-256 {got}, the manifest says {digest}")
+        fail(
+            f"{target.name} has SHA-256 {got}, the manifest says {digest}",
+            "a download does not match its checksum",
+            impact="the download was removed and no file was installed",
+        )
 
 
 def address(manifest):
@@ -117,7 +146,10 @@ def address(manifest):
         line.strip() for line in manifest.read_text(encoding="utf-8").splitlines() if line.strip()
     ]
     if len(lines) != 1:
-        fail(f"{manifest.name} must hold one address, not {len(lines)}")
+        fail(
+            f"{manifest.name} must hold one address, not {len(lines)}",
+            "a font address manifest is not one address",
+        )
     return lines[0]
 
 
@@ -127,24 +159,30 @@ def unpack_zip(archive, staged):
         with zipfile.ZipFile(archive) as package:
             package.extractall(staged)
     except (zipfile.BadZipFile, OSError) as bad:
-        fail(f"{archive.name} cannot be unpacked: {bad}")
+        fail(f"{archive.name} cannot be unpacked: {bad}", "a font archive cannot be unpacked")
 
 
 def fonts(root, manifests, fonts_dir, fetch_command):
     sources = sorted(manifests.glob("*.url"))
     if not sources:
-        fail(f"{manifests} holds no <name>.url manifest")
+        fail(f"{manifests} holds no <name>.url manifest", "the manifest folder holds no font")
+    rows = []
     for source in sources:
         name = source.stem
         faces = checksums(manifests / f"{name}-faces.sha256")
         if not faces:
-            fail(f"{name}: no faces listed in {name}-faces.sha256")
+            fail(
+                f"{name}: no faces listed in {name}-faces.sha256", "a face manifest lists no faces"
+            )
         if matches(fonts_dir, faces, bare=True):
-            print(f"{name} faces: present")
+            rows.append({"name": name, "state": "present"})
             continue
         download = checksums(manifests / f"ci-{name}.sha256")
         if len(download) != 1:
-            fail(f"ci-{name}.sha256 must list one archive download, not {len(download)}")
+            fail(
+                f"ci-{name}.sha256 must list one archive download, not {len(download)}",
+                "a download manifest does not list one archive",
+            )
         ((archive_name, archive_digest),) = download.items()
         archive = root / inside(archive_name, f"ci-{name}.sha256")
         fetch(fetch_command, address(source), archive, FONT_TIMEOUT, archive_digest)
@@ -158,9 +196,15 @@ def fonts(root, manifests, fonts_dir, fetch_command):
             base = Path(face).name
             found = [path for path in staged.rglob("*") if path.is_file() and path.name == base]
             if len(found) != 1:
-                fail(f"{name}: {base} is in the archive {len(found)} times, not once")
+                fail(
+                    f"{name}: {base} is in the archive {len(found)} times, not once",
+                    "a face is not in the archive exactly once",
+                )
             if sha256(found[0]) != digest:
-                fail(f"{name}: {base} has SHA-256 {sha256(found[0])}, the manifest says {digest}")
+                fail(
+                    f"{name}: {base} has SHA-256 {sha256(found[0])}, the manifest says {digest}",
+                    "a face does not match its checksum",
+                )
             checked.append((base, found[0]))
         fonts_dir.mkdir(parents=True, exist_ok=True)
         for base, path in checked:
@@ -168,23 +212,41 @@ def fonts(root, manifests, fonts_dir, fetch_command):
             partial = target.with_name(target.name + ".tmp")
             shutil.copyfile(path, partial)
             partial.replace(target)
-        print(f"{name} faces: installed")
+        rows.append({"name": name, "state": "installed"})
+    return presentation.Result(
+        command="manifests.py fonts",
+        ok=True,
+        fields=(
+            (
+                "fonts",
+                presentation.Section(
+                    "fonts",
+                    tuple(rows),
+                    tuple(f"{row['name']} faces: {row['state']}" for row in rows),
+                ),
+            ),
+        ),
+    )
 
 
 def packages(root, manifests, cache, fetch_command):
     entries = checksums(manifests / "typst-packages.sha256")
     if not entries:
-        fail("typst-packages.sha256 lists no file")
+        fail("typst-packages.sha256 lists no file", "the package manifest lists no file")
     groups: dict[str, dict[str, str]] = {}
     for name, digest in entries.items():
         parts = inside(name, "typst-packages.sha256").parts
         if len(parts) < 4:
-            fail(f"typst-packages.sha256: {name} is not under namespace/name/version")
+            fail(
+                f"typst-packages.sha256: {name} is not under namespace/name/version",
+                "a package path is not under namespace/name/version",
+            )
         package = "/".join(parts[:3])
         groups.setdefault(package, {})[Path(*parts[3:]).as_posix()] = digest
+    rows = []
     if matches(cache, entries):
-        print("Typst packages: present")
-        return
+        rows = [{"package": package, "state": "present"} for package in sorted(groups)]
+        return packages_result("present", rows)
     for package in sorted(groups):
         namespace, name, version = package.split("/")
         slug = f"{name}-{version}"
@@ -197,14 +259,21 @@ def packages(root, manifests, cache, fetch_command):
             with tarfile.open(archive, "r:gz") as package_archive:
                 package_archive.extractall(staged, filter="data")
         except (tarfile.TarError, OSError) as bad:
-            fail(f"{package}: the archive cannot be unpacked: {bad}")
+            fail(
+                f"{package}: the archive cannot be unpacked: {bad}",
+                "a package archive cannot be unpacked",
+            )
         for relative, digest in groups[package].items():
             file = staged / relative
             if not file.is_file():
-                fail(f"{package}: {relative} is not in the archive")
+                fail(
+                    f"{package}: {relative} is not in the archive",
+                    "a package is missing a listed file",
+                )
             if sha256(file) != digest:
                 fail(
-                    f"{package}: {relative} has SHA-256 {sha256(file)}, the manifest says {digest}"
+                    f"{package}: {relative} has SHA-256 {sha256(file)}, the manifest says {digest}",
+                    "a package file does not match its checksum",
                 )
         target = cache / package
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -213,29 +282,70 @@ def packages(root, manifests, cache, fetch_command):
         shutil.copytree(staged, partial)
         shutil.rmtree(target, ignore_errors=True)
         partial.replace(target)
-        print(f"{package}: installed")
+        rows.append({"package": package, "state": "installed"})
     if not matches(cache, entries):
-        fail("the package cache does not match typst-packages.sha256 after installing")
+        fail(
+            "the package cache does not match typst-packages.sha256 after installing",
+            "the package cache does not match its manifest after installing",
+        )
+    return packages_result("installed", rows)
 
 
-def main(argv=None):
-    parser = argparse.ArgumentParser(
-        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+def packages_result(state, rows):
+    return presentation.Result(
+        command="manifests.py packages",
+        ok=True,
+        fields=(
+            ("state", state),
+            (
+                "packages",
+                presentation.Section(
+                    "packages",
+                    tuple(rows),
+                    tuple(f"{row['package']}: {row['state']}" for row in rows),
+                ),
+            ),
+        ),
+    )
+
+
+def parse(arguments):
+    parser = presentation.Parser(
+        prog="manifests.py",
+        description=__doc__,
+        formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     parser.add_argument("--root", type=Path, default=ROOT)
-    commands = parser.add_subparsers(dest="kind", required=True)
+    parser.add_argument(
+        "--json",
+        action="store_true",
+        help="print the JSON document on standard output, and nothing else",
+    )
+    commands = parser.add_subparsers(dest="kind", required=True, parser_class=presentation.Parser)
     for kind, target in (("fonts", "--fonts"), ("packages", "--cache")):
         command = commands.add_parser(kind)
         command.add_argument("--manifests", type=Path, default=None)
         command.add_argument("--fetch", dest="fetch_command", metavar="CMD", required=True)
         command.add_argument(target, type=Path, required=True)
-    options = parser.parse_args(argv)
-    manifests = options.manifests or options.root / MANIFESTS
-    if options.kind == "fonts":
-        fonts(options.root, manifests, options.fonts, options.fetch_command)
-    else:
-        packages(options.root, manifests, options.cache, options.fetch_command)
+    return parser.parse_args(arguments)
+
+
+def main(argv=None):
+    arguments = sys.argv[1:] if argv is None else argv
+    json_output = "--json" in arguments
+    command = "manifests.py"
+    try:
+        options = parse(arguments)
+        command = f"manifests.py {options.kind}"
+        manifests = options.manifests or options.root / MANIFESTS
+        if options.kind == "fonts":
+            result = fonts(options.root, manifests, options.fonts, options.fetch_command)
+        else:
+            result = packages(options.root, manifests, options.cache, options.fetch_command)
+        return presentation.emit(result, json_output=json_output)
+    except presentation.Refused as refused:
+        return presentation.emit(refused.result(command), json_output=json_output)
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

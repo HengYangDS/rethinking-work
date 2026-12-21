@@ -159,7 +159,7 @@ class ModelRuler(unittest.TestCase):
             result, runs, calls = self.ask(scratch, reply)
             self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
             self.assertEqual(calls, 2)
-            self.assertIn("no answer from the host: Not logged in", result.stdout)
+            self.assertIn("no answer from the host: Not logged in", result.stderr)
             self.assertIn("1 without an answer", result.stdout)
 
     def test_spends_nothing_when_a_program_is_missing(self):
@@ -304,3 +304,58 @@ class ModelRuler(unittest.TestCase):
             if isinstance(node, ast.Assign) and getattr(node.targets[0], "id", "") == name:
                 return ast.literal_eval(node.value)
         self.fail(f"model_ruler.py has no {name}")
+
+    def test_json_document_for_check(self):
+        result = self.ruler("--json", "--check")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        document = json.loads(result.stdout)
+        self.assertEqual(list(document), ["schema_version", "ok", "command", "checks"])
+        self.assertEqual(document["schema_version"], 1)
+        self.assertIs(document["ok"], True)
+        self.assertEqual(document["command"], "model_ruler.py --check")
+        self.assertEqual(len(document["checks"]), 6)
+        self.assertEqual(
+            list(document["checks"][0]), ["task", "name", "verdict", "reason", "should"]
+        )
+        self.assertEqual(result.stderr, "")
+
+    def test_json_document_for_a_refusal(self):
+        refused = self.ruler(
+            "--json", "--task", "values", "--ask", "1", env={**os.environ, "PATH": ""}
+        )
+        self.assertEqual(refused.returncode, 2)
+        document = json.loads(refused.stdout)
+        self.assertEqual(list(document), ["schema_version", "ok", "command", "problem"])
+        self.assertIs(document["ok"], False)
+        self.assertEqual(document["command"], "model_ruler.py")
+        self.assertEqual(list(document["problem"]), ["title", "evidence", "impact", "fix"])
+        self.assertIn("written for the differences task", document["problem"]["evidence"])
+        self.assertEqual(refused.stderr, "")
+
+    def test_ask_logs_each_call_and_returns_a_briefs_document(self):
+        query = (QUERIES / "known-good.sql").read_text()
+        reply = {"result": "```sql\n" + query + "```", "total_cost_usd": 0.01}
+        with tempfile.TemporaryDirectory() as scratch:
+            folder = Path(scratch) / "bin"
+            env = self.stand_in(folder, reply)
+            (folder / "duckdb").symlink_to(shutil.which("duckdb"))
+            work = Path(scratch) / "work"
+            work.mkdir()
+            result = self.ruler("--json", "--ask", "1", cwd=work, env=env)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            document = json.loads(result.stdout)
+            self.assertEqual(list(document), ["schema_version", "ok", "command", "briefs"])
+            self.assertEqual(document["command"], "model_ruler.py --ask")
+            self.assertEqual(
+                list(document["briefs"][0]),
+                ["brief", "passes", "repeats", "cost_usd", "unknown_cost", "silent"],
+            )
+            self.assertEqual(document["briefs"][0]["passes"], 1)
+            records = [json.loads(line) for line in result.stderr.splitlines()]
+            self.assertEqual(len(records), 2)
+            self.assertEqual(records[0]["level"], "info")
+            self.assertEqual(records[0]["logger"], "model_ruler.py")
+            self.assertEqual(records[0]["brief"], "columns-open")
+            self.assertEqual(records[0]["run"], 1)
+            self.assertEqual(records[0]["verdict"], "pass")
+            self.assertEqual(records[0]["cost_usd"], 0.01)
