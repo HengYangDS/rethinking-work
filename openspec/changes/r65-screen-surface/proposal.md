@@ -15,7 +15,7 @@ The standard is the Screen Surface section of ETHOS's product design contract (2
 - `exercises/templates/eval/presentation.py` is the same module beside `model_ruler.py`, because the exercises template ships in the edition archive without `publication/`.
 - The four scripts render every result, refusals included, through their presentation module; a refusal carries one problem: title, evidence, impact and fix.
 - Each script takes `--json`: standard output then holds the JSON document and nothing else; without it, the human frame is printed, a refusal on standard error. The exit status tells success from failure in both.
-- `.ethos/profile.toml` declares `[screen] modules`, the complete set of modules that write the screen streams.
+- The `[screen] modules` declaration waits for the ETHOS 0.2.0-beta.18 rebind: the pinned 0.2.0-beta.15 rejects the key as `extra_forbidden:screen`.
 
 ## Capabilities
 

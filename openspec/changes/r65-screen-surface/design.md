@@ -30,8 +30,8 @@ The standard is the `Screen Surface` section of ETHOS's `docs/governance/product
 
 **Goals:**
 
-- The four scripts write standard output and standard error only through a presentation module declared under
-  `[screen].modules` in `.ethos/profile.toml`; the ETHOS scan reports no gap.
+- The four scripts write standard output and standard error only through a presentation module; the ETHOS scan
+  reports no gap. The `[screen].modules` declaration lands with the ETHOS 0.2.0-beta.18 rebind.
 - Each script renders a result as a human frame or, with `--json`, a JSON document; refusals carry one problem.
 - Diagnostics go through the Python `logging` module configured in the presentation module, with `LOG_FORMAT`.
 
@@ -53,6 +53,17 @@ where there is no `publication/` directory, so it carries its own copy of the sa
 shared renderer library for products to import (R-65 design §7: "the shared part is the contract and the check,
 not code"); the two files are the price of the pack standing alone. Both import only the standard library, and
 `tests/test_standard_library.py` holds the template's imports to what sits beside it.
+
+### The `[screen]` declaration waits for ETHOS 0.2.0-beta.18
+
+The product design contract has a repository name the modules that write its screen streams under
+`[screen] modules` in `.ethos/profile.toml`. The repository is pinned to ETHOS 0.2.0-beta.15, whose profile model
+refuses the key (`extra_forbidden:screen`), and a profile that is invalid blocks every prewrite decision
+(`repository_profile_invalid`). The ETHOS source checkout at `2dca279f2` reports no `screen-output` or
+`structured-logging` gap for the lane without the declaration, because the presentation modules write through a
+stream variable and match none of the paradigm's screen patterns. The declaration therefore belongs to the
+Change that rebinds this repository to a release carrying Screen Surface, and this Change records it as a
+follow-up instead of leaving the profile invalid under the pinned tool.
 
 ### The value: `Result`, `Section`, `Problem`
 
@@ -165,7 +176,8 @@ A JSON line is `{"level": "info", "logger": "model_ruler.py", "message": "...", 
 ## Verification
 
 - The ETHOS fleet scanner (`build/runtime/work/ux-conformance/scan_screen_gaps.py`, run with the Python of the
-  ETHOS source checkout at `2dca279f2`) reports no `screen-output` or `structured-logging` gap for the lane.
+  ETHOS source checkout at `2dca279f2`) reports no `screen-output` or `structured-logging` gap for the lane
+  (total 0 at commit `05e6786`), with no `[screen] modules` entry to name nothing.
 - `tests/test_presentation.py` holds the frame, document and logger contract.
 - The existing script tests hold the behaviour each script's docstring promises; the changed output text is
   updated in them, and `--json` and refusal tests are added beside them.
