@@ -9,7 +9,7 @@ import unittest
 from xml.etree import ElementTree
 
 from publication import presentation
-from publication.diagnostics import layout_checks, layout_rules, page_diagnostics
+from publication.diagnostics import layout_checks, layout_rules, page_reports
 from publication.diagnostics.layout_rules import Layout, least_lines
 
 # The split-code rule's declarations as a layout gives them: a block's least part, a line's bound.
@@ -348,7 +348,7 @@ class SharedRules(unittest.TestCase):
         with self.assertRaisesRegex(
             presentation.Refused, "cannot run no-such-tool-anywhere"
         ) as caught:
-            page_diagnostics.run("no-such-tool-anywhere")
+            page_reports.run("no-such-tool-anywhere")
         self.assertEqual(caught.exception.status, 2)
         self.assertEqual(caught.exception.problem.title, "cannot run no-such-tool-anywhere")
 
@@ -384,10 +384,10 @@ class RuleInputs(unittest.TestCase):
             with self.subTest(rule=rule.name):
                 for fact in rule.facts:
                     self.assertIn(fact, layout_rules.FACT_SHAPES)
-                    self.assertIn(fact, page_diagnostics.FACTS)
+                    self.assertIn(fact, page_reports.FACTS)
                 for name in rule.declared:
                     self.assertIn(name, layout_rules.DECLARED_SHAPES)
-                    self.assertIn(name, page_diagnostics.DECLARED)
+                    self.assertIn(name, page_reports.DECLARED)
                 for view in rule.views:
                     self.assertTrue(hasattr(Layout(), view))
                 self.assertIsNotNone(

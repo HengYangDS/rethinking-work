@@ -55,10 +55,15 @@ def fail(
     reason: str,
     title: str,
     *,
-    impact: str = "the cache and the font directory were left as they were",
+    impact: str = "nothing from the failed item was installed; earlier work remains",
 ) -> NoReturn:
     """Stop the command with one problem; main renders it as a refused result with status 1."""
     raise presentation.Refused(presentation.Problem(title, reason, impact, FIX), status=1)
+
+
+def log():
+    """The program's logger: diagnostics that are not a result go to standard error."""
+    return presentation.configure("manifests.py")
 
 
 def sha256(path):
@@ -113,25 +118,55 @@ def matches(root, entries, bare=False):
 
 def fetch(fetch_command, url, target, timeout, digest=None):
     """Download url into target with the caller's fetch command; with a digest, check it and
-    remove a download that does not match."""
+    remove a download that does not match. The command's own output never reaches a screen
+    stream: it is logged, and a failure's output is evidence."""
     target.parent.mkdir(parents=True, exist_ok=True)
-    command = [
-        *shlex.split(fetch_command),
-        "--max-time",
-        str(timeout),
-        "--output",
-        str(target),
-        url,
-    ]
-    result = subprocess.run(command, check=False)
+    try:
+        words = shlex.split(fetch_command)
+    except ValueError as bad:
+        fail(
+            f"the fetch command {fetch_command!r} does not split into words: {bad}",
+            "the fetch command cannot start",
+            impact="no file was installed",
+        )
+    command = [*words, "--max-time", str(timeout), "--output", str(target), url]
+    try:
+        result = subprocess.run(
+            command, check=False, capture_output=True, text=True, errors="replace"
+        )
+    except OSError as bad:
+        fail(
+            f"cannot run the fetch command {words[0] if words else fetch_command}: {bad}",
+            "the fetch command cannot start",
+            impact="no file was installed",
+        )
+    printed = (result.stdout + result.stderr).strip()
     if result.returncode != 0:
         fail(
-            f"fetching {url} failed with exit {result.returncode}",
+            f"fetching {url} failed with exit {result.returncode}"
+            + (f": {printed[-400:]}" if printed else ""),
             "a download failed",
             impact="no file was installed",
         )
-    if digest is not None and sha256(target) != digest:
+    if printed:
+        log().info("the fetch command printed", extra={"url": url, "output": printed})
+    if digest is None:
+        return
+    if not target.is_file():
+        fail(
+            f"the fetch command exited 0 but wrote no file at {target.name}",
+            "a download wrote no file",
+            impact="no file was installed",
+        )
+    try:
         got = sha256(target)
+    except OSError as bad:
+        fail(
+            f"{target.name} cannot be read: {bad}",
+            "a download cannot be read",
+            impact="no file was installed",
+        )
+    if got != digest:
         target.unlink(missing_ok=True)
         fail(
             f"{target.name} has SHA-256 {got}, the manifest says {digest}",
@@ -252,6 +287,8 @@ def packages(root, manifests, cache, fetch_command):
         slug = f"{name}-{version}"
         archive = root / WORK / f"{slug}.tar.gz"
         fetch(fetch_command, f"{REGISTRY}/{namespace}/{slug}.tar.gz", archive, PACKAGE_TIMEOUT)
+        if not archive.is_file():
+            fail(f"{package}: the fetch command wrote no archive", "a download wrote no file")
         staged = root / WORK / f"{slug}-staged"
         shutil.rmtree(staged, ignore_errors=True)
         staged.mkdir(parents=True)
@@ -332,9 +369,9 @@ def parse(arguments):
 
 def main(argv=None):
     arguments = sys.argv[1:] if argv is None else argv
-    json_output = "--json" in arguments
     command = "manifests.py"
     try:
+        presentation.refuse_help(arguments)
         options = parse(arguments)
         command = f"manifests.py {options.kind}"
         manifests = options.manifests or options.root / MANIFESTS
@@ -342,9 +379,11 @@ def main(argv=None):
             result = fonts(options.root, manifests, options.fonts, options.fetch_command)
         else:
             result = packages(options.root, manifests, options.cache, options.fetch_command)
-        return presentation.emit(result, json_output=json_output)
+        return presentation.emit(result, json_output=options.json)
     except presentation.Refused as refused:
-        return presentation.emit(refused.result(command), json_output=json_output)
+        return presentation.emit(
+            refused.result(command), json_output=presentation.wants_json(arguments)
+        )
 
 
 if __name__ == "__main__":

@@ -242,9 +242,8 @@ def _show_split_blocks(layout, findings):
 
 
 def _show_short_pages(layout, findings):
-    declared = layout.declared
-    lines = {page: round(left / declared["body line"], 1) for page, left in findings.items()}
-    return f"{lines} allowed {round(declared['whole allowance'])} pt"
+    lines = {page: left["free_lines"] for page, left in findings.items()}
+    return f"{lines} allowed {round(layout.declared['whole allowance'])} pt"
 
 
 # Every layout rule, once. The report and the test both walk this table.

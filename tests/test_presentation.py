@@ -321,5 +321,141 @@ class Logger(Both):
                 self.assertEqual(set(record), {"level", "logger", "message"})
 
 
+class TerminalWidth(Both):
+    def test_columns_come_from_the_stream_itself(self):
+        class Sized(Terminal):
+            def fileno(self):
+                return 7
+
+        for name, module in self.each():
+            with self.subTest(name):
+                result = module.Result("tool.py", True, fields=(("note", "word " * 20),))
+                stream = Sized()
+                with (
+                    mock.patch.object(
+                        os, "get_terminal_size", return_value=os.terminal_size((40, 24))
+                    ),
+                    mock.patch.dict(os.environ, {"COLUMNS": "90", "NO_COLOR": "1"}),
+                ):
+                    module.emit(result, json_output=False, stream=stream)
+                lines = stream.getvalue().splitlines()
+                self.assertGreater(len(lines), 2)
+                for line in lines:
+                    self.assertLessEqual(module.width(line), 40, line)
+
+    def test_each_logical_line_of_a_value_wraps_and_continues_at_the_value_column(self):
+        for name, module in self.each():
+            with self.subTest(name):
+                problem = module.Problem(
+                    "t",
+                    "first line " + "word " * 10 + "\nsecond line " + "word " * 10,
+                    "i",
+                    "f",
+                )
+                result = module.Refused(problem).result("tool.py")
+                stream = Terminal()
+                with mock.patch.dict(os.environ, {"COLUMNS": "30", "NO_COLOR": "1"}):
+                    module.emit(result, json_output=False, stream=stream)
+                lines = stream.getvalue().splitlines()
+                for line in lines:
+                    self.assertLessEqual(module.width(line), 30, line)
+                second = [line for line in lines if line.startswith(" " * 10 + "second")]
+                self.assertTrue(second)
+                for line in second:
+                    self.assertTrue(line.startswith(" " * 10), line)
+
+    def test_section_lines_wrap_under_their_indent_on_a_terminal_and_not_off_it(self):
+        for name, module in self.each():
+            with self.subTest(name):
+                line = "row " + "word " * 12
+                result = module.Result(
+                    "tool.py",
+                    True,
+                    fields=(("rows", module.Section("rows", (["1"],), (line,))),),
+                )
+                stream = Terminal()
+                with mock.patch.dict(os.environ, {"COLUMNS": "24", "NO_COLOR": "1"}):
+                    module.emit(result, json_output=False, stream=stream)
+                lines = stream.getvalue().splitlines()
+                self.assertEqual(lines[1], "rows:")
+                self.assertGreater(len(lines), 2)
+                for printed in lines[2:]:
+                    self.assertTrue(printed.startswith("  "), printed)
+                    self.assertLessEqual(module.width(printed), 24, printed)
+                out = io.StringIO()
+                with mock.patch.dict(os.environ, {"COLUMNS": "24"}):
+                    module.emit(result, json_output=False, stream=out)
+                self.assertIn("  " + line + "\n", out.getvalue())
+
+
+class Options(Both):
+    def test_an_abbreviated_long_option_is_refused(self):
+        for name, module in self.each():
+            with self.subTest(name):
+                parser = module.Parser(prog="tool.py")
+                parser.add_argument("--json", action="store_true")
+                with self.assertRaises(module.Refused):
+                    parser.parse_args(["--j"])
+
+    def test_wants_json_stops_at_the_terminator(self):
+        for name, module in self.each():
+            with self.subTest(name):
+                self.assertTrue(module.wants_json(["--case", "x", "--json"]))
+                self.assertFalse(module.wants_json(["review", "--", "--json"]))
+                self.assertFalse(module.wants_json(["--j"]))
+
+    def test_help_with_json_is_refused_and_help_alone_is_not(self):
+        for name, module in self.each():
+            with self.subTest(name):
+                with self.assertRaises(module.Refused) as caught:
+                    module.refuse_help(["--json", "--help"])
+                self.assertEqual(caught.exception.status, 2)
+                module.refuse_help(["--help"])
+                module.refuse_help(["--json", "--task", "values"])
+
+
+class Attributes(Both):
+    def test_non_scalar_and_non_finite_attributes_are_written_as_text(self):
+        from pathlib import Path
+
+        for name, module in self.each():
+            with self.subTest(name):
+                stream = io.StringIO()
+                self_log(
+                    self,
+                    module,
+                    [(logging.INFO, "reading", {"path": Path("book"), "nan": float("nan")})],
+                    stream,
+                )
+                record = json.loads(stream.getvalue())
+                self.assertEqual(record["path"], "book")
+                self.assertEqual(record["nan"], "nan")
+                stream = Terminal()
+                self_log(self, module, [(logging.INFO, "reading", {"path": Path("book")})], stream)
+                self.assertEqual(stream.getvalue(), "info: reading path=book\n")
+
+    def test_output_names_keep_their_meaning_over_attributes(self):
+        for name, module in self.each():
+            with self.subTest(name):
+                stream = io.StringIO()
+                self_log(
+                    self,
+                    module,
+                    [(logging.ERROR, "broken", {"level": "debug", "logger": "other"})],
+                    stream,
+                )
+                record = json.loads(stream.getvalue())
+                self.assertEqual(record["level"], "error")
+                self.assertEqual(record["logger"], "test_program")
+                self.assertEqual(record["extra_level"], "debug")
+                self.assertEqual(record["extra_logger"], "other")
+
+
+def self_log(case, module, records, stream):
+    logger = module.configure("test_program", stream=stream)
+    for level, message, extra in records:
+        logger.log(level, message, extra=extra)
+
+
 if __name__ == "__main__":
     unittest.main()

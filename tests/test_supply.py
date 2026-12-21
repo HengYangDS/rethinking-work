@@ -361,5 +361,83 @@ class Supply(unittest.TestCase):
             self.assertTrue(any(line.startswith(label) for line in lines), label)
 
 
+class FetchFailures(Supply):
+    def fonts_json(self, fetch):
+        return self.run_module(
+            "--json",
+            "fonts",
+            "--manifests",
+            str(self.manifests),
+            "--fonts",
+            str(self.fonts),
+            "--fetch",
+            fetch,
+        )
+
+    def test_a_fetch_command_that_cannot_start_is_a_json_refusal(self):
+        members = {"Sample/Fonts/Regular.ttf": b"regular"}
+        archive = self.sample_archive(members)
+        self.write_manifests(archive, {"Sample/Fonts/Regular.ttf": "Regular.ttf"}, members=members)
+        result = self.fonts_json("/no/such/command")
+        self.assertEqual(result.returncode, 1, result.stderr)
+        document = json.loads(result.stdout)
+        self.assertEqual(document["problem"]["title"], "the fetch command cannot start")
+        self.assertEqual(result.stderr, "")
+
+    def test_a_fetch_command_that_does_not_parse_is_a_json_refusal(self):
+        members = {"Sample/Fonts/Regular.ttf": b"regular"}
+        archive = self.sample_archive(members)
+        self.write_manifests(archive, {"Sample/Fonts/Regular.ttf": "Regular.ttf"}, members=members)
+        result = self.fonts_json("'unbalanced")
+        self.assertEqual(result.returncode, 1, result.stderr)
+        document = json.loads(result.stdout)
+        self.assertEqual(document["problem"]["title"], "the fetch command cannot start")
+        self.assertEqual(result.stderr, "")
+
+    def test_a_fetch_that_writes_no_file_is_a_json_refusal(self):
+        members = {"Sample/Fonts/Regular.ttf": b"regular"}
+        archive = self.sample_archive(members)
+        self.write_manifests(archive, {"Sample/Fonts/Regular.ttf": "Regular.ttf"}, members=members)
+        result = self.fonts_json("true")
+        self.assertEqual(result.returncode, 1, result.stderr)
+        document = json.loads(result.stdout)
+        self.assertEqual(document["problem"]["title"], "a download wrote no file")
+        self.assertIn("wrote no file", document["problem"]["evidence"])
+
+    def test_a_failed_fetch_puts_its_output_in_the_problem(self):
+        members = {"Sample/Fonts/Regular.ttf": b"regular"}
+        archive = self.sample_archive(members)
+        self.write_manifests(archive, {"Sample/Fonts/Regular.ttf": "Regular.ttf"}, members=members)
+        result = self.fonts_json(shlex.join(["sh", "-c", "echo boom >&2; exit 4"]))
+        self.assertEqual(result.returncode, 1, result.stderr)
+        document = json.loads(result.stdout)
+        self.assertEqual(document["problem"]["title"], "a download failed")
+        self.assertIn("exit 4", document["problem"]["evidence"])
+        self.assertIn("boom", document["problem"]["evidence"])
+
+    def test_a_noisy_fetch_keeps_standard_output_for_the_document(self):
+        members = {"Sample/Fonts/Regular.ttf": b"regular"}
+        archive = self.sample_archive(members)
+        self.write_manifests(archive, {"Sample/Fonts/Regular.ttf": "Regular.ttf"}, members=members)
+        noisy = self.root / "noisy-fetch.py"
+        noisy.write_text(
+            "import runpy, sys\n"
+            "print('status 200')\n"
+            "sys.argv = [sys.argv[1], *sys.argv[2:]]\n"
+            "runpy.run_path(sys.argv[0], run_name='__main__')\n",
+            encoding="utf-8",
+        )
+        fetch = shlex.join(
+            [sys.executable, str(noisy), str(self.fetcher), str(self.sources), str(self.log)]
+        )
+        result = self.fonts_json(fetch)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        document = json.loads(result.stdout)
+        self.assertEqual(document["fonts"], [{"name": "sample", "state": "installed"}])
+        records = [json.loads(line) for line in result.stderr.splitlines()]
+        self.assertEqual(records[-1]["message"], "the fetch command printed")
+        self.assertIn("status 200", records[-1]["output"])
+
+
 if __name__ == "__main__":
     unittest.main()

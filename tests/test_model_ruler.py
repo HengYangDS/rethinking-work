@@ -332,6 +332,67 @@ class ModelRuler(unittest.TestCase):
         self.assertIn("written for the differences task", document["problem"]["evidence"])
         self.assertEqual(refused.stderr, "")
 
+    def strict(self, text):
+        """JSON parsed with a bare NaN or Infinity treated as a failure, as strict parsers do."""
+        return json.loads(text, parse_constant=lambda name: self.fail(f"bare {name}"))
+
+    def ask_json(self, scratch, reply):
+        folder = Path(scratch) / "bin"
+        env = self.stand_in(folder, reply)
+        (folder / "duckdb").symlink_to(shutil.which("duckdb"))
+        work = Path(scratch) / "work"
+        work.mkdir()
+        return self.ruler("--json", "--ask", "1", cwd=work, env=env)
+
+    def test_a_non_finite_host_cost_is_unknown_in_both_streams(self):
+        query = (QUERIES / "known-good.sql").read_text()
+        reply = {"result": "```sql\n" + query + "```", "total_cost_usd": "NaN"}
+        with tempfile.TemporaryDirectory() as scratch:
+            result = self.ask_json(scratch, reply)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            document = self.strict(result.stdout)
+            self.assertEqual(document["briefs"][0]["unknown_cost"], 1)
+            self.assertEqual(document["briefs"][0]["cost_usd"], 0.0)
+            records = [self.strict(line) for line in result.stderr.splitlines()]
+            self.assertEqual(records[0]["cost_usd"], None)
+
+    def test_the_estimate_is_rounded_only_when_the_frame_shows_it(self):
+        query = (QUERIES / "known-good.sql").read_text()
+        reply = {"result": "```sql\n" + query + "```", "total_cost_usd": 0.00499}
+        with tempfile.TemporaryDirectory() as scratch:
+            document = self.strict(self.ask_json(scratch, reply).stdout)
+            self.assertAlmostEqual(document["briefs"][0]["cost_usd"], 0.00499)
+        with tempfile.TemporaryDirectory() as scratch:
+            folder = Path(scratch) / "bin"
+            env = self.stand_in(folder, reply)
+            (folder / "duckdb").symlink_to(shutil.which("duckdb"))
+            work = Path(scratch) / "work"
+            work.mkdir()
+            result = self.ruler("--ask", "1", cwd=work, env=env)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertIn("0.00 USD (host's estimate)", result.stdout)
+            self.assertNotIn("0.01 USD", result.stdout)
+
+    def test_an_unreadable_query_file_is_a_json_refusal(self):
+        with tempfile.TemporaryDirectory() as scratch:
+            bad = Path(scratch) / "bad.sql"
+            bad.write_bytes(b"\xff\xfe")
+            refused = self.ruler("--json", "--score", str(bad))
+            self.assertEqual(refused.returncode, 2, refused.stderr)
+            document = json.loads(refused.stdout)
+            self.assertIs(document["ok"], False)
+            self.assertEqual(document["problem"]["title"], "the query file cannot be read")
+            self.assertEqual(refused.stderr, "")
+
+    def test_json_with_help_is_refused_in_both_orders(self):
+        for arguments in (("--json", "--help"), ("--help", "--json")):
+            with self.subTest(arguments=arguments):
+                refused = self.ruler(*arguments)
+                self.assertEqual(refused.returncode, 2, refused.stderr)
+                document = json.loads(refused.stdout)
+                self.assertEqual(document["problem"]["title"], "--help is not a JSON document")
+                self.assertEqual(refused.stderr, "")
+
     def test_ask_logs_each_call_and_returns_a_briefs_document(self):
         query = (QUERIES / "known-good.sql").read_text()
         reply = {"result": "```sql\n" + query + "```", "total_cost_usd": 0.01}
