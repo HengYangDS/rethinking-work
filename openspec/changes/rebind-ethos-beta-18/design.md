@@ -46,3 +46,11 @@ the source-checkout scan of this repository's `dev` at `64f769c` reports no gap 
   declared module names no tracked file; the scan after the change reads it.
 - [A rollback after the bind] → Restore the 0.2.0-beta.15 pin and lock in a new Change, bind that retained runtime
   with `hook install --runtime <0.2.0-beta.15 runtime> --reason <text>`, and prove before it lands.
+
+## Review
+
+An independent ocr review of the range `64f769c..26a6d41` selected three items
+(`openspec/changes/rebind-ethos-beta-18/.openspec.yaml`, `.config/mise/config.toml` and
+`.ethos/profile.toml`) and reported 0 findings
+(`build/evidence/rebind-ethos-beta-18/ocr-review.json`). The lockfile and the Markdown documents were not among the
+selected items.
