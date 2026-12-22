@@ -27,8 +27,9 @@ the child of one host ticket.
       no `screen-output` or `structured-logging` gap and no declared module naming nothing, and the profile loads
       valid. Done 2026-12-22 22:34: `load_repository_profile` reads state `valid` and the two modules; the screen
       scan under 0.2.0-beta.18 prints `total 0`.
-- [ ] 2.2 Run `openspec validate rebind-ethos-beta-18 --strict`, the formatting and prose gates, and commit the
-      change through the driver; done when the light gates pass on the committed head.
+- [x] 2.2 Run `openspec validate rebind-ethos-beta-18 --strict`, the formatting and prose gates, and commit the
+      change through the driver; done when the light gates pass on the committed head. Done 2026-12-22 22:40: all 12 readiness
+      gates pass on `8c4cc107`; committed as `8c4cc107`.
 
 ## 3. Proof and landing
 
