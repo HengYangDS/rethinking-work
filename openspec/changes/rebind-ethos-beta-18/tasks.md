@@ -33,8 +33,10 @@ the child of one host ticket.
 
 ## 3. Proof and landing
 
-- [ ] 3.1 Run one independent review of the whole change and answer its findings in the change or here; done when
-      each finding is answered or declined with its reason.
+- [x] 3.1 Run one independent review of the whole change and answer its findings in the change or here; done when
+      each finding is answered or declined with its reason. Done 2026-12-22: ocr selected three items
+      (`.openspec.yaml`, `.config/mise/config.toml`, `.ethos/profile.toml`) and reported 0 findings; recorded in
+      `design.md` under Review.
 - [ ] 3.2 Archive the Change, run the full proof on the archived head under one host ticket, land, close out,
       publish `dev` and retire the lane; done when the proof reports pass, `dev` is published and the lane is
       retired.
