@@ -26,7 +26,7 @@ ruff = "0.17.7"
 uv = "0.13.13"
 
 # ETHOS, the governance release, through the one pin its distribution names; a locked install verifies its attestation.
-"github:HengYangDS/ethos" = "0.2.0-beta.15"
+"github:HengYangDS/ethos" = "0.2.0-beta.18"
 
 [tasks.ci-supply]
 description = "Supply a CI runner's account with the fonts, Typst packages, test environment and PDF tools the full proof reads"

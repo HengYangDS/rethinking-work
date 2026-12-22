@@ -26,7 +26,7 @@ identity (`book/metadata.typ`).
   prints as a human frame, or as its JSON document with `--json`; a refusal is one problem of title, evidence,
   impact and fix; diagnostics go to standard error through `logging`, a human record on a terminal and one JSON
   object per line otherwise, with `LOG_FORMAT=human|json` overriding. ETHOS's Screen Surface obligation holds
-  the scripts to it.
+  the scripts to it through `[screen].modules` in `.ethos/profile.toml`.
 - [justfile](justfile): the native tasks; `just --justfile publication/justfile` lists them.
 - [brewfile](brewfile): the Homebrew-owned PDF inspection supply.
 - [supply/](supply/): the checksums of the Typst packages, and for each font archive its address, its checksum and

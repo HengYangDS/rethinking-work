@@ -14,6 +14,13 @@ not by itself claim editorial acceptance.
 
 ## [Unreleased]
 
+### Changed
+
+- The repository runs ETHOS 0.2.0-beta.18, through the same bare GitHub pin and provenance check. Its profile
+  accepts `[screen] modules`, so `.ethos/profile.toml` declares the two presentation modules that
+  `r65-screen-surface` left to this rebind: `publication/presentation.py` and
+  `exercises/templates/eval/presentation.py`.
+
 ## [1.0.3] - 2026-12-21
 
 ### Fixed
