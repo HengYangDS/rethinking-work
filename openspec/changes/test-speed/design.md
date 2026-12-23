@@ -28,8 +28,8 @@ than the build does.
   check waits for it, and one that ended in time is accepted however late it is collected. The timer signals the process
   itself: `Popen.kill` reaps an ended process first, and its CPU time would then count before `build()` reads it.
 - **System fonts off in the specimens.** All 24 specimens were compiled both ways: the messages, the faces and every
-  printed box are the same. A family missing from the supply is a compiler
-  warning, which fails the specimen; a host's copy no longer hides it.
+  printed box are the same. A family that Typst cannot find is a compiler
+  warning, which fails the specimen; a copy on the host no longer hides it.
 - **`python -S` for the stand-in fetch.** It imports the standard library alone; the product under test starts as
   before.
 
@@ -75,5 +75,6 @@ commit that carries this section:
 Two further reviews read the answers (`8df5aeb7..f886d041`, `f886d041..54f93ae3`) and reported six more points. Five were
 about one timer shared by both processes: what it covered while they were being launched, and one ended process keeping
 the other from its limit. Each process now has a timer of its own, started right after it, which leaves none of those
-cases. Both tests of the limit wait for a bounded time and reap nothing. Not taken: a process number reused between the
-check and the signal, a window of microseconds that only `Popen`'s private lock would close.
+cases. Both tests of the limit wait for a bounded time and reap nothing. A last review of the whole change
+(`2de20285..8aafaf3d`) asked for two things: the README's words on a missing family, and that a timer never signal a
+process number that was given away. `collect` and `stop` now retire the timer before they reap.

@@ -250,9 +250,10 @@ def launch(commands, folder, limit):
                 begun.running[name] = subprocess.Popen(
                     command, cwd=ROOT, stdin=subprocess.DEVNULL, stdout=printed, stderr=said
                 )
-            begun.timers[name] = threading.Timer(limit, expire, [begun.running[name]])
-            begun.timers[name].daemon = True
-            begun.timers[name].start()
+            timer = threading.Timer(limit, expire, [begun.running[name]])
+            timer.daemon = True
+            timer.start()
+            begun.timers[name] = timer
     except BaseException:
         stop(begun)
         raise
@@ -260,19 +261,22 @@ def launch(commands, folder, limit):
 
 
 def expire(process):
-    """End a process at its limit, whether or not a check waits for it. The signal goes to the
-    process itself, since `Popen.kill` would first reap one that has ended, and its CPU time would
-    then count before `_build` reads it."""
-    if process.returncode is None:
-        # Reaped between the two lines: it has ended.
-        with contextlib.suppress(ProcessLookupError):
-            os.kill(process.pid, signal.SIGKILL)
+    """End a process at its limit, whether or not a check waits for it. Its number is still its own:
+    `collect` and `stop` retire the timer before they reap. `Popen.kill` would reap one that has
+    ended, and its CPU time would then count before `_build` reads it."""
+    os.kill(process.pid, signal.SIGKILL)
+
+
+def retire(timer):
+    """Take a process's limit away; the timer has not fired and will not, or has finished."""
+    timer.cancel()
+    timer.join()
 
 
 def stop(begun):
-    """End every process still running, and the limit on it."""
+    """End every process still running."""
     for timer in begun.timers.values():
-        timer.cancel()
+        retire(timer)
     for process in begun.running.values():
         process.kill()
         process.wait()
@@ -280,8 +284,10 @@ def stop(begun):
 
 def collect(begun, name):
     """Wait for one command's end: its exit status and messages."""
-    status = begun.running[name].wait()
-    begun.timers[name].cancel()
+    process = begun.running[name]
+    os.waitid(os.P_PID, process.pid, os.WEXITED | os.WNOWAIT)
+    retire(begun.timers[name])
+    status = process.wait()
     if status == -signal.SIGKILL:
         raise AssertionError(f"the {name} was killed; its limit is {begun.limit} s")
     return status, (begun.folder / f"{name}.err").read_text(encoding="utf-8")

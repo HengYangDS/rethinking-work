@@ -25,8 +25,8 @@ the one compile of the PDF, and each view of the PDF once. That evaluation is
 one layout of the book, and each check of an `edition.Edition` subclass must
 spend less than half of its CPU time: such a check that lays out the book again
 fails the run. The layout specimens of [test_layout_helpers.py](test_layout_helpers.py) compile with system
-fonts ignored: the supply holds every face the layout declares, and a family that it lacks is a compiler
-warning, which fails the specimen. Every tool they run
+fonts ignored: the supply holds every face the layout declares, and a family that Typst
+still cannot find is a compiler warning, which fails the specimen. Every tool they run
 has the deadline that `QUIET` in `edition.py` declares. A fact that fails to
 evaluate fails every check, with Typst's message pointing at it.
 

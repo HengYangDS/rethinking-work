@@ -19,4 +19,4 @@ Landing, publication and the lane's retirement follow the archive as workflow.
       `publication/` and `exercises/` is not lower, and `design.md` records both times.
 - [x] 2.2 Bring `tests/README.md`, `CHANGELOG.md` and the gate's comment in `.ethos/profile.toml` up to date; done when the light gates
       pass.
-- [ ] 2.3 Run one independent review whose manifest lists the changed tests, and answer its findings in `design.md`.
+- [x] 2.3 Run one independent review whose manifest lists the changed tests, and answer its findings in `design.md`.
