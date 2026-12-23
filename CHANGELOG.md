@@ -18,6 +18,8 @@ not by itself claim editorial acceptance.
 
 - The repository runs ETHOS 0.2.0, the stable release that follows 0.2.0-beta.18, through the same bare GitHub pin and
   provenance check.
+- The repository's tests take about a fifth less time with every check kept: the book's build starts with the run
+  instead of at the first check that needs it, and the layout specimens no longer scan the host's fonts.
 
 ## [1.0.4] - 2026-12-23
 

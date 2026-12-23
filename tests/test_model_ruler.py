@@ -258,11 +258,11 @@ class ModelRuler(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_reports_a_host_call_that_times_out(self):
-        # Through runpy, with the timeout cut to a second: a real call's limit is three minutes.
+        # Through runpy, with the timeout cut to 0.2 seconds: a real call's limit is three minutes.
         driver = (
             "import runpy, sys\n"
             "m = runpy.run_path(sys.argv[1])\n"
-            "m['ask'].__globals__['ASK_TIMEOUT'] = 1\n"
+            "m['ask'].__globals__['ASK_TIMEOUT'] = 0.2\n"
             "answer, cost, why = m['ask']('brief', [])\n"
             "sys.exit(0 if (answer, cost, why) == ('', None, 'timed out') else 1)\n"
         )

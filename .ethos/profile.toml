@@ -24,9 +24,9 @@ evidence_class = "proof"
 trust_bearing = true
 writes_files = true
 network_policy = "offline"
-# A hang guard, not an acceptance limit: the gate took 26–29 s locally in the proofs that measured it
-# (28.9 s at b2102b3, 26.2 s at 40a19e0, 28.6 s at 9d13e70), and hosted runs are slower; 180 s leaves
-# several times the local figure. The document checks bound their own time; see tests/README.md.
+# A hang guard, not an acceptance limit: the tests took 64 s locally in both runs measured on
+# 2026-12-23, and hosted runs are slower. Two hosted runs ended here that day, when the local figure
+# was 77 to 87 s. The document checks bound their own time; see tests/README.md.
 timeout_seconds = 180
 
 [[proof.gates.native_outputs]]
