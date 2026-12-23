@@ -24,7 +24,7 @@ than the build does.
   reads.
 - **One layout's CPU time is still the evaluation's own.** A finished child enters the process's children's time when it
   is reaped, and `build()` reaps the evaluation between two readings with nothing else between them.
-- **The minute's limit is on the run, not on the wait.** A timer ends whatever still runs at the limit, whether or not a
+- **The minute's limit is on the run, not on the wait.** Each process has a timer that ends it at the limit, whether or not a
   check waits for it, and one that ended in time is accepted however late it is collected. The timer signals the process
   itself: `Popen.kill` reaps an ended process first, and its CPU time would then count before `build()` reads it.
 - **System fonts off in the specimens.** All 24 specimens were compiled both ways: the messages, the faces and every
@@ -72,8 +72,8 @@ commit that carries this section:
    (`test_a_command_still_running_at_the_limit_is_ended_though_no_check_waits` and
    `test_a_command_that_ended_in_time_is_collected_after_the_limit_with_its_cpu_time`).
 
-A second review, of those answers (`8df5aeb7..f886d041`), reported five more points. The timer now starts before the
-first command and inside the guarded launch, so it covers the launch and a failure to start it ends the commands; a
-process that ended in the same instant no longer keeps the others from their limit; and both tests wait for a bounded
-time, without reaping, instead of joining or reading a file without a bound. Not taken: a process number reused between
-the check and the signal, a window of microseconds that only `Popen`'s private lock would close.
+Two further reviews read the answers (`8df5aeb7..f886d041`, `f886d041..54f93ae3`) and reported six more points. Five were
+about one timer shared by both processes: what it covered while they were being launched, and one ended process keeping
+the other from its limit. Each process now has a timer of its own, started right after it, which leaves none of those
+cases. Both tests of the limit wait for a bounded time and reap nothing. Not taken: a process number reused between the
+check and the signal, a window of microseconds that only `Popen`'s private lock would close.

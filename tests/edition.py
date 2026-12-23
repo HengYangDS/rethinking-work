@@ -238,43 +238,41 @@ def start():
 
 def launch(commands, folder, limit):
     """Start named commands side by side and wait for none; each may run `limit` seconds."""
-    running = {}
-    timer = threading.Timer(limit, expire, [running])
-    timer.daemon = True
-    begun = types.SimpleNamespace(folder=folder, running=running, limit=limit, timer=timer)
+    begun = types.SimpleNamespace(folder=folder, limit=limit, running={}, timers={})
     # A run that ends before a check collects them leaves no process behind.
     atexit.register(stop, begun)
     try:
-        # Before the first command, so the limit covers the launch as well.
-        timer.start()
         for name, command in commands.items():
             # Each writes to files, not pipes: no one reads them while other tests run, and a full
             # pipe would block the writer.
             out, err = folder / f"{name}.out", folder / f"{name}.err"
             with out.open("wb") as printed, err.open("wb") as said:
-                running[name] = subprocess.Popen(
+                begun.running[name] = subprocess.Popen(
                     command, cwd=ROOT, stdin=subprocess.DEVNULL, stdout=printed, stderr=said
                 )
+            begun.timers[name] = threading.Timer(limit, expire, [begun.running[name]])
+            begun.timers[name].daemon = True
+            begun.timers[name].start()
     except BaseException:
         stop(begun)
         raise
     return begun
 
 
-def expire(running):
-    """End what still runs at the limit, whether or not a check waits for it. The signal goes to
-    the process itself, since `Popen.kill` would first reap one that has ended, and its CPU time
-    would then count before `_build` reads it."""
-    for process in list(running.values()):
-        if process.returncode is None:
-            # Reaped between the two lines: it has ended, and the others still have their limit.
-            with contextlib.suppress(ProcessLookupError):
-                os.kill(process.pid, signal.SIGKILL)
+def expire(process):
+    """End a process at its limit, whether or not a check waits for it. The signal goes to the
+    process itself, since `Popen.kill` would first reap one that has ended, and its CPU time would
+    then count before `_build` reads it."""
+    if process.returncode is None:
+        # Reaped between the two lines: it has ended.
+        with contextlib.suppress(ProcessLookupError):
+            os.kill(process.pid, signal.SIGKILL)
 
 
 def stop(begun):
-    """End every process still running, and the limit on them."""
-    begun.timer.cancel()
+    """End every process still running, and the limit on it."""
+    for timer in begun.timers.values():
+        timer.cancel()
     for process in begun.running.values():
         process.kill()
         process.wait()
@@ -283,6 +281,7 @@ def stop(begun):
 def collect(begun, name):
     """Wait for one command's end: its exit status and messages."""
     status = begun.running[name].wait()
+    begun.timers[name].cancel()
     if status == -signal.SIGKILL:
         raise AssertionError(f"the {name} was killed; its limit is {begun.limit} s")
     return status, (begun.folder / f"{name}.err").read_text(encoding="utf-8")
@@ -311,7 +310,6 @@ def _build(begun):
         raise AssertionError(f"typst eval failed:\n{messages}")
     facts = json.loads((begun.folder / "facts.out").read_text(encoding="utf-8"))
     status, errors = collect(begun, "compile")
-    begun.timer.cancel()
     pdf, deps = begun.pdf, begun.deps
     if status:
         raise AssertionError(f"typst compile failed:\n{errors}")
