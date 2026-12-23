@@ -6,6 +6,7 @@ package does not give them in the shape the rule reads.
 """
 
 import unittest
+from pathlib import Path
 from xml.etree import ElementTree
 
 from publication import presentation
@@ -444,3 +445,36 @@ class RuleInputs(unittest.TestCase):
         self.assertIn(
             "layout_rules: alone reads the declaration", caught.exception.problem.evidence
         )
+
+
+class PageRange(unittest.TestCase):
+    """A page number a manuscript reports outside the PDF is a refusal, not an IndexError."""
+
+    class ShortPdf:
+        pdf = Path("/tmp/short.pdf")
+
+        def facts(self):
+            return {"chapter pages": [1, 7], "own pages": []}
+
+        def text(self):
+            return ["page"] * 5
+
+        def pages(self):
+            return [None] * 5
+
+        def page_total(self):
+            return 5
+
+        def text_lines(self, number):
+            return page_reports.Book.text_lines(self, number)
+
+    def test_a_chapter_mark_beyond_the_pdf_is_a_refusal(self):
+        with self.assertRaises(presentation.Refused) as caught:
+            page_reports.ledger_rows(self.ShortPdf())
+        self.assertEqual(caught.exception.status, 2)
+        self.assertEqual(caught.exception.problem.title, "a page is outside the PDF")
+        self.assertIn("has 5 pages; page 6 cannot be read", caught.exception.problem.evidence)
+
+    def test_page_zero_is_a_refusal(self):
+        with self.assertRaises(presentation.Refused):
+            page_reports.Book.text_lines(self.ShortPdf(), 0)

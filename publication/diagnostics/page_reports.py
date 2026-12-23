@@ -232,6 +232,14 @@ class Book:
 
     def text_lines(self, number):
         """One page's text lines as `pdftotext -layout` prints them: head and number dropped."""
+        total = self.page_total()
+        if not 1 <= number <= total:
+            raise refuse(
+                title="a page is outside the PDF",
+                evidence=f"{self.pdf} has {total} pages; page {number} cannot be read",
+                impact="the chapter ledger cannot be read, so nothing was reported",
+                fix="rebuild the PDF from the same manuscript and run the command again",
+            )
         lines = self.text()[number - 1].splitlines()
         return [lines[index] for index in body_range(lines)]
 
