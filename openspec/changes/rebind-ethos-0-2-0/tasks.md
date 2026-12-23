@@ -17,4 +17,4 @@ before it is worked. Landing, publication and the lane's retirement follow the a
       the page reports; done when the light gates pass.
 - [x] 2.2 Generate the workflow again under 0.2.0 and read the paradigm report; done when `ethos lane project --check`
       reports conforming and `ethos lane repair-paradigm` names no `screen-output` or `structured-logging` obligation.
-- [ ] 2.3 Run one independent review whose own manifest lists the changed files, and answer its findings in `design.md`.
+- [x] 2.3 Run one independent review whose own manifest lists the changed files, and answer its findings in `design.md`.
