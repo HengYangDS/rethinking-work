@@ -5,7 +5,9 @@ and navigation, [test_printed_code.py](test_printed_code.py) the code it prints,
 [test_layout.py](test_layout.py) how it is set: lines, paragraphs, tables, sample
 boxes and code. All three use the installed
 Typst reader on the actual document through [edition.py](edition.py), which
-builds it once per test process. Five layout rules are written once in
+builds it once per test process. [conftest.py](conftest.py) starts that build when a run that holds
+one of these checks begins, so the tests before them run meanwhile; a run of other files builds
+nothing. Five layout rules are written once in
 [layout_rules.py](../publication/diagnostics/layout_rules.py), with the document
 facts and declarations they read in `publication/diagnostics/page_reports.py`,
 the page read in `pdf_pages.py` and the command line in `page_diagnostics.py`; the
@@ -22,7 +24,8 @@ The checks read every document fact from one evaluation of the book, run beside
 the one compile of the PDF, and each view of the PDF once. That evaluation is
 one layout of the book, and each check of an `edition.Edition` subclass must
 spend less than half of its CPU time: such a check that lays out the book again
-fails the run. Every tool they run
+fails the run. The layout specimens of [test_layout_helpers.py](test_layout_helpers.py) compile with system
+fonts ignored: the supply holds every face the layout declares, and a missing one fails the specimen. Every tool they run
 has the deadline that `QUIET` in `edition.py` declares. A fact that fails to
 evaluate fails every check, with Typst's message pointing at it.
 

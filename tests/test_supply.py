@@ -69,7 +69,9 @@ class Supply(unittest.TestCase):
         self.mapping: dict[str, str] = {}
 
     def fetch_command(self):
-        return shlex.join([sys.executable, str(self.fetcher), str(self.sources), str(self.log)])
+        # The stand-in needs the standard library alone; without -S coverage would attach to it.
+        script = [str(self.fetcher), str(self.sources), str(self.log)]
+        return shlex.join([sys.executable, "-S", *script])
 
     def fetched(self):
         return self.log.read_text().split() if self.log.exists() else []

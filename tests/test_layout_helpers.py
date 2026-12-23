@@ -34,7 +34,10 @@ def specimen_compilation(parts):
     with tempfile.TemporaryDirectory(prefix="specimen-", dir=workspace) as scratch:
         source, pdf = Path(scratch) / "specimen.typ", Path(scratch) / "specimen.pdf"
         source.write_text(SPECIMEN_PREAMBLE + "\n\n".join(parts) + "\n")
-        command = ["typst", "compile", "--root", str(ROOT), str(source), str(pdf)]
+        # The supply holds every face the layout declares. Scanning the host's fonts as well takes
+        # as long as the specimen itself.
+        fonts = "--ignore-system-fonts"
+        command = ["typst", "compile", fonts, "--root", str(ROOT), str(source), str(pdf)]
         compiled = subprocess.run(command, cwd=ROOT, **QUIET, check=False)
         if compiled.returncode or compiled.stderr:
             return compiled, None

@@ -1,8 +1,9 @@
 """The one build of the edition that the document checks read.
 
 The PDF is compiled once and every document fact is read from one `typst eval`, beside it, per test
-process; each view of the PDF is read once. Both test modules that read the document share it, so
-the book is laid out once however the checks are grouped. See tests/README.md.
+process; each view of the PDF is read once. The test modules that read the document share it, so
+the book is laid out once however the checks are grouped. `conftest.py` starts the two when a run
+needs them, and the first check collects them. See tests/README.md.
 """
 
 import atexit
@@ -143,11 +144,16 @@ def edition_inputs():
     return tuple(subprocess.run(command, cwd=ROOT, **QUIET, check=True).stdout.split())
 
 
-def evaluate(expression, inputs=None, within: str | None = "book/main.typ"):
-    """Evaluate within the laid-out book, or, with `within=None`, alone, without a layout."""
+def evaluation(expression, inputs=None, within: str | None = "book/main.typ"):
+    """The command that evaluates within the laid-out book, or, with `within=None`, alone."""
     given = edition_inputs() if inputs is None else inputs
     place = ["--in", within] if within else []
-    command = ["typst", "eval", "--root", str(ROOT), *given, *place, expression]
+    return ["typst", "eval", "--root", str(ROOT), *given, *place, expression]
+
+
+def evaluate(expression, inputs=None, within: str | None = "book/main.typ"):
+    """Evaluate within the laid-out book, or, with `within=None`, alone, without a layout."""
+    command = evaluation(expression, inputs, within)
     result = subprocess.run(command, cwd=ROOT, **QUIET, check=False)
     if result.returncode:
         raise AssertionError(f"typst eval failed:\n{result.stderr}")
@@ -209,71 +215,75 @@ def memoized(function):
 
 
 @memoized
-def build():
-    """Compile the PDF and evaluate every fact, once per process."""
+def start():
+    """Start the one compile and the one evaluation, side by side, and wait for neither."""
     workspace = ROOT / "build/runtime/work"
     workspace.mkdir(parents=True, exist_ok=True)
     scratch = tempfile.TemporaryDirectory(prefix="publication-tests-", dir=workspace)
     atexit.register(scratch.cleanup)
+    folder = Path(scratch.name)
+    pdf, deps = folder / "edition.pdf", folder / "inputs.json"
+    # The compile also lists every file it read.
+    listing = ["--deps", str(deps)]
+    compile_ = ["typst", "compile", "--root", str(ROOT), *edition_inputs(), *listing]
+    commands = {
+        "compile": [*compile_, "book/main.typ", str(pdf)],
+        "facts": evaluation(typst_dictionary(FACTS)),
+    }
+    deadline = time.monotonic() + QUIET["timeout"]
+    begun = types.SimpleNamespace(pdf=pdf, deps=deps, folder=folder, deadline=deadline, running={})
+    # A run that stops before a check collects them leaves no process behind; registered after the
+    # folder's cleanup, it runs before it.
+    atexit.register(stop, begun.running)
+    for name, command in commands.items():
+        # Each writes to files, not pipes: no one reads them while other tests run, and a full pipe
+        # would block the writer.
+        with (folder / f"{name}.out").open("wb") as out, (folder / f"{name}.err").open("wb") as err:
+            begun.running[name] = subprocess.Popen(
+                command, cwd=ROOT, stdin=subprocess.DEVNULL, stdout=out, stderr=err
+            )
+    return begun
+
+
+def stop(running):
+    """Stop every process still running, and wait for its end."""
+    for process in running.values():
+        process.kill()
+        process.wait()
+
+
+def collect(begun, name):
+    """Wait for one of the two, within the minute both have from their start: its exit status and
+    messages. One that ended in time is not refused for being collected later."""
+    status = begun.running[name].wait(timeout=max(0.0, begun.deadline - time.monotonic()))
+    return status, (begun.folder / f"{name}.err").read_text(encoding="utf-8")
+
+
+@memoized
+def build():
+    """The compiled PDF's reads and every fact, once per process."""
+    begun = start()
     try:
-        return _build(scratch)
+        return _build(begun)
     except BaseException:
-        scratch.cleanup()
+        stop(begun.running)
         raise
 
 
-def _build(scratch):
-    """The one compile and evaluation, in the scratch folder that `build` removes on failure."""
-    pdf = Path(scratch.name) / "edition.pdf"
-    deps = Path(scratch.name) / "inputs.json"
-    # The compile and the evaluation are independent; they run side by side. A fact that fails to
-    # evaluate fails every check, with Typst's message, which points at that fact. The compile also
-    # lists every file it read.
-    deadline = time.monotonic() + QUIET["timeout"]
-    # The diagnostics go to a file, not a pipe, so a verbose compile never blocks on a full pipe
-    # while the evaluation runs.
-    errors_log = Path(scratch.name) / "compile.txt"
-    with (
-        errors_log.open("w", encoding="utf-8") as errors_file,
-        subprocess.Popen(
-            [
-                "typst",
-                "compile",
-                "--root",
-                str(ROOT),
-                *edition_inputs(),
-                "--deps",
-                str(deps),
-                "book/main.typ",
-                str(pdf),
-            ],
-            cwd=ROOT,
-            stdin=subprocess.DEVNULL,
-            stdout=subprocess.DEVNULL,
-            stderr=errors_file,
-            text=True,
-        ) as compiling,
-    ):
-        try:
-            started = cpu_seconds()
-            facts = evaluate(typst_dictionary(FACTS))
-            # The CPU time of one layout of the book, which the compile running beside it does not
-            # enter: it is reaped only below.
-            layout = cpu_seconds() - started
-        except BaseException:
-            # A failed evaluation raises its own error; the compile is stopped, not waited for.
-            compiling.kill()
-            compiling.wait()
-            raise
-        try:
-            # The compile shares the minute's limit, which the evaluation has spent part of.
-            compiling.wait(timeout=max(0.0, deadline - time.monotonic()))
-        except subprocess.TimeoutExpired:
-            compiling.kill()
-            compiling.wait()
-            raise
-    errors = errors_log.read_text(encoding="utf-8")
-    if compiling.returncode:
+def _build(begun):
+    """Collect the evaluation, then the compile. A fact that fails to evaluate fails every check,
+    with Typst's message, which points at that fact."""
+    started = cpu_seconds()
+    status, messages = collect(begun, "facts")
+    # The CPU time of one layout of the book: a child's time counts from the moment it is waited
+    # for, and the compile is waited for only below.
+    layout = cpu_seconds() - started
+    if status:
+        raise AssertionError(f"typst eval failed:\n{messages}")
+    facts = json.loads((begun.folder / "facts.out").read_text(encoding="utf-8"))
+    status, errors = collect(begun, "compile")
+    pdf, deps = begun.pdf, begun.deps
+    if status:
         raise AssertionError(f"typst compile failed:\n{errors}")
     # The PDF reads are independent of each other and run at once. A read that fails raises in the
     # checks that use it, not here. The tools are resolved first, since first calls that overlap

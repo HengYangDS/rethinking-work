@@ -10,7 +10,7 @@ import subprocess
 import sys
 import unittest
 
-from test_record import MODULE, QUIET, RecordWriter
+from test_record import ENVIRONMENT, MODULE, QUIET, RecordWriter
 
 
 class RecordEdges(RecordWriter):
@@ -44,7 +44,7 @@ class RecordEdges(RecordWriter):
                 "--help",
             ],
             check=False,
-            env=self.environment,
+            env=ENVIRONMENT,
             cwd=self.root,
             **QUIET,
         )

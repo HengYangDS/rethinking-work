@@ -11,6 +11,7 @@ import io
 import json
 import os
 import shlex
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -26,6 +27,15 @@ from publication.acceptance import record
 
 MODULE = ROOT / "publication/acceptance/record.py"
 HEADER = "# The record's header, kept as it is.\n"
+ENVIRONMENT = {
+    **os.environ,
+    "GIT_CONFIG_GLOBAL": os.devnull,
+    "GIT_CONFIG_NOSYSTEM": "1",
+    "GIT_AUTHOR_NAME": "t",
+    "GIT_AUTHOR_EMAIL": "t@example.invalid",
+    "GIT_COMMITTER_NAME": "t",
+    "GIT_COMMITTER_EMAIL": "t@example.invalid",
+}
 
 
 def entry(kind, **fields):
@@ -33,44 +43,45 @@ def entry(kind, **fields):
     return record.format_entry(kind, **fields)
 
 
+def git(root, *args):
+    return subprocess.run(
+        ["git", "-C", str(root), *args], check=True, env=ENVIRONMENT, **QUIET
+    ).stdout.strip()
+
+
+def commit(root, *args):
+    """Commit under the scratch identity, unsigned whatever the host's configuration says."""
+    identity = ("-c", "user.name=t", "-c", "user.email=t@example.invalid")
+    git(root, *identity, "-c", "commit.gpgsign=false", "commit", "--quiet", *args)
+
+
 def read_time(text):
     return datetime.fromisoformat(text)
 
 
 class RecordWriter(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        """One scratch repository per class; each test works on a copy of its own."""
+        cls.workspace = ROOT / "build/runtime/work"
+        cls.workspace.mkdir(parents=True, exist_ok=True)
+        scratch = tempfile.TemporaryDirectory(prefix="record-", dir=cls.workspace)
+        cls.addClassCleanup(scratch.cleanup)
+        cls.template = Path(scratch.name)
+        (cls.template / "book").mkdir()
+        (cls.template / "book/main.typ").write_text("text\n")
+        (cls.template / "VERSION").write_text("1.2.3\n")
+        git(cls.template, "init", "--quiet")
+        git(cls.template, "add", ".")
+        commit(cls.template, "-m", "base")
+        cls.book = git(cls.template, "rev-parse", "HEAD:book")
+        cls.subject = git(cls.template, "rev-parse", "--short", "HEAD")
+
     def setUp(self):
-        workspace = ROOT / "build/runtime/work"
-        workspace.mkdir(parents=True, exist_ok=True)
-        scratch = tempfile.TemporaryDirectory(prefix="record-", dir=workspace)
+        scratch = tempfile.TemporaryDirectory(prefix="record-", dir=self.workspace)
         self.addCleanup(scratch.cleanup)
         self.root = Path(scratch.name)
-        (self.root / "book").mkdir()
-        (self.root / "book/main.typ").write_text("text\n")
-        (self.root / "VERSION").write_text("1.2.3\n")
-        self.environment = {
-            **os.environ,
-            "GIT_CONFIG_GLOBAL": os.devnull,
-            "GIT_CONFIG_NOSYSTEM": "1",
-            "GIT_AUTHOR_NAME": "t",
-            "GIT_AUTHOR_EMAIL": "t@example.invalid",
-            "GIT_COMMITTER_NAME": "t",
-            "GIT_COMMITTER_EMAIL": "t@example.invalid",
-        }
-        self.git("init", "--quiet")
-        self.git("add", ".")
-        self.git(
-            "-c",
-            "user.name=t",
-            "-c",
-            "user.email=t@example.invalid",
-            "-c",
-            "commit.gpgsign=false",
-            "commit",
-            "--quiet",
-            "-m",
-            "base",
-        )
-        self.book = self.git("rev-parse", "HEAD:book").stdout.strip()
+        shutil.copytree(self.template, self.root, dirs_exist_ok=True)
         self.old = entry(
             "reading",
             book="0" * 40,
@@ -107,7 +118,7 @@ class RecordWriter(unittest.TestCase):
             "exercises": "1" * 40,
             "notes": "2" * 40,
             "python": "3.14",
-            "subject": self.git("rev-parse", "--short", "HEAD").stdout.strip(),
+            "subject": self.subject,
             "blocks_against": "v1.2.2",
             "prose_against": "aaaaaaa",
             "pdf": "none",
@@ -132,19 +143,11 @@ class RecordWriter(unittest.TestCase):
             HEADER + "\n" + "\n\n".join([self.last, self.old, self.ours, self.west]) + "\n"
         )
 
-    def git(self, *args):
-        return subprocess.run(
-            ["git", "-C", str(self.root), *args],
-            check=True,
-            env=self.environment,
-            **QUIET,
-        )
-
     def writer(self, *arguments):
         return subprocess.run(
             [sys.executable, "-I", str(MODULE), "--root", str(self.root), *arguments],
             check=False,
-            env=self.environment,
+            env=ENVIRONMENT,
             **QUIET,
         )
 
@@ -237,18 +240,7 @@ class RecordEntries(RecordWriter):
 
     def test_a_release_of_an_unreviewed_tree_is_refused(self):
         (self.root / "book/main.typ").write_text("changed\n")
-        self.git(
-            "-c",
-            "user.name=t",
-            "-c",
-            "user.email=t@example.invalid",
-            "-c",
-            "commit.gpgsign=false",
-            "commit",
-            "--quiet",
-            "-am",
-            "change",
-        )
+        commit(self.root, "-am", "change")
         before = self.record.read_text()
         reading = self.release_reading()
         refused = self.run_writer("release", reading)
