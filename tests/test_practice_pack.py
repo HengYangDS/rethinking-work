@@ -84,15 +84,22 @@ def reader_environment():
             if os.path.realpath(entry) != own
         )
         environment.pop("VIRTUAL_ENV", None)
-    for name in ("PYTHONPATH", "PYTHONHOME"):
-        environment.pop(name, None)
+    for name in list(environment):
+        if name.startswith("PYTHON"):
+            environment.pop(name)
     environment["PYTHONNOUSERSITE"] = "1"
     return environment
 
 
 class ReaderEnvironment(unittest.TestCase):
     def test_the_reader_environment_reads_no_inherited_python_path(self):
-        with mock.patch.dict(os.environ, {"PYTHONPATH": "/inherited", "PYTHONHOME": "/inherited"}):
+        inherited = {
+            "PYTHONPATH": "/inherited",
+            "PYTHONHOME": "/inherited",
+            "PYTHONDONTWRITEBYTECODE": "1",
+            "PYTHONUTF8": "0",
+        }
+        with mock.patch.dict(os.environ, inherited):
             environment = reader_environment()
         python = {name: value for name, value in environment.items() if name.startswith("PYTHON")}
         self.assertEqual(python, {"PYTHONNOUSERSITE": "1"})
