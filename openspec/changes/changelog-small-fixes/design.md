@@ -29,4 +29,5 @@ be found in a clone.
 
 ## Review
 
-Pending.
+An independent ocr review of the range `364cd1a5..db03dc48` reviewed 1 file and reported 0 comments
+(`build/evidence/changelog-small-fixes/ocr-review.json`).
