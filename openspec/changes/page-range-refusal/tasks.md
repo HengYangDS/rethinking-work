@@ -16,6 +16,6 @@ the child of one host ticket.
 
 - [x] 2.1 Run one independent review of the whole change and answer its findings; done when each finding is
       answered or declined with its reason.
-- [ ] 2.2 Archive the Change, run the full proof on the archived head under one host ticket, land, close
+- [x] 2.2 Archive the Change, run the full proof on the archived head under one host ticket, land, close
       out, publish `dev` and retire the lane; done when the proof reports pass, `dev` is published and the
       lane is retired.
