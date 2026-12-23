@@ -35,4 +35,11 @@ as well as its checksum. `.git/ethos/runtime/CURRENT` names the 0.2.0-beta.18 ru
 
 ## Review
 
-Pending.
+An independent ocr review of `31c1ed35..57c677c2` (provider ucloud-gpt, model gpt-6.3-astra, read from the review's own
+manifest) covered `.config/mise/config.toml`, `.config/mise/mise.lock`, `.github/workflows/verify.yml`, `CHANGELOG.md` and
+this Change's `.openspec.yaml`, and reported no finding.
+
+By default the tool leaves out tests and Markdown. Two reviews of 2026-12-23, those of `reader-environment-python-vars` and
+`changelog-small-fixes`, therefore read only the Change's `.openspec.yaml`. Both ranges, and that of `page-range-refusal`,
+were reviewed again with those files included: the two code ranges had no finding, and the changelog's one finding is the
+sentence this Change corrects.
