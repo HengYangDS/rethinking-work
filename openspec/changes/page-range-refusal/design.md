@@ -32,4 +32,8 @@ refusal `page_diagnostics.py` renders for every other problem.
 
 ## Review
 
-Pending.
+An independent ocr review of the range `0b611613..815436d9` reviewed 2 files and reported 0 comments
+(`build/evidence/page-range-refusal/ocr-review.json`).
+
+The new regression test `test_a_chapter_mark_beyond_the_pdf_is_a_refusal` failed on the old code with
+`IndexError` and passes with the fix.
