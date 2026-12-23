@@ -26,4 +26,5 @@ own limit of a minute or two (`tests/README.md`), and the hosted job as a whole 
 
 ## Review
 
-Pending.
+An independent ocr review of `f874a487..97990525` (provider ucloud-gpt, model gpt-6.3-astra) covered
+`.ethos/profile.toml` and `CHANGELOG.md`, as its manifest lists, and reported no finding.
