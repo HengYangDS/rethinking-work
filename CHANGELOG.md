@@ -18,8 +18,11 @@ not by itself claim editorial acceptance.
 
 - The repository runs ETHOS 0.2.0, the stable release that follows 0.2.0-beta.18, through the same bare GitHub pin and
   provenance check.
-- The repository's tests take about a fifth less time with every check kept: the book's build starts with the run
-  instead of at the first check that needs it, and the layout specimens no longer scan the host's fonts.
+- The repository's tests take about a fifth less time on the maintainer's machine, with every check kept: the book's
+  build starts with the run instead of at the first check that needs it, and the layout specimens no longer scan the
+  host's fonts. No gain is shown on GitHub's runners.
+- The proof ends a hung test run after 300 seconds instead of 180, which had ended two slow runs on GitHub whose
+  commits passed on another attempt.
 
 ## [1.0.4] - 2026-12-23
 
