@@ -31,4 +31,8 @@ Claude Code tool shell does) fails the test and any full proof started from it.
 
 ## Review
 
-Pending.
+An independent ocr review of the range `020e9c47..18602a23` reviewed 1 file and reported 0 comments
+(`build/evidence/reader-environment/ocr-review.json`).
+
+The extended test failed on the old code with `AssertionError` (`PYTHONDONTWRITEBYTECODE` left) and
+passes with the fix; `test_practice_pack` passes.
