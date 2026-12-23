@@ -19,9 +19,9 @@
 #   PDF's SHA-256: version, pdf, read, verdict, settled and declined. The release procedure reads it.
 
 [[release]]
-version = "1.0.3"
-pdf = "d85f238161bfe0771b021566ccf3e2b1359db72571cf4e451aa4715ce098fe44"
-read = 2026-12-21T07:25:28+08:00
+version = "1.0.4"
+pdf = "1ad5e642f638005c8fa751c085f04f57f83fa50c8bb5407b310d541df46ce8fd"
+read = 2026-12-23T14:57:24+08:00
 verdict = "no finding"
 settled = 0
 declined = 0
