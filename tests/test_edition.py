@@ -1,6 +1,7 @@
 """How `edition.py` runs the book's build beside the first tests: its limit, its cleanup and its CPU
 reading, on small commands in place of the compile and the evaluation."""
 
+import os
 import sys
 import tempfile
 import time
@@ -10,7 +11,7 @@ from unittest import mock
 
 import edition
 
-BUSY = "import time\nwhile time.process_time() < 0.2: pass\nprint('done')"
+BUSY = "import time\nwhile time.process_time() < 0.2: pass"
 
 
 class BesideTheTests(unittest.TestCase):
@@ -21,12 +22,17 @@ class BesideTheTests(unittest.TestCase):
         self.addCleanup(edition.stop, begun)
         return begun
 
+    def ended(self, process):
+        """Wait at most five seconds for a process to end, and leave it to be reaped."""
+        last = time.monotonic() + 5
+        while not os.waitid(os.P_PID, process.pid, os.WEXITED | os.WNOWAIT | os.WNOHANG):
+            self.assertLess(time.monotonic(), last, "the process did not end")
+            time.sleep(0.01)
+
     def test_a_command_that_ended_in_time_is_collected_after_the_limit_with_its_cpu_time(self):
-        begun = self.launch({"facts": [sys.executable, "-I", "-S", "-c", BUSY]}, limit=5)
+        begun = self.launch({"facts": [sys.executable, "-I", "-S", "-c", BUSY]}, limit=60)
         # The limit passes between the command's end and its collection.
-        while not (begun.folder / "facts.out").read_text():
-            time.sleep(0.02)
-        time.sleep(0.2)
+        self.ended(begun.running["facts"])
         edition.expire(begun.running)
         before = edition.cpu_seconds()
         self.assertEqual(edition.collect(begun, "facts"), (0, ""))
@@ -34,7 +40,7 @@ class BesideTheTests(unittest.TestCase):
 
     def test_a_command_still_running_at_the_limit_is_ended_though_no_check_waits(self):
         begun = self.launch({"facts": ["/bin/sleep", "30"]}, limit=0.1)
-        begun.timer.join()
+        self.ended(begun.running["facts"])
         with self.assertRaisesRegex(AssertionError, "the facts was killed; its limit is 0.1 s"):
             edition.collect(begun, "facts")
 

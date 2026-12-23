@@ -71,3 +71,9 @@ commit that carries this section:
 4. The limit bounded the wait and not the run, so a build that ended late was accepted; the timer above ends it
    (`test_a_command_still_running_at_the_limit_is_ended_though_no_check_waits` and
    `test_a_command_that_ended_in_time_is_collected_after_the_limit_with_its_cpu_time`).
+
+A second review, of those answers (`8df5aeb7..f886d041`), reported five more points. The timer now starts before the
+first command and inside the guarded launch, so it covers the launch and a failure to start it ends the commands; a
+process that ended in the same instant no longer keeps the others from their limit; and both tests wait for a bounded
+time, without reaping, instead of joining or reading a file without a bound. Not taken: a process number reused between
+the check and the signal, a window of microseconds that only `Popen`'s private lock would close.
