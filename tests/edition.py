@@ -12,9 +12,10 @@ import functools
 import json
 import os
 import resource
+import signal
 import subprocess
 import tempfile
-import time
+import threading
 import types
 import unittest
 import xml.etree.ElementTree as ET
@@ -230,32 +231,57 @@ def start():
         "compile": [*compile_, "book/main.typ", str(pdf)],
         "facts": evaluation(typst_dictionary(FACTS)),
     }
-    deadline = time.monotonic() + QUIET["timeout"]
-    begun = types.SimpleNamespace(pdf=pdf, deps=deps, folder=folder, deadline=deadline, running={})
-    # A run that stops before a check collects them leaves no process behind; registered after the
-    # folder's cleanup, it runs before it.
-    atexit.register(stop, begun.running)
-    for name, command in commands.items():
-        # Each writes to files, not pipes: no one reads them while other tests run, and a full pipe
-        # would block the writer.
-        with (folder / f"{name}.out").open("wb") as out, (folder / f"{name}.err").open("wb") as err:
-            begun.running[name] = subprocess.Popen(
-                command, cwd=ROOT, stdin=subprocess.DEVNULL, stdout=out, stderr=err
-            )
+    begun = launch(commands, folder, QUIET["timeout"])
+    begun.pdf, begun.deps = pdf, deps
     return begun
 
 
-def stop(running):
-    """Stop every process still running, and wait for its end."""
+def launch(commands, folder, limit):
+    """Start named commands side by side and wait for none; each may run `limit` seconds."""
+    running = {}
+    timer = threading.Timer(limit, expire, [running])
+    timer.daemon = True
+    begun = types.SimpleNamespace(folder=folder, running=running, limit=limit, timer=timer)
+    # A run that ends before a check collects them leaves no process behind.
+    atexit.register(stop, begun)
+    try:
+        for name, command in commands.items():
+            # Each writes to files, not pipes: no one reads them while other tests run, and a full
+            # pipe would block the writer.
+            out, err = folder / f"{name}.out", folder / f"{name}.err"
+            with out.open("wb") as printed, err.open("wb") as said:
+                running[name] = subprocess.Popen(
+                    command, cwd=ROOT, stdin=subprocess.DEVNULL, stdout=printed, stderr=said
+                )
+    except BaseException:
+        stop(begun)
+        raise
+    timer.start()
+    return begun
+
+
+def expire(running):
+    """End what still runs at the limit, whether or not a check waits for it. The signal goes to
+    the process itself, since `Popen.kill` would first reap one that has ended, and its CPU time
+    would then count before `_build` reads it."""
     for process in running.values():
+        if process.returncode is None:
+            os.kill(process.pid, signal.SIGKILL)
+
+
+def stop(begun):
+    """End every process still running, and the limit on them."""
+    begun.timer.cancel()
+    for process in begun.running.values():
         process.kill()
         process.wait()
 
 
 def collect(begun, name):
-    """Wait for one of the two, within the minute both have from their start: its exit status and
-    messages. One that ended in time is not refused for being collected later."""
-    status = begun.running[name].wait(timeout=max(0.0, begun.deadline - time.monotonic()))
+    """Wait for one command's end: its exit status and messages."""
+    status = begun.running[name].wait()
+    if status == -signal.SIGKILL:
+        raise AssertionError(f"the {name} was killed; its limit is {begun.limit} s")
     return status, (begun.folder / f"{name}.err").read_text(encoding="utf-8")
 
 
@@ -266,7 +292,7 @@ def build():
     try:
         return _build(begun)
     except BaseException:
-        stop(begun.running)
+        stop(begun)
         raise
 
 
@@ -282,6 +308,7 @@ def _build(begun):
         raise AssertionError(f"typst eval failed:\n{messages}")
     facts = json.loads((begun.folder / "facts.out").read_text(encoding="utf-8"))
     status, errors = collect(begun, "compile")
+    begun.timer.cancel()
     pdf, deps = begun.pdf, begun.deps
     if status:
         raise AssertionError(f"typst compile failed:\n{errors}")

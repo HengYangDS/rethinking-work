@@ -24,10 +24,12 @@ than the build does.
   reads.
 - **One layout's CPU time is still the evaluation's own.** A finished child enters the process's children's time when it
   is reaped, and `build()` reaps the evaluation between two readings with nothing else between them.
-- **The minute's limit still runs from the start of the two processes**; one that finished in time is not refused
-  because its result is collected later.
+- **The minute's limit is on the run, not on the wait.** A timer ends whatever still runs at the limit, whether or not a
+  check waits for it, and one that ended in time is accepted however late it is collected. The timer signals the process
+  itself: `Popen.kill` reaps an ended process first, and its CPU time would then count before `build()` reads it.
 - **System fonts off in the specimens.** All 24 specimens were compiled both ways: the messages, the faces and every
-  printed box are the same. A face missing from the supply now fails a specimen instead of being replaced by a host's.
+  printed box are the same. A family missing from the supply is a compiler
+  warning, which fails the specimen; a host's copy no longer hides it.
 - **`python -S` for the stand-in fetch.** It imports the standard library alone; the product under test starts as
   before.
 
@@ -57,4 +59,15 @@ Tried and not taken: coverage costs about 7 of the 77 seconds and already uses i
 
 ## Review
 
-Pending.
+An independent ocr review of `2de20285..8df5aeb7` (provider ucloud-gpt, model gpt-6.3-astra; its manifest lists every
+changed test, the README, the changelog and the profile) reported four findings. All were right and are answered in the
+commit that carries this section:
+
+1. The README promised that every missing face fails a specimen; a missing weight of a present family does not. It now
+   names the family and the warning.
+2. `pytest --collect-only` started the build; the hook returns first.
+3. A second process that failed to launch left the first running until the interpreter's exit; `launch` ends it at once
+   (`test_a_launch_that_fails_ends_what_it_started`).
+4. The limit bounded the wait and not the run, so a build that ended late was accepted; the timer above ends it
+   (`test_a_command_still_running_at_the_limit_is_ended_though_no_check_waits` and
+   `test_a_command_that_ended_in_time_is_collected_after_the_limit_with_its_cpu_time`).
