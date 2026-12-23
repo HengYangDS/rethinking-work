@@ -245,6 +245,8 @@ def launch(commands, folder, limit):
     # A run that ends before a check collects them leaves no process behind.
     atexit.register(stop, begun)
     try:
+        # Before the first command, so the limit covers the launch as well.
+        timer.start()
         for name, command in commands.items():
             # Each writes to files, not pipes: no one reads them while other tests run, and a full
             # pipe would block the writer.
@@ -256,7 +258,6 @@ def launch(commands, folder, limit):
     except BaseException:
         stop(begun)
         raise
-    timer.start()
     return begun
 
 
@@ -264,9 +265,11 @@ def expire(running):
     """End what still runs at the limit, whether or not a check waits for it. The signal goes to
     the process itself, since `Popen.kill` would first reap one that has ended, and its CPU time
     would then count before `_build` reads it."""
-    for process in running.values():
+    for process in list(running.values()):
         if process.returncode is None:
-            os.kill(process.pid, signal.SIGKILL)
+            # Reaped between the two lines: it has ended, and the others still have their limit.
+            with contextlib.suppress(ProcessLookupError):
+                os.kill(process.pid, signal.SIGKILL)
 
 
 def stop(begun):
