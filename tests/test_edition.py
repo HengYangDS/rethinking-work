@@ -33,7 +33,7 @@ class BesideTheTests(unittest.TestCase):
         begun = self.launch({"facts": [sys.executable, "-I", "-S", "-c", BUSY]}, limit=60)
         # The limit passes between the command's end and its collection.
         self.ended(begun.running["facts"])
-        edition.expire(begun.running)
+        edition.expire(begun.running["facts"])
         before = edition.cpu_seconds()
         self.assertEqual(edition.collect(begun, "facts"), (0, ""))
         self.assertGreater(edition.cpu_seconds() - before, 0.15)
