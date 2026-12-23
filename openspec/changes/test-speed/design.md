@@ -78,3 +78,7 @@ the other from its limit. Each process now has a timer of its own, started right
 cases. Both tests of the limit wait for a bounded time and reap nothing. A last review of the whole change
 (`2de20285..8aafaf3d`) asked for two things: the README's words on a missing family, and that a timer never signal a
 process number that was given away. `collect` and `stop` now retire the timer before they reap.
+
+The review of that answer (`8aafaf3d..3c2da8ac`) had one point, not taken: an interrupt that lands between a timer's start
+and its registration, in a caller that catches it and goes on. pytest ends the run on an interrupt, `conftest.py`
+does not catch one, and the timer's thread ends with the interpreter.
