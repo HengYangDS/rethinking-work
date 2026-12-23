@@ -14,6 +14,11 @@ not by itself claim editorial acceptance.
 
 ## [Unreleased]
 
+### Changed
+
+- The repository runs ETHOS 0.2.0, the stable release that follows 0.2.0-beta.18, through the same bare GitHub pin and
+  provenance check.
+
 ## [1.0.4] - 2026-12-23
 
 ### Changed
@@ -30,8 +35,8 @@ not by itself claim editorial acceptance.
 
 ### Fixed
 
-- The page reports refuse a page number outside the built PDF with the JSON refusal shape instead of raising
-  `IndexError` when the PDF comes from a different manuscript
+- The page reports refuse a page number outside the built PDF as a problem, in JSON with `--json` and as readable
+  text without it, instead of raising `IndexError` when the PDF comes from a different manuscript
   (`openspec/changes/archive/2026-12-23-page-range-refusal/`).
 - The practice-pack tests build the reader environment without any inherited `PYTHON*` variable, so a full
   proof started from a shell that exports `PYTHONDONTWRITEBYTECODE` passes
