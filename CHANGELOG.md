@@ -21,6 +21,15 @@ not by itself claim editorial acceptance.
   `r65-screen-surface` left to this rebind: `publication/presentation.py` and
   `exercises/templates/eval/presentation.py`.
 
+### Fixed
+
+- The page reports refuse a page number outside the built PDF with the JSON refusal shape instead of raising
+  `IndexError` when the PDF comes from a different manuscript
+  (`openspec/changes/archive/2026-12-23-page-range-refusal/`).
+- The practice-pack tests build the reader environment without any inherited `PYTHON*` variable, so a full
+  proof started from a shell that exports `PYTHONDONTWRITEBYTECODE` passes
+  (`openspec/changes/archive/2026-12-23-reader-environment-python-vars/`).
+
 ## [1.0.3] - 2026-12-21
 
 ### Fixed
