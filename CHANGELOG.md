@@ -14,12 +14,19 @@ not by itself claim editorial acceptance.
 
 ## [Unreleased]
 
+## [1.0.4] - 2026-12-23
+
 ### Changed
 
+- The four scripts (`publication/acceptance/record.py`, `publication/supply/manifests.py`,
+  `publication/diagnostics/page_diagnostics.py`, `exercises/templates/eval/model_ruler.py`) render every result,
+  refusals included, through their presentation module: a human frame by default, a JSON document with `--json`,
+  and a refusal as one problem (title, evidence, impact, fix); diagnostics go to standard error through a structured
+  logger, and `model_ruler.py` writes one info line per call (`openspec/changes/archive/2026-12-21-r65-screen-surface/`).
 - The repository runs ETHOS 0.2.0-beta.18, through the same bare GitHub pin and provenance check. Its profile
-  accepts `[screen] modules`, so `.ethos/profile.toml` declares the two presentation modules that
-  `r65-screen-surface` left to this rebind: `publication/presentation.py` and
-  `exercises/templates/eval/presentation.py`.
+  accepts `[screen] modules`, so `.ethos/profile.toml` declares the two presentation modules:
+  `publication/presentation.py` and `exercises/templates/eval/presentation.py`
+  (`openspec/changes/archive/2026-12-22-rebind-ethos-beta-18/`).
 
 ### Fixed
 
