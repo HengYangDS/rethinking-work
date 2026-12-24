@@ -10,4 +10,4 @@ Scope: `AGENTS.md` and four test files. Landing, publication and the lane's reti
 
 ## 2. Proof and landing
 
-- [ ] 2.1 Archive the Change, run the full proof on the archived head, land, close out, publish `dev` and retire the lane.
+- [x] 2.1 Archive the Change, run the full proof on the archived head, land, close out, publish `dev` and retire the lane.
