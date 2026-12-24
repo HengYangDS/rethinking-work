@@ -12,6 +12,8 @@ version's edition archive (the PDF and the exercises in one folder, with their
 checksums) is attached to its release on the publication peer; a release does
 not by itself claim editorial acceptance.
 
+## [Unreleased]
+
 ## [1.0.5] - 2026-12-24
 
 ### Changed
