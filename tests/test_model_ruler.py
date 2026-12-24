@@ -370,8 +370,12 @@ class ModelRuler(unittest.TestCase):
             work.mkdir()
             result = self.ruler("--ask", "1", cwd=work, env=env)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-            self.assertIn("0.00 USD (host's estimate)", result.stdout)
-            self.assertNotIn("0.01 USD", result.stdout)
+            self.assertEqual(
+                result.stdout,
+                "model_ruler.py --ask: ok\nbriefs:\n"
+                "  columns-open    1/1 passed, 0.00 USD (host's estimate)\n"
+                "  columns-stated  1/1 passed, 0.00 USD (host's estimate)\n",
+            )
 
     def test_an_unreadable_query_file_is_a_json_refusal(self):
         with tempfile.TemporaryDirectory() as scratch:
