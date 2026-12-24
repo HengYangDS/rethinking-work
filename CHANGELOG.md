@@ -14,6 +14,8 @@ not by itself claim editorial acceptance.
 
 ## [Unreleased]
 
+## [1.0.6] - 2026-12-25
+
 ### Changed
 
 - The `book-delivery` Skill names ETHOS 0.2.0, the version the repository pins, in place of 0.2.0-beta.15
