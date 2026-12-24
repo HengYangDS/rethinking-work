@@ -10,7 +10,7 @@ metadata:
 ETHOS's current result names the next step, and its guidance says how to act on it. [Contributing](../../../CONTRIBUTING.md)
 owns the editing journey, [edition acceptance](../../../docs/publication-acceptance.md) the qualification and release
 of an edition, and the specifications what a head must hold. This Skill adds what none of them says: facts about this
-repository and about ETHOS 0.2.0-beta.15 that an agent needs before a step, and the refusals met here, each with what
+repository and about ETHOS 0.2.0 that an agent needs before a step, and the refusals met here, each with what
 prevents it. The refusal codes are that version's.
 
 ## When to Use
