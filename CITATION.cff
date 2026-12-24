@@ -7,8 +7,8 @@ message: 引用本书时，请使用下列信息。If you cite this book, please
 title: "重新理解工作：智能体时代的工作与团队"
 authors:
   - alias: "衡阳"
-version: "1.0.4"
-date-released: "2026-12-23"
+version: "1.0.5"
+date-released: "2026-12-24"
 license: "CC-BY-4.0"
 repository-code: "https://github.com/HengYangDS/rethinking-work"
 preferred-citation:
@@ -16,6 +16,6 @@ preferred-citation:
   title: "重新理解工作：智能体时代的工作与团队"
   authors:
     - alias: "衡阳"
-  version: "1.0.4"
-  date-released: "2026-12-23"
-  url: "https://github.com/HengYangDS/rethinking-work/releases/tag/v1.0.4"
+  version: "1.0.5"
+  date-released: "2026-12-24"
+  url: "https://github.com/HengYangDS/rethinking-work/releases/tag/v1.0.5"

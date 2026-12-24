@@ -12,17 +12,20 @@ version's edition archive (the PDF and the exercises in one folder, with their
 checksums) is attached to its release on the publication peer; a release does
 not by itself claim editorial acceptance.
 
-## [Unreleased]
+## [1.0.5] - 2026-12-24
 
 ### Changed
 
 - The repository runs ETHOS 0.2.0, the stable release that follows 0.2.0-beta.18, through the same bare GitHub pin and
-  provenance check.
+  provenance check (`openspec/changes/archive/2026-12-23-rebind-ethos-0-2-0/`).
 - The repository's tests take about a fifth less time on the maintainer's machine, with every check kept: the book's
   build starts with the run instead of at the first check that needs it, and the layout specimens no longer scan the
-  host's fonts. No gain is shown on GitHub's runners.
+  host's fonts. No gain is shown on GitHub's runners (`openspec/changes/archive/2026-12-23-test-speed/`).
 - The proof's test gate uses ETHOS's default hang guard of 600 seconds and declares none of its own. The 300-second
-  guard it replaces was raised from 180 on 2026-12-23, when slow runs on GitHub had reached the earlier guard.
+  guard it replaces was raised from 180 on 2026-12-23, when slow runs on GitHub had reached the earlier guard
+  (`openspec/changes/archive/2026-12-23-test-guard/`, `openspec/changes/archive/2026-12-24-test-gate-default/`).
+- Four tests state their contracts as equalities over the accepted set, and `AGENTS.md` names ETHOS's status output
+  and the guidance path it reports (`openspec/changes/archive/2026-12-24-positive-contracts/`).
 
 ## [1.0.4] - 2026-12-23
 
