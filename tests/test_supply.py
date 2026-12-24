@@ -525,8 +525,10 @@ class FetchFailures(Supply):
         self.assertEqual(result.returncode, 1, result.stderr)
         document = json.loads(result.stdout)
         evidence = document["problem"]["evidence"]
-        self.assertIn("status: 1\nconnection reset", evidence)
-        self.assertNotIn("status: 1connection", evidence)
+        self.assertEqual(
+            evidence,
+            f"fetching {archive.as_posix()} failed with exit 4: status: 1\nconnection reset",
+        )
 
 
 if __name__ == "__main__":

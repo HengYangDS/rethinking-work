@@ -96,8 +96,8 @@ class LedgerEdges(PageDiagnostics):
         selected = ran(
             command_line("slack", (pdf, ledger, "1"), FIXTURE, "layout/style.typ", False)
         ).stdout
-        self.assertIn("  ch#1\tp.1-1\tfree ", selected)
-        self.assertNotIn("ch#2", selected)
+        chapter_lines = [line for line in selected.splitlines() if line.lstrip().startswith("ch#")]
+        self.assertEqual(chapter_lines, ["  ch#1\tp.1-1\tfree 0.0 lines\tlast line: Helloworld"])
         status, stderr = fails("slack", pdf, ledger)
         self.assertEqual(status, 2, stderr)
         self.assertIn("page 2 has no body line", stderr)

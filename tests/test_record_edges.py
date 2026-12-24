@@ -24,8 +24,7 @@ class RecordEdges(RecordWriter):
         self.assertEqual(written.returncode, 1, written.stderr)
         document = json.loads(written.stdout)
         evidence = document["problem"]["evidence"]
-        self.assertIn("errors: 1\n2 warnings", evidence)
-        self.assertNotIn("errors: 12", evidence)
+        self.assertEqual(evidence, "the check exited 3:\nerrors: 1\n2 warnings")
         self.assertEqual(self.record.read_text(), before)
 
     def test_help_after_the_terminator_names_a_fields_file(self):
