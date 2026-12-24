@@ -30,7 +30,11 @@ See [proposal.md](proposal.md). The release follows the six steps of `docs/publi
 
 `book/` and `exercises/` are unchanged from 1.0.5, and every input of the release PDF other than
 `VERSION` and the tag's date is unchanged from 1.0.5, so the body text is the text the 1.0.5 release
-PDF passed with; under "Reuse evidence and stop completed checks" no new draw is made.
+PDF passed with; under "Reuse evidence and stop completed checks" no new draw is made. The release PDF
+built at `09a21fd` (`584ca77b…`, 211 pages, 0 compile warnings) differs in extracted text
+(`pdftotext -raw`) from the 1.0.5 release PDF only at the cover's edition line and the colophon's
+edition line, which now print 1.0.6 版 · 2026 年 12 月 25 日; every other line is identical
+(`build/evidence/release-1-0-6/text-diff-v1.0.5-v1.0.6.txt`).
 
 ## Risks / Trade-offs
 
@@ -40,4 +44,5 @@ PDF passed with; under "Reuse evidence and stop completed checks" no new draw is
 
 ## Review
 
-Pending.
+The owner read the release PDF (`584ca77b…`) on 2026-12-25 and reported no finding; recorded by
+`record-release` as the `[[release]]` entry with `read = 2026-12-25T05:29:28+08:00`.
