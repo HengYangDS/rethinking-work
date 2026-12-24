@@ -31,4 +31,9 @@ archive-change` are present.
 
 ## Review
 
-Pending.
+An independent ocr review of `be7cb2b..38a985a` (provider ucloud-gpt, model gpt-6.3-astra) covered the
+Change's three documents, both Skill package files and `CHANGELOG.md`, as its manifest lists, and reported one
+comment: the Unreleased entry cites `openspec/changes/archive/2026-12-24-skill-ethos-version/`, a day before the
+Change's `.openspec.yaml` reads `created: 2026-12-25`. The citation stands: ETHOS names the archive directory with
+`datetime.now(UTC).date()` (`src/ethos/adapters/mutation/lane_lifecycle/archive/command.py:53` at tag `v0.2.0`), and
+the UTC date at the commit was 2026-12-24.
