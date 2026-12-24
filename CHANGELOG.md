@@ -21,8 +21,8 @@ not by itself claim editorial acceptance.
 - The repository's tests take about a fifth less time on the maintainer's machine, with every check kept: the book's
   build starts with the run instead of at the first check that needs it, and the layout specimens no longer scan the
   host's fonts. No gain is shown on GitHub's runners.
-- The proof ends a hung test run after 300 seconds instead of 180, which had ended two slow runs on GitHub whose
-  commits passed on another attempt.
+- The proof's test gate uses ETHOS's default hang guard of 600 seconds and declares none of its own. The 300-second
+  guard it replaces was raised from 180 on 2026-12-23, when slow runs on GitHub had reached the earlier guard.
 
 ## [1.0.4] - 2026-12-23
 
