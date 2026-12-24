@@ -14,6 +14,11 @@ not by itself claim editorial acceptance.
 
 ## [Unreleased]
 
+### Changed
+
+- The `book-delivery` Skill names ETHOS 0.2.0, the version the repository pins, in place of 0.2.0-beta.15
+  (`openspec/changes/archive/2026-12-24-skill-ethos-version/`).
+
 ## [1.0.5] - 2026-12-24
 
 ### Changed
