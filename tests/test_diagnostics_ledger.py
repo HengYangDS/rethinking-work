@@ -96,7 +96,7 @@ class LedgerEdges(PageDiagnostics):
         selected = ran(
             command_line("slack", (pdf, ledger, "1"), FIXTURE, "layout/style.typ", False)
         ).stdout
-        chapter_lines = [line for line in selected.splitlines() if line.lstrip().startswith("ch#")]
+        chapter_lines = [line for line in selected.splitlines() if "ch#" in line]
         self.assertEqual(chapter_lines, ["  ch#1\tp.1-1\tfree 0.0 lines\tlast line: Helloworld"])
         status, stderr = fails("slack", pdf, ledger)
         self.assertEqual(status, 2, stderr)
