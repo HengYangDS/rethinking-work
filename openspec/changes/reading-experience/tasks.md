@@ -25,8 +25,8 @@ the lane's retirement follow the archive as workflow.
 
 ## 3. Measure and check
 
-- [ ] 3.1 Ledger before and after under `build/evidence/reading-experience/`, and `just --justfile
+- [x] 3.1 Ledger before and after under `build/evidence/reading-experience/`, and `just --justfile
 publication/justfile check` passes on the lane's head.
-- [ ] 3.2 One reader of the changed passages and one independent ocr review; every point answered in `design.md`
+- [x] 3.2 One reader of the changed passages and one independent ocr review; every point answered in `design.md`
       and recorded in `publication/acceptance/reviews.toml`.
-- [ ] 3.3 Unreleased entry in `CHANGELOG.md`; light gates pass.
+- [x] 3.3 Unreleased entry in `CHANGELOG.md`; light gates pass.

@@ -14,6 +14,13 @@ not by itself claim editorial acceptance.
 
 ## [Unreleased]
 
+### Added
+
+- The book's wayfinding aids: each part page lists its chapters and their titles; after a chapter's opening page
+  the running head adds the section that runs on the page; each chapter's 上手 section is indexed under 上手 with
+  the chapter's title. No chapter prose changes; the edition is 212 pages
+  (`openspec/changes/archive/2026-12-26-reading-experience/`).
+
 ### Changed
 
 - The `book-chinese-prose` Skill's rules for the book's Chinese change to the committee's findings on AI flavour:
