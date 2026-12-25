@@ -88,4 +88,37 @@ answers are in `openspec/changes/archive/2026-12-25-pilot-chapters/design.md`. T
 
 ## Review
 
-Pending: one independent review (ocr) and the readings of the five chapters are answered here.
+One independent review (ocr, ucloud-gpt gpt-6.3-astra) read `54e8ccb7..4a9c5c4` on 2026-12-25
+(`build/evidence/deai-chapters-1/ocr-review-1.json`): complete, nine items selected, 10 comments (three
+medium, seven low). Two readers who did not write the passages read the five chapters whole against
+`references/reading-brief.md` (`build/evidence/deai-chapters-1/reader-a.md`, `reader-b.md`): 5 and 9 points.
+Every point was checked against the old text at `54e8ccb7` and the rules; the answers are grouped here.
+
+- **Chapter 10 closing** (ocr, reader B). The closing no longer announces a count: it states the three
+  actions as what the reader did ("交出任务前，你亲眼看到那一项测试失败。……"). The removed frame
+  「三件事」 is the one numeral difference the fact-pillar script reports for this file.
+- **Chapter 10 opening and prompt paragraphs** (ocr, reader B). The opening names the function and the
+  agent instead of switching 它 between them; the prompt paragraph opens 「宿主停下来询问时，表示同意的
+  选项不止一种」; 「附带改变的一项」 replaces 「那一项」; the report paragraph says 「报告也在这个会话
+  文件里」 so 它 keeps one referent; 「它在整个过程里做了什么」 restores the preposition; 「写法随版本而
+  定）。它可能再问。」 has its full stop.
+- **Chapter 10 test output** (reader B). The assertion sentence ends at 「那一行」 and the failing-test
+  count is its own sentence: 「……实际结果里少了收益为零的那一行。两项测试中有一项失败。」
+- **Chapter 12 signature and closing** (ocr). 「为便于人读而写成的，模型收到的是 Schema」 restores
+  「而」; the closing says 「是否符合业务规则，格式检查发现不了」, the limit the chapter's own table
+  states, in place of the wider 「对不对」. 「链接存在只说明已部署」 is followed by a colon.
+- **Chapter 13 calibration passage** (ocr). 「最后一行暴露了一个漏洞。」 has its full stop back, as
+  `composition.md` quotes it; the only-reader sentence loses its second 它 (「能挡住的是只读的身份或连接」).
+- **Chapter 20 closing and verification** (ocr). The closing is folded and does not announce a count:
+  「一个文件在同一时间只有一个写入者，派出多少帮手，责任都不随之分出去；验收时看的还是交回的原文
+  和差异，不看状态那一栏。」 The 「只」 the first pass added is gone, since the exercise also checks the
+  answer against the ingestion-time calculation. The removed frame 「三条」 is the one numeral difference
+  the script reports for this file. The quotation check and the spot check are separate sentences again.
+- **Chapter 27's four points** (readers A and B). The four paragraphs after 「共用的环境要做到四点。」
+  each open with their point and a colon again: 「只有一个原件：……」「改动经过评审：……」「送到每个人
+  的机器上：……」「查得出哪台机器上的副本落后了：……」, the last without the second colon.
+- **Chapter 10 host unit** (reader A). 「一个已经安装并登录的宿主」, as the old text had it.
+
+After the fixes the fact-pillar script reports two differences, both the count frames removed above; every
+code block is byte-identical to `54e8ccb7`. No number, command, quotation, limit, owner or reference
+changed.
