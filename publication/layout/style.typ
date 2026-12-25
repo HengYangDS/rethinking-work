@@ -154,7 +154,7 @@
       let label = chapter-label(mark)
       // A section that starts after the chapter's opening page names the page it runs on.
       let sections = query(heading.where(level: 2)).filter(it => it.location().page() <= here().page() and it.location().page() > mark.location().page())
-      let section = if sections.len() > 0 { sections.last().body }
+      let section = if sections.len() > 0 { plain-text(sections.last().body) }
       [#if label != "" [#label#h(1em)]#query(heading.where(level: 1).before(mark.location())).last().body#if section != none [#h(0.8em)#sym.dot.c#h(0.8em)#section]]
     } else if headings.len() > 0 { headings.last().body }
     set text(size: 8pt, fill: muted)
