@@ -65,5 +65,21 @@ part records carry `asks` and `hint` but no `map`. The running head is built in 
 
 ## Review
 
-Pending: the inventory and its decisions are answered here before the edits, then one independent review (ocr)
-and a reader of the changed passages.
+One independent review (ocr, ucloud-gpt gpt-6.3-astra) read `40d8853..e81b708` on 2026-12-26
+(`build/evidence/reading-experience/ocr-review-1.json`): complete, 17 files, 2 comments (both medium). A reader
+who did not write the change read the rebuilt PDF (`build/evidence/reading-experience/reader.md`).
+
+- **Part map title in 一个人** (ocr). The map named `<practice-thinking>` 「智能体的练习」, the title of
+  `<practice-agent>`; it now reads its own title 「思考的练习」 (`book/manuscript.typ`, fixed at `26e60fb`).
+- **Index marks in the running head** (ocr). The head reused the level-2 heading's body, and the 上手 headings
+  now carry `#idx(...)`, so each continuation page repeated the mark and the index listed that page too. The
+  head now renders the heading as plain text (`publication/layout/style.typ`), and the rebuilt PDF lists one
+  page per 上手 section.
+- **Part maps, head and index** (reader). Every part map matches its chapters' titles and opening pages; the
+  一个人 label was the one error and is fixed. The book's 212 pages were compared page by page with the last
+  level-2 heading of their chapter: no mismatch. The ten 上手 sub-entries hold the book's own chapter titles, the
+  Pinyin order and each section's first page. A section that starts mid-page names the head from that page's
+  top, as the settled rule says. The reader noted that the last sub-entry, 智能体是什么, begins the index's
+  third column, away from its parent entry; it stays indented, and the column flow is left as set. The reader
+  also noted, outside this change, that the 智能体 map's fourth item points to chapter 16 where `agent.typ` cites
+  `<walkthrough>`; the map was not edited here, and the point is left for a later check.
