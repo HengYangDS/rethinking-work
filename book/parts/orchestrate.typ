@@ -96,7 +96,7 @@ Multica#idx("Multica") 采用另一种方式：它是一个自行部署的服务
 
 验收要看的内容，也要留得下来：Hermes 那张卡片的工作目录是临时的，任务一完成就被删除，写在里面的文件随之消失，留下的只有摘要；要保留文件，建卡片时就要选用 `--workspace worktree`，或者用 `--workspace dir:<绝对路径>` 指定一个已有的目录。
 
-== 上手
+== 上手 #idx("上手", sub: "多个智能体")
 这一节先在 Claude Code 中派出两个帮手，再在 Hermes 的看板上走完一张卡片的全过程。前半部分用到#chapref(<first>)的 `~/first-session`、#chapref(<context>)写下的 `AGENTS.md` 和 `jq`；后半部分需要一个已安装、已配置好模型的 Hermes。派出帮手的那一步和真正分派任务的那一步都会调用模型。
 
 先派帮手：回到 `~/first-session`，开启一个 Claude Code 会话（`claude --permission-mode default`），输入：

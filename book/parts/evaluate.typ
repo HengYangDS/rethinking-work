@@ -91,7 +91,7 @@ inspect eval zero_task.py --model mockllm/model --log-dir ./logs
 
 训练排在最后，还因代价不止训练本身：要有获准使用的样例，要有未参与训练的题目来检验，要有人管理模型后续版本，停用时还要有人负责撤下。
 
-== 上手
+== 上手 #idx("上手", sub: "评测：变好了没有")
 先安装 promptfoo 和 Inspect（#chapref(<companion>)），再把练习包中的 `templates/eval/` 复制到 `~/eval-practice`：
 
 #pack-code(```sh

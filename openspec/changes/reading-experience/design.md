@@ -48,6 +48,21 @@ part records carry `asks` and `hint` but no `map`. The running head is built in 
 - [Index words change a sort key] → `book-index` refuses a mark without a key; the key is added with the mark.
 - [Folding a chapter moves every later page] → the ledger is read again after the fold; references are checked.
 
+## Settled wordings
+
+- Part maps list chapter titles as the book writes them (`#chapter(...)` in `book/parts/*.typ`): 根 —
+  工作是什么、什么变了、什么没变; 一个人 — 先问对问题、知道自己知道什么、建一个够用的模型、有边界的结论、取舍、
+  智能体的练习; 交出去以后 — 把事交出去、把结果收回来、从头到尾做一遍、把长任务做完、出了错、多个智能体、评测：
+  变好了没有、交与收的练习; 一群人 — 为什么还要团队、谁来做，谁负责、写给人，也写给智能体、评审与分歧、沉淀、
+  共用的环境、怎样知道变好了、目标与认可、带领、协作的练习; 人本身 — 一个人的成长。
+- Reading paths: the four bullets already in `book/front-matter.typ` after the contents, unchanged.
+- Running head: `NN 章名 · 节名`; the section is the last level-2 heading on or before the page that starts after
+  the chapter's opening page (`publication/layout/style.typ`, `publication-design`).
+- Index 上手: the entry `上手` at each chapter's 上手 heading, with one sub-entry named by the chapter title.
+- Chapter endings: no fold. The short last pages hold a chapter's closing block; `just diagnostics` reports no
+  short pages, and folding would change prose rather than layout.
+- Figures: the ten reader figures already share one caption form (`reader-figure`); no edit.
+
 ## Review
 
 Pending: the inventory and its decisions are answered here before the edits, then one independent review (ocr)

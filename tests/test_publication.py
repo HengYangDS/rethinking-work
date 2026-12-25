@@ -369,9 +369,11 @@ class PublicationInputs(edition.Edition):
     def test_running_heads_name_each_page_s_chapter(self):
         # From the first part's title page on, a page's head holds the book's title and the label
         # and title of the last chapter, practice, appendix or closing section that opens on or
-        # before it; a part's title page heads with the part instead, and the colophon's page
-        # carries no head.
+        # before it; after that opening's page it adds the section that runs on the page, the last
+        # level-2 heading on or before the page that starts after the opening page; a part's title
+        # page heads with the part instead, and the colophon's page carries no head.
         marks = self.fact("chapter marks")
+        sections = self.fact("sections")
         self.assertTrue(marks)
         parts = {opening["page"]: opening for opening in self.fact("part openings")}
         colophon = self.fact("colophon page")
@@ -400,7 +402,13 @@ class PublicationInputs(edition.Edition):
             if number in parts:
                 pieces = (title, parts[number]["number"], parts[number]["name"])
             else:
-                pieces = (title, opened[-1]["chapter"], opened[-1]["title"].replace(" ", ""))
+                running = [
+                    section["text"].replace(" ", "")
+                    for section in sections
+                    if opened[-1]["page"] < section["page"] <= number
+                ]
+                tail = "·" + running[-1] if running else ""
+                pieces = (title, opened[-1]["chapter"], opened[-1]["title"].replace(" ", ""), tail)
             rest = head
             for piece in pieces:
                 with self.subTest(page=number, part=piece):
