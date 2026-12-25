@@ -24,7 +24,7 @@ lane's retirement follow the archive as workflow.
 
 ## 3. Reviews and records
 
-- [ ] 3.1 A reader who did not write the passages reads every changed passage against
+- [x] 3.1 A reader who did not write the passages reads every changed passage against
       `references/reading-brief.md` and compares each claim with its subject, value, unit, conditions and owner
       against the old passage; done when every point is settled or declined with its reason and the
       `[[reading]]` and `[[commands]]` entries are recorded in `publication/acceptance/reviews.toml`.
