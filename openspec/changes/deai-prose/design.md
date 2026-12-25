@@ -103,9 +103,13 @@ comments (two medium, one low), all fixed:
   checks them.
 - **Medium — which chapters.** The spec requires a lead line when a chapter states a principle or
   method, and the afterword's lead is empty (`book/parts/closing.typ:25`). Fixed: the lead-line
-  rule is scoped to chapters that state a principle or method; the afterword and a chapter without
-  a lead line are not held to it.
+  rule is scoped to chapters that state a principle or method; the chapters that only list
+  exercises and the afterword are not held to it.
 - **Medium — repeated conditions.** Keeping every repeated occurrence prevented consolidating a
   condition the spec says is stated once (`openspec/specs/chinese-prose/spec.md`, "A case has a
   limited scope"). Fixed: each distinct claim and its row and column are kept; a condition stated
   twice may be consolidated where it still applies to the same results.
+
+A third review of `34a78c1a..f4bfd6a4` (same reviewer, `ocr-review-3.json`) returned one medium
+comment: exempting a chapter without a lead line let an editor omit the lead. Fixed: the exemption
+names chapters by content, the ones that only list exercises and the afterword.

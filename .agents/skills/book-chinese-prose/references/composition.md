@@ -78,7 +78,7 @@ these passages as poor, the rule is wrong. Read them before rewriting a passage.
 
 - **The chapter.** Where a chapter states a principle or method, its lead line poses the question the chapter
   answers, phrased differently from chapter to chapter, and at most a third of those lead lines end on a question
-  mark; the afterword and a chapter without a lead line are not held to this. The body opens inside the matter: a
+  mark; the chapters that only list exercises and the afterword are not held to this. The body opens inside the matter: a
   document, a failure, a quoted line, a table of numbers, or a judgment it then earns; the opening kind changes from
   chapter to chapter and is not used in two consecutive chapters. A scenario precedes each principle or method; the
   principle is stated once, in everyday language, with its reason; then its limits and its practice; the chapter
