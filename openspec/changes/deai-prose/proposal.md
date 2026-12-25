@@ -22,7 +22,7 @@ first sentence", and the book's own method lays a concept table out cell by cell
   best", drawn from the book's own passages and their pages (the package limit of six files folds the
   voice standard into this file).
 - `.agents/skills/book-chinese-prose/references/human-voice.md`: a scene is a scene, not a diagram:
-  a job title, an hour, an action, one slip, and where the book already has one, a recorded line;
+  a job title, the recorded time, an action, one slip, and where the book already has one, a recorded line;
   and the register note (standard written Chinese, not officialese).
 - `.agents/skills/book-chinese-prose/package.toml`: the digest follows the changed package files.
 - `CHANGELOG.md`: one Unreleased entry.
