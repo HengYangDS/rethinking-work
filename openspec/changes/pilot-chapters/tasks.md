@@ -19,7 +19,7 @@ lane's retirement follow the archive as workflow.
 - [x] 2.1 Run the sentence and paragraph figures on the three chapters before and after, and the page ledger
       of the rebuilt edition; done when both readings are saved under `build/evidence/pilot-chapters/` and the
       page count is at or below 256.
-- [ ] 2.2 Run `just --justfile publication/justfile check` on the lane's head; done when format, prose, lint
+- [x] 2.2 Run `just --justfile publication/justfile check` on the lane's head; done when format, prose, lint
       and the tests pass.
 
 ## 3. Reviews and records
