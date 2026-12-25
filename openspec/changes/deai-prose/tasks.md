@@ -11,4 +11,4 @@ workflow.
       when the section names its pages and the skills gate passes.
 - [x] 1.3 Copy the skills gate's digest into `package.toml`; done when the skills gate passes.
 - [x] 1.4 Record the change under Unreleased in `CHANGELOG.md`; done when the light gates pass.
-- [ ] 1.5 Run one independent review of the change and answer its findings in `design.md`.
+- [x] 1.5 Run one independent review of the change and answer its findings in `design.md`.

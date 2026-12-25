@@ -46,9 +46,9 @@ Scenes follow how colleagues in a Chinese workplace actually behave: a lead talk
 team discusses, a mentor explains. Avoid scenes no person would stage (a prediction signed like a contract,
 colleagues ranked by an algorithm, periods counted like a ledger) unless that very rule is the point. Numbers in a
 scene are ones a person would say (约七成, 两处), not ones only a script would produce. A scene is a scene, not a
-diagram: name the role or job, the hour, what the person did, where it slipped, and where the book already records a
-line someone wrote (p106) quote it as said. Concrete does not mean invented: no surname, no manufactured quotation,
-no claim that it happened.
+diagram: name the role or job, the time and place where the source records them, what the person did and where it
+slipped; where the book already records a line someone wrote (p106), quote it as said. Concrete does not mean
+invented: no surname, no added hour, no manufactured quotation, no claim that it happened.
 
 ## 6. Thought and culture
 

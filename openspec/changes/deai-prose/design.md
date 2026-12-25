@@ -25,24 +25,29 @@ are `references/composition.md`, `human-voice.md` and `reading-brief.md`; the bo
 
 ## Decisions
 
-- **The chapter varies by function; no two consecutive chapters open or close the same way.** Four
+- **The chapter varies by function; no two consecutive chapters open or close the same way.** Five
   opening kinds (a concrete document, a failure, a quoted line, a table of numbers, or a judgment it
-  earns) and four closing kinds (an action, a record, a run's output, a person's situation, or a
-  question left open) rotate; no more than a third of the chapters open on a question or close on a
-  restatement or maxim; every chapter has at least one turn (a counterexample, a failure, something
-  that does not fit); a chapter never opens by announcing what it will do.
-- **A paragraph does not stamp a judgment.** It opens with what the reader needs (a fact, an action, a
-  document, a question); the judgment comes when the paragraph has earned it; it stops on the fact.
+  earns) and five closing kinds (an action, a record, a run's output, a person's situation, or a
+  question left open) rotate; the lead line poses the question the chapter answers, phrased
+  differently from chapter to chapter, and at most a third of the lead lines end on a question mark;
+  no more than a third of the chapters close on a restatement or a maxim; a scenario precedes each
+  principle; every chapter has at least one turn (a counterexample, a failure, something that does
+  not fit); a chapter never opens by announcing what it will do.
+- **A paragraph does not stamp a judgment by default.** It opens with what the reader needs (a fact,
+  an action, a document, a question); the judgment comes when the paragraph has earned it; it stops
+  on the fact. A short judgment that only labels what the paragraph says is rewritten; where it is
+  the point the paragraph then earns (p162, p135), it stands.
 - **One main assertion to a sentence; a colon and semicolons are for a list the reader must hold
   side by side.** Split a chain into sentences of subject and verb; average about 35 characters.
   Pronouns and condition markers stay plain.
 - **A rewrite leaves the fact pillars where they are.** Numbers, commands and parameters, quoted
-  words, limits, who answers for what, chapter and table references: compare them as a set before and
-  after. A rewrite adds no fact, figure, example or quotation.
+  words, limits, who answers for what, chapter and table references: check each claim with its
+  subject, value, unit, conditions and owner before and after, keeping its row and column. A rewrite
+  adds no fact, figure, example or quotation.
 - **The voice standard is the book's own best passages.** The opening section of `composition.md`,
   "The voice this book sounds like at its best", draws its rules from pages the committee named
-  (p23–24, p58, p85, p106, p123, p135–136, p148, p162, p186) and says a rule that marks one of them
-  as poor is wrong. The skills gate caps a package at six files, so the voice standard is a section
+  (p23–24, p58, p85, p106, p123, p135, p148, p162) and says a rule that marks one of them as poor is
+  wrong; the committee also named p136 and p186, which the section does not quote. The skills gate caps a package at six files, so the voice standard is a section
   of `composition.md` rather than a seventh file; the first draft as a separate file was refused by
   the gate (`skill_portfolio_package_overloaded:book-chinese-prose:7`).
 - **The digest.** `package.toml` covers every file the package includes; `expected_digest` is the
@@ -50,11 +55,40 @@ are `references/composition.md`, `human-voice.md` and `reading-brief.md`; the bo
 
 ## Risks / Trade-offs
 
-- [A rule misfires on a good passage] → `voice.md` names the calibration passages; the pilot is where
-  the rules prove themselves, and a rule that marks one of them as poor is corrected.
+- [A rule misfires on a good passage] → the opening section of `composition.md` names the calibration
+  passages; the pilot is where the rules prove themselves, and a rule that marks one of them as poor
+  is corrected.
 - [A later writer ignores the rules] → the Skill's step 1 reads them and `composition.md` states them
   at the point of use; the Vale gate still holds the decidable forms.
 
 ## Review
 
-Pending.
+One independent review (ocr, ucloud-gpt gpt-6.3-astra) read `9ce5b5d..1b1234dd` on 2026-12-25
+(`build/evidence/deai-prose/ocr-review-1.json`): status complete, no file failed, ten comments (one
+high, five medium, four low). All ten were checked against the repository and fixed in the edit that
+follows.
+
+- **High — spec conflict.** `openspec/specs/chinese-prose/spec.md`, "A chapter introduces a
+  principle", requires a scenario before the principle and a lead line that poses the chapter's
+  question; the chapter rule dropped both and capped question openings. Fixed: the rule now keeps
+  the lead line and the scenario, tells the lead line apart from the body opening, and caps only the
+  lead lines that end on a question mark. No spec delta is needed.
+- **Medium — two citations.** 「复制很方便。」 (p162) opens its paragraph and 「先是地址，后是身份。」
+  (p123) closes a sentence, so neither showed a judgment after evidence. Fixed: p135 and p23–24
+  carry that point; p123 and p162 are described as they stand.
+- **Medium — an added hour.** `human-voice.md` §5 required an hour the source does not record
+  (p148). Fixed: time and place are named where the source records them; no added hour.
+- **Medium — a mandatory rewrite.** The paragraph rewrite conflicted with the later permission and
+  with p162 and p135. Fixed: a short judgment is rewritten when it only labels; it stands where it
+  is the point the paragraph earns.
+- **Medium — set membership.** Swapping owners keeps every value, so a set proves nothing about
+  fidelity. Fixed: each claim is checked with its subject, value, unit, conditions and owner, with
+  its row and column kept.
+- **Medium — the sixty-character limit.** Verbatim quotations such as the prompt at context p184
+  must not be split. Fixed: the count is for editable Chinese prose; quotations, commands, output
+  and Typst markup keep their exact form.
+- **Low — changelog.** It named `references/voice.md` and the archive path. Fixed: the section and
+  `openspec/changes/deai-prose/`.
+- **Low — design.** It pointed to the discarded seventh file; its kinds were counted as four for
+  lists of five; its page list included p136 and p186. Fixed: the section, five and five, and the
+  pages the section quotes.
