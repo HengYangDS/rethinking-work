@@ -22,7 +22,8 @@ officialese, no slogans and no ornament.
   closing are rewritten; the road map, the repeated 「称为」 and the stamped paragraph endings go.
 - `book/parts/context.typ` (chapter 11, 「上下文：它眼前有什么」): the opening scene, the request, the length
   limit and compaction, the cost, what to give it, the instruction files, retrieval, the call graph, the
-  hands-on section and the closing are rewritten; the sentences that name the chapter's own sections go.
+  hands-on section and the closing are rewritten; the sentences that announce what a section will cover go, while
+  short pointers to a section stay.
 - `book/parts/leading.typ` (chapter 30, 「带领」): the opening case, the list of conclusions, density, culture,
   management as technique, structure, the conditions of letting go, fairness and the ending are rewritten; the
   forty-character last section that states its own title as a maxim is folded into the section before it.

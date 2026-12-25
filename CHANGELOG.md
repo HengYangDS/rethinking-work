@@ -20,6 +20,11 @@ not by itself claim editorial acceptance.
   chapter openings and closings vary, a paragraph does not stamp a judgment, a sentence carries one main assertion,
   a rewrite leaves the fact pillars as they were, and the opening section of `references/composition.md` holds the
   voice standard taken from the book's own pages (`openspec/changes/archive/2026-12-25-deai-prose/`).
+- Chapters 3, 11 and 30 of the book are rewritten to the new rules in every paragraph: chapter 3 loses its road
+  map, its repeated 「称为」 and its stamped sentences; chapter 11 keeps every command, prompt and printed output
+  and its scenario opening; chapter 30 folds its forty-character last section into the fairness section. Numbers,
+  commands, quotations, limits, owners and references are unchanged, and the edition stays at 211 pages
+  (`openspec/changes/archive/2026-12-25-pilot-chapters/`).
 
 ## [1.0.6] - 2026-12-25
 
