@@ -73,6 +73,10 @@ FACTS = {
     " name: it.value.name, page: it.location().page()))",
     "colophon page": "query(<colophon>).first().location().page()",
     "openers": "query(heading.where(level: 1, outlined: true)).map(it => it.location().page())",
+    # Each section heading: its page and its text, as the running head prints the section name.
+    "sections": '{ import "/publication/layout/style.typ": plain-text;'
+    " query(heading.where(level: 2)).map(it => (page: it.location().page(),"
+    " text: plain-text(it.body))) }",
     "contents returns": "query(link).filter(it => it.dest == <contents>)"
     ".map(it => it.location().page())",
 }
