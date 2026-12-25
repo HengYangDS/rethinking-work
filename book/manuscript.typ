@@ -22,7 +22,7 @@
       ([建一个够用的模型], chapref(<model>)),
       ([有边界的结论], chapref(<bounds>)),
       ([取舍], chapref(<choice>)),
-      ([智能体的练习], chapref(<practice-thinking>)),
+      ([思考的练习], chapref(<practice-thinking>)),
     )),
   (name: "智能体", files: ("parts/agent", "parts/first", "parts/context", "parts/tools", "parts/boundaries",
     "parts/memory", "parts/practice-agent"),
