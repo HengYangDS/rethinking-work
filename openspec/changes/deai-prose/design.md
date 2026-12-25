@@ -20,7 +20,8 @@ are `references/composition.md`, `human-voice.md` and `reading-brief.md`; the bo
 
 - Editing any chapter in this Change. The pilot (`invariants`, `context`, `leading`) follows in the
   next Change.
-- A gate or a hard threshold: the committee recommended metrics as alarms only, never a gate.
+- An automated gate or a machine-checked threshold: the committee recommended metrics as alarms only, never
+  a gate. The ratios in the Skill guide the rewrite review; no script checks them.
 - Renaming terms, merging chapters, moving 「上手」 or narrowing the type area.
 
 ## Decisions
@@ -28,8 +29,9 @@ are `references/composition.md`, `human-voice.md` and `reading-brief.md`; the bo
 - **The chapter varies by function; no two consecutive chapters open or close the same way.** Five
   opening kinds (a concrete document, a failure, a quoted line, a table of numbers, or a judgment it
   earns) and five closing kinds (an action, a record, a run's output, a person's situation, or a
-  question left open) rotate; the lead line poses the question the chapter answers, phrased
-  differently from chapter to chapter, and at most a third of the lead lines end on a question mark;
+  question left open) rotate; where a chapter states a principle or method, the lead line
+  poses the question the chapter answers, phrased differently from chapter to chapter, and at most a third of
+  those lead lines end on a question mark;
   no more than a third of the chapters close on a restatement or a maxim; a scenario precedes each
   principle; every chapter has at least one turn (a counterexample, a failure, something that does
   not fit); a chapter never opens by announcing what it will do.
@@ -92,3 +94,18 @@ follows.
 - **Low — design.** It pointed to the discarded seventh file; its kinds were counted as four for
   lists of five; its page list included p136 and p186. Fixed: the section, five and five, and the
   pages the section quotes.
+
+A confirming review of `1b1234d..34a78c1a` (same reviewer, `ocr-review-2.json`) returned three more
+comments (two medium, one low), all fixed:
+
+- **Low — threshold.** The non-goal named hard thresholds while the Skill sets one-third ratios.
+  Fixed: the non-goal is an automated gate; the ratios guide the rewrite review and no script
+  checks them.
+- **Medium — which chapters.** The spec requires a lead line when a chapter states a principle or
+  method, and the afterword's lead is empty (`book/parts/closing.typ:25`). Fixed: the lead-line
+  rule is scoped to chapters that state a principle or method; the afterword and a chapter without
+  a lead line are not held to it.
+- **Medium — repeated conditions.** Keeping every repeated occurrence prevented consolidating a
+  condition the spec says is stated once (`openspec/specs/chinese-prose/spec.md`, "A case has a
+  limited scope"). Fixed: each distinct claim and its row and column are kept; a condition stated
+  twice may be consolidated where it still applies to the same results.
