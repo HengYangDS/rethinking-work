@@ -19,7 +19,7 @@ not by itself claim editorial acceptance.
 - The `book-chinese-prose` Skill's rules for the book's Chinese change to the committee's findings on AI flavour:
   chapter openings and closings vary, a paragraph does not stamp a judgment, a sentence carries one main assertion,
   a rewrite leaves the fact pillars as they were, and the opening section of `references/composition.md` holds the
-  voice standard taken from the book's own pages (`openspec/changes/deai-prose/`).
+  voice standard taken from the book's own pages (`openspec/changes/archive/2026-12-25-deai-prose/`).
 
 ## [1.0.6] - 2026-12-25
 
