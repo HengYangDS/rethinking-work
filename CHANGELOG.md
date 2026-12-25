@@ -29,7 +29,7 @@ not by itself claim editorial acceptance.
   and 20 no longer close by announcing a count, chapter 13's calibration passage keeps its short sentence,
   and the four shared-environment points open on their names. Code blocks, commands, prompts and printed
   output are byte-identical; numbers, quoted words, limits, owners and references are unchanged, and the
-  edition stays at 211 pages (`openspec/changes/deai-chapters-1/`).
+  edition stays at 211 pages (`openspec/changes/archive/2026-12-25-deai-chapters-1/`).
 
 ## [1.0.6] - 2026-12-25
 
