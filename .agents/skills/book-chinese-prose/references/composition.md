@@ -76,8 +76,9 @@ these passages as poor, the rule is wrong. Read them before rewriting a passage.
 
 ## Composition (谋篇布局)
 
-- **The chapter.** Its lead line poses the question the chapter answers, phrased differently from chapter to
-  chapter, and at most a third of the lead lines end on a question mark. The body opens inside the matter: a
+- **The chapter.** Where a chapter states a principle or method, its lead line poses the question the chapter
+  answers, phrased differently from chapter to chapter, and at most a third of those lead lines end on a question
+  mark; the afterword and a chapter without a lead line are not held to this. The body opens inside the matter: a
   document, a failure, a quoted line, a table of numbers, or a judgment it then earns; the opening kind changes from
   chapter to chapter and is not used in two consecutive chapters. A scenario precedes each principle or method; the
   principle is stated once, in everyday language, with its reason; then its limits and its practice; the chapter
@@ -123,8 +124,9 @@ these passages as poor, the rule is wrong. Read them before rewriting a passage.
 - **Rewriting a passage.** A rewrite changes the joining prose, the opening and closing paragraphs, the syntax and
   the unfolding of examples from what the book already records. Numbers, commands and their parameters, quoted words,
   limits, who answers for what, and chapter and table references stay exactly as they were: check each claim with
-  its subject, value, unit, conditions and owner against the old passage, keeping repeated occurrences and the row
-  and column each one belongs to. A rewrite adds no fact, figure, example or quotation; a scene is made concrete by
+  its subject, value, unit, conditions and owner against the old passage, keeping each distinct claim and the row
+  and column each one belongs to; a condition stated twice may be consolidated where it still applies to the same
+  results. A rewrite adds no fact, figure, example or quotation; a scene is made concrete by
   the job, the recorded time and the action, not by an invented name, hour or line.
 - **The voice.** "The voice this book sounds like at its best" above is the standard for voice, drawn from the book's
   own passages; where a rule here or elsewhere would mark one of those passages as poor, the rule is wrong.
