@@ -14,6 +14,8 @@ not by itself claim editorial acceptance.
 
 ## [Unreleased]
 
+## [1.0.7] - 2026-12-26
+
 ### Added
 
 - The book's wayfinding aids: each part page lists its chapters and their titles; after a chapter's opening page
