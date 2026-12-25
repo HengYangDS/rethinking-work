@@ -45,13 +45,18 @@ conditions only as the guidelines state them.
 Scenes follow how colleagues in a Chinese workplace actually behave: a lead talks with a member, a reviewer asks, a
 team discusses, a mentor explains. Avoid scenes no person would stage (a prediction signed like a contract,
 colleagues ranked by an algorithm, periods counted like a ledger) unless that very rule is the point. Numbers in a
-scene are ones a person would say (约七成, 两处), not ones only a script would produce.
+scene are ones a person would say (约七成, 两处), not ones only a script would produce. A scene is a scene, not a
+diagram: name the role or job, the hour, what the person did, where it slipped, and where the book already records a
+line someone wrote (p106) quote it as said. Concrete does not mean invented: no surname, no manufactured quotation,
+no claim that it happened.
 
 ## 6. Thought and culture
 
 The book's argument is that understanding and responsibility stay with people. Let that show as respect for people's
 judgment, time and growth over years (培养、传承、信任建立在记录上), in the author's restrained, objective register: no
-slogans, no sentiment, no first person, no lecture.
+slogans, no sentiment, no first person, no lecture. The register is standard written Chinese prose, not officialese:
+应当、须、不得 and a subjectless imperative do not make a narrator. A judgment is said plainly with its reason
+(「这一步先查，因为……」), with a person thinking behind the sentence.
 
 ## 7. Boundaries that stay
 
