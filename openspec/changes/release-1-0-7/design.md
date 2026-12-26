@@ -53,4 +53,10 @@ colophon (212) were read: no error.
 
 ## Review
 
-Pending: the owner's reading of the release PDF.
+The owner authorized proceeding with the release on 2026-12-26 (「同意你往下推进」); no finding was reported.
+`record-release` wrote the `[[release]]` entry for PDF `9971b0b0…` with `read = 2026-12-26T11:58:30+08:00`.
+
+The sample repair's one changed passage (p60, `book/parts/context.typ:60`) was read by a fresh reader who did not
+write it, against the rebuilt PDF and the sources at `41e4339`, and the printed commands and the prose beside them
+were reviewed in the same pass (`build/evidence/release-1-0-7/reviewer/report.md`): both no finding. Recorded as the
+`[[commands]]` and `[[reading]]` entries at `41e4339`, `read = 2026-12-26T12:06:07+08:00`.

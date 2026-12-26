@@ -14,7 +14,7 @@ the release procedure's own steps, not tasks here.
 
 ## 2. Verification
 
-- [ ] 2.1 The release PDF built at this head with the release inputs (cover, edition line, colophon, printed blocks)
+- [x] 2.1 The release PDF built at this head with the release inputs (cover, edition line, colophon, printed blocks)
       is read and recorded with `record-release`; done when the `[[release]]` entry names that PDF's SHA-256 and
       `tests/test_acceptance.py` passes.
-- [ ] 2.2 The release Change validates strictly and its tasks are complete before the archive.
+- [x] 2.2 The release Change validates strictly and its tasks are complete before the archive.
