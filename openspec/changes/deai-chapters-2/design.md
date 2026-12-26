@@ -48,7 +48,7 @@ chapter 16 on 101–104, chapter 17 on 105–111, chapter 18 on 112–120, chapt
     `pilot-chapters`) closes on a judgment; chapter 10 after it opens on the same export function as an action
     lead, so chapter 9's opening stops at the delegation and its result rather than repeating chapter 10's
     first step.
-  - Chapter 14 keeps its opening on the two sessions that forgot a reason written in a commit message, and its
+  - Chapter 14 keeps its opening on a reason written into a commit message that the later session did not consult, and its
     closing on memory as a question of context; the closing no longer repeats the chapter's opening phrase
     word for word.
   - Chapter 15 opens on the one-line delegation and what it leaves unknown, and ends on the delegation sample
@@ -60,7 +60,7 @@ chapter 16 on 101–104, chapter 17 on 105–111, chapter 18 on 112–120, chapt
     show and what it cannot; the closing is not a three-part list.
   - Chapter 18 opens on the inventory interrupted mid-way, and closes on progress notes and the stated goal;
     the closing drops the repeated count frame.
-  - Chapter 19 opens on the old database that failed to write, and closes on the three rules that outlive the
+  - Chapter 19 opens on a write that failed to an isolated copy of the old database, and closes on the three rules that outlive the
     tools; the reading is kept and the list is carried by the sentences.
   - Chapter 21 opens on the three drafts of the assessment report whose counts cannot be compared, and closes
     on the three parts of the ruler; the closing does not repeat the three nouns as a list.
