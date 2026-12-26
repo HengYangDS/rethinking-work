@@ -29,7 +29,7 @@ Scope: `book/parts/agent.typ`, `memory.typ`, `delegate.typ`, `verify.typ`, `walk
 - [x] 2.1 Run the sentence and paragraph figures on the eight chapters before and after, and the page ledger of
       the rebuilt edition; done when both readings are saved under `build/evidence/deai-chapters-2/` and the
       page count is at or below 256.
-- [ ] 2.2 Run `just --justfile publication/justfile check` on the lane's head; done when format, prose, lint and
+- [x] 2.2 Run `just --justfile publication/justfile check` on the lane's head; done when format, prose, lint and
       the tests pass.
 
 ## 3. Reviews and records
