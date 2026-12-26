@@ -57,7 +57,7 @@
 
 一条约定写在哪里，取决于它对谁成立（#tabref(<table-instruction-scope>)；依据见#chapref(<case-records>)）：
 
-#matrix(title: "约定写在哪里", tag: <table-instruction-scope>, columns: (0.9fr, 1.25fr, 1.25fr), [*约定的范围*], [*写在哪里*], [*为什么*], [对所有仓库都成立], [两个宿主各自的用户级说明文件], [Codex 不读仓库以外的上层目录；Claude Code 的用户级文件只在会话从主目录之内启动时读入，规则若要在主目录之外也生效，要另放进项目说明文件], [只属于一个仓库], [这个仓库根目录下的说明文件], [两个宿主在仓库内任何一层启动都读得到（Claude Code 有用户级例外）], [只给 Claude Code], [`CLAUDE.md` 或 `.claude/rules/`], [Codex 不读 `.claude/rules/`])
+#matrix(title: "约定写在哪里", tag: <table-instruction-scope>, columns: (0.9fr, 1.25fr, 1.25fr), [*约定的范围*], [*写在哪里*], [*为什么*], [对所有仓库都成立], [两个宿主各自的用户级说明文件], [Codex 不读仓库以外的上层目录；Claude Code 的用户级文件在终端里只在会话从主目录之内启动时读入，规则若要在主目录之外也生效，要另放进项目说明文件], [只属于一个仓库], [这个仓库根目录下的说明文件], [两个宿主在仓库内任何一层启动都读得到（Claude Code 有用户级例外）], [只给 Claude Code], [`CLAUDE.md` 或 `.claude/rules/`], [Codex 不读 `.claude/rules/`])
 
 练习包里就有一份 `exercises/AGENTS.md`，用英文写成，三十多行，照#tabref(<table-agents-md>)的四节写。
 
