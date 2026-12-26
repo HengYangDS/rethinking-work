@@ -14,13 +14,16 @@ not by itself claim editorial acceptance.
 
 ## [Unreleased]
 
+## [1.0.8] - 2026-12-27
+
 ### Changed
 
 - The repository pins ETHOS `github:HengYangDS/ethos` at 0.3.0-beta.1 and locks its linux-arm64,
   linux-x64 and macos-arm64 archives. The tools move to node 26.15.1, just 1.60.0, prettier
   3.10.3, ast-grep 0.51.4, oasdiff 1.46.0, Vale 3.33.1, Ruff 0.17.8 and uv 0.14.0, and the lock
   names python 3.14.11. The design rules take the shared derived-measures rule of the
-  0.3.0-beta.1 paradigm. No command, book content or model pin changes.
+  0.3.0-beta.1 paradigm. No command, book content or model pin changes
+  (`openspec/changes/archive/2026-12-26-rebind-ethos-0-3-0-beta-1/`).
 - Chapters 9, 14 to 19 and 21 of the book are rewritten to the same rules in every paragraph: a section
   opening names what the reader gets rather than the direction to read, a sentence carries one colon,
   and the closing of chapter 21 starts with the actions. Code blocks, commands, prompts and printed
