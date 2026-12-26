@@ -25,7 +25,7 @@ not by itself claim editorial acceptance.
   opening names what the reader gets rather than the direction to read, a sentence carries one colon,
   and the closing of chapter 21 starts with the actions. Code blocks, commands, prompts and printed
   output are byte-identical; numbers, quoted words, limits, owners and references are unchanged, and the
-  edition stays at 212 pages (`openspec/changes/deai-chapters-2/`).
+  edition stays at 212 pages (`openspec/changes/archive/2026-12-26-deai-chapters-2/`).
 
 ## [1.0.7] - 2026-12-26
 
