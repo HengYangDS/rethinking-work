@@ -19,143 +19,32 @@
 #   PDF's SHA-256: version, pdf, read, verdict, settled and declined. The release procedure reads it.
 
 [[release]]
-version = "1.0.6"
-pdf = "584ca77be89aca67d458d0e2fbe0cdba632c4ed8a86da8c1d1b15751b5ddaad5"
-read = 2026-12-25T05:29:28+08:00
+version = "1.0.7"
+pdf = "9971b0b0c05d4b975caa10d0e9d37fc9515ab5b5564210c79281fe158d8eae35"
+read = 2026-12-26T11:58:30+08:00
 verdict = "no finding"
 settled = 0
 declined = 0
 
 [[commands]]
-book = "2ace07d2aa26fa13531548e418187a0eb288317a"
-exercises = "ff05bd8f7d2949f07f09c363d1b7343f9d4afeb1"
-notes = "f698c9cf3a31e25524afe34a3f170e0ee0d9d1d6"
-python = "3.14"
-subject = "42affe3dd8e25b183a2c1bdb242e57dc777ebc43"
-blocks_against = "v1.0.1"
-prose_against = "a10256719f23ba6690084a03e7c65ae33c1bcfa3"
-pdf = "a19f0edddc735bbad7c45612634817b7b498de9d926e53c2e7e548f8522d3b97"
-read = 2026-12-20T05:02:44+08:00
-verdict = "settled"
-settled = 1
-declined = 0
-
-[[reading]]
-book = "2ace07d2aa26fa13531548e418187a0eb288317a"
-subject = "42affe3dd8e25b183a2c1bdb242e57dc777ebc43"
-against = "a10256719f23ba6690084a03e7c65ae33c1bcfa3"
-read = 2026-12-20T05:02:44+08:00
-verdict = "no finding"
-settled = 0
-declined = 0
-
-[[commands]]
-book = "2ace07d2aa26fa13531548e418187a0eb288317a"
-exercises = "29d13df9ae05c7f14b0bc0f0072f72a1ca9f5b32"
-notes = "f698c9cf3a31e25524afe34a3f170e0ee0d9d1d6"
-python = "3.14"
-subject = "654894de674e6c30bed44e8278620548c761e8bf"
-blocks_against = "v1.0.2"
-prose_against = "42affe3dd8e25b183a2c1bdb242e57dc777ebc43"
-pdf = "a19f0edddc735bbad7c45612634817b7b498de9d926e53c2e7e548f8522d3b97"
-read = 2026-12-20T22:14:02+08:00
-verdict = "no finding"
-settled = 0
-declined = 0
-
-[[commands]]
-book = "2ace07d2aa26fa13531548e418187a0eb288317a"
-exercises = "5cd58e8da4d790e214701944d5d5248c50dfa820"
-notes = "f698c9cf3a31e25524afe34a3f170e0ee0d9d1d6"
-python = "3.14"
-subject = "fb6bb7bbb7a3832140369c96ac753795a483692a"
-blocks_against = "v1.0.3"
-prose_against = "654894de674e6c30bed44e8278620548c761e8bf"
-pdf = "d85f238161bfe0771b021566ccf3e2b1359db72571cf4e451aa4715ce098fe44"
-read = 2026-12-21T11:39:18+08:00
-verdict = "no finding"
-settled = 0
-declined = 0
-
-[[commands]]
-book = "2ace07d2aa26fa13531548e418187a0eb288317a"
+book = "6ce26aed4941a0a80497c0007d436838b4ac043f"
 exercises = "2d2959bd889d70d1055afa26948b425e5d69709c"
 notes = "f698c9cf3a31e25524afe34a3f170e0ee0d9d1d6"
 python = "3.14"
-subject = "cb0b7cb8fc0e4b89f96cdbbeade3c31cfaf12d00"
-blocks_against = "v1.0.3"
-prose_against = "fb6bb7bbb7a3832140369c96ac753795a483692a"
-pdf = "d85f238161bfe0771b021566ccf3e2b1359db72571cf4e451aa4715ce098fe44"
-read = 2026-12-21T12:55:44+08:00
-verdict = "no finding"
-settled = 0
-declined = 0
-
-[[commands]]
-book = "75d051fa40c383462b9c6b754c4bc45628db5734"
-exercises = "2d2959bd889d70d1055afa26948b425e5d69709c"
-notes = "f698c9cf3a31e25524afe34a3f170e0ee0d9d1d6"
-python = "3.14"
-subject = "898294799c3b633ad3be5ceced16a2ebca55c3c8"
+subject = "41e4339ff2dd9a2ada8b432e5abd819f73f54334"
 blocks_against = "v1.0.6"
 prose_against = "f1446dfb3ae09a3a0b05ca0a5a6bd22e6c30eac3"
-pdf = "none"
-read = 2026-12-25T18:12:41+08:00
-verdict = "settled"
-settled = 18
-declined = 0
-
-[[reading]]
-book = "75d051fa40c383462b9c6b754c4bc45628db5734"
-subject = "898294799c3b633ad3be5ceced16a2ebca55c3c8"
-against = "f1446dfb3ae09a3a0b05ca0a5a6bd22e6c30eac3"
-read = 2026-12-25T18:12:41+08:00
-verdict = "settled"
-settled = 37
-declined = 3
-
-[[commands]]
-book = "65d631253c3f6965baf721b7c864c0f3403d451f"
-exercises = "2d2959bd889d70d1055afa26948b425e5d69709c"
-notes = "f698c9cf3a31e25524afe34a3f170e0ee0d9d1d6"
-python = "3.14"
-subject = "307efd12b6a6f4014360ae75eafd505391702107"
-blocks_against = "v1.0.6"
-prose_against = "f1446dfb3ae09a3a0b05ca0a5a6bd22e6c30eac3"
-pdf = "none"
-read = 2026-12-26T00:12:00+08:00
+pdf = "9971b0b0c05d4b975caa10d0e9d37fc9515ab5b5564210c79281fe158d8eae35"
+read = 2026-12-26T12:06:07+08:00
 verdict = "no finding"
 settled = 0
 declined = 0
 
 [[reading]]
-book = "65d631253c3f6965baf721b7c864c0f3403d451f"
-subject = "307efd12b6a6f4014360ae75eafd505391702107"
+book = "6ce26aed4941a0a80497c0007d436838b4ac043f"
+subject = "41e4339ff2dd9a2ada8b432e5abd819f73f54334"
 against = "f1446dfb3ae09a3a0b05ca0a5a6bd22e6c30eac3"
-read = 2026-12-26T00:12:00+08:00
-verdict = "settled"
-settled = 14
-declined = 0
-
-[[commands]]
-book = "8fa364223992a634b653ea6c710b26a3441dddbc"
-exercises = "2d2959bd889d70d1055afa26948b425e5d69709c"
-notes = "f698c9cf3a31e25524afe34a3f170e0ee0d9d1d6"
-python = "3.14"
-subject = "26e60fb011c29fe6a0e9fd24cc751d211bc5a9d5"
-blocks_against = "v1.0.6"
-prose_against = "f1446dfb3ae09a3a0b05ca0a5a6bd22e6c30eac3"
-pdf = "none"
-read = 2026-12-26T06:01:12+08:00
+read = 2026-12-26T12:06:07+08:00
 verdict = "no finding"
 settled = 0
-declined = 0
-
-[[reading]]
-book = "8fa364223992a634b653ea6c710b26a3441dddbc"
-subject = "26e60fb011c29fe6a0e9fd24cc751d211bc5a9d5"
-against = "f1446dfb3ae09a3a0b05ca0a5a6bd22e6c30eac3"
-read = 2026-12-26T06:01:12+08:00
-verdict = "settled"
-settled = 4
 declined = 0
