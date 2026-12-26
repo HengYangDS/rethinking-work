@@ -30,7 +30,20 @@ last release whose book text changed is 1.0.2.
 
 ## The sample of this head
 
-Pending: the draw, the readers and their count are recorded here before the release.
+Drawn by `sample.py draw` from the release commit `79244f0`: pages 23-73 of the release PDF (SHA-256
+`be5e631a…`, 212 pages, 0 warnings), 51 pages, 100,878 layout characters, 43 characters by 46 lines at 10.5 pt on
+16.0 pt. Every body page had been read before, so the draw is from the whole body.
+
+Five readers read 23-32, 33-42, 43-52, 53-62 and 63-73 (1,453 units) from the PDF and the sources at `79244f0`;
+the session judged every item (`build/evidence/release-1-0-7/sample/parts/*/judged.md`). One counted error, 1-8,
+1 point: p60 `book/parts/context.typ:60`, the 「为什么」 cell of table 17 dropped the 「终端里」 limit that table 16
+and the body text on the same page give. Rate: 1 point in 100,878 characters = 0.10 per 10,000 (bar: 1). Thirty-nine
+wording notes were declined and kept for the editor. `sample.py check` raised six 3-2 candidates, all line breaks
+between English words, none counted.
+
+The error is repaired at `14b28ca`; the rebuilt release PDF (SHA-256 `9971b0b0…`, 212 pages, 0 warnings) prints
+the new cell on p60. On it the cover (1), contents (3-4; 35 entries checked against the chapter openings) and
+colophon (212) were read: no error.
 
 ## Risks / Trade-offs
 
