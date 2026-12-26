@@ -14,6 +14,14 @@ not by itself claim editorial acceptance.
 
 ## [Unreleased]
 
+### Changed
+
+- The repository pins ETHOS `github:HengYangDS/ethos` at 0.3.0-beta.1 and locks its linux-arm64,
+  linux-x64 and macos-arm64 archives. The tools move to node 26.15.1, just 1.60.0, prettier
+  3.10.3, ast-grep 0.51.4, oasdiff 1.46.0, Vale 3.33.1, Ruff 0.17.8 and uv 0.14.0, and the lock
+  names python 3.14.11. The design rules take the shared derived-measures rule of the
+  0.3.0-beta.1 paradigm. No command, book content or model pin changes.
+
 ## [1.0.7] - 2026-12-26
 
 ### Added

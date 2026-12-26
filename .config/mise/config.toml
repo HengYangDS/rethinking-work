@@ -8,25 +8,25 @@ locked_verify_provenance = true
 run_auto_install = false
 
 [tools]
-node = "26.14.0"
+node = "26.15.1"
 # The Python line the tests, the exercises and the practice pack run on; the lock pins its release.
 python = "3.14"
 typst = "0.15.1"
-just = "1.59.0"
-"npm:prettier" = "3.10.2"
+just = "1.60.0"
+"npm:prettier" = "3.10.3"
 duckdb = "2.0.1"
-ast-grep = "0.51.3"
-"github:oasdiff/oasdiff" = "1.42.0"
+ast-grep = "0.51.4"
+"github:oasdiff/oasdiff" = "1.46.0"
 # The book's prose rules (the book style in .config/checks/vale) run with this Vale.
-vale = "3.30.0"
+vale = "3.33.1"
 # The repository's Python lint and format policy (.config/checks/ruff) runs with this Ruff, through the lint task.
-ruff = "0.17.7"
+ruff = "0.17.8"
 # The locked uv; the justfile calls `uv` by name, so the locked one runs when a task starts through
 # Mise (`mise run`, `mise exec`, or an activated shell), which puts the Mise tools first on PATH.
-uv = "0.13.13"
+uv = "0.14.0"
 
 # ETHOS, the governance release, through the one pin its distribution names; a locked install verifies its attestation.
-"github:HengYangDS/ethos" = "0.2.0"
+"github:HengYangDS/ethos" = "0.3.0-beta.1"
 
 [tasks.ci-supply]
 description = "Supply a CI runner's account with the fonts, Typst packages, test environment and PDF tools the full proof reads"
