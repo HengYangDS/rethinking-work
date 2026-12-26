@@ -21,6 +21,11 @@ not by itself claim editorial acceptance.
   3.10.3, ast-grep 0.51.4, oasdiff 1.46.0, Vale 3.33.1, Ruff 0.17.8 and uv 0.14.0, and the lock
   names python 3.14.11. The design rules take the shared derived-measures rule of the
   0.3.0-beta.1 paradigm. No command, book content or model pin changes.
+- Chapters 9, 14 to 19 and 21 of the book are rewritten to the same rules in every paragraph: a section
+  opening names what the reader gets rather than the direction to read, a sentence carries one colon,
+  and the closing of chapter 21 starts with the actions. Code blocks, commands, prompts and printed
+  output are byte-identical; numbers, quoted words, limits, owners and references are unchanged, and the
+  edition stays at 212 pages (`openspec/changes/deai-chapters-2/`).
 
 ## [1.0.7] - 2026-12-26
 

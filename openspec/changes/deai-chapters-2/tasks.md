@@ -26,7 +26,7 @@ Scope: `book/parts/agent.typ`, `memory.typ`, `delegate.typ`, `verify.typ`, `walk
 
 ## 2. Measure and check
 
-- [ ] 2.1 Run the sentence and paragraph figures on the eight chapters before and after, and the page ledger of
+- [x] 2.1 Run the sentence and paragraph figures on the eight chapters before and after, and the page ledger of
       the rebuilt edition; done when both readings are saved under `build/evidence/deai-chapters-2/` and the
       page count is at or below 256.
 - [ ] 2.2 Run `just --justfile publication/justfile check` on the lane's head; done when format, prose, lint and
@@ -34,10 +34,10 @@ Scope: `book/parts/agent.typ`, `memory.typ`, `delegate.typ`, `verify.typ`, `walk
 
 ## 3. Reviews and records
 
-- [ ] 3.1 A reader who did not write the passages reads every changed passage against
+- [x] 3.1 A reader who did not write the passages reads every changed passage against
       `references/reading-brief.md` and compares each claim with its subject, value, unit, conditions and owner
       against the old passage; done when every point is settled or declined with its reason and the
       `[[reading]]` and `[[commands]]` entries are recorded in `publication/acceptance/reviews.toml`.
 - [x] 3.2 One independent review of the whole change (ocr) is answered in `design.md`; done when every finding
       has its answer.
-- [ ] 3.3 Record the change under Unreleased in `CHANGELOG.md`; done when the light gates pass.
+- [x] 3.3 Record the change under Unreleased in `CHANGELOG.md`; done when the light gates pass.
