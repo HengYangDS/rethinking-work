@@ -6,22 +6,22 @@ Scope: `book/parts/team.typ`, `roles.typ`, `writing.typ`, `review.typ`, `standin
 
 ## 1. The eight chapters
 
-- [ ] 1.1 Rewrite `book/parts/team.typ` (chapter 22) to the rules of `book-chinese-prose`, keeping every
+- [x] 1.1 Rewrite `book/parts/team.typ` (chapter 22) to the rules of `book-chinese-prose`, keeping every
       quoted line, figure and reference; done when the fact-pillar script reports no unexplained difference
       and the prose gate passes on the file.
-- [ ] 1.2 Rewrite `book/parts/roles.typ` (chapter 23) the same way; done when the script reports no
+- [x] 1.2 Rewrite `book/parts/roles.typ` (chapter 23) the same way; done when the script reports no
       unexplained difference and the prose gate passes.
-- [ ] 1.3 Rewrite `book/parts/writing.typ` (chapter 24) the same way; done when the script reports no
+- [x] 1.3 Rewrite `book/parts/writing.typ` (chapter 24) the same way; done when the script reports no
       unexplained difference and the prose gate passes.
-- [ ] 1.4 Rewrite `book/parts/review.typ` (chapter 25) the same way; done when the script reports no
+- [x] 1.4 Rewrite `book/parts/review.typ` (chapter 25) the same way; done when the script reports no
       unexplained difference, every command and output block is byte-identical and the prose gate passes.
-- [ ] 1.5 Rewrite `book/parts/standing.typ` (chapter 26) the same way; done when the script reports no
+- [x] 1.5 Rewrite `book/parts/standing.typ` (chapter 26) the same way; done when the script reports no
       unexplained difference and the prose gate passes.
-- [ ] 1.6 Rewrite `book/parts/improve.typ` (chapter 28) the same way; done when the script reports no
+- [x] 1.6 Rewrite `book/parts/improve.typ` (chapter 28) the same way; done when the script reports no
       unexplained difference and the prose gate passes.
-- [ ] 1.7 Rewrite `book/parts/talent.typ` (chapter 29) the same way; done when the script reports no
+- [x] 1.7 Rewrite `book/parts/talent.typ` (chapter 29) the same way; done when the script reports no
       unexplained difference and the prose gate passes.
-- [ ] 1.8 Rewrite `book/parts/growth.typ` (chapter 31) the same way; done when the script reports no
+- [x] 1.8 Rewrite `book/parts/growth.typ` (chapter 31) the same way; done when the script reports no
       unexplained difference and the prose gate passes.
 
 ## 2. Measure and check
@@ -34,10 +34,10 @@ Scope: `book/parts/team.typ`, `roles.typ`, `writing.typ`, `review.typ`, `standin
 
 ## 3. Reviews and records
 
-- [ ] 3.1 A reader who did not write the passages reads every changed passage against
+- [x] 3.1 A reader who did not write the passages reads every changed passage against
       `references/reading-brief.md` and compares each claim with its subject, value, unit, conditions and
       owner against the old passage; done when every point is settled or declined with its reason and the
       `[[reading]]` and `[[commands]]` entries are recorded in `publication/acceptance/reviews.toml`.
-- [ ] 3.2 One independent review of the whole change (ocr) is answered in `design.md`; done when every
+- [x] 3.2 One independent review of the whole change (ocr) is answered in `design.md`; done when every
       finding has its answer.
 - [ ] 3.3 Record the change under Unreleased in `CHANGELOG.md`; done when the light gates pass.
