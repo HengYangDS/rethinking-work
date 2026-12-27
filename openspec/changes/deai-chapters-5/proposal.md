@@ -14,20 +14,20 @@ practice chapters and the closing, which carries the 结语 and the 后记.
 
 ## What Changes
 
-- `book/parts/practice-thinking.typ` (「思考的练习」): the lead, the three opening paragraphs, the five
+- `book/parts/practice-thinking.typ` (「思考的练习」): the three opening paragraphs, the five
   exercises (把一个变化拆开; 复原当时知道什么; 核对谁是谁; 看清分母; 选一个来源), their checklists, the answers
-  and the closing sentence are rewritten; every table, figure, question, answer label, command and code block
+  and the closing sentence are rewritten; the chapter lead, every table, figure, question, answer label, command and code block
   stays byte-identical.
-- `book/parts/practice-agent.typ` (「智能体的练习」): the lead, the opening paragraph, the four exercises
+- `book/parts/practice-agent.typ` (「智能体的练习」): the opening paragraph, the four exercises
   (对照记录读报告; 改写一份工具说明; 让程序计算; 为四件事选择档位), their checklists, the answers and the closing
-  sentence are rewritten; the record table, the report note, the two sample notes, every question and answer
+  sentence are rewritten; the chapter lead, the record table, the report note, the two sample notes, every question and answer
   label, every command and code block stay byte-identical.
-- `book/parts/practice-doing.typ` (「交与收的练习」): the lead, the opening paragraph, the three exercises
+- `book/parts/practice-doing.typ` (「交与收的练习」): the opening paragraph, the three exercises
   (把一句话写成一份委托; 核验一处改动; 排查一次失败), their checklists, the answers and the closing sentence are
-  rewritten; the two code blocks, the three notes, every question and answer label stay byte-identical.
-- `book/parts/practice-collaborating.typ` (「协作的练习」): the lead, the opening paragraph, the four exercises
+  rewritten; the chapter lead, the three code blocks, the two notes, every question and answer label stay byte-identical.
+- `book/parts/practice-collaborating.typ` (「协作的练习」): the opening paragraph, the four exercises
   (这件事里谁负责什么; 改一段话; 写一条评审意见，分析一个分歧; 留一条理由), their checklists, the answers and the
-  closing sentence are rewritten; the two SQL blocks, the three notes, every question and answer label stay
+  closing sentence are rewritten; the chapter lead, the two SQL blocks, the three notes, every question and answer label stay
   byte-identical.
 - `book/parts/closing.typ` (「结语」 and 「后记」): the closing's paragraphs and its four numbered principles,
   and the afterword's five parts, are rewritten; every reference, index mark, table pointer and the author
