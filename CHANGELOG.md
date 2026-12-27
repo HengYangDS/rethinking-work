@@ -18,6 +18,7 @@ not by itself claim editorial acceptance.
 
 ### Changed
 
+- The repository pins ETHOS `github:HengYangDS/ethos` at 0.3.0-beta.2 (`rebind-ethos-0-3-0-beta-2`): the pin and its linux-arm64, linux-x64 and macos-arm64 archive locks move from 0.3.0-beta.1, which brings the pre-push hook fix and the transform repair.
 - Chapters 22 to 26, 28, 29 and 31 of the book are rewritten to the same rules in every paragraph: a
   paragraph opens on what the reader needs and a sentence carries one colon. Code blocks, commands,
   prompts and printed output are byte-identical; numbers, quoted words, limits, owners and references are
