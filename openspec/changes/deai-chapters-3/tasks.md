@@ -26,7 +26,7 @@ Scope: `book/parts/team.typ`, `roles.typ`, `writing.typ`, `review.typ`, `standin
 
 ## 2. Measure and check
 
-- [ ] 2.1 Run the sentence and paragraph figures on the eight chapters before and after, and the page ledger
+- [x] 2.1 Run the sentence and paragraph figures on the eight chapters before and after, and the page ledger
       of the rebuilt edition; done when both readings are saved under `build/evidence/deai-chapters-3/` and
       the page count is at or below 256.
 - [ ] 2.2 Run `just --justfile publication/justfile check` on the lane's head; done when format, prose, lint
@@ -40,4 +40,4 @@ Scope: `book/parts/team.typ`, `roles.typ`, `writing.typ`, `review.typ`, `standin
       `[[reading]]` and `[[commands]]` entries are recorded in `publication/acceptance/reviews.toml`.
 - [x] 3.2 One independent review of the whole change (ocr) is answered in `design.md`; done when every
       finding has its answer.
-- [ ] 3.3 Record the change under Unreleased in `CHANGELOG.md`; done when the light gates pass.
+- [x] 3.3 Record the change under Unreleased in `CHANGELOG.md`; done when the light gates pass.

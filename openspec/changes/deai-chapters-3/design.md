@@ -146,3 +146,8 @@ text and the rules. All 24 reader points and all 16 ocr comments are settled.
 After these answers the fact-pillar script reports only the named removals (the same list as before the
 answers), every code block and output block is byte-identical to `e09f86c`, the Vale book gate passes on
 63 files, and the credited reading is settled: the reading counts 24 points, none declined.
+
+The first rebuilt edition split two notes across pages (chapter 25's 「评审意见示例」 and chapter 29's
+「目标模板」); a few words trimmed before each note keep both whole (commit `79769cc`). The rebuilt
+edition is 212 pages as at `e09f86c`, and the ledger and diagnostics saved under
+`build/evidence/deai-chapters-3/` report no layout rule.

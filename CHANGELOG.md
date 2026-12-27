@@ -14,6 +14,14 @@ not by itself claim editorial acceptance.
 
 ## [Unreleased]
 
+### Changed
+
+- Chapters 22 to 26, 28, 29 and 31 of the book are rewritten to the same rules in every paragraph: a
+  paragraph opens on what the reader needs and a sentence carries one colon. Code blocks, commands,
+  prompts and printed output are byte-identical; numbers, quoted words, limits, owners and references are
+  unchanged, and the edition stays at 212 pages
+  (`openspec/changes/archive/2026-12-27-deai-chapters-3/`).
+
 ## [1.0.8] - 2026-12-27
 
 ### Changed
