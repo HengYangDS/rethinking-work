@@ -19,32 +19,9 @@
 #   PDF's SHA-256: version, pdf, read, verdict, settled and declined. The release procedure reads it.
 
 [[release]]
-version = "1.0.7"
-pdf = "9971b0b0c05d4b975caa10d0e9d37fc9515ab5b5564210c79281fe158d8eae35"
-read = 2026-12-26T11:58:30+08:00
-verdict = "no finding"
-settled = 0
-declined = 0
-
-[[commands]]
-book = "6ce26aed4941a0a80497c0007d436838b4ac043f"
-exercises = "2d2959bd889d70d1055afa26948b425e5d69709c"
-notes = "f698c9cf3a31e25524afe34a3f170e0ee0d9d1d6"
-python = "3.14"
-subject = "41e4339ff2dd9a2ada8b432e5abd819f73f54334"
-blocks_against = "v1.0.6"
-prose_against = "f1446dfb3ae09a3a0b05ca0a5a6bd22e6c30eac3"
-pdf = "9971b0b0c05d4b975caa10d0e9d37fc9515ab5b5564210c79281fe158d8eae35"
-read = 2026-12-26T12:06:07+08:00
-verdict = "no finding"
-settled = 0
-declined = 0
-
-[[reading]]
-book = "6ce26aed4941a0a80497c0007d436838b4ac043f"
-subject = "41e4339ff2dd9a2ada8b432e5abd819f73f54334"
-against = "f1446dfb3ae09a3a0b05ca0a5a6bd22e6c30eac3"
-read = 2026-12-26T12:06:07+08:00
+version = "1.0.8"
+pdf = "671dfbea31989ae500dbb60fe68e73e0bed83fb062bfa56f3e02ec277fcfe571"
+read = 2026-12-27T07:53:40+08:00
 verdict = "no finding"
 settled = 0
 declined = 0
