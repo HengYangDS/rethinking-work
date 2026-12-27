@@ -54,9 +54,8 @@ chapter 31 on 186–190.
   - Chapter 24 keeps its opening on the generated minutes whose to-do column is empty, and closes on the
     vague wording that hides an unthought question.
   - Chapter 25 keeps its opening on the study whose structure a reviewer asked to change and the author's
-    own revision that still failed, and closes on the two ways a review is misused; the closing is two
-    sentences, not a list.
-  - Chapter 26 keeps its opening on the handover document of twenty projects, and closes on what must be
+    own revision that still failed, and closes on the two ways a review is misused.
+  - Chapter 26 keeps its opening on the handover document of more than twenty projects, and closes on what must be
     removed and what cannot replace understanding.
   - Chapter 28 keeps its opening on the twelve briefs whose drafting became fast and whose review did
     not, and closes on what waits when a change is really switched.
@@ -88,7 +87,7 @@ chapter 31 on 186–190.
 - [A fact changes during the rewrite] → the fact-pillar script compares the old and the new text as
   multisets; a difference is read and either repaired or named in this design.
 - [A good passage is flattened] → the committee's calibration passages keep their form; recorded lines (the
-  interface output of `ocr delegate`, the difftastic diff, the note samples) stay quoted.
+  interface output of `ocr delegate`, the `git diff` and difftastic diffs, the note samples) stay quoted.
 - [The page count grows past the ceiling] → the ledger is taken after the batch; the ceiling is 256 pages
   and the baseline 212.
 - [A command is altered by a prose edit] → `blocks.py` compares every code block and output block byte for
@@ -98,4 +97,52 @@ chapter 31 on 186–190.
 
 ## Review
 
-To be recorded after the readers and the independent review have read the change.
+Two readers who did not write the passages read the eight chapters whole against
+`references/reading-brief.md` and the old text at `e09f86c` (`build/evidence/deai-chapters-3/reader-a.md`,
+`reader-b.md`): Reader A raised 11 points, Reader B 13. One independent review (ocr, ucloud-gpt
+gpt-6.3-astra) read `e09f86c..58c8397` on 2026-12-27 (`build/evidence/deai-chapters-3/ocr-review-1.json`):
+complete, 12 files selected, 16 comments (seven medium, nine low). Every point was checked against the old
+text and the rules. All 24 reader points and all 16 ocr comments are settled.
+
+- **Chapter 22** (readers A, B; ocr 3, 37). The opening restores the hypothetical cue 「设想一个数据团队
+  有两套运行生产任务的平台」 and no longer repeats 分担劳动 in adjacent sentences: 「如今一个人带着智能体
+  就能独自把一件事做完，这个理由正在减弱。#partref("交出去以后")讲的交出、收回、核验，正是把一件事
+  从头做到尾的办法」 (A and B asked opposite changes to this sentence; both are met by shortening the
+  first and keeping the second). The paragraph before the three gaps opens again with 「数量之外，还有
+  三处缺口，一个人无法自行弥补。」, and the three gaps are named again (「自己的错看不见。」 「自己弄明白
+  的留不下。」 「自己的标准守不住。」) so that 「这三处缺口」 and 「补这三处缺口」 have their antecedent;
+  「这三种帮助」 becomes 「这几种帮助」. The boundary sentence reads 「数据部门和需求方之间的界线，按
+  “谁负责”来划，不看“谁做得出来”」.
+- **Chapter 23** (readers A, B; ocr 3, 39). The alarm scene opens 「设想值班的人收到一条告警」 (ocr 3);
+  「人也不让智能体给它自己授权」 (B); 「核查一遍也可以」 (B); 「如果只有他本人知道这些，别人就接不上
+  手」 keeps the condition (ocr 39); 「没有送进去的，智能体不知道」 restores the old wording after the Vale
+  gate refused 东西; the closing reads 「所以对智能体要特别交代在哪里停……这些地方要写在明处」 without
+  the triple 停 and 写 (A).
+- **Chapter 24** (readers A, B; ocr 35). 「它写的是说得通的下文」 (A); the minutes closing reads 「写纪要
+  时要留意两种常见的错误：把“表示理解”写成“批准”，把“谈过了”写成“解决了”」, dropping the doubled 常 /
+  常见 (B) and the "prediction" phrasing (ocr).
+- **Chapter 25** (readers A, B; ocr 5, 120). The study's opening reads 「作者这才在回应中列出这一版的
+  问题。他调整仓库结构时，这些问题就已存在，他却没有看出来」 (ocr 5). The closing reads 「评审的毛病
+  有两种。一种是评审用得过多：……花的力气要与后果相称：……从简即可。另一种是过度依赖评审：……」
+  (A and B on symmetry and the doubled 即可; ocr on the missing antecedent of 一种 and on the design's
+  sentence count, which now says 「two misuses」).
+- **Chapter 26** (readers A, B; ocr 55). 「要求找得到，是指……」 (A); 「补救时，系统上是完善重连机制」
+  and 「阻塞在哪里，有一个地方可以查」 (B); 「差别在于环境」 drops the added 只 (ocr).
+- **Chapter 28** (readers B; ocr 20, 34). 「但评价一个人要看他做成的工作」 and 「比较各自省了多少」 (B);
+  「团队把四项合起来看趋势，据此决定下一件事往哪里加力；单看一项，不足以评价一个人」 (ocr 20:
+  「才能」 read as a prerequisite); the status-table path reads 「改变提交审阅的内容，是几条路里值得细想
+  的一条。……为此，团队可以提交一张覆盖全部十二个来源的状态表……」 (ocr 34).
+- **Chapter 29** (readers A, B; ocr 12, 46). The tier list is one sentence again, the levels held side by
+  side (A, B); 「规则写下了，团队还要经团队仓库把它送到各人的机器上，宿主读得到才算生效」 names the
+  route and the destination (B, ocr; A's repetition note is met by the earlier sentence keeping its
+  "written and sent" clause); 「下半年，这名成员把取舍写在每件评估前」 names the member (ocr 46).
+- **Chapter 31** (readers A, B; ocr 36). 「隐患在于」 restores the link (A); 「要看一个人是否学会了一种
+  方法，可以换一个条件，看他还能不能做对」 (B, ocr); 「智能体和记录能接过去的有两样。一样是动手：
+  ……」 (B); 「绝了」 no such; 「两样」 restored.
+- **Design document** (ocr 58, 59, 91): the three documentation comments are applied — the chapter 26
+  lead says 「more than twenty projects」, the chapter 25 closing is described as the two misuses, and
+  the abridged diff is named `git diff`.
+
+After these answers the fact-pillar script reports only the named removals (the same list as before the
+answers), every code block and output block is byte-identical to `e09f86c`, the Vale book gate passes on
+63 files, and the credited reading is settled: the reading counts 24 points, none declined.
