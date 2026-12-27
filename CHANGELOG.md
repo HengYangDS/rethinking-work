@@ -21,6 +21,11 @@ not by itself claim editorial acceptance.
   commissions and the recorded message are byte-identical; numbers, quoted words, limits, owners and
   references are unchanged, and the edition stays at 212 pages
   (`openspec/changes/archive/2026-12-27-deai-chapters-4/`).
+- The four practice chapters and the closing (结语 and 后记) of the book are rewritten to the same rules in
+  every paragraph: a paragraph opens on what the reader needs and a sentence carries one colon. Code blocks,
+  commands, tables, notes, plans and labels are byte-identical; numbers, quoted words, limits, owners and
+  references are unchanged, and the edition is 213 pages, one more than 212 because 协作的练习 runs to a
+  sixth page (`openspec/changes/archive/2026-12-28-deai-chapters-5/`).
 
 ## [1.0.9] - 2026-12-27
 

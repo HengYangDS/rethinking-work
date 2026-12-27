@@ -127,3 +127,12 @@ was checked against the old text and the rules. All reader points and all 4 ocr 
 
 After these answers the fact-pillar script reports no difference in all five files, and the protected
 blocks stay byte-identical to `5580228`.
+
+The rebuilt edition is 213 pages, one more than the 212 at `5580228`: 协作的练习 runs to a sixth page
+(180–185) and the chapters after it move one page later; the ceiling is 256. The page ledger (`ledger.txt`)
+and diagnostics (`diagnostics.txt`) report no layout rule. The sentence and paragraph figures before and
+after are in `figures-before.txt` and `figures-after.txt`: mean sentence length falls in three of the five
+files (practice-agent from 34.7 to 34.1, practice-doing from 23.8 to 23.4, closing from 38.2 to 36.6), and
+rises slightly in practice-thinking (31.5 to 31.7) and practice-collaborating (27.6 to 27.5); sentences over
+sixty characters fall in practice-agent (16.7% to 15.5%) and closing (12.2% to 9.3%), hold in practice-doing
+(2.3%) and practice-collaborating (7.1%), and rise slightly in practice-thinking (12.3% to 12.5%).
