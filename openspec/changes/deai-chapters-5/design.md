@@ -62,7 +62,8 @@ See [proposal.md](proposal.md). The committee's report and the 1.0.6 page text a
     three parts of the ruler.
   - 「协作的练习」 opens on the four exercises mapped to chapters 23 to 26, and closes on each person's
     understanding as what the group rests on, sending the reader to 「人本身」. Chapter 30 before it (the
-    pilot's) closes on the lead's standard.
+    pilot's) closes on culture: it cannot be written into a rule and is only done consistently in daily
+    practice.
   - 「结语」 opens on the four hard questions and the one answer the parts share, and closes on the reader's
     own next step and on choosing to understand. 「后记」 opens on the five items of a record and closes on
     the book being put down when the reader can reason out what it does not cover.
@@ -73,7 +74,8 @@ See [proposal.md](proposal.md). The committee's report and the 1.0.6 page text a
     labels what the paragraph says.
   - Sentences that restate the previous one, and closings that restate the chapter's points.
   - 「其一……其二……」-style ordinals where the items are not a record; the four principles of the 结语
-    and the five items of the 后记 keep their numbered list, because they are a record.
+    keep their numbered list and the five items of the 后记 keep their headed paragraphs, because they are
+    a record.
 - **Sentences.** A colon that opens a list and semicolons between its items stay where the reader must hold
   the items side by side (checklists, the numbered principles); elsewhere a chain becomes two or three
   sentences of subject and verb.
@@ -98,3 +100,30 @@ See [proposal.md](proposal.md). The committee's report and the 1.0.6 page text a
   and plan block byte for byte against `5580228`.
 - [The reading finds a point that needs the rules changed] → the rule is changed in the Skill first, then
   the passage; the rules own the standard, the passage follows.
+
+## Review
+
+Two readers who did not write the passages read the five files whole against
+`references/reading-brief.md` and the old text at `5580228`
+(`build/evidence/deai-chapters-5/reader-a.md`, `reader-b.md`): Reader A raised 12 points, Reader B 7, and the
+points they share agree. One independent review (ocr, ucloud-gpt gpt-6.3-astra) read `5580228..e133ac8` on
+2026-12-28 (`ocr-review-1.json`): complete, 9 files selected, 4 comments (one medium, three low). Every point
+was checked against the old text and the rules. All reader points and all 4 ocr comments are settled.
+
+- **Readers' wording findings** (A, B): written register restored where the rewrite had turned colloquial —
+  没了→消失了, 带着→带有, 归成→归为, 应有而缺了→应有而缺失, 盖住→掩盖, 答不了→回答不了, 又没说→没有说明,
+  自己加上→自行加上, 可要是→但如果, 它不算→它不会计入, 不用问/也不问→无须询问/也不询问, 跑查询/比结果→运行查询/比对结果,
+  弄坏→损坏, 没人→无人, 值得想→值得思考, 得→须; 「汇总数据」 gains 对 to keep the parallel with 「明细数据」; 「关键在
+  连接条件里要带上时间」 becomes 「关键是连接条件里要带上时间」. Committed as `60f2b8c`.
+- **ocr 1** (proposal.md): `practice-doing.typ` has three code blocks and two notes, not two and three; the
+  proposal now gives the right counts.
+- **ocr 2** (design.md): the 后记's five items are headed paragraphs, not a numbered list; the design now
+  says so.
+- **ocr 3** (design.md): chapter 30 closes on culture, not on the lead's standard; the neighbour description
+  now matches `leading.typ`.
+- **ocr 4** (design.md): the proposal said each practice chapter's lead is rewritten while the design keeps
+  the `#chapter(...)` call byte-identical. The lead was not rewritten; the proposal now lists it with what
+  stays byte-identical.
+
+After these answers the fact-pillar script reports no difference in all five files, and the protected
+blocks stay byte-identical to `5580228`.
