@@ -55,4 +55,10 @@ chapter openings) and colophon (212) were read: no error.
 
 ## Review
 
-To be filled after the release PDF is read.
+The owner said 「发 1.0.9」 on 2026-12-27; no finding was reported. `record-release` wrote the `[[release]]` entry for
+PDF `f9617b74…` with `read = 2026-12-27T19:25:41+08:00` and dropped the reviews read earlier.
+
+The sample's four repaired passages (pages 135, 171, 174, 175) were read by a fresh reader who did not write them,
+against the rebuilt PDF and the sources at `c4081c55`, and the printed blocks and the prose beside them were reviewed
+in the same pass (`build/evidence/release-1-0-9/reviewer/report.md`): both no finding. Recorded as the `[[commands]]`
+and `[[reading]]` entries at `c4081c55`, `read = 2026-12-27T19:25:41+08:00`.
