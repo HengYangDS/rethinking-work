@@ -107,3 +107,32 @@ is the pilot's; chapter 9 after them is `deai-chapters-2`'s.
   quoted block byte for byte against `46e406f`.
 - [The reading finds a point that needs the rules changed] → the rule is changed in the Skill first, then
   the passage; the rules own the standard, the passage follows.
+
+## Review
+
+Two readers who did not write the passages read the seven chapters whole against
+`references/reading-brief.md` and the old text at `46e406f` (`build/evidence/deai-chapters-4/reader-a.md`,
+`reader-b.md`): Reader A raised 4 points, Reader B 12, and the points they share agree. One independent
+review (ocr, ucloud-gpt gpt-6.3-astra) read `46e406f..afa64ac` on 2026-12-27 (`ocr-review-1.json`):
+complete, 11 files selected, 4 comments (two medium, two low). Every point was checked against the old text
+and the rules. All 16 reader points and all 4 ocr comments are settled.
+
+- **Chapter 1** (readers A, B; ocr 4). 「交付与做完之间还隔着一个人：使用它的人」 is restored (B and ocr:
+  「点了头」 added an acceptance criterion and contradicted the opening case); 「动手本身以外的不少事，是在
+  动手时顺带完成的」 restores the qualifier chapter 2's closing relies on (A, B); 「但如果用表的人还要自己
+  去查」 (B).
+- **Chapter 2** (readers A, B; ocr 1). 「一件事让它重做十遍」 drops the added 故意 (B, ocr); 「便估计一份
+  材料是认真做的」 (A, B).
+- **Chapter 4** (readers A, B; ocr 3). 「派不上用场」 (A, B, ocr); 「被甲类的占比掩盖了」 (B); 「就先不要
+  动手」 (B); 「调查可以无休无止」 (A).
+- **Chapter 5** (reader B; ocr 2). 「换一份数据，情形也一样。」 joins the fragment to the sentence after it
+  (ocr); 「记录记载的是哪段日子」 and 「后果小、随时可以改正、后面也不以它为基础的」 restore the written
+  forms (B).
+- **Chapter 7** (reader B). 「也要防备同一类问题」 and 「读者仅凭这一句能否采取行动？」 (B).
+- Chapters 6 and 8: no finding.
+
+After these answers the fact-pillar script reports no difference in six chapters; chapter 1 reports only the
+named removals: the ordinal labels 「其一」「其二」「其三」 and 「第一项」「第二项」「第三项」 are gone (the
+items are named again — 表本身, 说明, 检查), 「第三层」 became 「三层里」, and the quoted term “别人可以依靠”
+appears twice (in the definition and again when the third layer is named). Every table, figure, the sample
+commissions, the recorded message and the chapter headers are byte-identical to `46e406f`.
