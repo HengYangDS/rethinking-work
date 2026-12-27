@@ -14,6 +14,14 @@ not by itself claim editorial acceptance.
 
 ## [Unreleased]
 
+### Changed
+
+- Chapters 1, 2, 4, 5, 6, 7 and 8 of the book are rewritten to the same rules in every paragraph: a
+  paragraph opens on what the reader needs and a sentence carries one colon. Tables, figures, the sample
+  commissions and the recorded message are byte-identical; numbers, quoted words, limits, owners and
+  references are unchanged, and the edition stays at 212 pages
+  (`openspec/changes/archive/2026-12-27-deai-chapters-4/`).
+
 ## [1.0.9] - 2026-12-27
 
 ### Changed

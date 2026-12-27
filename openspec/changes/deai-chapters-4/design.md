@@ -136,3 +136,9 @@ named removals: the ordinal labels 「其一」「其二」「其三」 and 「�
 items are named again — 表本身, 说明, 检查), 「第三层」 became 「三层里」, and the quoted term “别人可以依靠”
 appears twice (in the definition and again when the third layer is named). Every table, figure, the sample
 commissions, the recorded message and the chapter headers are byte-identical to `46e406f`.
+
+The rebuilt edition is 212 pages, as at `46e406f`, and every chapter keeps its first page; the page ledger
+(`ledger.txt`) and diagnostics (`diagnostics.txt`) report no layout rule. The sentence and paragraph
+figures before and after are in `figures-before.txt` and `figures-after.txt`: mean sentence length falls in
+every file (chapter 6 from 40.7 to 34.3), and the share of sentences over sixty characters falls in six of
+the seven (chapter 6 from 16.3% to 6.9%).
