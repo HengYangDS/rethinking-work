@@ -6,21 +6,21 @@ publication and the lane's retirement follow the archive as workflow.
 
 ## 1. The seven chapters
 
-- [ ] 1.1 Rewrite `book/parts/work.typ` (chapter 1) to the rules of `book-chinese-prose`, keeping every
+- [x] 1.1 Rewrite `book/parts/work.typ` (chapter 1) to the rules of `book-chinese-prose`, keeping every
       quoted line, figure and reference; done when the fact-pillar script reports no unexplained difference
       and the prose gate passes on the file.
-- [ ] 1.2 Rewrite `book/parts/change.typ` (chapter 2) the same way; done when the script reports no
+- [x] 1.2 Rewrite `book/parts/change.typ` (chapter 2) the same way; done when the script reports no
       unexplained difference, every table is byte-identical and the prose gate passes.
-- [ ] 1.3 Rewrite `book/parts/question.typ` (chapter 4) the same way; done when the script reports no
+- [x] 1.3 Rewrite `book/parts/question.typ` (chapter 4) the same way; done when the script reports no
       unexplained difference, every table and the sample commission are byte-identical and the prose gate
       passes.
-- [ ] 1.4 Rewrite `book/parts/knowing.typ` (chapter 5) the same way; done when the script reports no
+- [x] 1.4 Rewrite `book/parts/knowing.typ` (chapter 5) the same way; done when the script reports no
       unexplained difference, the sample commission is byte-identical and the prose gate passes.
-- [ ] 1.5 Rewrite `book/parts/model.typ` (chapter 6) the same way; done when the script reports no
+- [x] 1.5 Rewrite `book/parts/model.typ` (chapter 6) the same way; done when the script reports no
       unexplained difference, the list of five causes is byte-identical and the prose gate passes.
-- [ ] 1.6 Rewrite `book/parts/bounds.typ` (chapter 7) the same way; done when the script reports no
+- [x] 1.6 Rewrite `book/parts/bounds.typ` (chapter 7) the same way; done when the script reports no
       unexplained difference, every table is byte-identical and the prose gate passes.
-- [ ] 1.7 Rewrite `book/parts/choice.typ` (chapter 8) the same way; done when the script reports no
+- [x] 1.7 Rewrite `book/parts/choice.typ` (chapter 8) the same way; done when the script reports no
       unexplained difference and the prose gate passes.
 
 ## 2. Measure and check
@@ -33,10 +33,10 @@ publication and the lane's retirement follow the archive as workflow.
 
 ## 3. Reviews and records
 
-- [ ] 3.1 A reader who did not write the passages reads every changed passage against
+- [x] 3.1 A reader who did not write the passages reads every changed passage against
       `references/reading-brief.md` and compares each claim with its subject, value, unit, conditions and
       owner against the old passage; done when every point is settled or declined with its reason and the
       `[[reading]]` and `[[commands]]` entries are recorded in `publication/acceptance/reviews.toml`.
-- [ ] 3.2 One independent review of the whole change (ocr) is answered in `design.md`; done when every
+- [x] 3.2 One independent review of the whole change (ocr) is answered in `design.md`; done when every
       finding has its answer.
 - [ ] 3.3 Record the change under Unreleased in `CHANGELOG.md`; done when the light gates pass.
