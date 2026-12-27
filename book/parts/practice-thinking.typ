@@ -57,7 +57,7 @@ duckdb -no-agent -csv < quality.sql
 #question(<q-market>, [换一个问题])先在副本里把时点改回 11 月 2 日 09:00（UTC）。如果研究员要的是“市场当时已经知道什么”，而不是“系统里当时有什么”，规则该改在哪里？S02 的值变成多少？
 
 == 练习三：核对谁是谁
-对应#chapref(<model>)：先想清楚错误会出在哪里、是什么样子，再选一种能发现它的比较方法。数据在 `cases/keyed-reconciliation/` 和 `cases/effective-date-mapping/`。
+对应#chapref(<model>)：先想清楚错误会出在哪里、会是什么样子，再选择一种能够发现它的比较方法。数据在 `cases/keyed-reconciliation/` 和 `cases/effective-date-mapping/`。
 
 #question(<q-keyed>)先做第一个，在 `cases/keyed-reconciliation/` 里。要核对两份按主体（标识所对应的公司或个人）汇总的记录数，一份是预期的，一份是实际收到的，都只有 E01、E02 两行，合计都是 10,000 条。只核对行数和总数，能不能断定两份一致？该怎样核对？如果逐个主体比较时两份不一致，可能是什么原因？先写下回答，再运行：
 
@@ -102,7 +102,7 @@ SELECT source_id, onboarding_days FROM selected;
 SQL
 ```
 
-#question(<q-source-changed>, [换一个条件])在自己的副本里改 `source-candidates.csv`：把 `incumbent` 那一行的 `covered_securities` 从 5 改为 6，先猜输出，再运行。恢复原样后，再把 `new_vendor` 那一行的 `use_allowed` 改为 `false`，即撤销新服务商的许可，同样先猜，再运行，并想一想遇到第二种输出该怎样处理。
+#question(<q-source-changed>, [换一个条件])在自己的副本中修改 `source-candidates.csv`：把其中 `incumbent` 那一行的 `covered_securities` 从 5 改为 6，先猜测输出，再运行。恢复原样后，再把 `new_vendor` 那一行的 `use_allowed` 改为 `false`，即撤销新服务商的许可，同样先猜测，再运行，并想一想遇到第二种输出该怎样处理。
 
 == 参考答案
 #answer(<q-split>)先换范围，再换各类自身的覆盖率：构成的变化带来 24 个百分点的降幅，乙类自身的覆盖率从 10% 降到 5%，带来 4 个百分点，只占总降幅的七分之一。次序反过来，先换各类自身的覆盖率，再换范围，自身的变化只带来 1 个百分点，构成的变化带来 27 个。两个因素同时变化，拆分的结果就随次序而变，所以报告时要写明按哪种次序拆。本例中两种次序的结论相同：降幅主要来自构成。
