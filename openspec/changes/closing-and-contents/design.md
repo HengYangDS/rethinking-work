@@ -75,19 +75,19 @@ and 「A chapter's closing」.
 
 ## Settled wordings
 
-- 8 取舍 opens: 「同一款工具，用的人不同、要做的事不同，值不值得就不同。」 The two trials follow as before.
+- 8 取舍 opens: 「同一款工具，用的人不同，要做的事也不同，值不值得就不同。」 The two trials follow as before.
 - 23 评测 opens: 「问题一稿比一稿少：二十二组、十八组、十三组。一份数据源评估报告先后改了三稿，每一稿都请
   一个智能体对照原始记录核对事实，看上去起草的做法在改进。」 The recount follows in its own paragraph.
 - 26 谁来做，谁负责 opens on the manual's rule: 「值班手册里有一条：上游数据确实没有到达时，不要把失败的任务
   标记为成功，否则下游会在缺少这份数据的情况下照常运行。」 The alarm scenario, with 「设想」, follows as one
   paragraph.
 - 30 共用的环境 opens on the request and its two outcomes: 「“空值补成零吧。”同一句话交给五个人的智能体，处理
-  却分成了两种：前两个人连同测试命令一起交出，智能体指出这样做与测试中的约定相抵触，没有照办；后三个人
+  却分成了两种：两个人连同测试命令一起交出，智能体指出这样做与测试中的约定相抵触，没有照办；另外三个人
   没有测试可附，智能体照办了。五个人用的是同样的宿主和模型。」 The second paragraph opens 「设想一个五人的数据
   团队……」 as before.
-- 33 带领 opens: 「一次以放手为目标的调整，没有达到预期。设想一位带领团队的人，分派的工作更成体系，也要求
-  大家走出熟悉的范围；对过程的细节少加干预，更多地看结果。」
-- 6 建一个够用的模型 closes: 「遇到这样的模型，先放下它，换一个能预测、也能被数据推翻的模型。」
+- 33 带领 opens: 「一次以放手为目标的调整，没有达到预期。设想一位带领团队的人改变了做法：分派的工作更成
+  体系，也要求大家走出熟悉的范围；对过程的细节少加干预，更多地看结果。」
+- 6 建一个够用的模型 closes: 「遇到这样的模型，放下它，换一个能预测、也能被数据推翻的模型。」
 - The comparison table and the counts are `build/evidence/closing-and-contents/kinds.md`.
 
 ## Cold read
@@ -100,18 +100,39 @@ The 121–150 part was read again on the build that followed the wording fixes.
 - B findings (44): fixed, one per sentence, without changing a fact, number or limit:
   p2, 9, 10, 30 (×2); 31, 36 (×2), 41, 48, 50, 53, 56, 59; 63, 65, 68, 72, 78; 95, 100 (×2), 102, 105,
   106, 111, 120; 121, 122, 126, 138, 139, 140, 147; 151, 174, 179; 182 (×2), 183, 192, 193, 198, 211.
-- C findings (52): reviewed and left unchanged; each is understandable as written, and the suggested wording is
-  a matter of taste (p7, 9, 15–16, 16, 17, 18, 24, 27; 34, 37, 38, 48; 75, 77, 79 (×2), 81, 82, 84; 91, 93,
-  105, 108, 119; 128, 131, 135, 142; 158, 168, 174, 175, 178, 179; 181 (×2), 183 (×2), 188, 191, 194, 199
-  (×2), 202, 206 (×3), 209).
+- C findings (49): reviewed and left unchanged; each is understandable as written, and the suggested wording is
+  a matter of taste (p7, 9, 15–16, 16, 17, 18, 24, 27; 34, 37, 38, 48, 58; 75, 77, 79 (×2), 81, 82, 84; 91,
+  93, 105, 108, 119; 128, 131, 135, 142; 158, 168, 174, 175, 178, 179; 181 (×2), 183 (×2), 188, 191, 194,
+  199 (×2), 202, 206 (×3), 209).
 - The changed passages were read by a fresh reader at `5fb5bfb`
   (`build/evidence/closing-and-contents/reader-fresh.md`): 12 points, one of them a block finding (the preface
-  lost the 智能体 chapter from the list of chapters with 上手) and one a reread; all fixed, and the six passages
-  reworded again (the shared team's people are 「两个人」「另外三个人」; 带领 restores 「改变了做法」; the
-  评测 parenthetical no longer repeats 「不调用模型」; the model's closing drops 「先」). The final edition is
-  built and its ledger and diagnostics are `build/evidence/closing-and-contents/ledger.txt` and
-  `diagnostics.txt`.
+  lost the 智能体 chapter from the list of chapters with 上手) and one a reread; all fixed in `bf91cae`, and
+  four of the six passages were reworded again (the shared team's people are 「两个人」「另外三个人」; 带领
+  restores 「改变了做法」; the 评测 parenthetical no longer repeats 「不调用模型」; the model's closing drops
+  「先」). The final edition is built and its ledger and diagnostics are
+  `build/evidence/closing-and-contents/ledger.txt` and `diagnostics.txt`.
 
 ## Review
 
-(To be filled after the reviews.)
+One independent review (ocr) of the whole change, `420a2b2..bf91cae`, read 38 files and reported 11 points
+(`build/evidence/closing-and-contents/ocr-review-1.json`): 3 medium and 8 low. All 11 are settled in the next
+commit; none declined.
+
+- Medium — `design.md` Settled wordings kept the pre-cold-read text of 6, 30 and 33: updated to the final
+  sentences (and 8 to its final punctuation).
+- Medium — `front-matter.typ` `#chapspan(<agent>, <memory>)` includes `<first>`, which has no 上手 section:
+  changed to 「#chapref(<agent>)、#chapspan(<context>, <memory>)」; `agent.typ` does carry one (`== 上手`,
+  line 93), so it stays.
+- Medium — `model.typ` 「对第四条，仍不一致的量和额，把……」 had no predicate after 「对第四条」: reworded
+  「对第四条，把仍不一致的量和额里一家的数值转成 32 位浮点数再比」.
+- Low — `tasks.md` 3.2 and 3.4 were still `[ ]`: ticked.
+- Low — `choice.typ` opening joined two clauses with 顿号: now 「用的人不同，要做的事也不同」.
+- Low — `choice.typ` 「复原不出当时的样子」 lost the record's content and 「按它」 dangled: now 「一类被改写
+  后复原不出当时的内容，按它做时点回测会出错」.
+- Low — `verify.typ` 「委托要它作判断、它却没有给出判断的」 joined clauses with 顿号: now 「委托要它作判断而它
+  没有给出的」.
+- Low — `work.typ` 「回测要的、改版以前每一天当时的分类」 read as two objects: now 「给不了回测要的那种分类：
+  改版以前每一天当时的分类」.
+- Low — `practice-doing.typ` 「（推理，即……）」 repeated the term: now 「（即结论是怎么推出来的）」.
+- Low — `design.md` said six passages were reworded again but listed four: now 「four of the six passages」.
+- Low — `design.md` counted 52 C findings while its list held 48: the list now holds all 49, as counted.
