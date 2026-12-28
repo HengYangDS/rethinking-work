@@ -14,6 +14,14 @@ not by itself claim editorial acceptance.
 
 ## [Unreleased]
 
+### Changed
+
+- The 结语 no longer restates the six parts: its third paragraph is deleted. The contents lists each chapter's
+  level-2 sections under its entry in two columns, each with its page and linked to its heading. The whole-book
+  comparison of opening and closing kinds rewrites the opening paragraph of chapters 8, 23, 26, 30 and 33 and
+  the closing sentence of chapter 6; the whole-book cold read's block and reread findings are fixed. The
+  edition is 217 pages (`openspec/changes/archive/2026-12-28-closing-and-contents/`).
+
 ## [1.0.10] - 2026-12-28
 
 ### Changed

@@ -75,7 +75,7 @@ duckdb -no-agent -csv < entity-reconciliation.sql
 PAT01,OWNER_C,2024-01-01T00:00:00Z,2025-01-01T00:00:00Z
 ```
 
-练习包里另有一个较长的练习，也对应#chapref(<model>, link: false)，在 `cases/two-source-differences/` 里，题目和要点见该目录的 `exercise.zh.md`。两家服务商交来的第一批收盘价有几十行不一致。要做的不是逐行列出差异，而是写出几条原因和各自的预测，逐条检验；再只凭下一批的停牌、拆分和退市记录，预测下一批舍入以外的差异会出在哪里。
+练习包里另有一个较长的练习，也对应#chapref(<model>, link: false)，在 `cases/two-source-differences/` 里，题目和要点见该目录的 `exercise.zh.md`。两家服务商交来的第一批收盘价有几十行不一致。要做的不是逐行列出差异，而是写出几条原因和各自的预测，逐条检验；再只凭下一批的停牌、拆分和退市记录，预测除舍入之外，下一批的差异会出在哪里。
 
 == 练习四：看清分母
 对应#chapref(<bounds>)。用纸笔即可。

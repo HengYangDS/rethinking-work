@@ -25,7 +25,7 @@
 
 #matrix(title: "常用的命令行工具", tag: <table-cli-tools>, columns: (1fr, 3fr), [*要做的事*], [*工具与命令示例*], [按字面查找文本], [ripgrep \ `rg -n 'return_bps' exercises/cases`], [按语法结构查找代码], [ast-grep \ `ast-grep run --lang python --pattern 'row["return_bps"]' .`], [按语义查找代码], [semble \ `semble search "…" <目录> --top-k 3`], [查找调用关系], [code-review-graph \ `code-review-graph query callers_of <名称> --repo .`], [比较两个文件的结构], [difftastic \ `difft --display inline a.py b.py`], [计算和比对数据], [DuckDB#idx("DuckDB") \ `duckdb -no-agent -csv -f query.sql`], [比较两版接口说明], [oasdiff \ `oasdiff breaking before.yaml after.yaml --format json --fail-on ERR`], [从 JSON 中选取字段], [jq \ `jq '.[0] | {id, operation, path}'`], [验证程序行为], [unittest \ `EXPORT_MODULE=export_bug python3 -B -m unittest -v test_export.py`])
 
-DuckDB 有一种专供智能体阅读的输出模式，三个条件同时满足时才启用：环境中有一个表明调用者是智能体的变量（如 `AI_AGENT`），输出不直接显示在终端上（如经管道交出），命令里也没有规定输出格式。它输出的表标出每一列的类型，表头如 `| a:INTEGER | b:VARCHAR |`。规定了格式，比如加上 `-csv`，就不进入这种模式。书中的 DuckDB 命令都带 `-no-agent`，为的是即使漏写了格式，输出也不随调用者而变。读者若有 `~/.duckdbrc`，命令里再加 `-no-init`。不加时，结果前会多印一行 `-- Loading resources from …`，其中的设置（如 `.timer on`）还会在结果之后多印；练习包里的检查都带着它。
+DuckDB 有一种专供智能体阅读的输出模式，三个条件同时满足时才启用：环境中有一个表明调用者是智能体的变量（如 `AI_AGENT`），输出不直接显示在终端上（如经管道交出），命令里也没有规定输出格式。它输出的表标出每一列的类型，表头如 `| a:INTEGER | b:VARCHAR |`。规定了格式，比如加上 `-csv`，就不进入这种模式。书中的 DuckDB 命令都带 `-no-agent`，为的是即使漏写了格式，输出也不随调用者而变。读者若有 `~/.duckdbrc`，命令里再加 `-no-init`。不加时，结果前会多印一行 `-- Loading resources from …`，其中的设置（如 `.timer on`）还会在结果之后多印；练习包里的检查命令都带 `-no-init`。
 
 用管道把表中的 `oasdiff` 和 `jq` 连起来时，要留意退出码。`$?` 只反映管道中最后一条命令的退出码。带 `--fail-on ERR` 的 `oasdiff` 在接口不兼容时以 1 退出，接在后面的 `jq` 却以 0 退出，整条管道就返回 0，看上去成功了。先执行 `set -o pipefail`，管道中任何一段失败，整条管道就返回失败。读智能体的记录时也一样：一条带管道的命令以 0 结束，其中仍可能有一段失败。
 
@@ -158,7 +158,7 @@ rm -rf "$T" && cp -R ~/first-session "$T" && cd "$T" && mkdir -p .claude/skills/
 cp "$A/settings.json" .claude/ && cp "$A/SKILL.md" .claude/skills/check-export/
 ```)
 
-`~/first-session` 已有#link(<context>)[上一章]写的 `AGENTS.md`，副本因此也有它。没做那一章的读者找不到它，技能的报告会在“Conventions”一部分写明。
+`~/first-session` 已有#link(<context>)[上一章]写的 `AGENTS.md`，副本因此也有它。没做那一章的读者找不到这份文件，技能的报告会在“Conventions”一部分写明没有它。
 
 钩子就是“钩子”一节印出的那一条。脚本 `check.sh` 运行#chapref(<first>)的那两项测试，在 `.claude/hook.log` 里记一行；不通过时把末尾几行写到标准错误，以 2 退出。把下面整段粘贴进终端：
 

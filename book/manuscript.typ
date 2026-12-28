@@ -15,7 +15,7 @@
   (name: "一个人", files: ("parts/question", "parts/knowing", "parts/model", "parts/bounds", "parts/choice",
     "parts/practice-thinking"),
     asks: [一个人怎样把一件事弄明白，而不只是把它做出来？],
-    hint: [#partref("一个人")接#partref("根")，先要知道那一部的四个条件。#chapspan(<question>, <choice>)各答五问中的一问；读完并做过#chapref(<practice-thinking>)，能用这五问检验自己是否把一件事弄明白了。],
+    hint: [#partref("一个人")接#partref("根")，先要知道那一部的四个条件。#chapspan(<question>, <choice>)依次回答五个问题中的一个；读完并做过#chapref(<practice-thinking>)，能用这五个问题检验自己是否把一件事弄明白了。],
     map: (
       ([先问对问题], chapref(<question>)),
       ([知道自己知道什么], chapref(<knowing>)),
