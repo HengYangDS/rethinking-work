@@ -50,4 +50,9 @@ No error was counted, so nothing was repaired and the release PDF stands as buil
 
 ## Review
 
-(Filled after the sample, repairs and record-release.)
+The release PDF (SHA-256 `2d82904b…`, 213 pages) was read on 2026-12-28: the cover prints 「1.0.10 版 · 2026 年 12 月
+28 日」, the colophon on page 213 prints the same edition, the contents on pages 3-4 agree with the pages they name
+(49 entries; the closing group heading's page opens 「终 留给下一个人」), and the sample of pages 33-83 found no
+error. `record-release` wrote the `[[release]]` entry with verdict "no finding" and dropped the reviews read before
+this release's trees. No error was counted and nothing was repaired, so no fresh review of repairs followed (as
+in 1.0.8).
