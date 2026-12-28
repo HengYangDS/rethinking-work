@@ -24,36 +24,66 @@
 // The row under the preface's heading: the link back to the contents, where a chapter's navigation line has it.
 #let preface-row = block(above: 0pt, below: 2 * space)[#grid(columns: (1fr, auto), [], contents-return())]
 // The contents: the first outlined opening, then one group a part, in reading order, from the parts the chapters
-// declare (`book/manuscript.typ`). Each entry gives the chapter's number, its title and its page.
+// declare (`book/manuscript.typ`). Each entry gives the chapter's number, its title and its page; under it, one
+// entry a section gives the level-2 heading's text and its page.
 #let contents-entry(number, target) = context {
   let page = counter(page).at(target.location()).first()
-  block(above: 0pt, below: 3 * space, link(target.location(), grid(columns: (11mm, 1fr, auto),
+  block(above: 0pt, below: 2 * space, link(target.location(), grid(columns: (11mm, 1fr, auto),
     text(font: sans-face, size: type-size.contents, fill: muted, number),
     target.body,
     text(fill: muted, str(page)),
   )))
 }
+// The contents' columns: how many stand across the text block, and the gap between two of them.
+#let contents-columns = 2
+#let contents-gutter = 4 * space
+// A section under its chapter: indented to the chapter's title, in the section size, linked to its heading.
+#let contents-section(target) = context {
+  let page = counter(page).at(target.location()).first()
+  block(above: 0pt, below: 1.5 * space, link(target.location(), grid(columns: (11mm, 1fr, auto),
+    [],
+    pad(left: 7mm, text(size: type-size.contents-section, fill: muted, plain-text(target.body))),
+    text(size: type-size.contents-section, fill: muted, str(page)),
+  )))
+}
+// The sections of the chapter that opens at `mark`: the level-2 headings after its level-1 heading and before the
+// next chapter's level-1 heading, or the end of the book.
+#let contents-sections(mark) = {
+  let marks = query(<chapter-navigation>)
+  let next = marks.at(marks.position(it => it.location() == mark.location()) + 1, default: none)
+  let opening = query(heading.where(level: 1).before(mark.location())).last()
+  let sections = heading.where(level: 2).after(opening.location())
+  if next == none { query(sections) } else {
+    let limit = query(heading.where(level: 1).before(next.location())).last()
+    query(sections.before(limit.location()))
+  }
+}
 #let contents-group(title, marks, page: none) = {
-  block(above: 6 * space, below: 3 * space, sticky: true, grid(columns: (11mm, 1fr, auto),
+  block(above: 4 * space, below: 2 * space, sticky: true, grid(columns: (11mm, 1fr, auto),
     [],
     text(font: sans-face, size: type-size.contents, fill: muted, title),
     text(font: sans-face, size: type-size.contents, fill: muted, if page == none { "" } else { str(page) }),
   ))
-  for mark in marks { contents-entry(chapter-label(mark), query(heading.where(level: 1).before(mark.location())).last()) }
+  for mark in marks {
+    contents-entry(chapter-label(mark), query(heading.where(level: 1).before(mark.location())).last())
+    for section in contents-sections(mark) { contents-section(section) }
+  }
 }
 #let contents() = {
   v(2 * space)
-  context contents-entry("", query(heading.where(level: 1, outlined: true)).first())
-  context {
-    let marks = query(<chapter-navigation>)
-    let part-of(mark) = book-part.at(mark.location())
-    for part in marks.map(part-of).dedup() {
-      let title = if part.number == none { part.name } else { "第" + part.number + "部　" + part.name }
-      let group = marks.filter(mark => part-of(mark) == part)
-      let opening = query(<part-opening>).find(it => it.value == part)
-      let page = if opening != none { counter(page).at(opening.location()).first() }
-        else { counter(page).at(group.first().location()).first() }
-      contents-group(title, group, page: page)
+  columns(contents-columns, gutter: contents-gutter, {
+    context contents-entry("", query(heading.where(level: 1, outlined: true)).first())
+    context {
+      let marks = query(<chapter-navigation>)
+      let part-of(mark) = book-part.at(mark.location())
+      for part in marks.map(part-of).dedup() {
+        let title = if part.number == none { part.name } else { "第" + part.number + "部　" + part.name }
+        let group = marks.filter(mark => part-of(mark) == part)
+        let opening = query(<part-opening>).find(it => it.value == part)
+        let page = if opening != none { counter(page).at(opening.location()).first() }
+          else { counter(page).at(group.first().location()).first() }
+        contents-group(title, group, page: page)
+      }
     }
-  }
+  })
 }

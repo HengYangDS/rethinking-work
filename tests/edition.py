@@ -106,6 +106,9 @@ DECLARED = {
     # The index's columns, how many and the gap between two, and the text block they fill.
     "index columns": "index-columns",
     "index gutter": "index-gutter.pt()",
+    # The contents' columns, how many and the gap between two.
+    "contents columns": "contents-columns",
+    "contents gutter": "contents-gutter.pt()",
     "text width": "text-width.pt()",
     "declared faces": "declared-faces",
     "language": "language.lang",

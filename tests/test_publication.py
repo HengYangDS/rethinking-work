@@ -343,28 +343,40 @@ class PublicationInputs(edition.Edition):
                         key(plan["place"]), min(asked), "the plan stands after a question"
                     )
 
-    def test_contents_lists_every_chapter_in_reading_order(self):
-        # The contents may run over several pages; it ends where the first chapter opens.
-        chapters = self.fact("chapters")
+    def test_contents_lists_every_chapter_and_section_in_reading_order(self):
+        # The contents may run over several pages; it ends where the first chapter opens. In reading
+        # order it holds the preface's opener, then each chapter's entry followed by the entries of
+        # its level-2 sections; each entry links to the page it names.
         contents_page = self.fact("contents page")
-        first_chapter = next(m["page"] for m in self.fact("chapter marks") if m["chapter"] == "01")
+        marks = self.fact("chapter marks")
+        sections = self.fact("sections")
+        first_chapter = next(m["page"] for m in marks if m["chapter"] == "01")
         targets = [
             item["target"]
             for item in self.fact("internal links")
             if contents_page <= item["page"] < first_chapter
         ]
-        expected = [self.fact("openers")[0]] + [mark["page"] for mark in self.fact("chapter marks")]
-        self.assertEqual(len(targets), len(chapters) + 1)
+        expected = [self.fact("openers")[0]]
+        for index, mark in enumerate(marks):
+            end = marks[index + 1]["page"] if index + 1 < len(marks) else None
+            expected.append(mark["page"])
+            expected += [
+                section["page"]
+                for section in sections
+                if section["page"] >= mark["page"] and (end is None or section["page"] < end)
+            ]
+        self.assertEqual(len(targets), len(self.fact("chapters")) + 1 + len(sections))
         self.assertEqual(targets, expected)
-        # Each numbered part's row prints the page of its title page.
-        rows = {
-            line
-            for page in self.pages()[contents_page - 1 : first_chapter - 1]
-            for line in visual_lines(page)
-        }
+        # Each part's row prints the page of its title page, and each section's entry prints the
+        # heading's text and its page.
+        pages = self.pages()[contents_page - 1 : first_chapter - 1]
+        rows = {line.replace(" ", "") for page in pages for line in visual_lines(page)}
         for opening in self.fact("part openings"):
             row = f"第{opening['number']}部{opening['name']}{opening['page']}"
             self.assertIn(row, rows, opening)
+        text = "".join(line for page in pages for line in visual_lines(page)).replace(" ", "")
+        for section in sections:
+            self.assertIn(f"{section['text']}{section['page']}".replace(" ", ""), text, section)
 
     def test_running_heads_name_each_page_s_chapter(self):
         # From the first part's title page on, a page's head holds the book's title and the label
