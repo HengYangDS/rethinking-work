@@ -119,25 +119,30 @@ The 121–150 part was read again on the build that followed the wording fixes.
 
 ## Review
 
-One independent review (ocr) of the whole change, `420a2b2..bf91cae`, read 38 files and reported 11 points
-(`build/evidence/closing-and-contents/ocr-review-1.json`): 3 medium and 8 low. All 11 are settled in the next
-commit; none declined.
+Independent reviews by ocr of the whole change (`420a2b2..HEAD`), one after each round of fixes; every point is
+settled in the next commit, none declined. The reports are in `build/evidence/closing-and-contents/`.
 
-- Medium — `design.md` Settled wordings kept the pre-cold-read text of 6, 30 and 33: updated to the final
-  sentences (and 8 to its final punctuation).
-- Medium — `front-matter.typ` `#chapspan(<agent>, <memory>)` includes `<first>`, which has no 上手 section:
-  changed to 「#chapref(<agent>)、#chapspan(<context>, <memory>)」; `agent.typ` does carry one (`== 上手`,
-  line 93), so it stays.
-- Medium — `model.typ` 「对第四条，仍不一致的量和额，把……」 had no predicate after 「对第四条」: reworded
-  「对第四条，把仍不一致的量和额里一家的数值转成 32 位浮点数再比」.
-- Low — `tasks.md` 3.2 and 3.4 were still `[ ]`: ticked.
-- Low — `choice.typ` opening joined two clauses with 顿号: now 「用的人不同，要做的事也不同」.
-- Low — `choice.typ` 「复原不出当时的样子」 lost the record's content and 「按它」 dangled: now 「一类被改写
-  后复原不出当时的内容，按它做时点回测会出错」.
-- Low — `verify.typ` 「委托要它作判断、它却没有给出判断的」 joined clauses with 顿号: now 「委托要它作判断而它
-  没有给出的」.
-- Low — `work.typ` 「回测要的、改版以前每一天当时的分类」 read as two objects: now 「给不了回测要的那种分类：
-  改版以前每一天当时的分类」.
-- Low — `practice-doing.typ` 「（推理，即……）」 repeated the term: now 「（即结论是怎么推出来的）」.
-- Low — `design.md` said six passages were reworded again but listed four: now 「four of the six passages」.
-- Low — `design.md` counted 52 C findings while its list held 48: the list now holds all 49, as counted.
+- Round 1 (`ocr-review-1.json`, `420a2b2..bf91cae`): 38 files, 11 points (3 medium, 8 low). Settled: the design's
+  settled wordings matched the final prose; the preface listed the chapters with a 上手 section; the model's
+  sentence had its predicate; two 顿号 joins became commas; two wording losses were restored; the design counts
+  and the task ticks were corrected.
+- Round 2 (`ocr-review-2.json`, `420a2b2..e98120c`): 31 of 38 files completed, 6 points (1 medium, 5 low).
+  Settled: the design's contents decision states the final layout and length; 「若……才……」 became 「再查」;
+  「按它」 became 「拿这类记录」; 「放到下一步」 became 「留到下一步再做」; the inline parenthesis took 「；」;
+  the proposal's `reviews.toml` claim is met by the record entries of this Change.
+- Round 3 (`ocr-review-3.json`, `420a2b2..e83979d`): 33 of 38 files completed, 8 points (5 medium, 3 low).
+  Settled: the manual's rule keeps 「直接」; the model's residual check is back under the third cause as the
+  original had it; the contents guard handles a missing chapter mark without adding to none; 「这种错误」 became
+  「要查的那种错误」; the 带领 clause takes a comma; the design records the contents goal relaxed to four pages
+  with its reason; 3.3 is ticked with the record entries.
+- Round 4 (`ocr-review-4.json`, `420a2b2..dd44629`, targeted at the 10 files changed since round 3 or timed
+  out there): 8 completed, 1 point (low) — the preface's 智能体 modifier covered the later part groups; each
+  group now names its part (`#partref("交出去以后")`, `#partref("一群人")`). Four files timed out on the LLM
+  request.
+- Round 5 (`ocr-review-5.json`, `420a2b2..a265a48`, targeted at the preface and the four files that timed out):
+  7 items, complete, 0 findings. The other 33 files are unchanged since their completed review in round 3 or 4.
+
+The changed passages were also read by readers who did not write them: two readers of the six rewritten
+openings/closings (`reader-a.md`, `reader-b.md`, 17 points) fixed in `5fb5bfb`; a fresh reader of the 45 reworded
+sentences (`reader-fresh.md`, 12 points) fixed in `bf91cae`; a fresh reader of the delta `bf91cae..e98120c`
+(2 C points) fixed in `e83979d`. All settled, none declined.
