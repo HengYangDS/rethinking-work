@@ -14,6 +14,8 @@ not by itself claim editorial acceptance.
 
 ## [Unreleased]
 
+## [1.0.10] - 2026-12-28
+
 ### Changed
 
 - Chapters 1, 2, 4, 5, 6, 7 and 8 of the book are rewritten to the same rules in every paragraph: a
