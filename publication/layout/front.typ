@@ -47,7 +47,8 @@
 // next chapter's level-1 heading, or the end of the book.
 #let contents-sections(mark) = {
   let marks = query(<chapter-navigation>)
-  let next = marks.at(marks.position(it => it.location() == mark.location()) + 1, default: none)
+  let pos = marks.position(it => it.location() == mark.location())
+  let next = if pos == none or pos + 1 >= marks.len() { none } else { marks.at(pos + 1) }
   let opening = query(heading.where(level: 1).before(mark.location())).last()
   let sections = heading.where(level: 2).after(opening.location())
   if next == none { query(sections) } else {

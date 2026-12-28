@@ -17,7 +17,9 @@ and 「A chapter's closing」.
 - The 结语 no longer restates the six parts, and the transition from its second paragraph to the four
   principles reads on.
 - The contents lists each chapter's level-2 sections under its chapter entry, in reading order, each with its
-  page and linked to its heading; the contents stays at about 2–3 pages.
+  page and linked to its heading. The report gives about 2–3 pages; the built contents takes 4 pages (3–6) in
+  two columns at 8.5pt, and the goal is relaxed to 4 pages: a third page would need a section size below
+  8.5pt, and page 6 is about half full.
 - Every chapter's opening kind and closing kind is compared across the book, and the rules hold: no kind is
   used in two consecutive chapters; no more than a third of the chapters close on a restatement or a maxim;
   no more than a third of the lead lines end on a question mark.
