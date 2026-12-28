@@ -41,9 +41,10 @@ and 「A chapter's closing」.
   plain text (`plain-text`) and the heading's page, linked to the heading. The entry is indented under the
   chapter entry, with the page number flush right, as the chapter entry is. The preface entry, the part
   groups and the chapter entries keep their form.
-- **Contents length.** The report gives about 2–3 pages. The first build measures the contents' page count;
-  if a single column runs past three pages, the section entries are set in two columns (or at a smaller size)
-  and measured again; the ledger records both readings.
+- **Contents length.** The report gives about 2–3 pages. A single column with the section entries ran past
+  three pages, so the section entries are set in two columns (`contents-columns = 2`, gutter 4 * space) at
+  8.5pt (`type-size.contents-section`); the built contents takes pages 3–6, four pages, with the reading paths
+  on page 7, and the edition is 217 pages (`build/evidence/closing-and-contents/ledger.txt`).
 - **The comparison table.** A script lists the 31 chapters and 4 practices in reading order with the opening
   first sentence and the closing paragraph; the editor gives each an opening kind and a closing kind from the
   rules' list (opening: a document, a failure, a quoted line, a table of numbers, a judgment; closing: an
@@ -109,8 +110,10 @@ The 121–150 part was read again on the build that followed the wording fixes.
   lost the 智能体 chapter from the list of chapters with 上手) and one a reread; all fixed in `bf91cae`, and
   four of the six passages were reworded again (the shared team's people are 「两个人」「另外三个人」; 带领
   restores 「改变了做法」; the 评测 parenthetical no longer repeats 「不调用模型」; the model's closing drops
-  「先」). The final edition is built and its ledger and diagnostics are
-  `build/evidence/closing-and-contents/ledger.txt` and `diagnostics.txt`.
+  「先」). A second fresh reader read the delta `bf91cae..e98120c` and reported two C points (a sentence over
+  sixty characters in `work.typ` and the 「量和额里」 of `model.typ`); both are fixed in the next commit. The
+  final edition is built and its ledger and diagnostics are `build/evidence/closing-and-contents/ledger.txt`
+  and `diagnostics.txt`.
 
 ## Review
 
