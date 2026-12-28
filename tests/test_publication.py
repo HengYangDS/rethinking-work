@@ -368,13 +368,13 @@ class PublicationInputs(edition.Edition):
         self.assertEqual(len(targets), len(self.fact("chapters")) + 1 + len(sections))
         self.assertEqual(targets, expected)
         # Each part's row prints the page of its title page, and each section's entry prints the
-        # heading's text and its page.
+        # heading's text and its page. The contents runs in columns, so the lines of one row hold
+        # entries of both columns; the text is read as one run.
         pages = self.pages()[contents_page - 1 : first_chapter - 1]
-        rows = {line.replace(" ", "") for page in pages for line in visual_lines(page)}
+        text = "".join(line for page in pages for line in visual_lines(page)).replace(" ", "")
         for opening in self.fact("part openings"):
             row = f"第{opening['number']}部{opening['name']}{opening['page']}"
-            self.assertIn(row, rows, opening)
-        text = "".join(line for page in pages for line in visual_lines(page)).replace(" ", "")
+            self.assertIn(row, text, opening)
         for section in sections:
             self.assertIn(f"{section['text']}{section['page']}".replace(" ", ""), text, section)
 

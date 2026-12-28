@@ -28,7 +28,7 @@
 // entry a section gives the level-2 heading's text and its page.
 #let contents-entry(number, target) = context {
   let page = counter(page).at(target.location()).first()
-  block(above: 0pt, below: 2 * space, link(target.location(), grid(columns: (11mm, 1fr, auto),
+  block(above: 0pt, below: 3 * space, link(target.location(), grid(columns: (11mm, 1fr, auto),
     text(font: sans-face, size: type-size.contents, fill: muted, number),
     target.body,
     text(fill: muted, str(page)),
