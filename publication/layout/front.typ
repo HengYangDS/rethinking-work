@@ -34,9 +34,6 @@
     text(fill: muted, str(page)),
   )))
 }
-// The contents' columns: how many stand across the text block, and the gap between two of them.
-#let contents-columns = 2
-#let contents-gutter = 4 * space
 // A section under its chapter: indented to the chapter's title, in the section size, linked to its heading.
 #let contents-section(target) = context {
   let page = counter(page).at(target.location()).first()

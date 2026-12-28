@@ -626,6 +626,9 @@
 // the checks read to place a reader's entry in the column it stands in.
 #let index-columns = 3
 #let index-gutter = 4 * space
+// The contents' columns: how many stand across the text block, and the gap between two of them.
+#let contents-columns = 2
+#let contents-gutter = 4 * space
 #let book-index(keys) = context {
   let marks = query(<index-mark>)
   let name(m) = if m.value.sub == none { m.value.entry } else { m.value.entry + "/" + m.value.sub }
