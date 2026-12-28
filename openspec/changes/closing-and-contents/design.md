@@ -104,7 +104,13 @@ The 121–150 part was read again on the build that followed the wording fixes.
   a matter of taste (p7, 9, 15–16, 16, 17, 18, 24, 27; 34, 37, 38, 48; 75, 77, 79 (×2), 81, 82, 84; 91, 93,
   105, 108, 119; 128, 131, 135, 142; 158, 168, 174, 175, 178, 179; 181 (×2), 183 (×2), 188, 191, 194, 199
   (×2), 202, 206 (×3), 209).
-- The changed passages were read by a fresh reader after the last edit (see Review).
+- The changed passages were read by a fresh reader at `5fb5bfb`
+  (`build/evidence/closing-and-contents/reader-fresh.md`): 12 points, one of them a block finding (the preface
+  lost the 智能体 chapter from the list of chapters with 上手) and one a reread; all fixed, and the six passages
+  reworded again (the shared team's people are 「两个人」「另外三个人」; 带领 restores 「改变了做法」; the
+  评测 parenthetical no longer repeats 「不调用模型」; the model's closing drops 「先」). The final edition is
+  built and its ledger and diagnostics are `build/evidence/closing-and-contents/ledger.txt` and
+  `diagnostics.txt`.
 
 ## Review
 

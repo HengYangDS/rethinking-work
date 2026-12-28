@@ -165,7 +165,7 @@ git checkout fix -- export.py
 
 Codex 若还改动或新增了别的文件，也要还原或删除，直到 `git status --short --untracked-files=all` 再无输出。
 
-Codex 的会话记录按日期存放在 `~/.codex/sessions/<年>/<月>/<日>/` 下，每次会话一个以 `rollout-` 开头的 `.jsonl` 文件，格式与 Claude Code 不同。文件名里带着会话开始的日期和时刻；下面的第一条命令用 find 逐项查找，按文件名在所有记录里取最新开始的一个，记录再多也不会超出命令行的长度上限，在 macOS 和 Linux 上写法相同。先确认这次会话的工作目录，再列出工具调用、它写的文字和工具带回的结果。还没有任何记录时，`f` 为空，后几条会报错，说明还没有跑过：
+Codex 的会话记录按日期存放在 `~/.codex/sessions/<年>/<月>/<日>/` 下，每次会话一个以 `rollout-` 开头的 `.jsonl` 文件，格式与 Claude Code 不同。文件名里带着会话开始的日期和时刻；下面的第一条命令用 `find` 逐项查找，按文件名在所有记录里取最新开始的一个，记录再多也不会超出命令行的长度上限，在 macOS 和 Linux 上写法相同。先确认这次会话的工作目录，再列出工具调用、它写的文字和工具带回的结果。还没有任何记录时，`f` 为空，后几条会报错，说明还没有跑过：
 
 ```sh
 f=$(find ~/.codex/sessions -name 'rollout-*.jsonl' -type f | sort | tail -1)
