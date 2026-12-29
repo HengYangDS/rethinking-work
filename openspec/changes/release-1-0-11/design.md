@@ -33,7 +33,18 @@ last release whose book text changed is 1.0.10.
 
 ## The sample of this head
 
-Filled after the sample is drawn and judged.
+Drawn by `sample.py draw` from the release commit `8f547f5a`: pages 38-88 of the release PDF (SHA-256
+`1a0aad6e…`, 217 pages, 0 warnings), 51 pages, 100,878 layout characters, 43 characters by 46 lines at 10.5 pt on
+16.0 pt. Every body page had been read before, so the draw is from the whole body.
+
+Five readers read 38-47, 48-57, 58-67, 68-78 and 79-88 (1,450 units) from the PDF and the sources at `8f547f5a`;
+the session judged every item (`build/evidence/release-1-0-11/sample/parts/*/judged.md`). No error was counted: 0
+points in 100,878 characters = 0.00 per 10,000 (bar: 1). Wording notes were declined and kept for the editor (A 5,
+B 9, C 8, D 6, E 7). `sample.py check` raised seven 3-2 candidates (p47, p51, p55, p56, p63, p69, p80), each a
+break at a space between English words or tokens, none counted.
+
+No error was counted, so nothing was repaired and the release PDF stands as built. On it the cover (1), contents
+(3-6; 50 entries checked against the pages they name), reading paths (7) and colophon (217) were read: no error.
 
 ## Risks / Trade-offs
 
