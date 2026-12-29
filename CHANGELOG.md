@@ -19,7 +19,7 @@ not by itself claim editorial acceptance.
 - The two-column contents sets its entries apart by level: sections stand 3 pt apart, a chapter stands 6 pt above its
   first section and 12 pt below the entry above it, a part's row stands 16 pt below the entry above it, and every
   title keeps 8 pt before its page number. A chapter title and its page print at the declared contents size, part
-  rows are set bold, and the column gutter widens to 32 pt (`openspec/changes/contents-spacing/`).
+  rows are set bold, and the column gutter widens to 32 pt (`openspec/changes/archive/2026-12-29-contents-spacing/`).
 
 ## [1.0.11] - 2026-12-29
 
