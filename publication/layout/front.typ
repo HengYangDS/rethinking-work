@@ -57,6 +57,7 @@
   }
 }
 #let contents-group(title, marks, page: none) = {
+  [#metadata(title)<contents-group>]
   block(above: contents-step.group-above, below: contents-step.group-below, sticky: true, grid(columns: (contents-number-width, 1fr, auto), column-gutter: contents-gap,
     [],
     text(font: sans-face, weight: "bold", size: type-size.contents, fill: muted, title),

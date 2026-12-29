@@ -57,6 +57,8 @@ FACTS = {
     "chapters": '{ import "/publication/layout/style.typ": chapter-label;'
     " query(<chapter-navigation>).map(chapter-label) }",
     "contents page": "query(<contents>).first().location().page()",
+    # Each row of the contents that heads a group: its title, in reading order.
+    "contents groups": "query(<contents-group>).map(it => it.value)",
     "internal links": "query(link).filter(it => type(it.dest) == location)"
     ".map(it => (page:it.location().page(), target:it.dest.page()))",
     # Each 做法清单 card in reading order: its name and the number the count gives it; and the name

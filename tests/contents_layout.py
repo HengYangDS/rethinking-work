@@ -44,20 +44,22 @@ def contents_text(page, columns, text_width, gutter):
     return text.replace(" ", "")
 
 
-def contents_entries(page, declared):
+def contents_entries(page, declared, groups):
     """A contents page's entries, column by column: each entry gives its kind, the top and foot
     of its title's ink and the gap its first line leaves before its page number.
 
     An entry is a chapter when its number stands in the number column, a section when its title
-    starts at the section indent, and a part's row otherwise (the preface's opener stands where a
-    part's row does). The top and foot are the bounds of the title's words set at either contents
-    size; a line whose words all set taller ink (a quoted title, a lone Latin word) has none, and
-    the steps beside it are left unchecked."""
+    starts at the section indent, a part's row when its text is a group title the layout
+    declares, and a chapter otherwise (a chapter with no number, or the preface's opener). The
+    top and foot are the bounds of the title's words set at either contents size; a line whose
+    words all set taller ink (a quoted title, a lone Latin word) has none, and the steps beside
+    it are left unchecked."""
     size = declared["contents size"]
     section_size = declared["contents section size"]
     gap = declared["contents gap"]
     number = declared["contents number width"]
     indent = declared["contents indent"]
+    groups = ["".join(title.split()) for title in groups]
     columns = []
     for edge, right, rows in contents_rows(
         page, declared["contents columns"], declared["text width"], declared["contents gutter"]
@@ -84,12 +86,16 @@ def contents_entries(page, declared):
             text = "".join(word.text or "" for word in row)
             if marks:
                 starts = min(float(word.get("xMin")) for word in title)
+                flat = "".join(text.split())
                 if any(abs(float(word.get("xMin")) - edge) < 1 for word in title):
                     kind = "chapter"
-                elif abs(starts - (chapter_x + indent)) < 1:
+                # An opening quote hangs left of the title's indent by half a character.
+                elif abs(starts - (chapter_x + indent)) < 6:
                     kind = "section"
-                else:
+                elif any(flat.startswith(group) for group in groups):
                     kind = "part"
+                else:
+                    kind = "chapter"
                 page_x = min(float(word.get("xMin")) for word in marks)
                 entries.append(
                     {
@@ -101,7 +107,9 @@ def contents_entries(page, declared):
                     }
                 )
             elif entries and float(title[0].get("xMin")) >= chapter_x - 1:
-                if top is not None and entries[-1]["foot"] is not None:
+                if top is None or entries[-1]["foot"] is None:
+                    entries[-1]["foot"] = None
+                else:
                     entries[-1]["foot"] = max(entries[-1]["foot"], foot)
         columns.append(entries)
     return columns
