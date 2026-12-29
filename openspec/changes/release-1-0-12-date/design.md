@@ -33,4 +33,8 @@ reads a clean checkout of the tagged commit as the release edition dated by the 
 
 ## Review
 
-Filled when the rebuilt PDF is read and `record-release` records it.
+The release PDF built with `--input edition=release --input date=2026-12-30` (SHA-256 `07491528…`, 216
+pages, 0 warnings) was read on 2026-12-30: the cover prints 「1.0.12 版 · 2026 年 12 月 30 日」, the
+colophon on page 216 prints the same edition, and its extracted text differs from the sampled PDF's only
+on pages 1 and 216. `record-release` wrote the `[[release]]` entry for `07491528…` and dropped no review.
+The sample of pages 72-122, the repairs at `ad0a7931` and the fresh review stand as recorded.

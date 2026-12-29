@@ -20,8 +20,8 @@
 
 [[release]]
 version = "1.0.12"
-pdf = "6864a58f0006d704fa06e43c14fed327403ef50de04fb6d1954c10b99704b7ad"
-read = 2026-12-29T23:34:00+08:00
+pdf = "07491528ccbc7f38f4ea678c1101c66df87b6ede2b9ec3f17fb1369e964bc630"
+read = 2026-12-30T01:11:00+08:00
 verdict = "no finding"
 settled = 0
 declined = 0
