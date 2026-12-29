@@ -28,18 +28,18 @@
 // entry a section gives the level-2 heading's text and its page.
 #let contents-entry(number, target) = context {
   let page = counter(page).at(target.location()).first()
-  block(above: 0pt, below: 3 * space, link(target.location(), grid(columns: (11mm, 1fr, auto),
+  block(above: contents-step.chapter-above, below: contents-step.chapter-below, link(target.location(), grid(columns: (contents-number-width, 1fr, auto), column-gutter: contents-gap,
     text(font: sans-face, size: type-size.contents, fill: muted, number),
-    target.body,
-    text(fill: muted, str(page)),
+    text(size: type-size.contents, target.body),
+    text(size: type-size.contents, fill: muted, str(page)),
   )))
 }
 // A section under its chapter: indented to the chapter's title, in the section size, linked to its heading.
 #let contents-section(target) = context {
   let page = counter(page).at(target.location()).first()
-  block(above: 0pt, below: 1.5 * space, link(target.location(), grid(columns: (11mm, 1fr, auto),
+  block(above: 0pt, below: contents-step.section, link(target.location(), grid(columns: (contents-number-width, 1fr, auto), column-gutter: contents-gap,
     [],
-    pad(left: 7mm, text(size: type-size.contents-section, fill: muted, plain-text(target.body))),
+    pad(left: contents-indent, text(size: type-size.contents-section, fill: muted, plain-text(target.body))),
     text(size: type-size.contents-section, fill: muted, str(page)),
   )))
 }
@@ -57,10 +57,10 @@
   }
 }
 #let contents-group(title, marks, page: none) = {
-  block(above: 4 * space, below: 2 * space, sticky: true, grid(columns: (11mm, 1fr, auto),
+  block(above: contents-step.group-above, below: contents-step.group-below, sticky: true, grid(columns: (contents-number-width, 1fr, auto), column-gutter: contents-gap,
     [],
-    text(font: sans-face, size: type-size.contents, fill: muted, title),
-    text(font: sans-face, size: type-size.contents, fill: muted, if page == none { "" } else { str(page) }),
+    text(font: sans-face, weight: "bold", size: type-size.contents, fill: muted, title),
+    text(font: sans-face, weight: "bold", size: type-size.contents, fill: muted, if page == none { "" } else { str(page) }),
   ))
   for mark in marks {
     contents-entry(chapter-label(mark), query(heading.where(level: 1).before(mark.location())).last())

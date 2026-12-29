@@ -7,6 +7,7 @@ import unittest
 import xml.etree.ElementTree as ET
 
 import edition
+from contents_layout import contents_text
 from edition import BACK_MATTER_SECTIONS, ROOT
 
 from publication.supply import manifests
@@ -87,33 +88,6 @@ def index_entries(page, columns, text_width, gutter):
             else:
                 found.append(text)
     return found
-
-
-def contents_text(page, columns, text_width, gutter):
-    """A contents page's text, read column by column: each column's words joined line by line,
-    top to bottom, so that an entry's text and its page stand next to each other."""
-    width = (text_width - (columns - 1) * gutter) / columns
-    words = page.findall(".//pdf:word", edition.NS)
-    left = min(float(word.get("xMin")) for word in words)
-    text = ""
-    for index in range(columns):
-        edge = left + index * (width + gutter)
-        band = sorted(
-            (word for word in words if edge - 2 <= float(word.get("xMin")) < edge + width),
-            key=lambda word: (float(word.get("yMax")), float(word.get("xMin"))),
-        )
-        rows = []
-        for word in band:
-            foot = float(word.get("yMax"))
-            if not rows or foot - rows[-1][0] > 4:
-                rows.append([foot, [word]])
-            else:
-                rows[-1][1].append(word)
-        for _, row in rows:
-            text += "".join(
-                word.text or "" for word in sorted(row, key=lambda word: float(word.get("xMin")))
-            )
-    return text.replace(" ", "")
 
 
 class PrivatePaths(unittest.TestCase):

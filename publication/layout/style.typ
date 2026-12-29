@@ -628,7 +628,23 @@
 #let index-gutter = 4 * space
 // The contents' columns: how many stand across the text block, and the gap between two of them.
 #let contents-columns = 2
-#let contents-gutter = 4 * space
+#let contents-gutter = 8 * space
+// The contents' steps: the space under a section entry, above and under a chapter entry, above and under a
+// part's row, and the gap between an entry's title and its page number. Neighbouring blocks take the larger of
+// the two steps, so a chapter stands nearer its own first section than to the chapter above it, and a part's row
+// stands farthest from what is above it. The checks read them here.
+#let contents-step = (
+  section: 0.75 * space,
+  chapter-above: 3 * space,
+  chapter-below: 1.5 * space,
+  group-above: 4 * space,
+  group-below: 2 * space,
+)
+// The contents' gap before its page numbers, the width of its number column, and how far a section entry
+// stands in from its chapter's title. The checks read them here.
+#let contents-gap = 2 * space
+#let contents-number-width = 11mm
+#let contents-indent = 7mm
 #let book-index(keys) = context {
   let marks = query(<index-mark>)
   let name(m) = if m.value.sub == none { m.value.entry } else { m.value.entry + "/" + m.value.sub }

@@ -106,9 +106,20 @@ DECLARED = {
     # The index's columns, how many and the gap between two, and the text block they fill.
     "index columns": "index-columns",
     "index gutter": "index-gutter.pt()",
-    # The contents' columns, how many and the gap between two.
+    # The contents' columns, how many and the gap between two; the sizes of its entries; its steps
+    # and the gap before its page numbers, its number column and its indent.
     "contents columns": "contents-columns",
     "contents gutter": "contents-gutter.pt()",
+    "contents size": "type-size.contents.pt()",
+    "contents section size": "type-size.contents-section.pt()",
+    "contents step section": "contents-step.section.pt()",
+    "contents step chapter above": "contents-step.chapter-above.pt()",
+    "contents step chapter below": "contents-step.chapter-below.pt()",
+    "contents step group above": "contents-step.group-above.pt()",
+    "contents step group below": "contents-step.group-below.pt()",
+    "contents gap": "contents-gap.pt()",
+    "contents number width": "contents-number-width.pt()",
+    "contents indent": "contents-indent.pt()",
     "text width": "text-width.pt()",
     "declared faces": "declared-faces",
     "language": "language.lang",
