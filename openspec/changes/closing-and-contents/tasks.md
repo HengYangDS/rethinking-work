@@ -34,6 +34,6 @@ archive as workflow.
 - [ ] 3.1 `just --justfile publication/justfile check` passes on the lane's head.
 - [x] 3.2 The whole-book cold read in 30-page parts after the last edit: every A and B finding fixed, every
       point settled in `design.md`, and a fresh reader reads the changed passages.
-- [ ] 3.3 One independent review (ocr) of the whole change; every point answered in `design.md`; the
+- [x] 3.3 One independent review (ocr) of the whole change; every point answered in `design.md`; the
       `[[commands]]` and `[[reading]]` entries recorded in `publication/acceptance/reviews.toml`.
 - [x] 3.4 Record the change under Unreleased in `CHANGELOG.md`; done when the light gates pass.
