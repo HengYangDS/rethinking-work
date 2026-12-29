@@ -7,7 +7,7 @@ import unittest
 import xml.etree.ElementTree as ET
 
 import edition
-from contents_layout import contents_text
+from contents_layout import contents_entries
 from edition import BACK_MATTER_SECTIONS, ROOT
 
 from publication.supply import manifests
@@ -369,18 +369,13 @@ class PublicationInputs(edition.Edition):
         self.assertEqual(len(targets), len(self.fact("chapters")) + 1 + len(sections))
         self.assertEqual(targets, expected)
         # Each part's row prints the page of its title page, and each section's entry prints the
-        # heading's text and its page.
+        # heading's text and its page; a title that wraps keeps its text whole before its page.
         declared = edition.declared()
-        pages = self.pages()[contents_page - 1 : first_chapter - 1]
-        text = "".join(
-            contents_text(
-                page,
-                declared["contents columns"],
-                declared["text width"],
-                declared["contents gutter"],
-            )
-            for page in pages
-        )
+        entries = []
+        for page in self.pages()[contents_page - 1 : first_chapter - 1]:
+            for column in contents_entries(page, declared, self.fact("contents groups")):
+                entries += column
+        text = "".join(entry["text"] + entry["page"] for entry in entries)
         for opening in self.fact("part openings"):
             row = f"第{opening['number']}部{opening['name']}{opening['page']}"
             self.assertIn(row, text, opening)

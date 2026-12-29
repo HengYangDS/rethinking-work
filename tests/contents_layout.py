@@ -34,19 +34,9 @@ def contents_rows(page, columns, text_width, gutter):
         )
 
 
-def contents_text(page, columns, text_width, gutter):
-    """A contents page's text, read column by column: each column's words joined line by line,
-    top to bottom, so that an entry's text and its page stand next to each other."""
-    text = ""
-    for _, _, rows in contents_rows(page, columns, text_width, gutter):
-        for row in rows:
-            text += "".join(word.text or "" for word in row)
-    return text.replace(" ", "")
-
-
 def contents_entries(page, declared, groups):
-    """A contents page's entries, column by column: each entry gives its kind, the top and foot
-    of its title's ink and the gap its first line leaves before its page number.
+    """A contents page's entries, column by column: each entry gives its kind, its title and
+    page, the top and foot of its title's ink and the gap its first line leaves before its page.
 
     An entry is a chapter when its number stands in the number column, a section when its title
     starts at the section indent, a part's row when its text is a group title the layout
@@ -83,7 +73,7 @@ def contents_entries(page, declared, groups):
             ]
             top = min(float(word.get("yMin")) for word in boxed) if boxed else None
             foot = max(float(word.get("yMax")) for word in boxed) if boxed else None
-            text = "".join(word.text or "" for word in row)
+            text = "".join(word.text or "" for word in title)
             if marks:
                 starts = min(float(word.get("xMin")) for word in title)
                 flat = "".join(text.split())
@@ -104,9 +94,11 @@ def contents_entries(page, declared, groups):
                         "foot": foot,
                         "page gap": page_x - max(float(word.get("xMax")) for word in title),
                         "text": text,
+                        "page": "".join(word.text or "" for word in marks),
                     }
                 )
             elif entries and float(title[0].get("xMin")) >= chapter_x - 1:
+                entries[-1]["text"] += text
                 if top is None or entries[-1]["foot"] is None:
                     entries[-1]["foot"] = None
                 else:
