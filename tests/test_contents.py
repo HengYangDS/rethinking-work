@@ -34,7 +34,12 @@ class ContentsSpacing(edition.Edition):
         for page in self.pages()[contents_page - 1 : first_chapter - 1]:
             columns += contents_entries(page, declared)
         entries = [entry for column in columns for entry in column]
-        self.assertEqual(len(entries), len(self.fact("chapters")) + 1 + len(self.fact("sections")))
+        # Each chapter's entry, each section's, the preface's opener that stands where a part's
+        # row does, each part's row and the back group's.
+        kinds = [entry["kind"] for entry in entries]
+        self.assertEqual(kinds.count("section"), len(self.fact("sections")))
+        self.assertEqual(kinds.count("chapter"), len(self.fact("chapters")))
+        self.assertEqual(kinds.count("part"), len(self.fact("part openings")) + 2)
         for entry in entries:
             with self.subTest(entry=entry["text"]):
                 self.assertGreaterEqual(
