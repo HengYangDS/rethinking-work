@@ -14,6 +14,8 @@ not by itself claim editorial acceptance.
 
 ## [Unreleased]
 
+## [1.0.11] - 2026-12-29
+
 ### Changed
 
 - The 结语 no longer restates the six parts: its third paragraph is deleted. The contents lists each chapter's
@@ -21,6 +23,7 @@ not by itself claim editorial acceptance.
   comparison of opening and closing kinds rewrites the opening paragraph of chapters 8, 23, 26, 30 and 33 and
   the closing sentence of chapter 6; the whole-book cold read's block and reread findings are fixed. The
   edition is 217 pages (`openspec/changes/archive/2026-12-29-closing-and-contents/`).
+- The repository pins ETHOS `github:HengYangDS/ethos` at 0.3.0-beta.3 (`rebind-ethos-0-3-0-beta-3`): the pin and its linux-arm64, linux-x64 and macos-arm64 archive locks move from 0.3.0-beta.2, which brings the change-scope gate fix, the rebuilt-tag publication fix and the rule-derived selection reasons.
 
 ## [1.0.10] - 2026-12-28
 
@@ -41,7 +44,7 @@ not by itself claim editorial acceptance.
 
 ### Changed
 
-- The repository pins ETHOS `github:HengYangDS/ethos` at 0.3.0-beta.3 (`rebind-ethos-0-3-0-beta-3`): the pin and its linux-arm64, linux-x64 and macos-arm64 archive locks move from 0.3.0-beta.2, which brings the change-scope gate fix, the rebuilt-tag publication fix and the rule-derived selection reasons.
+- The repository pins ETHOS `github:HengYangDS/ethos` at 0.3.0-beta.2 (`rebind-ethos-0-3-0-beta-2`): the pin and its linux-arm64, linux-x64 and macos-arm64 archive locks move from 0.3.0-beta.1, which brings the pre-push hook fix and the transform repair.
 - Chapters 22 to 26, 28, 29 and 31 of the book are rewritten to the same rules in every paragraph: a
   paragraph opens on what the reader needs and a sentence carries one colon. Code blocks, commands,
   prompts and printed output are byte-identical; numbers, quoted words, limits, owners and references are
