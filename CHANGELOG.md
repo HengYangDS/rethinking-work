@@ -14,6 +14,8 @@ not by itself claim editorial acceptance.
 
 ## [Unreleased]
 
+## [1.0.12] - 2026-12-29
+
 ### Fixed
 
 - The two-column contents sets its entries apart by level: sections stand 3 pt apart, a chapter stands 6 pt above its
