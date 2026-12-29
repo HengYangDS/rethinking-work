@@ -19,32 +19,32 @@
 #   PDF's SHA-256: version, pdf, read, verdict, settled and declined. The release procedure reads it.
 
 [[release]]
-version = "1.0.11"
-pdf = "1a0aad6e97a6e8b6e099d5b3b6460802a6156936a836ae5cae74ec9e8e794c96"
-read = 2026-12-29T13:15:00+08:00
+version = "1.0.12"
+pdf = "6864a58f0006d704fa06e43c14fed327403ef50de04fb6d1954c10b99704b7ad"
+read = 2026-12-29T23:34:00+08:00
 verdict = "no finding"
 settled = 0
 declined = 0
 
 [[commands]]
-book = "de737ec85b6cf29d9f96fb60bfac6aa1068da7af"
+book = "9b85beeb40b5215bb845b9fc5c48d274bbc71887"
 exercises = "2d2959bd889d70d1055afa26948b425e5d69709c"
 notes = "f698c9cf3a31e25524afe34a3f170e0ee0d9d1d6"
 python = "3.14"
-subject = "7eb0c385f3c34acc1432c548704efadeddcd7a0b"
-blocks_against = "v1.0.10"
-prose_against = "420a2b2281ea72b2bcca6fcc4b13a47b947ed7e7"
-pdf = "none"
-read = 2026-12-29T00:25:59+08:00
-verdict = "settled"
-settled = 26
+subject = "ad0a7931aa5081136d13f8f1f80ceecc3c0fee86"
+blocks_against = "v1.0.11"
+prose_against = "a4c0c11ab7777173502fb692b719ab053d8cddfa"
+pdf = "6864a58f0006d704fa06e43c14fed327403ef50de04fb6d1954c10b99704b7ad"
+read = 2026-12-29T23:35:00+08:00
+verdict = "no finding"
+settled = 0
 declined = 0
 
 [[reading]]
-book = "de737ec85b6cf29d9f96fb60bfac6aa1068da7af"
-subject = "7eb0c385f3c34acc1432c548704efadeddcd7a0b"
-against = "420a2b2281ea72b2bcca6fcc4b13a47b947ed7e7"
-read = 2026-12-29T00:25:59+08:00
-verdict = "settled"
-settled = 31
+book = "9b85beeb40b5215bb845b9fc5c48d274bbc71887"
+subject = "ad0a7931aa5081136d13f8f1f80ceecc3c0fee86"
+against = "a4c0c11ab7777173502fb692b719ab053d8cddfa"
+read = 2026-12-29T23:35:00+08:00
+verdict = "no finding"
+settled = 0
 declined = 0
