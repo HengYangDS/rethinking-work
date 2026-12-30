@@ -15,7 +15,8 @@ This directory owns what the reader learns, in the order the reader encounters i
   public repository's address (`book-home`), and the names of the edition
   archive's parts and of the pack's check (`book-pdf`, `book-pack`, `book-note`,
   `book-check`, `pack-code`). It names the edition from the build's identity:
-  the version's edition dated by its tag, or a draft named by its commit. The
+  the version's edition dated by that version's dated `CHANGELOG.md` section,
+  or a draft named by its commit. The
   cover, the colophon, the chapters and [publication/justfile](../publication/justfile)
   read these names, so a new `book-title` also renames the PDF and the pack's path.
 - [manuscript.typ](manuscript.typ) owns the reading order and each part's name,

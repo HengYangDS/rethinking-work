@@ -7,10 +7,11 @@
 // The public peer's repository: where each edition is published and where errors in the book are reported.
 #let book-home = "github.com/HengYangDS/rethinking-work"
 // The repository version is the one in VERSION. Whether this build is that version's edition, and its date, come
-// from the build (`edition_inputs` in publication/justfile, read from git); a compile given no inputs is a draft.
+// from the build (`edition_inputs` in publication/justfile; a release edition is dated by the version's dated
+// CHANGELOG.md section); a compile given no inputs is a draft.
 #let book-version = read("/VERSION").trim()
 #let book-release = sys.inputs.at("edition", default: "draft") == "release"
-// An input given as an empty string counts as absent: a tag with no tagger date, or `--input date=`, passes "".
+// An input given as an empty string counts as absent: `--input date=`, for example, passes "".
 #let book-commit = sys.inputs.at("commit", default: none)
 #let book-commit = if book-commit != none and book-commit != "" { book-commit } else { none }
 #let book-changed = sys.inputs.at("changed", default: "false") == "true"
@@ -23,9 +24,9 @@
 #let book-date-text = if book-date != none {
   str(book-date.year()) + " 年 " + str(book-date.month()) + " 月 " + str(book-date.day()) + " 日"
 }
-// The edition as the cover and the reader notes name it: the version and the tag's date for a release; for a
-// draft, the version it leads to or, once the `v<VERSION>` tag is in its history, the version it follows, then
-// the commit, and that tracked files differ from it when they do.
+// The edition as the cover and the reader notes name it: the version and the date of its dated CHANGELOG.md
+// section for a release; for a draft, the version it leads to or, once the `v<VERSION>` tag is in its history,
+// the version it follows, then the commit, and that tracked files differ from it when they do.
 #let book-edition = if book-release {
   assert(book-date-text != none, message: "a release build needs --input date=YYYY-MM-DD")
   book-version + " 版 · " + book-date-text

@@ -14,6 +14,12 @@ not by itself claim editorial acceptance.
 
 ## [Unreleased]
 
+### Changed
+
+- `book/README.md` and the comments in `book/metadata.typ` now say that a release edition is dated by the version's
+  dated `CHANGELOG.md` section, as `edition_inputs` reads it since the edition-date Change; no printed sentence or PDF
+  byte changes (`openspec/changes/archive/2026-12-30-book-date-wording/`).
+
 ### Fixed
 
 - A release edition is dated by the version's one dated `CHANGELOG.md` section, the date its release reading read, so
