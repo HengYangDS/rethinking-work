@@ -40,4 +40,9 @@ date=2026-12-30` is read on its cover, edition line, colophon and printed blocks
 
 ## Review
 
-Filled after the release PDF is read and recorded.
+The release PDF built at this head with `--input edition=release --input date=2026-12-30` (SHA-256
+`543d69cf…`, 216 pages, 0 warnings) was read on 2026-12-30: the cover prints 「1.0.13 版 · 2026 年 12 月 30 日」,
+the colophon on page 216 prints the same edition, its extracted text differs from the 1.0.12 PDF built on the
+same day (`07491528…`) only on pages 1 and 216 (the version number), and all 121 fenced blocks (307 lines)
+appear whole. `record-release` wrote the `[[release]]` entry for `543d69cf…` and dropped no review. The sample
+of pages 72–122, the repairs at `ad0a7931` and the fresh review stand as recorded.
