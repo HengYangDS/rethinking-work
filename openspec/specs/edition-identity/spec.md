@@ -17,11 +17,11 @@ The publication SHALL identify its title, author 衡阳, version and edition in 
 
 ### Requirement: Edition identity from the release tag
 
-A build SHALL be that version's edition only when its source is the commit the signed tag `v<VERSION>` names and no tracked file differs; its date SHALL then be the tag's date. Any other declared build SHALL be a draft naming the version it leads to or, once `v<VERSION>` is tagged in its history, the version it follows, its commit and whether tracked files differ. Before the tag exists the build task MAY build the head as a release dated for the tag's day; no other date is written by hand.
+A build SHALL be that version's edition only when its source is the commit the signed tag `v<VERSION>` names and no tracked file differs; its date SHALL then be the version's recorded release date, the one date `CHANGELOG.md` records for it. Any other declared build SHALL be a draft naming the version it leads to or follows, its commit and whether tracked files differ. Before the tag, the build task MAY build the head as a release for the recorded date; no other date is written by hand.
 
 #### Scenario: A build that is not the tagged commit
 
-- **WHEN** the PDF is built from a commit that the tag `v<VERSION>` does not name, or with tracked changes, without the intended tag date given to the declared build task
+- **WHEN** the PDF is built from a commit that the tag `v<VERSION>` does not name, or with tracked changes, without the version's recorded date given to the declared build task
 - **THEN** its cover and its reader notes call it a draft, naming the version it leads to or the version it follows and its commit, and its cover shows no edition date.
 
 #### Scenario: A tag on another line
@@ -37,9 +37,19 @@ A build SHALL be that version's edition only when its source is the commit the s
 #### Scenario: A build of the tagged commit
 
 - **WHEN** the PDF is built from a clean checkout of the commit that the signed tag `v<VERSION>` names
-- **THEN** its cover and its reader notes call it that version's edition with the tag's date, and its PDF metadata carries that date.
+- **THEN** its cover and its reader notes call it that version's edition with the recorded date, and its PDF metadata carries that date.
+
+#### Scenario: A tag signed on a later day
+
+- **WHEN** the signed tag `v<VERSION>` is created on a day later than the version's recorded date
+- **THEN** its build carries the recorded date and the same bytes as the release reading's build, because the record dates the edition and the tag names its commit.
+
+#### Scenario: A release build asked for another date
+
+- **WHEN** the build task is asked to build the release edition for a date the version's `CHANGELOG.md` section does not record
+- **THEN** it refuses and names the recorded date, because the reading must be of the edition the tag's checkout will build.
 
 #### Scenario: A release is read before its tag exists
 
-- **WHEN** the release reading reads the edition of a head that the tag `v<VERSION>` does not yet name, built through the declared task with the intended tag date
-- **THEN** that build carries the tag's date and the same bytes as the build of the signed tag, and the release record names the digest of that edition against which the tagged checkout's build is checked before any attachment is built.
+- **WHEN** the release reading reads the edition of a head that the tag `v<VERSION>` does not yet name, built through the declared task for the version's recorded date
+- **THEN** that build carries the recorded date and the same bytes as the build of the signed tag, and the release record names the digest of that edition against which the tagged checkout's build is checked before any attachment is built.

@@ -95,8 +95,8 @@ Each entry of the review record SHALL hold exactly the fields its kind declares;
 
 ### Requirement: The release reading reads the PDF that ships
 
-The release reading SHALL read the release edition built at the head to be tagged with the tag's date, through a
-declared task, and the release's attachments SHALL be built only when the tag's PDF has the SHA-256 that the
+The release reading SHALL read the release edition built at the head to be tagged for the version's recorded date, through a
+declared task, and the release's attachments SHALL be built only when the tag's build has the SHA-256 that the
 `[[release]]` entry records.
 
 #### Scenario: The tag builds another PDF than the one read

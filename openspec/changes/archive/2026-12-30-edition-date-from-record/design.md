@@ -7,7 +7,7 @@ compile, test and archive. Until this Change a release edition's date was the ta
 read as a 2026-12-29 edition and signed at 00:18 on 2026-12-30, so its tag checkout built a 2026-12-30 PDF that its
 own `[[release]]` entry (`6864a58f…`) does not name, and `release-assets` refused before building any attachment.
 ETHOS admits no moved or deleted release tag, so the release could not be repaired by moving the tag. The release
-procedure is [docs/publication-acceptance.md](../../../docs/publication-acceptance.md) ("Release"); the reading's
+procedure is [docs/publication-acceptance.md](../../../../docs/publication-acceptance.md) ("Release"); the reading's
 digest check is `_read-pdf` in `publication/justfile`.
 
 ## Goals / Non-Goals
