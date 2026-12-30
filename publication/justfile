@@ -6,16 +6,23 @@ set lazy
 # and failed pipelines fatal; a shebang line in it would be read as a comment.
 set script-interpreter := ['/bin/bash', '-euo', 'pipefail']
 
-# The edition's identity comes from git, read once here for every compile, test and archive: a checkout at the
-# commit that the signed tag v<VERSION> names, with no tracked file changed, is that version's edition dated by its
-# tag; any other build is a draft, named and dated by its commit: a draft of the version, or, once the tag
-# v<VERSION> is in its history, a draft after it. No date is written by hand.
+# The edition's identity comes from git and the release record, read once here for every compile, test and archive:
+# a checkout at the commit that the signed tag v<VERSION> names, with no tracked file changed, is that version's
+# edition dated by the version's one dated CHANGELOG.md section — the date the release reading read, so a tag signed
+# on a later day builds the edition it was read as; any other build is a draft, named and dated by its commit: a
+# draft of the version, or, once the tag v<VERSION> is in its history, a draft after it. No date is written by hand.
 edition_inputs := ```
     version=$(tr -d '[:space:]' < VERSION)
-    # The tag's date is read only through its signature block: a lightweight or unsigned tag names no release.
-    tag_date=$(git for-each-ref --points-at=HEAD --format='%(if)%(contents:signature)%(then)%(taggerdate:short)%(end)' "refs/tags/v$version")
-    if [ -n "$tag_date" ] && git diff --quiet HEAD; then
-        echo "--input edition=release --input date=$tag_date"
+    # The tag's signature block names the release: a lightweight or unsigned tag names none.
+    tagged=$(git for-each-ref --points-at=HEAD --format='%(if)%(contents:signature)%(then)signed%(end)' "refs/tags/v$version")
+    if [ -n "$tagged" ] && git diff --quiet HEAD; then
+        # The version's recorded date, the one dated CHANGELOG.md section; `_recorded-date` holds the same reading,
+        # which this backtick cannot call for want of a path to the justfile it is written in.
+        heading="## [$version] - "
+        dated=$(awk -v heading="$heading" 'index($0, heading) == 1 { print substr($0, length(heading) + 1) }' CHANGELOG.md | grep -E '^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        count=$(printf '%s\n' "$dated" | grep -Ec '^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        [ "$count" -eq 1 ] || { echo "CHANGELOG.md has $count dated sections for $version, not one" >&2; exit 1; }
+        echo "--input edition=release --input date=$dated"
     else
         changed=false; git diff --quiet HEAD || changed=true
         # A draft follows the version only when its tag is in the draft's history; a tag elsewhere names a parallel line.
@@ -67,21 +74,37 @@ pdf-tool +arguments: _pdf-tools-installed
 
 pdf-tools-check: (pdf-tool "pdfinfo" "-v") (pdf-tool "pdftotext" "-v")
 
+# The date the version's edition records: the one dated `## [<VERSION>] - YYYY-MM-DD` section CHANGELOG.md holds for
+# it, in the tree `root` names. It dates the edition, which the tag only names, so it is the date of every release
+# build — the reading's before the tag and the tag's own after it — and the `citation` task fills CITATION.cff from
+# it. A version with no dated section, or more than one, is refused with its count.
+[doc("Print the date CHANGELOG.md records for the version in VERSION, in the tree `root`.")]
+[script]
+_recorded-date root:
+    version=$(tr -d '[:space:]' < "{{root}}/VERSION")
+    heading="## [$version] - "
+    dated=$(awk -v heading="$heading" 'index($0, heading) == 1 { print substr($0, length(heading) + 1) }' "{{root}}/CHANGELOG.md")
+    count=$(printf '%s\n' "$dated" | grep -Ec '^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+    [ "$count" -eq 1 ] || { echo "CHANGELOG.md has $count dated sections for $version, not one" >&2; exit 1; }
+    printf '%s\n' "$dated"
+
 # Build only; this command grants no editorial approval or publication. `jobs` caps the threads Typst lays the book
 # out on, by default one per CPU. Beside the PDF lie the compiler's messages (`compile.log`, touched last, so a PDF
 # newer than it was built some other way), the inputs it compiled with (`compile.inputs`) and the files it read
 # (`compile.deps`); the page reports and the archive read that record, not the checkout, so they describe the PDF's
-# edition and refuse a build whose sources changed. `release` names the day the tag will carry (YYYY-MM-DD) and
+# edition and refuse a build whose sources changed. `release` names the version's recorded date (YYYY-MM-DD) and
 # builds the release edition of this head before the tag exists, for the release reading
 # (docs/publication-acceptance.md, step 2); the tag's build gives the same bytes.
-[doc("Build the candidate PDF, on `jobs` threads if given, as the release of the given date if `release` is set.")]
+[doc("Build the candidate PDF, on `jobs` threads if given, as the release of the recorded date if `release` is set.")]
 [script]
 pdf jobs="" release="":
     if [ -n {{quote(release)}} ] && ! [[ {{quote(release)}} =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]]; then
-        echo "release must be the tag's date as YYYY-MM-DD, not {{quote(release)}}" >&2
+        echo "release must be the version's recorded date as YYYY-MM-DD, not {{quote(release)}}" >&2
         exit 2
     fi
     if [ -n {{quote(release)}} ]; then
+        recorded=$(just --quiet --justfile {{justfile()}} _recorded-date "$(pwd)")
+        [ "$recorded" = {{quote(release)}} ] || { echo "release must be the date CHANGELOG.md records, $recorded, not {{quote(release)}}" >&2; exit 2; }
         input_args=(--input edition=release --input {{quote("date=" + release)}})
     else
         input_args=({{edition_inputs}})
@@ -278,15 +301,12 @@ _record kind fields:
 [doc("Write CITATION.cff, the citation GitHub offers.")]
 [script]
 citation output="CITATION.cff":
+    dated=$(just --quiet --justfile {{justfile()}} _recorded-date "$(pwd)")
     typst eval --root . 'import "/book/metadata.typ": *; (TITLE: book-title, SUBTITLE: book-subtitle, AUTHOR: book-author, HOME: book-home)' --format json | {{python}} -I -c '
     import json, re, sys, tomllib
     values = json.load(sys.stdin.buffer)
-    version = values["VERSION"] = open("VERSION", encoding="utf-8").read().strip()
-    heading = r"^## \[" + re.escape(version) + r"\] - (\d\d\d\d-\d\d-\d\d)$"
-    dates = re.findall(heading, open("CHANGELOG.md", encoding="utf-8").read(), re.MULTILINE)
-    if len(dates) != 1:
-        sys.exit("CHANGELOG.md has %d dated sections for %s, not one" % (len(dates), version))
-    values["DATE"] = dates[0]
+    values["VERSION"] = open("VERSION", encoding="utf-8").read().strip()
+    values["DATE"] = sys.argv[1]
     with open("pyproject.toml", "rb") as project:
         values["LICENSE"] = tomllib.load(project)["project"]["license"]
     form = open("publication/citation.cff", encoding="utf-8").read()
@@ -295,8 +315,8 @@ citation output="CITATION.cff":
         sys.exit("publication/citation.cff names no declaration for " + ", ".join(unknown))
     quoted = {name: json.dumps(value, ensure_ascii=False)[1:-1] for name, value in values.items()}
     text = re.sub(r"@([A-Z_]+)@", lambda placeholder: quoted[placeholder.group(1)], form)
-    open(sys.argv[1], "w", encoding="utf-8").write(text)
-    ' "{{output}}"
+    open(sys.argv[2], "w", encoding="utf-8").write(text)
+    ' "$dated" "{{output}}"
 
 # Prettier with the repository's own configuration and inputs.
 prettier := "prettier --config .config/checks/prettier/prettier.toml --ignore-path .config/checks/prettier/prettierignore"

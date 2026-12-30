@@ -103,8 +103,9 @@ the cover and the contents are set in `publication/layout/front.typ`, and a Typs
 `publication/layout/packages.typ`.
 A wrong relationship belongs in the figure's source in `diagrams/` and its nearby explanation; the look shared by all
 figures belongs in `publication/layout/figures.typ`. A teaching failure belongs in the case, fixture or instructions
-that produced it. Title and author belong only in `book/metadata.typ`; the edition and its date come from git
-(`edition_inputs` in `publication/justfile`), never from a written date. The parts, their chapters and the reading
+that produced it. Title and author belong only in `book/metadata.typ`; the edition's date comes from the version's
+dated `CHANGELOG.md` section through `edition_inputs` in `publication/justfile`, never from a date written for a
+build other than the release reading's, which the task checks against that section. The parts, their chapters and the reading
 order are declared once in `book/manuscript.typ`, whose part list names each chapter's file; a chapter's first
 heading names it. When the chapter is unknown, search `book/parts/` for a distinctive phrase of the sentence; when
 it is known, search that chapter's file for its words, not the whole repository.

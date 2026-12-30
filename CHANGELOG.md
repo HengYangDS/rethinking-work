@@ -14,6 +14,14 @@ not by itself claim editorial acceptance.
 
 ## [Unreleased]
 
+### Fixed
+
+- A release edition is dated by the version's one dated `CHANGELOG.md` section, the date its release reading read, so
+  a tag signed on a later day builds the PDF its own record names; the pre-tag reading build refuses a date the
+  section does not record. The `v1.0.12` tag, read as a 2026-12-29 edition and signed at 00:18 the next day, could
+  otherwise build neither its recorded PDF nor a release page
+  (`openspec/changes/archive/2026-12-30-edition-date-from-record/`).
+
 ## [1.0.13] - 2026-12-30
 
 ### Fixed

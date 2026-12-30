@@ -124,6 +124,12 @@ class EditionArchive(unittest.TestCase):
                 target = root / relative
                 target.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(ROOT / relative, target)
+            # The release record the edition's date comes from: one dated section for the version,
+            # on a day the tag below is not made on, so the record, not the tag, dates it.
+            version = (root / "VERSION").read_text(encoding="utf-8").strip()
+            (root / "CHANGELOG.md").write_text(
+                f"# Changelog\n\n## [{version}] - 2026-01-02\n", encoding="utf-8"
+            )
             identity = {
                 "GIT_AUTHOR_NAME": "Test",
                 "GIT_AUTHOR_EMAIL": "test@example.invalid",
@@ -135,7 +141,7 @@ class EditionArchive(unittest.TestCase):
             }
             run(["git", "init", "--quiet"], root, check=True, env=identity)
             run(
-                ["git", "add", "--", *selected, "publication", "book", ".config"],
+                ["git", "add", "--", *selected, "CHANGELOG.md", "publication", "book", ".config"],
                 root,
                 check=True,
                 env=identity,
@@ -293,7 +299,7 @@ class EditionArchive(unittest.TestCase):
             # lightweight tag both leave the build a draft.
             self.assertIn("--input released=false", inputs.stdout)
             tagged_draft = inputs.stdout.replace("released=false", "released=true").split()
-            tagged = {**identity, "GIT_COMMITTER_DATE": "2026-01-02T08:00:00+08:00"}
+            tagged = {**identity, "GIT_COMMITTER_DATE": "2026-01-03T08:00:00+08:00"}
             for options in (["--annotate", "--no-sign", "-m", "edition"], []):
                 run(
                     ["git", "tag", *options, f"v{version}"],
@@ -346,8 +352,18 @@ class EditionArchive(unittest.TestCase):
                 check=True,
                 env=tagged,
             )
-            # The tag's build records the release's inputs; the archive reads its facts from
-            # that record.
+            # The tag's build records the release's inputs, dated by the recorded section and not
+            # by the tag's day; the archive reads its facts from that record.
+            release_inputs = run(
+                ["just", *JUSTFILE, "--evaluate", "edition_inputs"], root, check=True
+            ).stdout.split()
+            self.assertIn("edition=release", release_inputs)
+            self.assertIn("date=2026-01-02", release_inputs)
+            # The pre-tag release build takes the recorded date and refuses another, so a reading
+            # is of the edition the tag's checkout builds.
+            mismatch = run(["just", *JUSTFILE, "pdf", "", "2026-01-03"], root)
+            self.assertNotEqual(mismatch.returncode, 0, mismatch.stdout)
+            self.assertIn("CHANGELOG.md records, 2026-01-02", mismatch.stderr)
             (pdf.parent / "compile.inputs").write_text(
                 run(["just", *JUSTFILE, "--evaluate", "edition_inputs"], root, check=True).stdout
                 + "\n"
@@ -359,7 +375,8 @@ class EditionArchive(unittest.TestCase):
                     name: package.extractfile(f"{folder_name}/{name}").read().decode("utf-8")
                     for name in (note_name, f"{pack}/{note_name}")
                 }
-            # The release's notes are the draft's, with the release named where the draft was.
+            # The release's notes are the draft's, with the release named where the draft was: the
+            # recorded date stands although the tag was made the next day.
             for name, text in notes.items():
                 released_edition = f"{version} 版 · 2026 年 1 月 2 日"
                 self.assertEqual(text, drafts[name].replace(draft_edition, released_edition), name)

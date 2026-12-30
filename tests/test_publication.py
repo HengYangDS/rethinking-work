@@ -137,8 +137,8 @@ class PublicationInputs(edition.Edition):
         version = (ROOT / "VERSION").read_text(encoding="utf-8").strip()
         self.assertEqual(identity["version"], version)
         self.assertIn(version, cover)
-        # The cover names the edition the build is: a release shows its tag's date, a draft its
-        # commit and no date.
+        # The cover names the edition the build is: a release shows the date its record names;
+        # a draft shows its commit and no date.
         self.assertIn(identity["edition"], re.sub(r"\s+", " ", cover))
         date_parts = [
             str(int(part)) + unit

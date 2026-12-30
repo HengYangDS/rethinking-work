@@ -262,11 +262,13 @@ A release is made in a lane and ends with its edition published on the peer. The
 qualify an edition from the artifact's own bytes; publishing `main`, the tag and the releases need the owner's word
 each time, and landing a proved lane on `dev` does not.
 
-1. In the lane, set `VERSION`, give the version a section in `CHANGELOG.md` dated the day the tag is to be made, as
-   the cover prints the tag's date (a release that slips to a later day redates it), write `CITATION.cff` with the
+1. In the lane, set `VERSION`, give the version a section in `CHANGELOG.md` dated the edition's day, as the cover
+   prints that date and the tag only names the commit (a release that slips redates the section and is read again),
+   write `CITATION.cff` with the
    `citation` task, and record the reviews of the final `book/` and `exercises/` trees and reader notes in
    `publication/acceptance/reviews.toml`.
-2. Read the release PDF built at that head, `just --justfile publication/justfile pdf "" <tag date>`: the cover and
+2. Read the release PDF built at that head, `just --justfile publication/justfile pdf "" <recorded date>` (the task
+   refuses a date the section does not record): the cover and
    its edition line, the colophon and the printed blocks; record the reading as the `[[release]]` entry in place of
    the previous release's, and remove the reviews read before the reviews of this release's trees; the
    `record-release` task does both. Then complete the release Change's tasks and archive it; the archive waits for
@@ -274,7 +276,8 @@ each time, and landing a proved lane on `dev` does not.
 3. Prove the head with the full proof, land it on `dev`, and publish `dev` and then `main` to the peer, one receipt
    each.
 4. Tag it with `ethos land --release`, a signed `v<VERSION>` on that head. A clean checkout of the tag builds the
-   release edition (`edition_inputs`); the tag event's publication job builds it.
+   release edition (`edition_inputs`), dated by the version's `CHANGELOG.md` section, so a tag signed on a later day
+   builds the same PDF the reading read; the tag event's publication job builds it.
 5. Build the edition archive from the tagged head, create the release on the peer with two attachments, the
    archive, which holds the PDF, and a `SHA256SUMS` file listing the archive's SHA-256, and read both attachments back
    from it by SHA-256. On a checkout of the tag, `release-assets` builds the edition, stops unless its PDF has the
@@ -295,7 +298,7 @@ The note of step 6:
 ```
 
 「本版」 and "This edition" are the page's own, superseded edition. `<version>` and the date name the edition this
-release publishes: its `VERSION`, and the date of its tag `v<VERSION>`, which its cover prints; the Chinese month and
+release publishes: its `VERSION`, and its recorded release date, which its cover prints; the Chinese month and
 day are written without leading zeros. `<latest>` is the latest-release address of the forge the page is on,
 `/releases/latest` under the GitHub repository. It opens whichever edition is newest when the reader follows it, so the
 note stays true as later editions follow and is never rewritten. Each line ends at the address, without a full stop.

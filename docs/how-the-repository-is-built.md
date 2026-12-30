@@ -66,15 +66,18 @@ the compile reads a package file that the manifest does not list.
 
 `VERSION` owns the version number and nothing else does. `edition_inputs` in `publication/justfile` derives the
 edition's identity once, for every compile, test and archive: a checkout at the commit of a tag `v<VERSION>` that
-carries a signature block, with no tracked file changed, is that version's release edition, dated by the tag; any
-other build is a draft, named and dated by its commit. The build reads that the signature block is present, not the
-signature itself; `tests/test_acceptance.py` holds a release tag to its signature and date. The PDF's file name comes
+carries a signature block, with no tracked file changed, is that version's release edition, dated by the one dated
+`CHANGELOG.md` section the version records — the date the release reading read, so a tag signed on a later day still
+builds the edition it was read as; any other build is a draft, named and dated by its commit. The build reads that
+the signature block is present, not the signature itself; `tests/test_acceptance.py` holds a release tag to its
+signature and date. The PDF's file name comes
 from the book's title and `VERSION`, and the archive's from the project name and `VERSION`, so a draft of a tagged
 version carries the release's names; the cover and both reader notes of the edition archive state whether the build
 is the release or a draft. The one build outside this rule is the release reading's
-`just --justfile publication/justfile pdf "" <tag date>` (edition acceptance, step 2), which sets the release edition
-and the tag's date directly before the tag exists; `release-assets` refuses a PDF whose SHA-256 differs from the one
-the reading recorded. The identity makes a build the release edition; it does not make it an accepted one.
+`just --justfile publication/justfile pdf "" <recorded date>` (edition acceptance, step 2), which sets the release
+edition and the version's recorded date directly before the tag exists, refusing any other date; `release-assets`
+refuses a PDF whose SHA-256 differs from the one the reading recorded. The identity makes a build the release
+edition; it does not make it an accepted one.
 
 ## A build is not an acceptance
 

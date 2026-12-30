@@ -55,7 +55,7 @@ and the edition's declarations; `check` runs formatting, the prose rules, the Py
 test environment on the declared Python line; `ci-supply` gives a CI account its fonts, Typst packages, test
 environment and PDF tools; `ci-artifacts` builds the PDF and the archive and prints their hashes. `render` writes
 every page as an image for review, after removing the previous render's images: the edition `pdf` builds at the same
-checkout with no release date, so a release reading reads the PDF of `pdf "" <tag date>` instead. It does not inspect
+checkout with no release date, so a release reading reads the PDF of `pdf "" <recorded date>` instead. It does not inspect
 its own output. `pdf 2` lays the book out on two threads.
 `record-review` and `record-release` write the review record
 ([edition acceptance](../docs/publication-acceptance.md)); `release-assets` builds a release's attachments on a checkout of its tag.
@@ -125,8 +125,8 @@ PDF embedding. The two supplies differ: `ci-supply` checks each face it places i
 test compares the PDF's embedded faces with `declared-faces` by family name, not by file hash. The code faces are
 the embedded fonts of the locked Typst, and a face of the same family installed on the host can be used in its
 place. Another file of a face, such as another release installed on the host, can change wrapping and page count
-with identical source. The edition's date comes from git once (`edition_inputs`: the release tag's date, or a draft's commit date)
-and sets the document date and the PDF timestamps.
+with identical source. The edition's date comes from its record once (`edition_inputs`: the version's dated
+`CHANGELOG.md` section for a release, a draft's commit date) and sets the document date and the PDF timestamps.
 
 ## Reader spacing rhythm
 
