@@ -18,7 +18,7 @@ duckdb = "2.0.1"
 ast-grep = "0.51.4"
 "github:oasdiff/oasdiff" = "1.46.0"
 # The book's prose rules (the book style in .config/checks/vale) run with this Vale.
-vale = "3.33.1"
+vale = "3.33.2"
 # The repository's Python lint and format policy (.config/checks/ruff) runs with this Ruff, through the lint task.
 ruff = "0.17.8"
 # The locked uv; the justfile calls `uv` by name, so the locked one runs when a task starts through
