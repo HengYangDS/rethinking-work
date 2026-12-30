@@ -76,7 +76,7 @@ pdf-tools-check: (pdf-tool "pdfinfo" "-v") (pdf-tool "pdftotext" "-v")
 
 # The date the version's edition records: the one dated `## [<VERSION>] - YYYY-MM-DD` section CHANGELOG.md holds for
 # it, in the tree `root` names. It dates the edition, which the tag only names, so it is the date of every release
-# build — the reading's before the tag and the tag's own after it — and the `citation` task fills CITATION.cff from
+# build — the reading's before the tag and the tag's own build after it — and the `citation` task fills CITATION.cff from
 # it. A version with no dated section, or more than one, is refused with its count. `edition_inputs` reads the same
 # date inline, for a variable's backtick has no path to call this task.
 [doc("Print the date CHANGELOG.md records for the version in VERSION, in the tree `root`.")]

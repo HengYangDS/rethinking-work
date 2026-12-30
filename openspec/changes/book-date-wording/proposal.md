@@ -13,6 +13,8 @@ or "a tag with no tagger date"), which was the rule before that Change.
   named by its commit.
 - `book/metadata.typ` comments: three comment blocks state the same rule; no Typst expression changes, so
   the built PDF is unchanged.
+- `publication/justfile`: the `_recorded-date` comment names "the tag's own build" rather than "the tag's own",
+  so the same rule reads without an omitted noun.
 
 ## Capabilities
 
@@ -26,5 +28,5 @@ None: no behaviour changes; `.openspec.yaml` sets `skip_specs: true`.
 
 ## Impact
 
-`book/README.md` and comments in `book/metadata.typ` only. The book tree moves, so the accepted record
-must carry a commands review and a reading review of the new tree.
+`book/README.md`, comments in `book/metadata.typ` and one comment in `publication/justfile`. The book tree
+moves, so the accepted record must carry a commands review and a reading review of the new tree.

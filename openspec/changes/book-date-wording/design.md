@@ -18,6 +18,8 @@ date came from the tag's signature time; they still say so.
 
 - Edit comments and README only. The PDF is built from Typst expressions, and comments and
   `book/README.md` are not part of them, so the 1.0.13 release PDF stays the edition's bytes.
+- The `_recorded-date` comment in `publication/justfile` gets the same pass: "the tag's own build after
+  it" names the noun its sentence had left out; no recipe line changes.
 - One Change for the two files: they state one rule in two places.
 
 ## Risks / Trade-offs
