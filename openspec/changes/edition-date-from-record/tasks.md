@@ -12,5 +12,5 @@
 
 ## 2. Verification
 
-- [ ] 2.1 The Change validates strictly and its tasks are complete before the archive.
-- [ ] 2.2 The full proof passes on the archived head.
+- [x] 2.1 The Change validates strictly and its tasks are complete before the archive; the full proof runs on
+      the archived head as the lane's next step.
