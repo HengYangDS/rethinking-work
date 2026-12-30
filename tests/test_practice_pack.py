@@ -127,8 +127,11 @@ class EditionArchive(unittest.TestCase):
             # The release record the edition's date comes from: one dated section for the version,
             # on a day the tag below is not made on, so the record, not the tag, dates it.
             version = (root / "VERSION").read_text(encoding="utf-8").strip()
+            # A heading with trailing text is not a dated section: the record's date is 2026-01-02.
             (root / "CHANGELOG.md").write_text(
-                f"# Changelog\n\n## [{version}] - 2026-01-02\n", encoding="utf-8"
+                f"# Changelog\n\n## [{version}] - 2026-01-02\n"
+                f"\n## [{version}] - 2026-01-02 (final)\n",
+                encoding="utf-8",
             )
             identity = {
                 "GIT_AUTHOR_NAME": "Test",
@@ -364,6 +367,21 @@ class EditionArchive(unittest.TestCase):
             mismatch = run(["just", *JUSTFILE, "pdf", "", "2026-01-03"], root)
             self.assertNotEqual(mismatch.returncode, 0, mismatch.stdout)
             self.assertIn("CHANGELOG.md records, 2026-01-02", mismatch.stderr)
+            # No dated section is refused with its count; the trailing-text heading above left the
+            # release date as 2026-01-02 in edition_inputs and in the `_recorded-date` task alike.
+            changelog = root / "CHANGELOG.md"
+            dated = changelog.read_text(encoding="utf-8")
+            self.assertEqual(
+                run(
+                    ["just", *JUSTFILE, "_recorded-date", str(root)], root, check=True
+                ).stdout.strip(),
+                "2026-01-02",
+            )
+            changelog.write_text(f"# Changelog\n\n## [{version}] - undated\n", encoding="utf-8")
+            undated = run(["just", *JUSTFILE, "_recorded-date", str(root)], root)
+            self.assertNotEqual(undated.returncode, 0, undated.stdout)
+            self.assertIn("has 0 dated sections", undated.stderr)
+            changelog.write_text(dated, encoding="utf-8")
             (pdf.parent / "compile.inputs").write_text(
                 run(["just", *JUSTFILE, "--evaluate", "edition_inputs"], root, check=True).stdout
                 + "\n"

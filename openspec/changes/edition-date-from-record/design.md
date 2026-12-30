@@ -35,7 +35,9 @@ digest check is `_read-pdf` in `publication/justfile`.
   signature time never enters a build input.
 - **The pre-tag release build checks its date against the record.** `pdf "" <date>` is the one declared build that
   names a date itself; it refuses a date the version's section does not record, so the reading cannot be of an
-  edition the tag's checkout will not build. The check is shared with `edition_inputs` through one private task.
+  edition the tag's checkout will not build. The reading has one shape in two places: inline in
+  `edition_inputs`, whose variable backtick has no path to call a recipe, and the `_recorded-date` task that
+  `pdf` and `citation` call; the fixture holds both to the same date.
 - **Keep the tag's date for release ordering.** `tests/test_acceptance.py` orders releases by tag date, the moment a
   release was made; that stays the tag's date.
 
@@ -46,6 +48,8 @@ digest check is `_read-pdf` in `publication/justfile`.
   writes that section with `VERSION`.
 - A build of an existing tag now depends on the tag tree's `CHANGELOG.md`. Every release tag since 1.0.2 carries a
   dated section for its version, and a tag without one fails loudly rather than building another date silently.
-- Reproducing `v1.0.12`'s attachment uses the repository's task as of this Change at the tag's own tree; the PDF it
-  produces is the recorded `6864a58f…` and the archive names the tag's commit, so the page serves what the tag's
-  record says.
+- A tag whose tree predates this Change is built by the repository's current task against the tag's own tree:
+  `just --justfile <current>/publication/justfile --working-directory <tag worktree>/publication release-assets`
+  (the task's `working-directory` of `..` resolves under the directory given), documented in the release procedure's
+  step 5. So `v1.0.12`'s attachments come from its own tree, the PDF is the recorded `6864a58f…` and the archive
+  names the tag's commit.

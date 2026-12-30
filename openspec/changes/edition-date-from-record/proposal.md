@@ -37,12 +37,13 @@ None.
 
 ## Impact
 
-`publication/justfile`, `book/metadata.typ` (its comments), `publication/README.md`, `book/README.md`,
+`publication/justfile`, `publication/README.md`, `book/README.md`,
 `docs/how-the-repository-is-built.md`, `docs/publication-acceptance.md`, `CONTRIBUTING.md`, `CHANGELOG.md`,
 `tests/test_practice_pack.py` and `tests/test_publication.py` (one comment). The release procedure's steps stay as
-they are, with the recorded date named instead of the tag's.
+they are, with the recorded date named instead of the tag's. `book/metadata.typ` is untouched: a change under `book/` would move the book tree the
+recorded reviews are keyed by, and its comments do not state the tag's date.
 
-After this Change lands, the checkout of `v1.0.12` builds `6864a58f…`, the PDF its record names, so its two
-attachments are built from the tag's own tree by the repository's task and its GitHub release page is created from
-them, marked not latest, with the supersede note that points to 1.0.13. The tag itself is not moved, deleted or
-re-signed, and no other release page changes.
+After this Change lands, the repository's task run against the `v1.0.12` tag's own tree (release procedure step 5)
+builds `6864a58f…`, the PDF its record names, so its two attachments are built from the tag's own tree and its
+GitHub release page is created from them, marked not latest, with the supersede note that points to 1.0.13. The tag
+itself is not moved, deleted or re-signed, and no other release page changes.
