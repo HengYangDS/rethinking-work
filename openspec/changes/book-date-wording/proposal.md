@@ -11,8 +11,8 @@ or "a tag with no tagger date"), which was the rule before that Change.
 
 - `book/README.md`: the edition is dated by that version's dated `CHANGELOG.md` section, or a draft is
   named by its commit.
-- `book/metadata.typ` comments: three comment blocks state the same rule; no Typst expression changes, so
-  the built PDF is unchanged.
+- `book/metadata.typ` comments: two comment blocks state the edition-date rule and one the empty-input
+  rule; no Typst expression changes, so the built PDF is unchanged.
 - `publication/justfile`: the `_recorded-date` comment names "the tag's own build" rather than "the tag's own",
   so the same rule reads without an omitted noun.
 

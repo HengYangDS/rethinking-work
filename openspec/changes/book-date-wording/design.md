@@ -29,4 +29,7 @@ date came from the tag's signature time; they still say so.
 
 ## Review
 
-Pending.
+An independent review by a fresh agent (read-only) reported two findings: `tasks.md` recorded the
+Change's own archive, landing and retirement (now workflow in the Scope line), and `proposal.md` said
+three comment blocks state the rule where two do. Both are answered here. It confirmed the comments
+match `edition_inputs` and no stale tag-date sentence remains.
