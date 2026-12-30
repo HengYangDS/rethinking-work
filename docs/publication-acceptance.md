@@ -284,10 +284,10 @@ each time, and landing a proved lane on `dev` does not.
    SHA-256 the `[[release]]` entry records, puts the two attachments in `build/artifacts/release/` and prints the
    release's title, the book's title and its version. A tag whose tree predates the task that dates an edition by its
    record — `v1.0.12` — is built by the repository's current task against the tag's own tree: on a detached worktree
-   of the tag, `just --justfile <current>/publication/justfile --working-directory <tag worktree>/publication
-release-assets` (the task's `working-directory` of `..` resolves under the directory given). The release notes
-   state how the edition was qualified: which reviews it passed and that they are self-tests, not a publisher's
-   check.
+   of the tag, run
+   `just --justfile <current>/publication/justfile --working-directory <tag worktree>/publication release-assets`
+   (the task's `working-directory` of `..` resolves under the directory given). The release notes state how the
+   edition was qualified: which reviews it passed and that they are self-tests, not a publisher's check.
 6. On the peer, put the note given after these steps at the top of the previous release's notes, then one blank
    line and the notes as they were (without the blank line, Markdown takes the notes' first line into the quote); no
    other release page changes. Deliver the archive beside the earlier editions, and retire the lane once the peer's

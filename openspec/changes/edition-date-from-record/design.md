@@ -48,6 +48,9 @@ digest check is `_read-pdf` in `publication/justfile`.
   writes that section with `VERSION`.
 - A build of an existing tag now depends on the tag tree's `CHANGELOG.md`. Every release tag since 1.0.2 carries a
   dated section for its version, and a tag without one fails loudly rather than building another date silently.
+- `book/README.md` and the comments in `book/metadata.typ` still say a release is dated by its tag. They are left
+  as they are because any change under `book/` moves the book tree the recorded reviews are keyed by; the next
+  Change that changes `book/` corrects them, together with `book/metadata.typ`'s note on a tag's date.
 - A tag whose tree predates this Change is built by the repository's current task against the tag's own tree:
   `just --justfile <current>/publication/justfile --working-directory <tag worktree>/publication release-assets`
   (the task's `working-directory` of `..` resolves under the directory given), documented in the release procedure's
