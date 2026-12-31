@@ -146,7 +146,9 @@ accepted page.
 
 ## The limits this repository states
 
-- An independent-machine PDF bootstrap is unqualified: a build elsewhere has not been proved to reproduce this repository's PDF.
+- The independent-machine PDF bootstrap is qualified on the CI macOS ARM64 guest only: a fresh clone of the `v1.0.13` tag
+  there, after `mise install --locked` and the `ci-supply` task, built the release PDF byte for byte (SHA-256
+  `543d69cf…`, 2026-12-31); another machine or another font supply is not proved.
 - A passing build or job is not reader approval or publication.
 - A report from the page diagnostics is not a substitute for the layout test or a page's visual review.
 - The publication preserves exact signed Git objects and verifies the remote separately; equal source does not mean

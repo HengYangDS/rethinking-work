@@ -20,6 +20,9 @@ not by itself claim editorial acceptance.
   now say that a release edition is dated by the date the version's `CHANGELOG.md` section records, as `edition_inputs`
   reads it since the edition-date Change; no printed sentence or PDF byte changes
   (`openspec/changes/archive/2026-12-30-book-date-wording/`).
+- `README.md` and `docs/how-the-repository-is-built.md` state what was measured on 2026-12-31: a fresh clone of the
+  `v1.0.13` tag in the CI macOS ARM64 guest, after `mise install --locked` and `ci-supply`, built the release PDF byte
+  for byte (`openspec/changes/archive/2026-12-31-independent-machine-qualified/`).
 
 ### Fixed
 

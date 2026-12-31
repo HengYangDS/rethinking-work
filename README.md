@@ -122,7 +122,8 @@ The peer declaration lives in [.ethos/release.toml](.ethos/release.toml).
 Publication preserves exact signed Git objects and verifies the remote. Source
 publication does not certify editorial approval or a working remote build. The
 peer declares its native CI surface; actual job records establish execution
-separately. Independent-machine PDF bootstrap remains unqualified.
+separately. An independent-machine PDF build reproduced the 1.0.13 release PDF
+byte for byte in the CI macOS ARM64 guest (2026-12-31).
 
 The authored source, and the PDF and practice pack built from it, are available
 under the [CC BY 4.0 License](LICENSE), copyright 2026 衡阳 (editions 0.1.0 and 0.2.0
