@@ -41,7 +41,8 @@ The native task interface is `publication/justfile`; it is the one place the bui
 `.config/mise/config.toml` declares the tools and `.config/mise/mise.lock` binds their releases, including the Typst
 that compiles the book and the Python line the tests and the practice pack run on. Homebrew owns what the tasks must
 inspect rather than declare: Poppler, through `publication/brewfile`, whose exact version is deliberately not
-locked.
+locked. Where Homebrew is absent, as on the CI Linux guest, the system's `poppler-utils` package provides Poppler,
+and the tasks require `pdfinfo` and `pdftotext` on PATH.
 
 To change one, edit the declaration, run `mise lock`, and commit the declaration, the lock and any pipeline
 declaration in one change, as [source-verification](../openspec/specs/source-verification/spec.md) requires;

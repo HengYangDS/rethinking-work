@@ -77,7 +77,7 @@ font archive the supply names (its address `<name>.url`, its checksum `ci-<name>
 `<name>-faces.sha256`) into a folder of the account's cache, which every task names to Typst as a font path, and the
 Typst packages into the package cache that Typst reports, each checked against those lists and
 [typst-packages.sha256](supply/typst-packages.sha256), synchronizes the locked test environment and installs the PDF
-tools of [brewfile](brewfile) when they are missing (checking them otherwise). Supply that matches is kept. The faces and the packages live outside the checkout, whose
+tools: it checks them, installing them from [brewfile](brewfile) where Homebrew exists. Supply that matches is kept. The faces and the packages live outside the checkout, whose
 ignored files a runner may remove when a job starts, and the account's font folder is not written. A verification job
 then runs the full proof, `mise exec --locked -- ethos prove --host --execute --full`, and keeps its report as an
 artifact; a publication job runs `ci-artifacts` and keeps the PDF and the edition archive. Each publication job takes
@@ -96,13 +96,15 @@ proof, or the built artifacts, at that commit on that platform; it does not cert
 
 Homebrew owns the host installation; the tasks themselves install nothing and run the executors their environment
 selects. `ci-supply` and `test-env` are the exceptions: `ci-supply` downloads the font archives and the Typst
-packages into their caches, syncs the test environment and runs `brew bundle install` when the PDF tools are missing,
-and `test-env` syncs the locked test environment. Mise
-binds the tools to the versions of [config.toml](../.config/mise/config.toml) through its lock. Poppler supplies
-`pdfinfo` and `pdftotext` for the PDF checks: [brewfile](brewfile) declares it, `pdf-tool` checks its presence with
-Homebrew Bundle and runs the requested command in that bundle's environment, and `pdf-tools-check` checks both
-executables before `test` and `bootstrap`. Homebrew auto-update is disabled for these tasks. The Brewfile does not lock
-Poppler's exact version.
+packages into their caches, syncs the test environment and checks the PDF tools, and `test-env` syncs the locked test
+environment. Mise binds the tools to the versions of [config.toml](../.config/mise/config.toml) through its lock.
+Poppler supplies `pdfinfo` and `pdftotext` for the PDF checks. Where Homebrew is installed, [brewfile](brewfile)
+declares it: `pdf-tool` checks its presence with Homebrew Bundle and runs the requested command in that bundle's
+environment, and `ci-supply` runs `brew bundle install` when it is missing. Where Homebrew is absent, as on the CI
+Linux guest, the system's Poppler package (`poppler-utils` on Debian) provides both executables on PATH: `pdf-tool`
+requires them there and runs the command directly, and `ci-supply` only checks them, stopping with the package named
+when one is missing. `pdf-tools-check` checks both executables before `test` and `bootstrap`. Homebrew auto-update is
+disabled for these tasks. Neither Homebrew nor the system package locks Poppler's exact version.
 
 Typst imports the packages that [packages.typ](layout/packages.typ) declares: Neat Book (the publisher package) and
 fletcher (for the figures), with the packages they import. A first build may fetch these official packages;

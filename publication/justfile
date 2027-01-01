@@ -41,8 +41,10 @@ uv_environment := "--locked --no-build --no-python-downloads --python " + python
 pytest_run := "uv run --offline " + uv_environment + " python -m pytest --config-file .config/checks/pytest/pytest.toml --rootdir ."
 # The tests, as the proof runs them.
 pytest := pytest_run + " tests"
-# The PDF inspection supply, which Homebrew Bundle owns.
+# The PDF inspection supply: Homebrew Bundle owns it where Homebrew is installed; a host without Homebrew,
+# such as the CI Linux guest, provides Poppler on PATH from its system package (poppler-utils on Debian).
 brewfile := "publication/brewfile"
+pdf_tools_owner := `command -v brew >/dev/null 2>&1 && echo homebrew || echo path`
 
 # The repository's name, which names its outputs and the runner's supply folder.
 project := "rethinking-work"
@@ -64,13 +66,25 @@ bootstrap: pdf-tools-check
     {{python}} --version
 
 # Require the declared, already-installed PDF supply; never install or upgrade.
+[script]
 _pdf-tools-installed:
-    env -u HOMEBREW_BUNDLE_CHECK HOMEBREW_NO_AUTO_UPDATE=1 brew bundle check --file {{brewfile}} --no-upgrade --quiet
+    if [ "{{pdf_tools_owner}}" = homebrew ]; then
+        env -u HOMEBREW_BUNDLE_CHECK HOMEBREW_NO_AUTO_UPDATE=1 brew bundle check --file {{brewfile}} --no-upgrade --quiet
+    else
+        for name in pdfinfo pdftotext; do
+            command -v "$name" >/dev/null || { echo "PDF tools: $name is not on PATH; install the system's Poppler package (poppler-utils on Debian)" >&2; exit 1; }
+        done
+    fi
 
 # Only PDF inspection enters Brew's environment; other executors keep their owner.
 [positional-arguments]
+[script]
 pdf-tool +arguments: _pdf-tools-installed
-    env -u HOMEBREW_BUNDLE_SERVICES -u HOMEBREW_BUNDLE_CHECK HOMEBREW_NO_AUTO_UPDATE=1 brew bundle exec --file {{brewfile}} -- "$@"
+    if [ "{{pdf_tools_owner}}" = homebrew ]; then
+        env -u HOMEBREW_BUNDLE_SERVICES -u HOMEBREW_BUNDLE_CHECK HOMEBREW_NO_AUTO_UPDATE=1 brew bundle exec --file {{brewfile}} -- "$@"
+    else
+        exec "$@"
+    fi
 
 pdf-tools-check: (pdf-tool "pdfinfo" "-v") (pdf-tool "pdftotext" "-v")
 
@@ -372,9 +386,12 @@ ci-supply:
     cache=$(typst info --format json | {{python}} -c 'import json, sys; print(json.load(sys.stdin)["packages"]["package-cache-path"] or sys.exit("typst info reports no package cache"))')
     {{python}} publication/supply/manifests.py packages --manifests publication/supply --cache "$cache" --fetch "{{fetch}}"
     just --justfile publication/justfile test-env
-    if just --quiet --justfile publication/justfile _pdf-tools-installed; then
+    if just --quiet --justfile publication/justfile _pdf-tools-installed 2>/dev/null; then
         echo "PDF tools: present"
-    else
+    elif [ "{{pdf_tools_owner}}" = homebrew ]; then
         brew bundle install --file {{brewfile}} --no-upgrade
+    else
+        # Without Homebrew the system package manager owns the tools; this prints what is missing.
+        just --quiet --justfile publication/justfile _pdf-tools-installed
     fi
     rm -rf build/runtime/work/ci-supply

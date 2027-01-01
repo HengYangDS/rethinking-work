@@ -91,7 +91,8 @@ and font choices; this publication's font supply is described below.
 
 The tools the build and its checks run are separately installed, not vendored
 source: [config.toml](../../.config/mise/config.toml) declares their versions
-and [brewfile](../brewfile) installs the PDF inspection tools. Preserve their
+and [brewfile](../brewfile) installs the PDF inspection tools where Homebrew exists; the CI Linux guest uses its
+system `poppler-utils` package. Preserve their
 licenses and any required notices if a later authorized distribution includes
 their code.
 
