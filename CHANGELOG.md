@@ -25,10 +25,16 @@ not by itself claim editorial acceptance.
   for byte (`openspec/changes/archive/2026-12-31-independent-machine-qualified/`).
 - `README.md` and `docs/how-the-repository-is-built.md` state what was measured on 2027-01-01: a fresh clone of the
   `v1.0.13` tag in the CI Linux ARM64 guest, with `TYPST_IGNORE_SYSTEM_FONTS=true`, built the release PDF byte for
-  byte (`openspec/changes/archive/2027-01-01-independent-machine-linux/`). `docs/how-the-repository-is-built.md` also
-  records that on that guest the fonts and Typst packages came from the host's verified cache, `ci-supply` stops at
-  its Homebrew PDF tools step on Linux, and without the setting the guest's `DejaVu Sans Mono` 2.37 replaced Typst's
-  embedded font.
+  byte (`openspec/changes/archive/2027-01-01-independent-machine-linux/`); without the setting the guest's
+  `DejaVu Sans Mono` 2.37 replaced Typst's embedded font.
+- `publication/justfile` makes the PDF tools check portable: where Homebrew is installed `pdf-tool` keeps using
+  Homebrew Bundle, and elsewhere it requires `pdfinfo` and `pdftotext` on PATH and `ci-supply` checks the system
+  package instead of running `brew bundle install`. On 2027-01-01 the CI Linux ARM64 guest, a fresh clone of the
+  `v1.0.13` tag with this `justfile` and its font and Typst package caches removed, downloaded the fonts and packages
+  itself, ran `ci-supply` to completion with its `poppler-utils` package, and `pdf 2 2026-12-30` built the release PDF
+  byte for byte (SHA-256 `543d69cf…`); `publication/README.md`, `docs/how-the-repository-is-built.md`, `SECURITY.md`
+  and `publication/rights/third-party-notices.md` state where Homebrew or the system provides the PDF tools
+  (`openspec/changes/archive/2027-01-01-linux-pdf-supply/`).
 
 ### Fixed
 

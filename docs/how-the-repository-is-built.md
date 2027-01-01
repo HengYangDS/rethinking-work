@@ -149,12 +149,12 @@ accepted page.
 
 - The independent-machine PDF bootstrap is qualified on the CI macOS ARM64 guest and, with
   `TYPST_IGNORE_SYSTEM_FONTS=true`, on the CI Linux ARM64 guest: a fresh clone of the `v1.0.13` tag there, after
-  `mise install --locked`, the fonts and Typst packages that `ci-supply` verifies against `publication/supply`, and
-  `pdf 2`, built the release PDF byte for byte (SHA-256 `543d69cf…`, 2026-12-31 on macOS, 2027-01-01 on Linux). On
-  the Linux guest those fonts and packages were copied from the host's verified cache, and `ci-supply` stops at its
-  Homebrew PDF tools step, which the PDF build does not use; without `TYPST_IGNORE_SYSTEM_FONTS=true` the guest's
-  system `DejaVu Sans Mono` 2.37 replaced Typst's embedded font and the PDF differed. Another machine or another font
-  supply is not proved.
+  `mise install --locked`, `ci-supply` and `pdf 2`, built the release PDF byte for byte (SHA-256 `543d69cf…`,
+  2026-12-31 on macOS, 2027-01-01 on Linux). On the Linux guest the clone carried the Change's
+  `publication/justfile`, the guest downloaded the fonts and Typst packages itself, `ci-supply` ran to completion
+  with the system `poppler-utils` package, and `pdf 2 2026-12-30` built the release edition; without
+  `TYPST_IGNORE_SYSTEM_FONTS=true` the guest's system `DejaVu Sans Mono` 2.37 replaced Typst's embedded font and the
+  PDF differed. Another machine or another font supply is not proved.
 - A passing build or job is not reader approval or publication.
 - A report from the page diagnostics is not a substitute for the layout test or a page's visual review.
 - The publication preserves exact signed Git objects and verifies the remote separately; equal source does not mean
