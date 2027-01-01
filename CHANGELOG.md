@@ -23,6 +23,10 @@ not by itself claim editorial acceptance.
 - `README.md` and `docs/how-the-repository-is-built.md` state what was measured on 2026-12-31: a fresh clone of the
   `v1.0.13` tag in the CI macOS ARM64 guest, after `mise install --locked` and `ci-supply`, built the release PDF byte
   for byte (`openspec/changes/archive/2026-12-31-independent-machine-qualified/`).
+- `README.md` and `docs/how-the-repository-is-built.md` state what was measured on 2027-01-01: a fresh clone of the
+  `v1.0.13` tag in the CI Linux ARM64 guest, with `TYPST_IGNORE_SYSTEM_FONTS=true`, built the release PDF byte for
+  byte; without that setting the guest's `DejaVu Sans Mono` 2.37 replaced Typst's embedded font
+  (`openspec/changes/archive/2027-01-01-independent-machine-linux/`).
 
 ### Fixed
 

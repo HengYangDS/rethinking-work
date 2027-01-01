@@ -146,9 +146,12 @@ accepted page.
 
 ## The limits this repository states
 
-- The independent-machine PDF bootstrap is qualified on the CI macOS ARM64 guest only: a fresh clone of the `v1.0.13` tag
-  there, after `mise install --locked` and the `ci-supply` task, built the release PDF byte for byte (SHA-256
-  `543d69cf…`, 2026-12-31); another machine or another font supply is not proved.
+- The independent-machine PDF bootstrap is qualified on the CI macOS ARM64 guest and, with
+  `TYPST_IGNORE_SYSTEM_FONTS=true`, on the CI Linux ARM64 guest: a fresh clone of the `v1.0.13` tag there, after
+  `mise install --locked`, the `ci-supply` supply and `pdf 2`, built the release PDF byte for byte (SHA-256
+  `543d69cf…`, 2026-12-31 on macOS, 2027-01-01 on Linux). On the Linux guest without that setting the system
+  `DejaVu Sans Mono` 2.37 replaced Typst's embedded font and the PDF differed; `ci-supply` stops at its Homebrew PDF
+  tools step on Linux, which the PDF build does not use. Another machine or another font supply is not proved.
 - A passing build or job is not reader approval or publication.
 - A report from the page diagnostics is not a substitute for the layout test or a page's visual review.
 - The publication preserves exact signed Git objects and verifies the remote separately; equal source does not mean
