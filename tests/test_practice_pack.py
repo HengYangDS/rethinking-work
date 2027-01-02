@@ -407,6 +407,9 @@ class EditionArchive(unittest.TestCase):
                 record_file.write_text(release_reading(version, recorded))
                 checked = run(["just", *JUSTFILE, "_read-pdf"], root)
                 self.assertEqual(checked.returncode, code, checked.stderr)
+                if code == 0:
+                    # The step names the hash it matched so the tag job's log records it.
+                    self.assertIn(read, checked.stdout)
 
             # A source removed after the build leaves the PDF unsettled: no archive from it.
             shared = root / "book/metadata.typ"
