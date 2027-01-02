@@ -36,6 +36,10 @@ publicationJob: {
 	}, {
 		name: "Build the PDF and the edition archive"
 		run:  build
+	}, {
+		name: "Check the release PDF against the release reading"
+		if:   "github.ref_type == 'tag'"
+		run:  "mise exec --locked -- just --justfile publication/justfile _read-pdf"
 	}], [for artifact in outputs {
 		name: "Upload \(artifact.label) without re-archiving"
 		uses: [for step in verify.steps if step.uses != _|_ if step.uses =~ "^actions/upload-artifact@" {step.uses}][0]

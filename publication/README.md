@@ -80,7 +80,8 @@ Typst packages into the package cache that Typst reports, each checked against t
 tools: it checks them, installing them from [brewfile](brewfile) where Homebrew exists. Supply that matches is kept. The faces and the packages live outside the checkout, whose
 ignored files a runner may remove when a job starts, and the account's font folder is not written. A verification job
 then runs the full proof, `mise exec --locked -- ethos prove --host --execute --full`, and keeps its report as an
-artifact; a publication job runs `ci-artifacts` and keeps the PDF and the edition archive. Each publication job takes
+artifact; a publication job runs `ci-artifacts` and keeps the PDF and the edition archive, and on a tag it also runs
+`_read-pdf`, which stops the job unless the PDF's SHA-256 is the `[[release]]` entry's. Each publication job takes
 its supply steps, rules, time limit, variables and artifact lifetime from the verification job of the same forge and
 trust.
 

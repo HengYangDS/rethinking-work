@@ -277,7 +277,8 @@ each time, and landing a proved lane on `dev` does not.
    each.
 4. Tag it with `ethos land --release`, a signed `v<VERSION>` on that head. A clean checkout of the tag builds the
    release edition (`edition_inputs`), dated by the version's `CHANGELOG.md` section, so a tag signed on a later day
-   builds the same PDF the reading read; the tag event's publication job builds it.
+   builds the same PDF the reading read; the tag event's publication job builds it and runs `_read-pdf`, which
+   refuses a PDF whose SHA-256 is not the `[[release]]` entry's.
 5. Build the edition archive from the tagged head, create the release on the peer with two attachments, the
    archive, which holds the PDF, and a `SHA256SUMS` file listing the archive's SHA-256, and read both attachments back
    from it by SHA-256. On a checkout of the tag, `release-assets` builds the edition, stops unless its PDF has the

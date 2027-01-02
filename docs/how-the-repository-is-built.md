@@ -156,7 +156,9 @@ accepted page.
   and `render` tasks pass Typst's `--ignore-system-fonts`, so a host's font cannot shadow one the supply or the
   locked Typst provides; without it the Linux guest's system `DejaVu Sans Mono` 2.37 replaced Typst's embedded font
   and the PDF differed. On 2027-01-02 `pdf 2 2026-12-30` with this `justfile` and no font setting in the
-  environment built the same bytes on both CI guests. Another machine or another font supply is not proved.
+  environment built the same bytes on both CI guests. A tag's publication job on the GitHub hosted runner runs
+  `_read-pdf` after building the PDF and fails when its SHA-256 is not the release reading's; the hosted runner joins
+  the qualified list once its first tag job passes. Another machine or another font supply is not proved.
 - A passing build or job is not reader approval or publication.
 - A report from the page diagnostics is not a substitute for the layout test or a page's visual review.
 - The publication preserves exact signed Git objects and verifies the remote separately; equal source does not mean

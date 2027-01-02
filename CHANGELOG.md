@@ -27,6 +27,12 @@ not by itself claim editorial acceptance.
   `v1.0.13` tag in the CI Linux ARM64 guest, with `TYPST_IGNORE_SYSTEM_FONTS=true`, built the release PDF byte for
   byte (`openspec/changes/archive/2027-01-01-independent-machine-linux/`); without the setting the guest's
   `DejaVu Sans Mono` 2.37 replaced Typst's embedded font.
+- `.config/ci/pipeline.cue` gives the GitHub `publication` job a tag-only step that runs `_read-pdf`, so a tag's
+  PDF built on the hosted runner must have the SHA-256 the `[[release]]` entry of
+  `publication/acceptance/reviews.toml` records, and `_read-pdf` prints the matched hash; `ethos lane project`
+  regenerated `.github/workflows/verify.yml`, which also brings the `jdx/mise-action` pin to the model's current
+  commit. `publication/README.md`, `docs/how-the-repository-is-built.md` and `docs/publication-acceptance.md`
+  state the check (`openspec/changes/archive/2027-01-02-ci-release-pdf-check/`).
 - `publication/justfile` passes Typst's `--ignore-system-fonts` in `pdf` and `render`, so the build no longer
   depends on the caller's `TYPST_IGNORE_SYSTEM_FONTS`; on 2027-01-02 the macOS host built the release edition byte
   for byte with and without the setting, and `pdf 2 2026-12-30` on both CI guests with the setting unset gave the

@@ -292,6 +292,7 @@ _read-pdf:
         echo "The tag builds a PDF with SHA-256 $built; the release reading read $recorded. Read the PDF this tag builds." >&2
         exit 1
     fi
+    echo "The built PDF matches the release reading: $built"
 
 # A release edition is the checkout of the tag v<VERSION> with no tracked file changed, as `edition_inputs` reads it.
 _release-edition:
