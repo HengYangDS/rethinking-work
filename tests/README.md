@@ -167,9 +167,11 @@ model's query). It is not in the practice pack, since one case reads its query f
 minimal copy, reads it back, and runs the extracted exercises the way a reader
 does, with the locked test environment removed from `PATH`.
 
-[test_pdf_tools.py](test_pdf_tools.py) checks the PDF-tool prerequisite: the
-declared tools are found even when `PATH` puts a failing `pdfinfo` and
-`pdftotext` first, and a PDF whose name has spaces is read whole.
+[test_pdf_tools.py](test_pdf_tools.py) checks the PDF-tool prerequisite: where
+Homebrew owns the tools, the declared ones are found even when `PATH` puts a
+failing `pdfinfo` and `pdftotext` first; where it does not, the tools on `PATH`
+are used and a missing one is refused with `poppler-utils` named; and a PDF
+whose name has spaces is read whole.
 
 ## Standard library only
 

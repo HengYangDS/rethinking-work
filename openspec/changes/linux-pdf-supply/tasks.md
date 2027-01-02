@@ -12,10 +12,10 @@ the archive as workflow.
 
 ## 2. Linux guest measurement
 
-- [x] 2.1 On the CI Linux ARM64 guest, a fresh clone of the `v1.0.13` tag with the committed `publication/justfile`, its font and Typst package caches removed, runs `mise install --locked`, `ci-supply` (exit 0) and `pdf 2` with `TYPST_IGNORE_SYSTEM_FONTS=true`; done when the guest downloads the supply itself and the PDF's SHA-256 is `543d69cf8f1695929c0fc51f02754d6efe58884b273ae9e67a2cb61858224ec9`.
+- [x] 2.1 On the CI Linux ARM64 guest, a fresh clone of the `v1.0.13` tag with the committed `publication/justfile`, its font and Typst package caches removed, runs `mise install --locked` and `ci-supply` (exit 0), then `pdf 2 2026-12-30` (plain `pdf 2` built a draft, `bf7a61dc…`, because the clone's justfile differs from the tag) with `TYPST_IGNORE_SYSTEM_FONTS=true`; done when the guest downloads the supply itself and the PDF's SHA-256 is `543d69cf8f1695929c0fc51f02754d6efe58884b273ae9e67a2cb61858224ec9`.
 - [x] 2.2 Rewrite the build guide's Linux limit with the measured clean run and record the evidence in `build/evidence/linux-pdf-supply/README.md`.
 
 ## 3. Verification
 
-- [ ] 3.1 One independent review of the whole change and its findings answered; done when each finding is answered or declined with its reason.
+- [x] 3.1 One independent review of the whole change and its findings answered; done when each finding is answered or declined with its reason.
 - [ ] 3.2 The Change validates strictly and its tasks are complete before the archive.

@@ -12,9 +12,12 @@ from edition import QUIET, ROOT, pdf_tools
 
 
 class PdfToolPrerequisite(unittest.TestCase):
+    @unittest.skipUnless(
+        shutil.which("brew"), "Homebrew Bundle owns the PDF tools where brew is on PATH"
+    )
     def test_pdf_stdout_remains_parseable_with_spaces_in_paths(self):
-        # The declared tools are found even when PATH puts a failing pdfinfo and pdftotext first,
-        # and a PDF named with spaces is read whole.
+        # Where Homebrew owns the tools, the declared ones are found even when PATH puts a failing
+        # pdfinfo and pdftotext first, and a PDF named with spaces is read whole.
         workspace = ROOT / "build/runtime/work"
         workspace.mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(prefix="pdf tools tests ", dir=workspace) as directory:

@@ -11,7 +11,8 @@ there is no `brew`, and the system `poppler-utils` package provides `/usr/bin/pd
 **Goals:**
 
 - `ci-supply` runs to completion on a Linux host that has the system Poppler package.
-- On a host without Homebrew, a missing `pdfinfo` or `pdftotext` is refused with the package name.
+- On a host without Homebrew, a missing `pdfinfo`, `pdftotext` or `pdffonts` is refused with the package
+  name.
 - The macOS Homebrew behaviour and its shadowing test are unchanged.
 
 **Non-Goals:**
@@ -39,4 +40,15 @@ there is no `brew`, and the system `poppler-utils` package provides `/usr/bin/pd
 
 ## Review
 
-Pending.
+An independent review by a fresh agent of `git diff 54803006 2a861e89` found six findings and confirmed
+the rest: the existing shadowing test would fail on a host without Homebrew, because the PATH branch uses
+the tools on PATH; the build guide's first Linux sentence said plain `pdf 2` built the release PDF while
+the measured release build was `pdf 2 2026-12-30` (plain `pdf 2` built the draft `bf7a61dc…`); task 2.1
+named `pdf 2` the same way; `_pdf-tools-installed` checked `pdfinfo` and `pdftotext` but not `pdffonts`,
+which `tests/edition.py` also resolves; `ci-supply` silenced Homebrew's own check diagnostic on the macOS
+branch; and `SECURITY.md` had an over-long mixed-subject sentence. The commit that records this review
+answers them: the shadowing test is skipped where `brew` is not on PATH and `tests/README.md` states the
+property with its owner; the guide and task 2.1 name `pdf 2 2026-12-30`; the path check includes
+`pdffonts`; `ci-supply` keeps the Homebrew diagnostic; and `SECURITY.md` separates the two Poppler
+sentences. The CHANGELOG's archive path was left as the other Unreleased entries use it: it resolves when
+the archive lands.

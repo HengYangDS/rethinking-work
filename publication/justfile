@@ -71,7 +71,7 @@ _pdf-tools-installed:
     if [ "{{pdf_tools_owner}}" = homebrew ]; then
         env -u HOMEBREW_BUNDLE_CHECK HOMEBREW_NO_AUTO_UPDATE=1 brew bundle check --file {{brewfile}} --no-upgrade --quiet
     else
-        for name in pdfinfo pdftotext; do
+        for name in pdfinfo pdftotext pdffonts; do
             command -v "$name" >/dev/null || { echo "PDF tools: $name is not on PATH; install the system's Poppler package (poppler-utils on Debian)" >&2; exit 1; }
         done
     fi
@@ -386,10 +386,14 @@ ci-supply:
     cache=$(typst info --format json | {{python}} -c 'import json, sys; print(json.load(sys.stdin)["packages"]["package-cache-path"] or sys.exit("typst info reports no package cache"))')
     {{python}} publication/supply/manifests.py packages --manifests publication/supply --cache "$cache" --fetch "{{fetch}}"
     just --justfile publication/justfile test-env
-    if just --quiet --justfile publication/justfile _pdf-tools-installed 2>/dev/null; then
+    if [ "{{pdf_tools_owner}}" = homebrew ]; then
+        if just --quiet --justfile publication/justfile _pdf-tools-installed; then
+            echo "PDF tools: present"
+        else
+            brew bundle install --file {{brewfile}} --no-upgrade
+        fi
+    elif just --quiet --justfile publication/justfile _pdf-tools-installed 2>/dev/null; then
         echo "PDF tools: present"
-    elif [ "{{pdf_tools_owner}}" = homebrew ]; then
-        brew bundle install --file {{brewfile}} --no-upgrade
     else
         # Without Homebrew the system package manager owns the tools; this prints what is missing.
         just --quiet --justfile publication/justfile _pdf-tools-installed
