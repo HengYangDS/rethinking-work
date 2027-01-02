@@ -15,7 +15,8 @@ not by itself claim editorial acceptance.
 ## [Unreleased]
 
 ### Changed
-
+- The repository pins ETHOS `github:HengYangDS/ethos` at 0.3.0-beta.4 (`rebind-ethos-0-3-0-beta-4`): the pin and its
+  linux-arm64, linux-x64 and macos-arm64 archive locks move from 0.3.0-beta.3.
 - `book/README.md`, the comments in `book/metadata.typ` and one comment of `_recorded-date` in `publication/justfile`
   now say that a release edition is dated by the date the version's `CHANGELOG.md` section records, as `edition_inputs`
   reads it since the edition-date Change; no printed sentence or PDF byte changes
