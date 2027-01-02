@@ -34,7 +34,7 @@ not by itself claim editorial acceptance.
   itself, ran `ci-supply` to completion with its `poppler-utils` package, and `pdf 2 2026-12-30` built the release PDF
   byte for byte (SHA-256 `543d69cf…`); `publication/README.md`, `docs/how-the-repository-is-built.md`, `SECURITY.md`
   and `publication/rights/third-party-notices.md` state where Homebrew or the system provides the PDF tools
-  (`openspec/changes/archive/2027-01-01-linux-pdf-supply/`).
+  (`openspec/changes/archive/2027-01-02-linux-pdf-supply/`).
 
 ### Fixed
 
