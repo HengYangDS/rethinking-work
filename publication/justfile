@@ -110,8 +110,8 @@ _recorded-date root:
 # edition and refuse a build whose sources changed. `release` names the version's recorded date (YYYY-MM-DD) and
 # builds the release edition of this head before the tag exists, for the release reading
 # (docs/publication-acceptance.md, step 2); the tag's build gives the same bytes. System fonts are ignored (Typst's
-# --ignore-system-fonts): the supply names every face the layout declares, and a host's font would otherwise shadow
-# Typst's embedded one, as the CI Linux guest's DejaVu Sans Mono 2.37 did.
+# --ignore-system-fonts): the supply and the locked Typst provide every face the layout declares, and a host's font
+# would otherwise shadow Typst's embedded one, as the CI Linux guest's DejaVu Sans Mono 2.37 did.
 [doc("Build the candidate PDF, on `jobs` threads if given, as the release of the recorded date if `release` is set.")]
 [script]
 pdf jobs="" release="":
@@ -370,7 +370,7 @@ test-env:
 # Where a CI runner's account keeps the faces for later jobs: in its cache folder, outside the checkout, whose ignored
 # files a CI runner discards when each job starts. Every task names it to Typst after any font paths the caller
 # set, through Typst's own setting, so nothing is written into the account's font folder; on a host without this
-# folder Typst reads the caller's font paths and the system's fonts as before.
+# folder Typst reads the caller's font paths as before, and the pdf and render tasks ignore system fonts.
 supply_fonts := cache_directory() / project / "fonts"
 export TYPST_FONT_PATHS := if env("TYPST_FONT_PATHS", "") == "" { supply_fonts } else { env("TYPST_FONT_PATHS") + PATH_VAR_SEP + supply_fonts }
 # How the supply downloads: over HTTPS only, redirects included, failing on an HTTP error, and giving up when no

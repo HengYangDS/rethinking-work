@@ -123,8 +123,10 @@ Publication preserves exact signed Git objects and verifies the remote. Source
 publication does not certify editorial approval or a working remote build. The
 peer declares its native CI surface; actual job records establish execution
 separately. An independent-machine PDF build reproduced the 1.0.13 release PDF
-byte for byte in the CI macOS ARM64 guest (2026-12-31) and in the CI Linux
-ARM64 guest (2027-01-01).
+byte for byte in the CI macOS ARM64 guest (2026-12-31). The CI Linux ARM64
+guest matched on 2027-01-01 when system fonts were ignored; on 2027-01-02 the
+`pdf` task ignores them itself, and both guests built the same bytes with no
+font setting.
 
 The authored source, and the PDF and practice pack built from it, are available
 under the [CC BY 4.0 License](LICENSE), copyright 2026 衡阳 (editions 0.1.0 and 0.2.0

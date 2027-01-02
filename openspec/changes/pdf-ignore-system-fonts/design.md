@@ -30,4 +30,14 @@ changed the bytes; on macOS hosts it did not.
 
 ## Review
 
-Pending.
+An independent review by a fresh agent of `git diff f36a8c0f 6306eb45` found six findings and confirmed
+the rest: `publication/README.md` still said a host face could take the place of Typst's embedded font;
+the comment above `TYPST_FONT_PATHS` still said a host without the cache folder reads system fonts; the
+build guide's bullet had lost the `pdf 2` / `pdf 2 2026-12-30` distinction's scope and its antecedent;
+`README.md` stated the 2027-01-01 Linux run without the conditions it had; "default build" in the
+CHANGELOG and guide named only the unset setting while the command was the dated release build; and the
+`pdf` comment was imprecise about which faces the supply names. The commit that records this review
+answers all six: `publication/README.md` states the flag and keeps the caveat for a direct `typst
+compile`, the `TYPST_FONT_PATHS` comment matches, the guide names the release build per guest, `README.md`
+states when Linux matched, the "default build" wording names `pdf 2 2026-12-30`, and the `pdf` comment
+says the supply and the locked Typst provide every face.

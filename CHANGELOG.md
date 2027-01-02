@@ -29,9 +29,9 @@ not by itself claim editorial acceptance.
   `DejaVu Sans Mono` 2.37 replaced Typst's embedded font.
 - `publication/justfile` passes Typst's `--ignore-system-fonts` in `pdf` and `render`, so the build no longer
   depends on the caller's `TYPST_IGNORE_SYSTEM_FONTS`; on 2027-01-02 the macOS host built the release edition byte
-  for byte with and without the setting, and a default build on both CI guests with the setting unset gave the same
-  bytes. `README.md` and `docs/how-the-repository-is-built.md` state the setting as the tasks' behaviour instead of
-  a condition (`openspec/changes/archive/2027-01-02-pdf-ignore-system-fonts/`).
+  for byte with and without the setting, and `pdf 2 2026-12-30` on both CI guests with the setting unset gave the
+  same bytes. `README.md`, `docs/how-the-repository-is-built.md` and `publication/README.md` state the flag as the
+  tasks' behaviour instead of a condition (`openspec/changes/archive/2027-01-02-pdf-ignore-system-fonts/`).
 - `publication/justfile` makes the PDF tools check portable: where Homebrew is installed `pdf-tool` keeps using
   Homebrew Bundle, and elsewhere it requires `pdfinfo` and `pdftotext` on PATH and `ci-supply` checks the system
   package instead of running `brew bundle install`. On 2027-01-01 the CI Linux ARM64 guest, a fresh clone of the

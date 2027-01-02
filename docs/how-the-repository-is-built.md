@@ -148,16 +148,15 @@ accepted page.
 ## The limits this repository states
 
 - The independent-machine PDF bootstrap is qualified on the CI macOS ARM64 guest and on the CI Linux ARM64 guest:
-  a fresh clone of the `v1.0.13` tag there, after `mise install --locked`, `ci-supply` and `pdf 2`, built the
-  release PDF byte for byte (SHA-256 `543d69cf…`, 2026-12-31 on macOS, 2027-01-01 on Linux). On the Linux guest the
-  guest downloaded the fonts and Typst packages itself, `ci-supply` ran to completion with the system
-  `poppler-utils` package, and the release build was `pdf 2 2026-12-30` because the clone carried a later
-  `publication/justfile` and a plain `pdf 2` there built a draft. The `pdf` and `render` tasks pass Typst's
-  `--ignore-system-fonts`, so a host's font cannot shadow one the supply provides; without it the Linux guest's
-  system `DejaVu Sans Mono` 2.37 replaced Typst's embedded font and the PDF differed. On 2027-01-02 a default build
-  of the release date with this `justfile`, `TYPST_IGNORE_SYSTEM_FONTS` unset, built the same bytes on both CI
-  guests.
-  Another machine or another font supply is not proved.
+  a fresh clone of the `v1.0.13` tag there, after `mise install --locked`, `ci-supply` and the release build, built
+  the release PDF byte for byte (SHA-256 `543d69cf…`, 2026-12-31 on macOS, 2027-01-01 on Linux). The release build
+  was `pdf 2` on macOS and `pdf 2 2026-12-30` on Linux, because that clone carried this Change's later
+  `publication/justfile` and a plain `pdf 2` there built a draft. On the Linux guest the guest downloaded the fonts
+  and Typst packages itself and `ci-supply` ran to completion with the system `poppler-utils` package. The `pdf`
+  and `render` tasks pass Typst's `--ignore-system-fonts`, so a host's font cannot shadow one the supply or the
+  locked Typst provides; without it the Linux guest's system `DejaVu Sans Mono` 2.37 replaced Typst's embedded font
+  and the PDF differed. On 2027-01-02 `pdf 2 2026-12-30` with this `justfile` and no font setting in the
+  environment built the same bytes on both CI guests. Another machine or another font supply is not proved.
 - A passing build or job is not reader approval or publication.
 - A report from the page diagnostics is not a substitute for the layout test or a page's visual review.
 - The publication preserves exact signed Git objects and verifies the remote separately; equal source does not mean

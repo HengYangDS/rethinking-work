@@ -125,9 +125,10 @@ The [font notices](rights/third-party-notices.md#authored-publication-fonts) dis
 PDF embedding. The two supplies differ: `ci-supply` checks each face it places in its cache against the
 `<name>-faces.sha256` manifest, while a face installed through a Homebrew cask is not checked against it, and the
 test compares the PDF's embedded faces with `declared-faces` by family name, not by file hash. The code faces are
-the embedded fonts of the locked Typst, and a face of the same family installed on the host can be used in its
-place. Another file of a face, such as another release installed on the host, can change wrapping and page count
-with identical source. The edition's date comes from its record once (`edition_inputs`: the version's dated
+the embedded fonts of the locked Typst; the `pdf` and `render` tasks ignore system fonts (Typst's
+`--ignore-system-fonts`), so a face installed on the host cannot take their place. A direct `typst compile`
+without that flag can still pick up another file of a face, such as another release installed on the host, and
+change wrapping and page count with identical source. The edition's date comes from its record once (`edition_inputs`: the version's dated
 `CHANGELOG.md` section for a release, a draft's commit date) and sets the document date and the PDF timestamps.
 
 ## Reader spacing rhythm
