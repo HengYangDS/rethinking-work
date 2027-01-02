@@ -154,8 +154,10 @@ accepted page.
   `poppler-utils` package, and the release build was `pdf 2 2026-12-30` because the clone carried a later
   `publication/justfile` and a plain `pdf 2` there built a draft. The `pdf` and `render` tasks pass Typst's
   `--ignore-system-fonts`, so a host's font cannot shadow one the supply provides; without it the Linux guest's
-  system `DejaVu Sans Mono` 2.37 replaced Typst's embedded font and the PDF differed. Another machine or another
-  font supply is not proved.
+  system `DejaVu Sans Mono` 2.37 replaced Typst's embedded font and the PDF differed. On 2027-01-02 a default build
+  of the release date with this `justfile`, `TYPST_IGNORE_SYSTEM_FONTS` unset, built the same bytes on both CI
+  guests.
+  Another machine or another font supply is not proved.
 - A passing build or job is not reader approval or publication.
 - A report from the page diagnostics is not a substitute for the layout test or a page's visual review.
 - The publication preserves exact signed Git objects and verifies the remote separately; equal source does not mean

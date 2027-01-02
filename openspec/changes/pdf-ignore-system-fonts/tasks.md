@@ -6,15 +6,15 @@ workflow.
 
 ## 1. Code and wording
 
-- [ ] 1.1 Pass `--ignore-system-fonts` in the `pdf` and `render` `typst compile` lines; done when the host `pdf 2 2026-12-30` without the environment setting gives SHA-256 `543d69cf…`.
-- [ ] 1.2 Reword `README.md`, `docs/how-the-repository-is-built.md` and the Unreleased `CHANGELOG.md` entry; done when the light gates pass.
-- [ ] 1.3 Commit through the driver; done when the gates pass on the committed head.
+- [x] 1.1 Pass `--ignore-system-fonts` in the `pdf` and `render` `typst compile` lines; done when the host `pdf 2 2026-12-30` without the environment setting gives SHA-256 `543d69cf…`.
+- [x] 1.2 Reword `README.md`, `docs/how-the-repository-is-built.md` and the Unreleased `CHANGELOG.md` entry; done when the light gates pass.
+- [x] 1.3 Commit through the driver; done when the gates pass on the committed head.
 
 ## 2. Guest measurement
 
-- [ ] 2.1 On the CI Linux ARM64 guest a default `pdf 2 2026-12-30` with the Change's justfile gives `543d69cf…` without `TYPST_IGNORE_SYSTEM_FONTS`.
-- [ ] 2.2 On the CI macOS ARM64 guest a default `pdf 2 2026-12-30` with the Change's justfile gives `543d69cf…`.
-- [ ] 2.3 Record both runs in `build/evidence/pdf-ignore-system-fonts/README.md` and state them in the guide.
+- [x] 2.1 On the CI Linux ARM64 guest a default `pdf 2 2026-12-30` with the Change's justfile gives `543d69cf…` without `TYPST_IGNORE_SYSTEM_FONTS`.
+- [x] 2.2 On the CI macOS ARM64 guest a default `pdf 2 2026-12-30` with the Change's justfile gives `543d69cf…`.
+- [x] 2.3 Record both runs in `build/evidence/pdf-ignore-system-fonts/README.md` and state them in the guide.
 
 ## 3. Verification
 
