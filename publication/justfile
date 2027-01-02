@@ -109,7 +109,9 @@ _recorded-date root:
 # (`compile.deps`); the page reports and the archive read that record, not the checkout, so they describe the PDF's
 # edition and refuse a build whose sources changed. `release` names the version's recorded date (YYYY-MM-DD) and
 # builds the release edition of this head before the tag exists, for the release reading
-# (docs/publication-acceptance.md, step 2); the tag's build gives the same bytes.
+# (docs/publication-acceptance.md, step 2); the tag's build gives the same bytes. System fonts are ignored (Typst's
+# --ignore-system-fonts): the supply names every face the layout declares, and a host's font would otherwise shadow
+# Typst's embedded one, as the CI Linux guest's DejaVu Sans Mono 2.37 did.
 [doc("Build the candidate PDF, on `jobs` threads if given, as the release of the recorded date if `release` is set.")]
 [script]
 pdf jobs="" release="":
@@ -128,7 +130,7 @@ pdf jobs="" release="":
     # A failed compile leaves no PDF or build record behind, so no page report reads the previous one.
     rm -f "{{pdf}}" "{{compile_log}}" "{{compile_inputs}}" "{{compile_deps}}"
     status=0
-    typst compile {{ if jobs == "" { "" } else { "--jobs " + quote(jobs) } }} --root . "${input_args[@]}" book/main.typ "{{pdf}}" --deps "{{compile_deps}}" 2> "{{compile_log}}" || status=$?
+    typst compile {{ if jobs == "" { "" } else { "--jobs " + quote(jobs) } }} --ignore-system-fonts --root . "${input_args[@]}" book/main.typ "{{pdf}}" --deps "{{compile_deps}}" 2> "{{compile_log}}" || status=$?
     cat "{{compile_log}}" >&2
     touch "{{compile_log}}"
     if [ $status -eq 0 ]; then
@@ -145,7 +147,7 @@ build: pdf
 render:
     rm -rf build/artifacts/pages
     mkdir -p build/artifacts/pages
-    typst compile --root . {{edition_inputs}} --format png --ppi 144 book/main.typ build/artifacts/pages/page-{0p}.png
+    typst compile --ignore-system-fonts --root . {{edition_inputs}} --format png --ppi 144 book/main.typ build/artifacts/pages/page-{0p}.png
 
 # The page report comes from one evaluation of the book and one read of each of the PDF's page boxes and text.
 # `row N` in the ledger is the ledger's row: the practice chapters, the closing and the appendices count, so it is not

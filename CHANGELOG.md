@@ -27,6 +27,11 @@ not by itself claim editorial acceptance.
   `v1.0.13` tag in the CI Linux ARM64 guest, with `TYPST_IGNORE_SYSTEM_FONTS=true`, built the release PDF byte for
   byte (`openspec/changes/archive/2027-01-01-independent-machine-linux/`); without the setting the guest's
   `DejaVu Sans Mono` 2.37 replaced Typst's embedded font.
+- `publication/justfile` passes Typst's `--ignore-system-fonts` in `pdf` and `render`, so the build no longer
+  depends on the caller's `TYPST_IGNORE_SYSTEM_FONTS`; on 2027-01-02 the macOS host built the release edition byte
+  for byte with and without the setting, and the CI guests do so with the task alone. `README.md` and
+  `docs/how-the-repository-is-built.md` state the setting as the tasks' behaviour instead of a condition
+  (`openspec/changes/archive/2027-01-02-pdf-ignore-system-fonts/`).
 - `publication/justfile` makes the PDF tools check portable: where Homebrew is installed `pdf-tool` keeps using
   Homebrew Bundle, and elsewhere it requires `pdfinfo` and `pdftotext` on PATH and `ci-supply` checks the system
   package instead of running `brew bundle install`. On 2027-01-01 the CI Linux ARM64 guest, a fresh clone of the
