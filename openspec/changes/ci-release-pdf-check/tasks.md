@@ -14,5 +14,5 @@ the archive as workflow.
 
 ## 2. Verification
 
-- [ ] 2.1 One independent review of the whole change and its findings answered; done when each finding is answered or declined with its reason.
+- [x] 2.1 One independent review of the whole change and its findings answered; done when each finding is answered or declined with its reason.
 - [ ] 2.2 The Change validates strictly and its tasks are complete before the archive.
